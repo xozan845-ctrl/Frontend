@@ -1,0 +1,121 @@
+{
+  "snapshotDir": ".flowshot/crawl-snapshots",
+  "testResultsDir": "test-results",
+  "platform": "linux",
+  "filePattern": "{screen}-{view}-{platform}",
+  "views": ["desktop"],
+  "outDir": ".flowshot",
+  "flows": [
+    {
+      "name": "[Desktop] Main Navigation",
+      "steps": [
+        {
+          "screen": "home",
+          "label": "Home",
+          "path": "/"
+        },
+        {
+          "screen": "plans",
+          "label": "Plans",
+          "path": "/plans"
+        },
+        {
+          "screen": "ia",
+          "label": "Ia",
+          "path": "/ia"
+        },
+        {
+          "screen": "login",
+          "label": "Login",
+          "path": "/login"
+        },
+        {
+          "screen": "register",
+          "label": "Register",
+          "path": "/register"
+        },
+        {
+          "screen": "app-logistica-crear",
+          "label": "App / Logistica / Crear",
+          "path": "/app/logistica/crear"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Home",
+      "steps": [
+        {
+          "screen": "home",
+          "label": "Home",
+          "path": "/"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Plans",
+      "steps": [
+        {
+          "screen": "plans",
+          "label": "Plans",
+          "path": "/plans"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Ia",
+      "steps": [
+        {
+          "screen": "ia",
+          "label": "Ia",
+          "path": "/ia"
+        },
+        {
+          "screen": "ia-chat",
+          "label": "Ia / Chat",
+          "path": "/ia/chat"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Login",
+      "steps": [
+        {
+          "screen": "login",
+          "label": "Login",
+          "path": "/login"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Register",
+      "steps": [
+        {
+          "screen": "register",
+          "label": "Register",
+          "path": "/register"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] App",
+      "steps": [
+        {
+          "screen": "app-logistica-crear",
+          "label": "App / Logistica / Crear",
+          "path": "/app/logistica/crear"
+        }
+      ]
+    },
+    {
+      "name": "[Desktop] Recuperar",
+      "steps": [
+        {
+          "screen": "recuperar",
+          "label": "Recuperar",
+          "path": "/recuperar"
+        }
+      ]
+    }
+  ],
+  "components": []
+}
