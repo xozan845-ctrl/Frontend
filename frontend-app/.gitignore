@@ -51,5 +51,8 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 
+# Flowshot (informe HTML generado)
+/.flowshot/
+
 # Firebase (cache de despliegue)
 /.firebase/
