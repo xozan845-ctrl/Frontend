@@ -2219,3 +2219,21 @@ contexto y consecuencias.
   y HTTP interceptado, separada de los mocks heredados. Ningún test hermético
   prueba el despliegue real. Backend, gateway, permisos de stage y aceptación
   autenticada quedan fuera de lo que puede certificarse desde este frontend.
+
+## ADR-87: Preview de PR desde el artefacto validado
+
+- **Fecha**: 2026-11-30
+- **Estado**: Aceptado para el pipeline; despliegue pendiente de configuración externa.
+- **Contexto**: la cuenta local no tiene acceso al proyecto Hosting del Frontend
+  y el repositorio no tiene credencial Firebase ni URL de gateway de stage.
+- **Decisión**: conservar el build de CI siete días y descargarlo en un job que
+  espera los gates de código, seguridad, E2E y Lighthouse. Solo los PRs del propio
+  repositorio pueden publicar en `pr-<número>`, con expiración de siete días.
+  Se modifica exclusivamente el runtime `config.json`, excluido del Service
+  Worker, con una URL pública HTTPS `/api/v2` validada. Credenciales y resultados
+  de CLI quedan fuera del bundle; el smoke y la URL temporal van al resumen del run.
+- **Consecuencias**: no se crea una rama de stage permanente ni se cambia el flujo
+  de producción de `main`. Si falta `FIREBASE_SERVICE_ACCOUNT` o
+  `FRONTEND_PREVIEW_API_URL`, el resumen indica que no hubo publicación.
+  El verde del chequeo de disponibilidad no sustituye preview ni aceptación real
+  autenticada. Se mantiene excluido el despliegue de Core Engine.
