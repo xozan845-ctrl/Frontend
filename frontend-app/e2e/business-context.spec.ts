@@ -183,6 +183,13 @@ async function login(page: Page, returnUrl = '/app/contexto') {
   await page.locator('#password').fill('ClaveSegura2026!');
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
+test('anónimo entra al acceso y la tienda conserva su catálogo público', async ({ page }) => {
+  await fixture(page);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto('/tienda/tienda-demo');
+  await expect(page).toHaveURL(/\/tienda\/tienda-demo\/shop/);
+});
 test('un único negocio entra sin selector obligatorio', async ({ page }) => {
   await fixture(page);
   await login(page, '/app');

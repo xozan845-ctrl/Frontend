@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import type { Storefront } from '../../repositories/product.repository';
 import { ProductStore } from './product.store';
 import { Product } from '../../models/product.model';
 import { Store } from '../../models/store.model';
@@ -36,6 +37,32 @@ describe('ProductStore', () => {
   };
 
   beforeEach(() => TestBed.resetTestingModule());
+
+  it('una tienda vacía no hereda categorías de electrónica', () => {
+    const store = setup([]);
+    store.loadStore('tienda-vacia');
+    expect(store.categories()).toEqual(['All']);
+  });
+
+  it('limpia identidad catálogo y selección antes de cargar otra tienda y cancela lecturas tardías', () => {
+    const first = [makeProduct(1, 'Salud', 10)];
+    const store = setup(first);
+    store.loadStore('tienda-1');
+    store.selectProduct(1);
+    const pending = new Subject<Storefront>();
+    vi.mocked(repo.getStorefront).mockReturnValue(pending);
+    store.loadStore('tienda-2');
+    expect(store.store()).toBeNull();
+    expect(store.products()).toEqual([]);
+    expect(store.selectedProduct()).toBeNull();
+    expect(store.loading()).toBe(true);
+    vi.mocked(repo.getStorefront).mockReturnValue(
+      of({ store: { ...TIENDA, id: 'tienda-3', name: 'Farmacia Sol' }, products: [] }),
+    );
+    store.loadStore('tienda-3');
+    pending.next({ store: TIENDA, products: first });
+    expect(store.store()?.id).toBe('tienda-3');
+  });
 
   it('debe cargar la tienda y sus ofertas desde el repositorio', async () => {
     const store = setup([makeProduct(1, 'Audio', 100), makeProduct(2, 'Video', 200)]);

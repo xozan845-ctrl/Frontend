@@ -1,5 +1,5 @@
 /**
- * Tienda (tenant) de Core Engine. El backend es **multi-tienda**: cada vendedor
+ * Tienda: canal subordinado a un negocio; nunca equivale al tenant fiscal. Cada vendedor
  * tiene una tienda y publica sus propias ofertas. El storefront resuelve la
  * tienda desde la URL (`/tienda/:storeId`), nunca desde configuración estática.
  */

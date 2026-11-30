@@ -30,6 +30,7 @@ const stabilizeNetwork = async (page: Page) => {
     const url = request.url();
     if (
       request.resourceType() === 'image' ||
+      request.resourceType() === 'font' ||
       url.includes('fonts.googleapis.com') ||
       url.includes('fonts.gstatic.com')
     ) {
