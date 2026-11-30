@@ -19,6 +19,8 @@ antiguas ni fallback de permisos por rol en la política de autorización.
   El cambio de contexto y logout eliminan el namespace autenticado anterior;
   el carrito del comprador no se vuelca al carrito de un invitado posterior.
   Perder la sesión desmonta la vista privada y abre el acceso.
+  El selector reutiliza la región principal del layout: una regresión E2E
+  detectó dos landmarks `main` antes de la corrección y exige uno solo.
 - Menú y guard comparten el registro local, las capacidades y permisos efectivos.
   Los features desconocidos no cargan rutas; producen telemetría estructurada.
   Los módulos operativos sin correspondencia confirmada permanecen ocultos en

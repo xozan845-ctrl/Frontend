@@ -203,6 +203,7 @@ test('dos negocios cambian sesión y módulos sin compartir capacidades', async 
   const state = await fixture(page, { multiple: true });
   await login(page);
   await page.getByTestId('business-select').selectOption(RETAIL);
+  await expect(page.getByRole('main')).toHaveCount(1);
   await page.getByTestId('business-switch').click();
   await expect(page.getByTestId('active-business-name')).toContainText('Negocio Retail');
   await expect(
