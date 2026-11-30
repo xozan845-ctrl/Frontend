@@ -12,17 +12,52 @@
 
 ## 0. Objetivo
 
-| Entorno    | Rama (`R-GB`)    | Dónde corre                       | Deploy                   |
-| ---------- | ---------------- | --------------------------------- | ------------------------ |
-| Desarrollo | ramas `tipo/...` | local (`npm start`)               | no se despliega          |
-| Staging    | `main` o ramas   | **Firebase Hosting** (plan Spark) | manual o preview channel |
-| Producción | `main`           | **Firebase Hosting** (sitio live) | `npm run deploy`         |
+| Entorno    | Rama (`R-GB`)    | Dónde corre                       | Deploy            |
+| ---------- | ---------------- | --------------------------------- | ----------------- |
+| Desarrollo | ramas `tipo/...` | local (`npm start`)               | no se despliega   |
+| Preview    | rama de PR       | **Firebase Hosting** (canal)      | CI o canal manual |
+| Producción | `main`           | **Firebase Hosting** (sitio live) | `npm run deploy`  |
 
 Firebase Hosting es el destino actual de producción: es un artefacto estático
 servido desde la CDN de Google, con HTTPS y dominio incluidos en el plan
 gratuito.
 
 ## 1. Requisitos
+
+### Preview desde el artefacto aprobado de CI
+
+En PRs del propio repositorio, `ci.yml` conserva el build de producción como
+`frontend-build-<SHA>` durante siete días. El job `Firebase preview` espera los
+gates de código, seguridad, E2E y Lighthouse y descarga ese artefacto del mismo
+run; no recompila la SPA. Lighthouse también examina el build descargado.
+Los PRs de forks no acceden al deploy.
+
+Para habilitarlo se requieren en GitHub:
+
+- Secret `FIREBASE_SERVICE_ACCOUNT`, con permiso Hosting en el proyecto
+  `kb-coleccion-internacional-ni`. Se configura por el administrador de Firebase;
+  no se envía por chat ni se versiona.
+- Variable pública `FRONTEND_PREVIEW_API_URL`, con la URL HTTPS del gateway de
+  stage terminada en `/api/v2`, sin credenciales, query ni fragmentos.
+
+El job modifica solo `config.json` en la copia del artefacto. Ese recurso está
+fuera del Service Worker; sus bundles y `ngsw.json` no cambian. El canal se fija
+a `pr-<número>` y caduca en siete días. `--no-authorized-domains` conserva la
+configuración Firebase Auth; la sesión del producto pertenece al gateway.
+Tras deploy, el smoke comprueba shell, fallback `/app/contexto` y runtime JSON;
+la URL temporal aparece en el resumen del run, sin comentarios automáticos al PR.
+
+Si falta credencial o gateway de stage, el resumen dice **Preview NO publicada**
+y los pasos de deploy se omiten. Un job aprobado en esa situación no acredita
+una preview desplegada ni aceptación autenticada. Con las dos configuraciones
+disponibles, se puede repetir el job del mismo run para reutilizar su artefacto
+antes de que caduque. La aceptación real de dos negocios sigue siendo manual
+con una sesión autorizada de stage.
+
+Referencia: [canales de preview de Firebase](https://firebase.google.com/docs/hosting/test-preview-deploy)
+y [CLI 15.37.0](https://github.com/firebase/firebase-tools/blob/v15.37.0/src/commands/hosting-channel-deploy.ts).
+
+### Acceso local
 
 - Node.js 20+ y npm 10+ (la app ya los requiere).
 - `firebase-tools` (CLI) disponible:

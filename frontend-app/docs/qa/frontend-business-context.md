@@ -70,7 +70,7 @@ nuevas referencias Windows. Los umbrales de cobertura y bundle se conservan.
 | Instalación reproducible                                      | `npm ci` ejecutado; sin cambios en dependencias ni lockfile                                                                                 |
 | Typecheck, ESLint, Stylelint, Prettier                        | Aprobados                                                                                                                                   |
 | Reglas de arquitectura y gobierno                             | 46 pruebas aprobadas                                                                                                                        |
-| Motor de reglas y comandos                                    | 68 pruebas aprobadas                                                                                                                        |
+| Motor de reglas y comandos                                    | 80 pruebas aprobadas (incluye preview)                                                                                                      |
 | Unitarias y componentes                                       | 381 archivos; 2.045 pruebas aprobadas                                                                                                       |
 | Cobertura statements / branches / functions / lines           | 94,59% / 88,32% / 94,43% / 96,20%                                                                                                           |
 | Base real `origin/main` (`412929a`)                           | 94,49% / 88,05% / 94,33% / 96,09%; ninguna métrica baja                                                                                     |
@@ -97,6 +97,14 @@ La creación del canal `refactor-core` en Firebase para
 disponible. No se usó el proyecto de landing para alojar el Frontend ni se modificó
 producción. El build del Frontend queda preparado; no hay preview remota del
 Frontend verificada ni prueba Landing-preview → Frontend-preview.
+
+El pipeline de PR conserva ahora el artefacto de Build y Lighthouse lo descarga
+en vez de recompilar. El job de preview espera los gates y permite configurar
+solo el runtime en su copia. Doce pruebas de herramientas y una comprobación con
+el artefacto real verificaron que sus 180 archivos restantes conservan SHA-256.
+La publicación requiere `FIREBASE_SERVICE_ACCOUNT` y `FRONTEND_PREVIEW_API_URL`,
+ambos ausentes al revisar la configuración del repositorio. El workflow informa
+**Preview NO publicada** cuando faltan; eso no es aceptación de despliegue.
 
 ## Límites de aceptación por fase
 
