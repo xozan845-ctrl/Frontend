@@ -274,6 +274,14 @@ exige documentación **del área** (rules de arquitectura/frontend/ui/security/t
 
 ## Utilidades de build (no son suites de gobernanza)
 
+`commands/firebase-preview.mjs` configura únicamente el `config.json` de la copia
+del artefacto de CI y valida la URL devuelta por `firebase-tools@15.37.0`.
+Exige gateway HTTPS `/api/v2` sin credenciales, query ni fragmentos y comprueba
+que `config.json` no participa en el hash del Service Worker. Los bundles y
+`ngsw.json` permanecen idénticos. La respuesta de deploy debe confirmar el sitio
+del Frontend y el canal `pr-<número>`; una URL live o de otro sitio falla cerrado.
+Sus pruebas forman parte de `test:engine`.
+
 `npm run contract:check -- --spec <export>` compara las operaciones de identidad
 v2 y sus schemas transitivos contra el export versionado en `docs/contracts/`.
 El export proveedor es obligatorio; los autotests comprueban rutas, bodies y

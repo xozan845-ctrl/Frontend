@@ -184,5 +184,8 @@ npm run build
 Los archivos optimizados se generan en `dist/frontend-app/browser/`. El despliegue
 en Dockploy se rige por [`docs/rules/cd/`](./docs/rules/cd/README.md).
 
-Para **staging** (plan gratuito de Firebase Hosting) usa `npm run deploy` o
-`npm run deploy:preview`; ver [`docs/firebase-hosting-setup.md`](./docs/firebase-hosting-setup.md).
+Los PRs disponen de un job de preview que reutiliza el artefacto aprobado de CI
+cuando están configurados `FIREBASE_SERVICE_ACCOUNT` y `FRONTEND_PREVIEW_API_URL`.
+El canal temporal también puede publicarse con `npm run deploy:preview`.
+Producción se publica desde `main` mediante su pipeline; `npm run deploy` apunta
+al sitio live. Ver [`docs/firebase-hosting-setup.md`](./docs/firebase-hosting-setup.md).

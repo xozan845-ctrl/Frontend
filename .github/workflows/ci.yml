@@ -185,6 +185,14 @@ jobs:
           set -o pipefail
           npm run build 2>&1 | tee build.log
       - run: node scripts/commands/check-budget.mjs
+      - name: Upload validated production build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-build-${{ github.sha }}
+          path: frontend-app/dist/frontend-app/browser
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
   e2e:
     name: E2E (Playwright)
@@ -292,6 +300,9 @@ jobs:
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -302,7 +313,14 @@ jobs:
           cache: npm
           cache-dependency-path: frontend-app/package-lock.json
       - run: npm ci --prefer-offline
-      - run: npm run build
+      - name: Download the production build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh run download "$GITHUB_RUN_ID"
+          --repo "$GITHUB_REPOSITORY"
+          --name "frontend-build-${GITHUB_SHA}"
+          --dir dist/frontend-app/browser
       - run: npm run lighthouse
       - name: Upload Lighthouse report
         if: ${{ !cancelled() }}
@@ -311,3 +329,85 @@ jobs:
           name: lighthouse-report
           path: frontend-app/.lighthouseci
           if-no-files-found: ignore
+
+  preview:
+    name: Firebase preview
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs:
+      [
+        build,
+        e2e,
+        lighthouse,
+        actionlint,
+        shellcheck,
+        hadolint,
+        gitleaks,
+        dependency-review,
+      ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check preview configuration
+        id: preview
+        working-directory: .
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FRONTEND_PREVIEW_API_URL: ${{ vars.FRONTEND_PREVIEW_API_URL }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$FRONTEND_PREVIEW_API_URL" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview NO publicada: falta FIREBASE_SERVICE_ACCOUNT o FRONTEND_PREVIEW_API_URL."
+            echo "Preview NO publicada. Configura la cuenta Firebase y el gateway HTTPS /api/v2 de stage." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout validated source
+        if: steps.preview.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        if: steps.preview.outputs.enabled == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Download the build from this CI run
+        if: steps.preview.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh run download "$GITHUB_RUN_ID"
+          --repo "$GITHUB_REPOSITORY"
+          --name "frontend-build-${GITHUB_SHA}"
+          --dir dist/frontend-app/browser
+
+      - name: Configure public stage gateway
+        if: steps.preview.outputs.enabled == 'true'
+        env:
+          FRONTEND_PREVIEW_API_URL: ${{ vars.FRONTEND_PREVIEW_API_URL }}
+        run: node scripts/commands/firebase-preview.mjs configure
+
+      - name: Deploy preview and smoke
+        if: steps.preview.outputs.enabled == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-preview-account.json
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          umask 077
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset FIREBASE_SERVICE_ACCOUNT
+          npx --yes firebase-tools@15.37.0 hosting:channel:deploy "pr-${PR_NUMBER}" \
+            --expires 7d --project kb-coleccion-internacional-ni \
+            --no-authorized-domains --non-interactive --json > "$RUNNER_TEMP/firebase-preview-result.json"
+          PREVIEW_URL=$(node scripts/commands/firebase-preview.mjs url "$RUNNER_TEMP/firebase-preview-result.json" "$PR_NUMBER")
+          node scripts/commands/hosting-smoke.mjs --url "$PREVIEW_URL" --spa-path /app/contexto
+          echo "Preview comprobada: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Artefacto de CI: $GITHUB_SHA; canal pr-${PR_NUMBER}; caduca en 7 días." >> "$GITHUB_STEP_SUMMARY"
