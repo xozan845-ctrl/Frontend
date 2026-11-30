@@ -61,7 +61,10 @@ describe('CreateStoreComponent', () => {
   };
   let currentUser: User | null;
   const authStore = {
-    user: () => currentUser,
+    user: () =>
+      currentUser
+        ? { ...currentUser, tenantId: currentUser.tenantId ?? 'c-1', businessId: 'b-1' }
+        : null,
     isAuthenticated: () => currentUser !== null,
     isSeller: () => currentUser?.role === 'vendedor' || currentUser?.role === 'empresario',
     isCompanyOwner: () => currentUser?.role === 'empresario',
@@ -126,136 +129,15 @@ describe('CreateStoreComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    currentUser = null;
+    currentUser = {
+      id: 'u-1',
+      email: 'seller@test.invalid',
+      name: 'Seller',
+      role: 'vendedor',
+      tenantId: 'c-1',
+      businessId: 'b-1',
+    };
     TestBed.resetTestingModule();
-  });
-
-  it('debe registrar la cuenta como vendedor con datos válidos', async () => {
-    const fixture = await setup();
-    fixture.componentInstance.accountForm.setValue({
-      name: 'Ana Pérez',
-      email: 'ana@tienda.test',
-      password: 'secreto123',
-    });
-
-    fixture.componentInstance.register();
-
-    expect(authStore.register).toHaveBeenCalledWith({
-      name: 'Ana Pérez',
-      email: 'ana@tienda.test',
-      password: 'secreto123',
-      role: 'seller',
-    });
-  });
-
-  it('no debe registrar con el formulario inválido', async () => {
-    const fixture = await setup();
-    fixture.componentInstance.accountForm.setValue({ name: '', email: 'x', password: '123' });
-
-    fixture.componentInstance.register();
-
-    expect(authStore.register).not.toHaveBeenCalled();
-  });
-
-  it('debe detectar una cuenta de comprador (no puede crear tienda)', async () => {
-    currentUser = { id: 1, email: 'a@a.com', name: 'Ana', role: 'comprador' };
-    const fixture = await setup();
-
-    expect(fixture.componentInstance.isBuyer()).toBe(true);
-    expect(fixture.componentInstance.isSeller()).toBe(false);
-  });
-
-  it('debe detectar una cuenta de empresario como vendedor (ADR-26)', async () => {
-    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario' };
-    const fixture = await setup();
-
-    expect(fixture.componentInstance.isSeller()).toBe(true);
-    expect(fixture.componentInstance.isBuyer()).toBe(false);
-  });
-
-  it('debe crear la empresa y la tienda cuando el empresario no tiene tenant', async () => {
-    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario' };
-    const fixture = await setup();
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(2));
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('[data-testid="company-setup"]')).not.toBeNull();
-
-    fixture.componentInstance.storeForm.setValue({
-      companyName: 'Mi Empresa',
-      logisticsMode: 'hibrida',
-      companyType: 'comercial',
-      name: 'Mi Tienda',
-      description: 'Demo',
-    });
-    fixture.componentInstance.createStore();
-
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
-    expect(companyRepo.create).toHaveBeenCalledWith({
-      name: 'Mi Empresa',
-      logisticsMode: 'hibrida',
-      type: 'comercial',
-    });
-    expect(repo.createStore).toHaveBeenCalledWith({
-      name: 'Mi Tienda',
-      description: 'Demo',
-    });
-    expect(fixture.componentInstance.wizard.step()).toBe(3);
-  });
-
-  it('debe mostrar el dropzone y subir el logo de la empresa al crearla', async () => {
-    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario' };
-    const fixture = await setup();
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(2));
-    fixture.detectChanges();
-
-    const dropzone = fixture.nativeElement.querySelector(
-      '[data-testid="company-setup"] [data-testid="image-dropzone"]',
-    );
-    expect(dropzone).not.toBeNull();
-
-    const file = new File(['logo'], 'logo.png', { type: 'image/png' });
-    fixture.componentInstance.onCompanyLogoSelected(file);
-    fixture.componentInstance.storeForm.setValue({
-      companyName: 'Mi Empresa',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
-      name: 'Mi Tienda',
-      description: 'Demo',
-    });
-    fixture.componentInstance.createStore();
-
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
-    expect(storageRepo.requestUpload).toHaveBeenCalledWith({
-      name: 'logo.png',
-      contentType: 'image/png',
-      sizeBytes: file.size,
-      folder: 'empresas',
-      isPublic: true,
-      description: 'Logo de la empresa',
-    });
-  });
-
-  it('debe usar el nombre de la tienda como empresa si se deja vacío', async () => {
-    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario' };
-    const fixture = await setup();
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(2));
-
-    fixture.componentInstance.storeForm.setValue({
-      companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
-      name: 'Mi Tienda',
-      description: '',
-    });
-    fixture.componentInstance.createStore();
-
-    await vi.waitFor(() => expect(companyRepo.create).toHaveBeenCalled());
-    expect(companyRepo.create).toHaveBeenCalledWith({
-      name: 'Mi Tienda',
-      logisticsMode: 'plataforma',
-      type: 'comercial',
-    });
   });
 
   it('no debe crear la tienda si el formulario es inválido', async () => {
@@ -270,15 +152,12 @@ describe('CreateStoreComponent', () => {
   it('debe cargar el catálogo cuando crea la tienda y avanza al paso de productos', async () => {
     const fixture = await setup();
     fixture.componentInstance.storeForm.setValue({
-      companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
       name: 'Mi Tienda',
       description: 'Demo',
     });
 
     fixture.componentInstance.createStore();
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(3));
+    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(2));
 
     expect(repo.createStore).toHaveBeenCalledWith({ name: 'Mi Tienda', description: 'Demo' });
     expect(catalogRepo.listCatalog).toHaveBeenCalled();
@@ -317,7 +196,7 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.wizard.goToProductsStep();
 
     fixture.componentInstance.skipProducts();
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(3));
 
     expect(repo.publishOffer).not.toHaveBeenCalled();
   });
@@ -387,7 +266,7 @@ describe('CreateStoreComponent', () => {
     expect(fixture.componentInstance.newProductRows.valid).toBe(true);
     fixture.componentInstance.publish();
     await vi.waitFor(() => expect(catalogProductRepo.create).toHaveBeenCalledTimes(5));
-    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(3));
 
     expect(catalogProductRepo.create).toHaveBeenCalledTimes(5);
     expect(repo.publishOffer).toHaveBeenCalledTimes(5);
@@ -410,7 +289,7 @@ describe('CreateStoreComponent', () => {
     await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
     fixture.componentInstance.skipProducts();
 
-    await vi.waitFor(() => expect(navigateByUrl).toHaveBeenCalledWith('/app/empresa/inicio'));
+    await vi.waitFor(() => expect(navigateByUrl).toHaveBeenCalledWith('/app/contexto'));
   });
 
   it('debe mostrar el estado de error del catálogo con reintento', async () => {
@@ -437,9 +316,6 @@ describe('CreateStoreComponent', () => {
     );
     fixture.componentInstance.wizard.goToStoreStep();
     fixture.componentInstance.storeForm.setValue({
-      companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
       name: 'Mi Tienda',
       description: '',
     });

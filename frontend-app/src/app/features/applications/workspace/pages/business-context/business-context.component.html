@@ -1,0 +1,93 @@
+<main class="mx-auto max-w-3xl px-4 py-10" data-testid="business-context">
+  <section class="card p-6">
+    <h1 class="text-2xl font-bold">Tu contexto de negocio</h1>
+    <p class="mt-2">
+      La empresa conserva su identidad fiscal. Cada negocio tiene su pack y capacidades.
+    </p>
+    @if (!auth.isAuthenticated()) {
+      <a class="btn-primary mt-4" routerLink="/login">Iniciar sesión</a>
+    } @else {
+      @if (context.loading()) {
+        <p class="mt-4" role="status">Resolviendo contexto autorizado…</p>
+      }
+      @if (context.error(); as error) {
+        <p class="alert alert-danger mt-4" role="alert">{{ error }}</p>
+        <button class="btn-secondary mt-3" type="button" (click)="context.loadBusinesses()">
+          Volver a cargar
+        </button>
+      }
+      @if (context.availableBusinesses().length > 1) {
+        <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="selectBusiness()">
+          <label class="block" for="active-business">Negocio operativo</label>
+          @if (form.controls.businessId.touched && form.controls.businessId.invalid) {
+            <p class="alert alert-danger" role="alert">Selecciona un negocio disponible.</p>
+          }
+          <select
+            class="input w-full"
+            id="active-business"
+            data-testid="business-select"
+            formControlName="businessId"
+          >
+            <option value="">Selecciona un negocio</option>
+            @for (business of context.availableBusinesses(); track business.id) {
+              <option [value]="business.id">
+                {{ business.name }} · {{ business.verticalId }} · {{ business.pack?.code }} v{{
+                  business.pack?.version
+                }}
+              </option>
+            }
+          </select>
+          <button
+            class="btn-primary"
+            data-testid="business-switch"
+            type="submit"
+            [disabled]="context.selecting()"
+          >
+            Cambiar negocio
+          </button>
+        </form>
+      }
+      @if (context.activeBusiness(); as business) {
+        <p class="mt-6" data-testid="active-business-name">
+          Negocio activo: <strong>{{ business.name }}</strong>
+        </p>
+        <p class="text-sm">
+          {{ business.verticalId }} · {{ business.pack?.code }} v{{ business.pack?.version }}
+        </p>
+      }
+      @if (context.ready()) {
+        @if (navigation.schemaWarning()) {
+          <p class="alert alert-info mt-4" role="status">
+            Algunas opciones del negocio requieren una actualización de la aplicación. Los módulos
+            compatibles siguen disponibles.
+          </p>
+        }
+        @for (form of navigation.forms(); track form.id) {
+          <app-schema-form class="mt-4 block" [schema]="form" [readOnly]="true" />
+        }
+        <nav class="mt-6 grid gap-3 sm:grid-cols-2" aria-label="Capacidades disponibles">
+          @for (module of navigation.availableModules(); track module.id) {
+            <a class="btn-secondary" [routerLink]="module.link">{{ module.label }}</a>
+          } @empty {
+            <p class="alert alert-info">
+              La sesión no tiene módulos disponibles con sus permisos efectivos.
+            </p>
+          }
+        </nav>
+      }
+      @if (!context.loading() && !context.error() && !context.availableBusinesses().length) {
+        <p class="mt-4">No hay negocios accesibles en esta sesión.</p>
+        <a class="btn-primary mt-3" routerLink="/crear-empresa"
+          >Crear empresa y negocio principal</a
+        >
+      }
+      <a class="btn-secondary mt-6" routerLink="/app/empresa/inicio">Administración de empresa</a>
+      <button type="button" class="btn-secondary mt-3" (click)="auth.logout()">
+        Cerrar sesión
+      </button>
+      @if (auth.isCompanyOwner()) {
+        <a class="btn-secondary mt-3" routerLink="/app/empresa/negocios">Crear otro negocio</a>
+      }
+    }
+  </section>
+</main>

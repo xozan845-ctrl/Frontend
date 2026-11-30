@@ -142,30 +142,14 @@ test('R-E-8: una ruta inexistente muestra el 404', async ({ page }) => {
   await expect(page.getByText('404 - Página no encontrada')).toBeVisible();
 });
 
-test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
+test('R-E-15: el alta de empresa exige una cuenta de empresario', async ({ page }) => {
   await open(page, '/crear-empresa');
-
-  // Paso 1 · cuenta de empresario
-  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
-  await page.locator('#name').fill('Vendedor Demo');
-  await page.locator('#email').fill('vendedor@tienda.test');
-  await page.locator('#password').fill('secreto123');
-  await page.getByRole('button', { name: 'Crear cuenta y continuar' }).click();
-
-  // Paso 2 · empresa y tienda
-  await expect(page.getByRole('heading', { name: 'Configura tu negocio' })).toBeVisible();
-  await page.locator('#company-name').fill('Mi Empresa');
-  await page.locator('#company-logistics-mode').selectOption('hibrida');
-  await page.locator('#store-name').fill('Mi Tienda');
-  await page.getByTestId('create-store-submit').click();
-
-  // Paso 3 · productos (omitir)
-  await expect(page.getByRole('heading', { name: 'Publica tus primeros productos' })).toBeVisible();
-  await page.getByTestId('skip-products').click();
-
-  // Un empresario termina el onboarding en su workspace de gestión.
-  await expect(page).toHaveURL(/\/app\/empresa\/inicio/);
-  await expect(page.getByTestId('company-nav-inicio')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Crear empresa y negocio principal' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Crear cuenta de empresario' }).click();
+  await expect(page).toHaveURL(/\/register\?rol=seller&returnUrl=%2Fcrear-empresa/);
+  await expect(page.locator('#email')).toBeVisible();
 });
 
 test('R-E-20: la raíz abre la aplicación y la tienda mantiene su URL pública', async ({ page }) => {
@@ -176,7 +160,6 @@ test('R-E-20: la raíz abre la aplicación y la tienda mantiene su URL pública'
   await expect(page).toHaveURL(/\/tienda\/tienda-demo\/shop/);
   await expect(page.locator('app-product-card').first()).toBeVisible();
 });
-
 // R-E-28: el comprador confirma la orden desde el checkout y llega a la
 // confirmación con la orden creada (`POST /orders`, ADR-35).
 test('R-E-28: el comprador confirma su orden', async ({ page }) => {

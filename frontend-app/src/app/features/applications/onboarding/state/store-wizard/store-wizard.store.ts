@@ -1,16 +1,14 @@
 import { inject, untracked } from '@angular/core';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { signalStore, withState, withMethods, withComputed, patchState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { EMPTY, forkJoin, from, of, pipe, Observable, throwError } from 'rxjs';
-import { switchMap, tap, catchError, map } from 'rxjs/operators';
+import { EMPTY, forkJoin, of, pipe, Observable, defer } from 'rxjs';
+import { switchMap, exhaustMap, tap, catchError, map } from 'rxjs/operators';
 import { AuthStore } from '../../../auth/public-api';
-import { COMPANY_REPOSITORY } from '../../../company/public-api';
 import { CATALOG_PRODUCT_REPOSITORY } from '@domains/catalog/public-api';
-import { STORAGE_REPOSITORY } from '../../../storage/public-api';
 import {
   CreateStoreProductDraft,
   OfferDraft,
-  StoreCompanySetup,
   StoreDraft,
   WIZARD_STEPS,
 } from '../../models/store-wizard.model';
@@ -38,6 +36,7 @@ const initialState: StoreWizardState = {
  */
 export const StoreWizardStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ step }) => ({
     totalSteps: () => WIZARD_STEPS.length,
     isFirstStep: () => step() === 1,
@@ -48,76 +47,10 @@ export const StoreWizardStore = signalStore(
       store,
       storeRepo = inject(STORE_REPOSITORY),
       catalogRepo = inject(CATALOG_REPOSITORY),
-      companyRepo = inject(COMPANY_REPOSITORY),
       catalogProductRepo = inject(CATALOG_PRODUCT_REPOSITORY),
-      storageRepo = inject(STORAGE_REPOSITORY),
       authStore = inject(AuthStore),
       notificationService = inject(NotificationService),
     ) => {
-      /** Sube y asocia el logo de la empresa recién creada. */
-      const uploadCompanyLogo = (companyId: string, file: File): Observable<void> =>
-        storageRepo
-          .requestUpload({
-            name: file.name,
-            contentType: file.type,
-            sizeBytes: file.size,
-            folder: 'empresas',
-            isPublic: true,
-            description: 'Logo de la empresa',
-          })
-          .pipe(
-            switchMap((upload) =>
-              storageRepo
-                .uploadToUrl(upload.uploadUrl, upload.headers, file)
-                .pipe(map(() => upload.objectId)),
-            ),
-            switchMap((objectId) => storageRepo.confirm(objectId)),
-            switchMap((object) =>
-              companyRepo.updateProfile(companyId, { logoObjectId: object.id }),
-            ),
-            map(() => undefined),
-          );
-
-      /**
-       * Crea la empresa del empresario y renueva la sesión para que el JWT
-       * lleve el `tenant_id` que exige `POST /vendedores/tienda`.
-       */
-      const setupCompany = (company: StoreCompanySetup): Observable<void> =>
-        companyRepo
-          .create({
-            name: company.name,
-            logisticsMode: company.logisticsMode,
-            ...(company.type ? { type: company.type } : {}),
-          })
-          .pipe(
-            // La subida y el PATCH del logo exigen el tenant nuevo en el JWT.
-            switchMap((created) =>
-              from(authStore.refreshTokenOnce()).pipe(map((renewed) => ({ created, renewed }))),
-            ),
-            switchMap(({ created, renewed }) =>
-              renewed
-                ? of(created)
-                : throwError(
-                    () =>
-                      new Error(
-                        'La empresa se creó, pero la sesión no se pudo renovar. Inicia sesión de nuevo.',
-                      ),
-                  ),
-            ),
-            switchMap((created) =>
-              company.logoFile
-                ? uploadCompanyLogo(created.id, company.logoFile).pipe(
-                    catchError((err: Error) => {
-                      notificationService.showError(
-                        err.message || 'La empresa se creó, pero el logo no se pudo subir.',
-                      );
-                      return of(undefined);
-                    }),
-                  )
-                : of(undefined),
-            ),
-          );
-
       const loadCatalog = rxMethod<void>(
         pipe(
           tap(() => patchState(store, { catalogLoading: true, error: null })),
@@ -141,22 +74,12 @@ export const StoreWizardStore = signalStore(
 
         /** Avanza al paso de datos de la tienda (p. ej. vendedor ya autenticado). */
         goToStoreStep(): void {
-          patchState(store, { step: 2, error: null });
-        },
-
-        /**
-         * Avanza del paso de cuenta al de tienda cuando ya hay sesión de
-         * vendedor; la regla vive en el store, no en el componente (`R-CX-3`).
-         */
-        startForSeller(isSeller: boolean): void {
-          if (isSeller && store.step() === 1) {
-            patchState(store, { step: 2, error: null });
-          }
+          patchState(store, { step: 1, error: null });
         },
 
         /** Avanza al paso de productos y dispara la carga del catálogo (`R-CX-3`). */
         goToProductsStep(): void {
-          patchState(store, { step: 3, error: null });
+          patchState(store, { step: 2, error: null });
           loadCatalog();
         },
 
@@ -170,21 +93,19 @@ export const StoreWizardStore = signalStore(
           patchState(store, initialState);
         },
 
-        /** Crea la empresa (si falta) y la tienda, y avanza al paso de productos. */
+        /** Crea solo la tienda del negocio activo, y avanza al paso de productos. */
         createStore: rxMethod<StoreDraft>(
           pipe(
             tap(() => patchState(store, { loading: true, error: null })),
-            switchMap((draft) => {
-              const needsCompany = !!draft.company && !untracked(() => authStore.user()?.tenantId);
-              const company$: Observable<void> =
-                needsCompany && draft.company ? setupCompany(draft.company) : of(undefined);
-
-              return company$.pipe(
-                switchMap(() =>
-                  storeRepo.createStore({ name: draft.name, description: draft.description }),
-                ),
+            exhaustMap((draft) =>
+              defer(() => {
+                const user = authStore.user();
+                if (!user?.tenantId || !user.businessId)
+                  throw new Error('Selecciona un negocio autorizado antes de crear la tienda.');
+                return storeRepo.createStore({ name: draft.name, description: draft.description });
+              }).pipe(
                 tap((created) => {
-                  patchState(store, { store: created, loading: false, step: 3, error: null });
+                  patchState(store, { store: created, loading: false, step: 2, error: null });
                   notificationService.showSuccess(`Tienda "${created.name}" creada.`);
                   loadCatalog();
                 }),
@@ -194,8 +115,8 @@ export const StoreWizardStore = signalStore(
                   notificationService.showError(message);
                   return EMPTY;
                 }),
-              );
-            }),
+              ),
+            ),
           ),
         ),
 
@@ -221,7 +142,7 @@ export const StoreWizardStore = signalStore(
                   patchState(store, {
                     loading: false,
                     publishedCount: offers.length,
-                    step: 4,
+                    step: 3,
                     error: null,
                   });
                   if (offers.length > 0) {
@@ -273,7 +194,7 @@ export const StoreWizardStore = signalStore(
                   patchState(store, {
                     loading: false,
                     publishedCount,
-                    step: 4,
+                    step: 3,
                     error: null,
                   });
                   notificationService.showSuccess(

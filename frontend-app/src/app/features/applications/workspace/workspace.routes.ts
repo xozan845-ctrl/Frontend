@@ -8,6 +8,10 @@ import { workspaceLandingGuard } from './guards/workspace-landing/workspace-land
  * antiguas.
  */
 export const WORKSPACE_ROUTES: Routes = [
+  {
+    path: 'contexto',
+    loadComponent: () => import('./pages/business-context/business-context.component'),
+  },
   { path: '', pathMatch: 'full', canActivate: [workspaceLandingGuard], children: [] },
   {
     path: 'tienda',

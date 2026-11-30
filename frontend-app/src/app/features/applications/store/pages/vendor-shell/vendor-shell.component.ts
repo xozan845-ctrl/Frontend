@@ -1,13 +1,6 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
-import {
-  AuthStore,
-  canEnterWorkspace,
-  hasPermission,
-  type Permission,
-  type Workspace,
-} from '../../../auth/public-api';
+import { WorkspaceNavigationStore } from '../../../workspace/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
-import { workspaceModuleGroups } from '@core/workspace/constants/workspace-modules.constants';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 import { resolveStorageAssetUrl, storagePublicObjectUrl } from '../../../storage/public-api';
 import { VendorStoreStore } from '../../state/vendor-store/vendor-store.store';
@@ -25,17 +18,11 @@ import { VendorStoreStore } from '../../state/vendor-store/vendor-store.store';
 })
 export default class VendorShellComponent {
   readonly isSidebarOpen = signal(false);
-  private readonly auth = inject(AuthStore);
   private readonly vendorStore = inject(VendorStoreStore);
   private readonly branding = inject(BrandingService);
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.branding.reset());
-  readonly navGroups = workspaceModuleGroups('store', (module) => {
-    const user = this.auth.user();
-    return (
-      canEnterWorkspace(user, module.workspace as Workspace) &&
-      (!module.permission || hasPermission(user, module.permission as Permission))
-    );
-  });
+  readonly navigation = inject(WorkspaceNavigationStore);
+  readonly navGroups = this.navigation.storeGroups;
 
   /** Carga la tienda del vendedor para reflejar su logo en la pestaña. */
   private readonly loadStore = this.vendorStore.load();

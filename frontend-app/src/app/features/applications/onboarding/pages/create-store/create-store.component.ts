@@ -1,29 +1,25 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
-import type { CompanyType } from '../../../company/public-api';
 import { StoreWizardStore } from '../../state/store-wizard/store-wizard.store';
 import {
   CatalogProductOption,
   CreateStoreProductDraft,
   OfferDraft,
-  StoreCompanyMode,
   WIZARD_STEPS,
 } from '../../models/store-wizard.model';
 import { CreateStoreStepperComponent } from '../../components/create-store-stepper/create-store-stepper.component';
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
-import { ImageDropzoneComponent } from '@shared/ui/image-dropzone/image-dropzone.component';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import type { NewProductRow, ProductRow } from './create-store.types';
 
 const MIN_INITIAL_PRODUCTS = 5;
 
 /**
- * Asistente para crear una empresa y su primera tienda, en 4 pasos: cuenta →
- * negocio → productos → listo (R-AR-12). Contenedor: orquesta el `StoreWizardStore` y el
+ * Asistente para crear una tienda en el negocio activo: tienda →
+ * productos → listo (R-AR-12). Contenedor: orquesta el `StoreWizardStore` y el
  * `AuthStore`; el indicador de pasos es presentacional (R-SO-8).
  */
 @Component({
@@ -31,12 +27,9 @@ const MIN_INITIAL_PRODUCTS = 5;
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     CreateStoreStepperComponent,
     EmptyStateComponent,
     SkeletonLoaderComponent,
-    ImageDropzoneComponent,
-    NgClass,
   ],
   templateUrl: './create-store.component.html',
 })
@@ -44,41 +37,17 @@ export default class CreateStoreComponent {
   private readonly fb = inject(FormBuilder);
   readonly wizard = inject(StoreWizardStore);
   readonly authStore = inject(AuthStore);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly cleanup = this.destroyRef.onDestroy(() => this.clearCompanyLogoPreview());
-  readonly companyLogoPreview = signal<string | null>(null);
-  private companyLogoFile: File | null = null;
   private readonly router = inject(Router);
   private readonly seoService = injectSeoPage(
-    'Crear empresa',
-    'Crea tu empresa y su primera tienda: configura el negocio y publica tus productos.',
+    'Crear tienda',
+    'Crea un canal de venta dentro de tu negocio autorizado.',
   );
 
   readonly steps = WIZARD_STEPS;
   readonly step = this.wizard.step;
-  readonly showPassword = signal(false);
-
-  /** Sesión actual: de vendedor/empresario (puede crear tienda) o de comprador (no). */
-  readonly isSeller = this.authStore.isSeller;
-  readonly isBuyer = computed(() => this.authStore.isAuthenticated() && !this.isSeller());
   readonly isCompanyOwner = this.authStore.isCompanyOwner;
   readonly minimumProducts = MIN_INITIAL_PRODUCTS;
-  /** El JWT ya trae la empresa activa; si no, el onboarding la crea antes de la tienda. */
-  readonly hasCompany = computed(() => !!this.authStore.user()?.tenantId);
-  readonly needsCompany = computed(() => this.isSeller() && !this.hasCompany());
-
-  // Paso 1 — cuenta de empresario
-  readonly accountForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
-  });
-
-  // Paso 2 — empresa (si falta) y datos de la tienda
   readonly storeForm = this.fb.nonNullable.group({
-    companyName: [''],
-    logisticsMode: this.fb.nonNullable.control<StoreCompanyMode>('plataforma'),
-    companyType: this.fb.nonNullable.control<CompanyType>('comercial'),
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     description: [''],
   });
@@ -99,15 +68,10 @@ export default class CreateStoreComponent {
     return this.selectedProductCount() > 0;
   });
 
-  /** Con sesión de vendedor, avanza automáticamente del paso de cuenta. */
-  private readonly syncSellerStep = effect(() => {
-    this.wizard.startForSeller(this.isSeller());
-  });
-
   /** Prepara el formulario de productos cuando llega el catálogo (estado de UI). */
   private readonly prepareProductRows = effect(() => {
     const catalog = this.wizard.catalog();
-    if (this.wizard.step() === 3 && catalog.length > 0 && this.productRows.length === 0) {
+    if (this.wizard.step() === 2 && catalog.length > 0 && this.productRows.length === 0) {
       this.buildProductRows(catalog);
     }
   });
@@ -115,55 +79,20 @@ export default class CreateStoreComponent {
   private redirectedToWorkspace = false;
   /** Al completar el onboarding, el propietario continúa trabajando en su workspace. */
   private readonly redirectCompanyOwner = effect(() => {
-    const completed = this.wizard.step() === 4 && !!this.wizard.store();
+    const completed = this.wizard.step() === 3 && !!this.wizard.store();
     if (!completed || !this.isCompanyOwner() || this.redirectedToWorkspace) return;
 
     this.redirectedToWorkspace = true;
-    void this.router.navigateByUrl('/app/empresa/inicio');
+    void this.router.navigateByUrl('/app/contexto');
   });
 
-  // ── Paso 1: cuenta ─────────────────────────────────────────────────────────
-  register(): void {
-    if (this.accountForm.invalid || this.authStore.loading()) {
-      this.accountForm.markAllAsTouched();
-      return;
-    }
-    const { name, email, password } = this.accountForm.getRawValue();
-    this.authStore.register({ name, email, password, role: 'seller' });
-  }
-
-  logout(): void {
-    this.authStore.clearSession();
-  }
-
-  // ── Paso 2: empresa y tienda ───────────────────────────────────────────────
   createStore(): void {
     if (this.storeForm.invalid || this.wizard.loading()) {
       this.storeForm.markAllAsTouched();
       return;
     }
-    const { name, description, companyName, logisticsMode, companyType } =
-      this.storeForm.getRawValue();
-    const company = this.needsCompany()
-      ? {
-          name: companyName.trim() || name,
-          logisticsMode,
-          type: companyType,
-          ...(this.companyLogoFile ? { logoFile: this.companyLogoFile } : {}),
-        }
-      : undefined;
-    this.wizard.createStore({ name, description, ...(company ? { company } : {}) });
-  }
-
-  onCompanyLogoSelected(file: File): void {
-    this.clearCompanyLogoPreview();
-    this.companyLogoFile = file;
-    this.companyLogoPreview.set(this.objectUrl(file));
-  }
-
-  onCompanyLogoRemoved(): void {
-    this.companyLogoFile = null;
-    this.clearCompanyLogoPreview();
+    const { name, description } = this.storeForm.getRawValue();
+    this.wizard.createStore({ name, description });
   }
 
   // ── Paso 3: productos ──────────────────────────────────────────────────────
@@ -189,28 +118,6 @@ export default class CreateStoreComponent {
   readonly retryCatalog = (): void => {
     this.wizard.loadCatalog();
   };
-
-  private objectUrl(file: File): string | null {
-    try {
-      return typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
-        ? URL.createObjectURL(file)
-        : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private clearCompanyLogoPreview(): void {
-    const url = this.companyLogoPreview();
-    try {
-      if (url && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(url);
-      }
-    } catch {
-      // La vista previa es opcional; no debe romper el alta.
-    }
-    this.companyLogoPreview.set(null);
-  }
 
   publish(): void {
     if (this.isCompanyOwner()) {
@@ -265,7 +172,7 @@ export default class CreateStoreComponent {
   }
 
   goToWorkspace(): void {
-    void this.router.navigateByUrl('/app/empresa/inicio');
+    void this.router.navigateByUrl('/app/contexto');
   }
 
   // ── Utilidades de plantilla ────────────────────────────────────────────────

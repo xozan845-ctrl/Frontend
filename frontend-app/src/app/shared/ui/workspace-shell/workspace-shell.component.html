@@ -35,6 +35,14 @@
       (itemSelected)="onItemSelected()"
     />
     <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
+      @if (contextLink(); as link) {
+        <a
+          class="btn-secondary mb-4 print:hidden"
+          [routerLink]="link"
+          data-testid="workspace-business-context"
+          >Cambiar negocio</a
+        >
+      }
       <router-outlet />
     </main>
   </div>

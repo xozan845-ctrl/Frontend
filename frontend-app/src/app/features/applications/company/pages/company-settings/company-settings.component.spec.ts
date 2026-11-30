@@ -110,7 +110,7 @@ describe('CompanySettingsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('debe mostrar el formulario de alta al empresario sin empresa', async () => {
+  it('debe dirigir al alta con pack al empresario sin empresa', async () => {
     user.set({
       id: 'u-1',
       name: 'Eva',
@@ -120,7 +120,7 @@ describe('CompanySettingsComponent', () => {
     const fixture = await setup();
 
     expect(
-      fixture.nativeElement.querySelector('[data-testid="create-company-form"]'),
+      fixture.nativeElement.querySelector('[data-testid="company-onboarding-link"]'),
     ).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="company-card"]')).toBeNull();
   });
@@ -129,8 +129,6 @@ describe('CompanySettingsComponent', () => {
     user.set({ id: 'u-1', name: 'Eva', email: 'eva@tienda.test', role: 'empresario' });
     const fixture = await setup();
     const file = new File(['logo'], 'logo.png', { type: 'image/png' });
-
-    expect(fixture.nativeElement.querySelector('[data-testid="image-dropzone"]')).not.toBeNull();
 
     fixture.componentInstance.onCreateLogoSelected(file);
     companySignal.set(company);

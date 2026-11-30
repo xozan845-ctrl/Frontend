@@ -1,12 +1,6 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
-import {
-  AuthStore,
-  canEnterWorkspace,
-  hasPermission,
-  type Permission,
-  type Workspace,
-} from '../../../auth/public-api';
-import { workspaceModuleGroups } from '@core/workspace/constants/workspace-modules.constants';
+import { AuthStore } from '../../../auth/public-api';
+import { WorkspaceNavigationStore } from '../../../workspace/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 import { resolveStorageAssetUrl, storagePublicObjectUrl } from '../../../storage/public-api';
@@ -26,13 +20,8 @@ export default class CompanyShellComponent {
   private readonly companyStore = inject(CompanyStore);
   private readonly branding = inject(BrandingService);
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.branding.reset());
-  readonly navGroups = workspaceModuleGroups('company', (module) => {
-    const user = this.auth.user();
-    return (
-      canEnterWorkspace(user, module.workspace as Workspace) &&
-      (!module.permission || hasPermission(user, module.permission as Permission))
-    );
-  });
+  readonly navigation = inject(WorkspaceNavigationStore);
+  readonly navGroups = this.navigation.companyGroups;
 
   /** Carga la empresa activa para reflejar su logo en la pestaña. */
   private readonly loadCompany = effect(() => {

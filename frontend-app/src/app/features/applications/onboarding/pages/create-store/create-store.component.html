@@ -4,155 +4,27 @@
       <div
         class="inline-block bg-accent-100 dark:bg-accent-900/30 text-accent-700 dark:text-accent-400 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6"
       >
-        Crea tu empresa en Quantum
+        Crea una tienda para tu negocio
       </div>
       <h1 class="text-4xl md:text-5xl font-black uppercase tracking-tighter font-heading mb-4">
-        Crea tu empresa
+        Crea tu tienda
       </h1>
       <p class="text-slate-500 dark:text-slate-400 font-medium">
-        Crea tu empresa comercial, configura tu primera tienda y publica tus productos.
+        Configura este canal de venta y sus productos dentro del negocio activo.
       </p>
     </header>
 
     <app-create-store-stepper [steps]="steps" [current]="step()" />
 
     @switch (step()) {
-      <!-- Paso 1 · Cuenta -->
+      <!-- Paso 2 · Tienda -->
       @case (1) {
         <section class="card p-8">
           <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
-            Crea tu cuenta de empresario
+            Configura tu tienda
           </h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            Necesitas una cuenta de empresario para crear y administrar tu empresa. Es gratis.
-          </p>
-
-          @if (isBuyer()) {
-            <div class="alert alert-warning mb-6 p-4 text-sm">
-              Iniciaste sesión con una cuenta de <b>comprador</b>. Para crear una empresa necesitas
-              una cuenta de empresario.
-              <button (click)="logout()" class="mt-3 btn btn-secondary btn-sm">
-                Cerrar sesión
-              </button>
-            </div>
-          } @else {
-            @if (authStore.error()) {
-              <div class="alert alert-danger mb-6 p-4 text-xs font-bold">
-                {{ authStore.error() }}
-              </div>
-            }
-
-            <form [formGroup]="accountForm" (ngSubmit)="register()" class="flex flex-col gap-5">
-              <div class="flex flex-col gap-2">
-                <label
-                  for="name"
-                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                  >Nombre</label
-                >
-                <input
-                  id="name"
-                  type="text"
-                  formControlName="name"
-                  autocomplete="name"
-                  placeholder="Ana Pérez"
-                  class="input"
-                  [class.input-error]="invalid(accountForm, 'name')"
-                />
-                @if (invalid(accountForm, 'name')) {
-                  <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-                    >Introduce tu nombre</span
-                  >
-                }
-              </div>
-
-              <div class="flex flex-col gap-2">
-                <label
-                  for="email"
-                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                  >Correo electrónico</label
-                >
-                <input
-                  id="email"
-                  type="email"
-                  formControlName="email"
-                  autocomplete="email"
-                  placeholder="correo@ejemplo.com"
-                  class="input"
-                  [class.input-error]="invalid(accountForm, 'email')"
-                />
-                @if (invalid(accountForm, 'email')) {
-                  <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-                    >Introduce un correo válido</span
-                  >
-                }
-              </div>
-
-              <div class="flex flex-col gap-2">
-                <label
-                  for="password"
-                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                  >Contraseña</label
-                >
-                <div class="relative">
-                  <input
-                    id="password"
-                    [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="password"
-                    autocomplete="new-password"
-                    placeholder="••••••••"
-                    class="input pr-12"
-                    [class.input-error]="invalid(accountForm, 'password')"
-                  />
-                  <button
-                    type="button"
-                    (click)="showPassword.set(!showPassword())"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                  >
-                    <i class="fa-solid" [ngClass]="showPassword() ? 'fa-eye-slash' : 'fa-eye'"></i>
-                  </button>
-                </div>
-                @if (invalid(accountForm, 'password')) {
-                  <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-                    >Mínimo 8 caracteres</span
-                  >
-                }
-              </div>
-
-              <button
-                type="submit"
-                class="btn btn-primary btn-lg mt-2"
-                [disabled]="authStore.loading()"
-              >
-                {{ authStore.loading() ? 'Creando cuenta…' : 'Crear cuenta y continuar' }}
-              </button>
-            </form>
-
-            <p class="mt-6 text-center text-xs font-bold text-slate-500">
-              ¿Ya tienes cuenta de empresario?
-              <a
-                [routerLink]="['/login']"
-                [queryParams]="{ returnUrl: '/crear-empresa' }"
-                class="text-slate-900 dark:text-white hover:text-accent-600 dark:hover:text-accent-400 transition-colors font-black"
-                >Inicia sesión</a
-              >
-            </p>
-          }
-        </section>
-      }
-
-      <!-- Paso 2 · Tienda -->
-      @case (2) {
-        <section class="card p-8">
-          <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
-            Configura tu negocio
-          </h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            @if (needsCompany()) {
-              Primero creamos tu empresa (el tenant de tu negocio) y luego tu tienda.
-            } @else {
-              Este es el nombre y la descripción que verán tus clientes.
-            }
+            Este es el nombre y la descripción que verán tus clientes.
           </p>
 
           @if (wizard.error()) {
@@ -172,66 +44,6 @@
           }
 
           <form [formGroup]="storeForm" (ngSubmit)="createStore()" class="flex flex-col gap-5">
-            @if (needsCompany()) {
-              <fieldset
-                class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
-                data-testid="company-setup"
-              >
-                <legend
-                  class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase"
-                >
-                  Empresa
-                </legend>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-name"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Nombre de la empresa</label
-                  >
-                  <input
-                    id="company-name"
-                    type="text"
-                    formControlName="companyName"
-                    placeholder="Igual que la tienda si lo dejas vacío"
-                    class="input"
-                    autocomplete="organization"
-                  />
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-logistics-mode"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Modalidad logística</label
-                  >
-                  <select id="company-logistics-mode" formControlName="logisticsMode" class="input">
-                    <option value="plataforma">Plataforma (logística global)</option>
-                    <option value="propia">Propia (flota de tu empresa)</option>
-                    <option value="hibrida">Híbrida (eliges por envío)</option>
-                  </select>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-type"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Tipo de empresa</label
-                  >
-                  <select id="company-type" formControlName="companyType" class="input">
-                    <option value="comercial">Comercial (catálogo propio)</option>
-                    <option value="logistica">Logística (envíos para empresas)</option>
-                    <option value="plataforma">Plataforma (operación global)</option>
-                  </select>
-                </div>
-                <app-image-dropzone
-                  label="Logo de la empresa (opcional)"
-                  hint="PNG, JPG, WebP o SVG · máximo 5 MB. Se sube al crear la empresa."
-                  variant="square"
-                  [previewUrl]="companyLogoPreview()"
-                  (fileSelected)="onCompanyLogoSelected($event)"
-                  (removed)="onCompanyLogoRemoved()"
-                />
-              </fieldset>
-            }
-
             <div class="flex flex-col gap-2">
               <label
                 for="store-name"
@@ -274,20 +86,14 @@
               [disabled]="wizard.loading()"
               data-testid="create-store-submit"
             >
-              {{
-                wizard.loading()
-                  ? 'Creando…'
-                  : needsCompany()
-                    ? 'Crear empresa y tienda'
-                    : 'Crear tienda'
-              }}
+              {{ wizard.loading() ? 'Creando…' : 'Crear tienda' }}
             </button>
           </form>
         </section>
       }
 
       <!-- Paso 3 · Productos -->
-      @case (3) {
+      @case (2) {
         <section class="card p-8">
           <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
             Publica tus primeros productos
@@ -533,7 +339,7 @@
       }
 
       <!-- Paso 4 · Listo -->
-      @case (4) {
+      @case (3) {
         <section class="card p-10 text-center">
           <div
             class="glass-subtle mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full"

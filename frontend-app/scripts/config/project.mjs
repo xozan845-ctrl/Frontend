@@ -406,8 +406,8 @@ export const FEATURE_CONTRACTS = {
   },
   workspace: {
     kind: 'application',
-    layers: ['constants', 'guards'],
-    publicApi: false,
+    layers: ['constants', 'guards', 'pages', 'state'],
+    publicApi: true,
     publicUi: false,
   },
   wishlist: { kind: 'application', layers: ['pages'], publicApi: true, publicUi: false },

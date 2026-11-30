@@ -14,5 +14,11 @@ export const workspaceLandingGuard: CanActivateFn = async () => {
   const user = auth.user();
 
   if (!user) return router.parseUrl('/login');
+  if (
+    user.tenantId &&
+    user.permissions !== undefined &&
+    (user.role === 'empresario' || user.role === 'vendedor')
+  )
+    return router.parseUrl('/app/contexto');
   return router.parseUrl(workspaceLanding(user));
 };
