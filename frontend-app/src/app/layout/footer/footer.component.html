@@ -13,11 +13,10 @@
           >
             <i class="fa-solid fa-bolt text-white dark:text-slate-900"></i>
           </div>
-          {{ companyInfo.name.split(' ')[0] }}
+          {{ storeName() || companyInfo.name.split(' ')[0] }}
         </a>
         <p class="text-slate-600 dark:text-slate-400 font-medium max-w-xs leading-relaxed text-sm">
-          Hardware de alto rendimiento. Selección editorial de tecnología sin concesiones para
-          profesionales exigentes.
+          {{ description() }}
         </p>
         <div class="flex gap-4 pt-4">
           <a
