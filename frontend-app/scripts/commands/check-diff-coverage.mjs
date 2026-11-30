@@ -10,6 +10,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const LCOV_PATH = 'coverage/frontend-app/lcov.info';
 const MIN = Number(process.env.DIFF_COVERAGE_MIN ?? 80);
@@ -68,9 +69,13 @@ export function computeDiffCoverage({ changed, lcov, min }) {
   let total = 0;
   let covered = 0;
   const missing = [];
+  const sourcePath = (path) => {
+    const normalized = path.replaceAll('\\', '/');
+    return normalized.match(/(?:^|\/)(src\/app\/.*)$/)?.[1] ?? normalized;
+  };
 
   for (const [file, lines] of changed) {
-    const record = [...lcov.entries()].find(([path]) => path.endsWith(file));
+    const record = [...lcov.entries()].find(([path]) => sourcePath(path) === sourcePath(file));
     if (!record) continue;
 
     for (const line of lines) {
@@ -97,7 +102,7 @@ function gitDiff(base) {
       },
     );
   } catch {
-    return '';
+    throw new Error('No se pudo obtener el diff de cobertura. Verifica que el ref base existe.');
   }
 }
 
@@ -130,4 +135,4 @@ function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

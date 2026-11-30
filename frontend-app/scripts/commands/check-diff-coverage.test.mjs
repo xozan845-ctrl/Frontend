@@ -1,6 +1,51 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLcov, parseUnifiedDiff, computeDiffCoverage } from './check-diff-coverage.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+test('compara el prefijo del repo con LCOV relativo en Windows y Linux sin omitir líneas', () => {
+  for (const path of [
+    'src/app/a.service.ts',
+    'src\\app\\a.service.ts',
+    '/repo/frontend-app/src/app/a.service.ts',
+  ]) {
+    const changed = new Map([['frontend-app/src/app/a.service.ts', new Set([1, 2])]]);
+    const lcov = parseLcov(`SF:${path}\nDA:1,1\nDA:2,0\nend_of_record`);
+    const result = computeDiffCoverage({ changed, lcov, min: 80 });
+    assert.equal(result.total, 2);
+    assert.equal(result.percent, 50);
+    assert.equal(result.pass, false);
+  }
+});
+
+test('la CLI se ejecuta en esta plataforma y falla cuando no puede comparar el ref base', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'codex-diff-coverage-'));
+  try {
+    mkdirSync(join(directory, 'coverage/frontend-app'), { recursive: true });
+    writeFileSync(
+      join(directory, 'coverage/frontend-app/lcov.info'),
+      'SF:src/app/a.ts\nDA:1,1\nend_of_record',
+    );
+    const result = spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('./check-diff-coverage.mjs', import.meta.url))],
+      {
+        cwd: directory,
+        encoding: 'utf8',
+        env: { ...process.env, DIFF_COVERAGE_BASE: 'refs/codex-missing-base' },
+      },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No se pudo obtener el diff/);
+  } finally {
+    assert.ok(resolve(directory).startsWith(resolve(tmpdir()) + sep + 'codex-diff-coverage-'));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 const LCOV = [
   'SF:/repo/frontend-app/src/app/a.service.ts',
