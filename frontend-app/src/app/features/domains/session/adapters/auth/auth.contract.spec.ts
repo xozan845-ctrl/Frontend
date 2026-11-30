@@ -30,6 +30,7 @@ describe('auth.contract', () => {
       rol: 'vendedor',
       nombre: 'Ana Pérez',
       tenant_id: 'tenant-1',
+      negocio_id: 'business-1',
       personal_id: 'personal-1',
     });
 
@@ -39,6 +40,7 @@ describe('auth.contract', () => {
       name: 'Ana Pérez',
       role: 'vendedor',
       tenantId: 'tenant-1',
+      businessId: 'business-1',
       personalId: 'personal-1',
     });
   });

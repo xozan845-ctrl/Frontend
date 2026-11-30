@@ -11,6 +11,12 @@
       {{ subheading }}
     </p>
 
+    @if (authStore.verificationEmail(); as email) {
+      <p class="alert-info mb-4 p-4" role="status">
+        Revisa {{ email }} para verificar tu cuenta. Después inicia sesión para configurar tu
+        empresa.
+      </p>
+    }
     @if (isBillerIntent) {
       <div
         data-testid="billing-intent-notice"

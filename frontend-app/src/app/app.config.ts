@@ -18,6 +18,7 @@ import { ORDER_REPOSITORY } from './features/applications/cart/repositories/orde
 import { OrderService } from './features/applications/cart/services/order/order.service';
 import { AUTH_REPOSITORY, AuthService } from './features/domains/session/public-api';
 import { CART_REPOSITORY } from './features/domains/storefront/public-api';
+import { provideBusinessRepositories } from './features/domains/businesses/public-api';
 import { CartService } from './features/domains/storefront/public-api';
 
 export const appConfig: ApplicationConfig = {
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     { provide: PRODUCT_REPOSITORY, useClass: ProductService },
     { provide: ORDER_REPOSITORY, useClass: OrderService },
     { provide: AUTH_REPOSITORY, useClass: AuthService },
+    ...provideBusinessRepositories(),
     { provide: CART_REPOSITORY, useClass: CartService },
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

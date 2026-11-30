@@ -36,7 +36,10 @@ describe('AuthService', () => {
     const request = httpMock.expectOne('https://api.test/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ correo: 'ana@tienda.com', contrasena: 'secreto1' });
-    request.flush({ token: 'jwt', user: { id: 1, name: 'Ana', email: 'ana@tienda.com' } });
+    request.flush({
+      token: 'jwt',
+      user: { id: 1, name: 'Ana', email: 'ana@tienda.com', rol: 'comprador' },
+    });
 
     expect(result?.token).toBe('jwt');
     expect(result?.user.name).toBe('Ana');
@@ -58,7 +61,10 @@ describe('AuthService', () => {
       contrasena: 'secreto1',
       rol: 'comprador',
     });
-    request.flush({ token: 'jwt', user: { id: 2, name: 'Nuevo', email: 'nuevo@tienda.com' } });
+    request.flush({
+      token: 'jwt',
+      user: { id: 2, name: 'Nuevo', email: 'nuevo@tienda.com', rol: 'comprador' },
+    });
 
     expect(result?.user.name).toBe('Nuevo');
   });
@@ -82,7 +88,10 @@ describe('AuthService', () => {
       contrasena: 'secreto123',
       rol: 'empresario',
     });
-    request.flush({ token: 'jwt', user: { id: 3, name: 'Vendedor', email: 'v@tienda.test' } });
+    request.flush({
+      token: 'jwt',
+      user: { id: 3, name: 'Vendedor', email: 'v@tienda.test', rol: 'empresario' },
+    });
   });
 
   it('debe registrar como vendedor cuando el rol es biller (facturador, ADR-24)', () => {
@@ -104,7 +113,10 @@ describe('AuthService', () => {
       contrasena: 'secreto123',
       rol: 'empresario',
     });
-    request.flush({ token: 'jwt', user: { id: 4, name: 'Facturador', email: 'f@tienda.test' } });
+    request.flush({
+      token: 'jwt',
+      user: { id: 4, name: 'Facturador', email: 'f@tienda.test', rol: 'empresario' },
+    });
   });
 
   it('debe cerrar sesión enviando el refresh_token (revoca solo esa sesión)', () => {
@@ -112,10 +124,11 @@ describe('AuthService', () => {
     build();
     let result: boolean | undefined;
 
-    service.logout('refresh-1').subscribe((r) => (result = r));
+    service.logout('refresh-1', 'captured-access').subscribe((r) => (result = r));
     const request = httpMock.expectOne('https://api.test/auth/logout');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ refresh_token: 'refresh-1' });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer captured-access');
     request.flush({});
 
     expect(result).toBe(true);
@@ -130,7 +143,10 @@ describe('AuthService', () => {
     const request = httpMock.expectOne('https://api.test/auth/refresh');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ refresh_token: 'refresh-1' });
-    request.flush({ token: 'nuevo', user: { id: 1, name: 'Ana', email: 'ana@tienda.com' } });
+    request.flush({
+      token: 'nuevo',
+      user: { id: 1, name: 'Ana', email: 'ana@tienda.com', rol: 'comprador' },
+    });
 
     expect(result?.token).toBe('nuevo');
   });

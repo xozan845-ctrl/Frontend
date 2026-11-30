@@ -28,9 +28,12 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
-test('R-AC: la home no tiene violaciones graves de accesibilidad', async ({ page }) => {
+test('R-AC: la entrada de aplicación no tiene violaciones graves de accesibilidad', async ({
+  page,
+}) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('h1').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.locator('#email')).toBeVisible();
 
   await expectNoSeriousIssues(page);
 });

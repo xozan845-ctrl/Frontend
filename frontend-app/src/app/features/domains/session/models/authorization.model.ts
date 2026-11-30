@@ -1,7 +1,7 @@
 import type { User } from './auth.model';
 
 /** Superficies de trabajo; logística es un tenant independiente, nunca plataforma. */
-export type Workspace = 'platform' | 'company' | 'store' | 'logistics';
+export type Workspace = 'platform' | 'company' | 'business' | 'store' | 'logistics';
 
 /** Permisos de plataforma, tenant comercial, tienda y logística. */
 export type Permission =
@@ -65,91 +65,6 @@ const LOGISTICS_COMPANY_OWNER_ROLES = ['empresario', 'vendedor', 'empresa_logist
 const LOGISTICS_COMPANY_ROLES = ['empresa_logistica'] as const;
 const LOGISTICS_OPERATOR_ROLES = ['logistica', 'coordinador', 'supervisor', 'operativo'] as const;
 
-const DEFAULT_ROLE_PERMISSIONS: Readonly<Record<string, readonly Permission[]>> = {
-  super_admin: [
-    'platform:read',
-    'platform:manage-infrastructure',
-    'platform:manage-tenants',
-    'platform:manage-users',
-    'platform:manage-billing',
-    'platform:read-audit',
-  ],
-  admin: ['platform:read', 'platform:manage-users', 'platform:read-audit'],
-  empresario: [
-    'company:read',
-    'company:manage-stores',
-    'company:manage-sellers',
-    'company:manage-products',
-    'company:manage-roles',
-    'company:manage-billing',
-    'company:sales:read',
-    'company:clients:read',
-    'company:catalog:manage',
-    'company:purchases:manage',
-    'company:expenses:manage',
-    'company:cash:manage',
-    'company:banks:manage',
-    'company:payables:manage',
-    'company:payroll:manage',
-    'company:quotes:manage',
-    'company:barcodes:manage',
-    'company:credit:manage',
-    'company:taxes:manage',
-    'company:reports:read',
-    'company:analytics:read',
-    'company:notifications:read',
-    'company:settings:manage',
-    'store:read',
-    'store:manage',
-    'store:manage-products',
-    'store:manage-orders',
-    'store:manage-clients',
-    'store:manage-billing',
-    'store:manage-roles',
-    'store:manage-logistics',
-    'store:barcodes:manage',
-    'store:credit:manage',
-    'store:banks:manage',
-    'store:payables:manage',
-    'store:reports:read',
-    'logistics:read',
-    'logistics:manage-fleet',
-    'logistics:manage-routes',
-    'logistics:manage-settings',
-  ],
-  vendedor: [
-    'store:read',
-    'store:manage',
-    'store:manage-products',
-    'store:manage-orders',
-    'store:manage-clients',
-    'store:manage-billing',
-    'store:manage-roles',
-    'store:manage-logistics',
-    'store:barcodes:manage',
-    'store:credit:manage',
-    'store:banks:manage',
-    'store:payables:manage',
-    'store:reports:read',
-    'logistics:read',
-    'logistics:manage-fleet',
-    'logistics:manage-routes',
-    'logistics:manage-settings',
-  ],
-  logistica: ['logistics:read', 'logistics:manage-routes'],
-  coordinador: ['logistics:read', 'logistics:manage-routes'],
-  supervisor: ['logistics:read', 'logistics:manage-routes'],
-  operativo: ['logistics:read'],
-  empresa_logistica: [
-    'logistics:read',
-    'logistics:manage-fleet',
-    'logistics:manage-routes',
-    'logistics:manage-settings',
-    'logistics:manage-team',
-    'logistics:manage-billing',
-  ],
-};
-
 export function isPlatformRole(role?: string): boolean {
   return !!role && PLATFORM_ROLES.includes(role as (typeof PLATFORM_ROLES)[number]);
 }
@@ -198,6 +113,8 @@ export function canEnterWorkspace(user: User | null | undefined, workspace: Work
   if (!user) return false;
 
   switch (workspace) {
+    case 'business':
+      return !!user.tenantId && !!user.businessId;
     case 'platform':
       return isPlatformRole(user.role);
     case 'company':
@@ -233,28 +150,7 @@ function permissionWorkspace(permission: Permission): Workspace {
 export function hasPermission(user: User | null | undefined, permission: Permission): boolean {
   if (!user || !canEnterWorkspace(user, permissionWorkspace(permission))) return false;
 
-  // Una lista entregada por backend representa una delegación explícita. Los
-  // propietarios siguen teniendo potestad absoluta sobre su propio dominio.
-  if (
-    user.permissions?.length &&
-    !isCompanyOwnerRole(user.role) &&
-    !isLogisticsCompanyOwner(user)
-  ) {
-    return user.permissions.includes(permission);
-  }
-
-  if (isLogisticsCompanyOwner(user) && permission.startsWith('logistics:')) {
-    return [
-      'logistics:read',
-      'logistics:manage-fleet',
-      'logistics:manage-routes',
-      'logistics:manage-settings',
-      'logistics:manage-team',
-      'logistics:manage-billing',
-    ].includes(permission);
-  }
-
-  return DEFAULT_ROLE_PERMISSIONS[user.role ?? '']?.includes(permission) ?? false;
+  return user.permissions?.includes(permission) ?? false;
 }
 
 /**
@@ -285,5 +181,5 @@ export function workspaceLanding(user: User | null | undefined): string {
     return '/app/logistica/dashboard';
   }
   if (isLogisticsOperatorRole(user.role)) return '/app/logistica/dashboard';
-  return '/';
+  return '/cuenta';
 }

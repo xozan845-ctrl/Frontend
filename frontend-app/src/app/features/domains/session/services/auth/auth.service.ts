@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, from, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
@@ -85,9 +85,9 @@ export class AuthService implements AuthRepository {
   /**
    * Cierra sesión. Envía el `refresh_token` para revocar **solo esta** sesión
    * (Core Engine revoca todas si se omite). Exige un access token válido; el
-   * interceptor lo renueva y reintenta si expiró.
+   * token se captura antes de cerrar la sesión local; nunca vuelve a persistirse.
    */
-  logout(refreshToken?: string): Observable<boolean> {
+  logout(refreshToken?: string, accessToken?: string): Observable<boolean> {
     if (environment.apiConfig?.dataSource === 'mock') {
       return of(true).pipe(delay(200));
     }
@@ -99,12 +99,22 @@ export class AuthService implements AuthRepository {
       );
     }
 
-    return this.http.post<unknown>(`${this.apiUrl}/logout`, { refresh_token: refreshToken }).pipe(
-      map(() => true),
-      catchError((error) =>
-        throwError(() => new Error(toUserMessage(error, 'No se pudo cerrar sesión.'))),
-      ),
-    );
+    return this.http
+      .post<unknown>(
+        `${this.apiUrl}/logout`,
+        { refresh_token: refreshToken },
+        {
+          ...(accessToken && environment.apiConfig.authType === 'bearer'
+            ? { headers: { Authorization: `Bearer ${accessToken}` } }
+            : {}),
+        },
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo cerrar sesión.'))),
+        ),
+      );
   }
 
   /** Perfil de la sesión actual (`GET /auth/me` → `{user_id,email,rol}`). */
@@ -288,62 +298,17 @@ export class AuthService implements AuthRepository {
 
   private mockLogin(credentials: LoginCredentials): Observable<AuthResponse> {
     if (credentials.email && credentials.password.length >= 6) {
-      const name = credentials.email.split('@')[0];
-      const role = credentials.email.startsWith('admin')
-        ? 'admin'
-        : credentials.email.startsWith('empresario')
-          ? 'empresario'
-          : credentials.email.startsWith('logistica-empresa')
-            ? 'empresa_logistica'
-            : credentials.email.startsWith('vendedor')
-              ? 'vendedor'
-              : 'comprador';
-      const mockUser: User = {
-        id: Math.floor(Math.random() * 1000),
-        email: credentials.email,
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        // Convención E2E (`R-E-12`): un correo que empieza con `vendedor` entra
-        // con rol vendedor y uno con `empresario` con rol empresario (ADR-26,
-        // ADR-27) para probar el panel sin backend.
-        role,
-        ...(role === 'vendedor'
-          ? {
-              tenantId: 'empresa-demo',
-              storeId: 'tienda-demo',
-              logisticsOwnership: 'store' as const,
-            }
-          : {}),
-        ...(role === 'empresario' && credentials.email.startsWith('empresario-logistica')
-          ? {
-              tenantId: 'empresa-demo',
-              logisticsCompanyId: 'logistics-demo',
-              logisticsCompanyRole: 'owner' as const,
-              logisticsOwnership: 'logistics_company' as const,
-            }
-          : {}),
-        ...(role === 'empresa_logistica'
-          ? {
-              logisticsCompanyId: 'logistics-demo',
-              logisticsCompanyRole: 'owner' as const,
-              logisticsOwnership: 'logistics_company' as const,
-            }
-          : {}),
-        ...(role === 'vendedor' && credentials.email.startsWith('vendedor-logistica')
-          ? {
-              tenantId: 'empresa-demo',
-              storeId: 'tienda-demo',
-              logisticsCompanyId: 'logistics-demo',
-              logisticsCompanyRole: 'owner' as const,
-              logisticsOwnership: 'logistics_company' as const,
-            }
-          : {}),
-      };
-      this.mockSessionUser = mockUser;
-      return of({
-        user: mockUser,
-        token: 'mock-jwt-token-xyz-123456789',
-        refreshToken: 'mock-refresh-token-xyz',
-      }).pipe(delay(600));
+      return from(import('../../adapters/fixtures/auth-permissions.fixture')).pipe(
+        map(({ createMockLoginUser }) => {
+          this.mockSessionUser = createMockLoginUser(credentials);
+          return {
+            user: this.mockSessionUser,
+            token: 'mock-jwt-token-xyz-123456789',
+            refreshToken: 'mock-refresh-token-xyz',
+          };
+        }),
+        delay(600),
+      );
     } else {
       return throwError(
         () => new Error('Credenciales inválidas (la contraseña requiere mínimo 6 caracteres).'),
@@ -358,11 +323,16 @@ export class AuthService implements AuthRepository {
       name: userData.name,
       role: userData.role === 'seller' || userData.role === 'biller' ? 'empresario' : 'comprador',
     };
-    this.mockSessionUser = mockUser;
-    return of({
-      user: mockUser,
-      token: 'mock-jwt-token-xyz-123456789',
-      refreshToken: 'mock-refresh-token-xyz',
-    }).pipe(delay(600));
+    return from(import('../../adapters/fixtures/auth-permissions.fixture')).pipe(
+      map(({ mockUserWithPermissions }) => {
+        this.mockSessionUser = mockUserWithPermissions(mockUser);
+        return {
+          user: this.mockSessionUser,
+          token: 'mock-jwt-token-xyz-123456789',
+          refreshToken: 'mock-refresh-token-xyz',
+        };
+      }),
+      delay(600),
+    );
   }
 }

@@ -7,15 +7,28 @@ import {
   isSuperAdminRole,
 } from './authorization.model';
 import type { User } from './auth.model';
+import { mockUserWithPermissions } from '../adapters/fixtures/auth-permissions.fixture';
 
-const user = (overrides: Partial<User>): User => ({
-  id: 'u-1',
-  email: 'user@test.local',
-  name: 'User',
-  ...overrides,
-});
+const user = (overrides: Partial<User>): User =>
+  mockUserWithPermissions({
+    id: 'u-1',
+    email: 'user@test.local',
+    name: 'User',
+    ...overrides,
+  });
 
 describe('authorization policy', () => {
+  it('no amplía los permisos efectivos del propietario ni de una lista vacía', () => {
+    const owner = user({ role: 'empresario', tenantId: 'company', permissions: [] });
+    expect(hasPermission(owner, 'company:manage-stores')).toBe(false);
+    expect(hasPermission({ ...owner, permissions: ['company:read'] }, 'company:read')).toBe(true);
+    expect(
+      hasPermission({ ...owner, permissions: ['company:read'] }, 'company:manage-stores'),
+    ).toBe(false);
+    expect(canEnterWorkspace({ ...owner, businessId: 'business' }, 'business')).toBe(true);
+    expect(canEnterWorkspace(owner, 'business')).toBe(false);
+    expect(hasPermission({ ...owner, permissions: undefined }, 'company:read')).toBe(false);
+  });
   it('separa plataforma de operación comercial', () => {
     const root = user({ role: 'super_admin' });
     const owner = user({ role: 'empresario', tenantId: 'company-1' });

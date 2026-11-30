@@ -276,6 +276,12 @@ v2 y sus schemas transitivos contra el export versionado en `docs/contracts/`.
 El export proveedor es obligatorio; los autotests comprueban rutas, bodies y
 schemas incompatibles. Forma parte de `npm run test:engine`.
 
+Antes de comparar el export externo, el comando valida los fixtures de manifiesto
+retail/farmacia contra los tipos, campos obligatorios y referencias del OpenAPI
+aceptado (`check-business-fixtures.mjs`). La validación falla ante tipos nuevos
+no soportados; no inventa propiedades para schemas que solo declaran `object`.
+Los fixtures capturados localmente no prueban el contrato desplegado en stage.
+
 `coverage:diff` normaliza las rutas LCOV relativas/absolutas y los separadores
 Windows/Linux antes de compararlas con Git. La CLI usa `pathToFileURL` para
 ejecutarse también en Windows y falla si el ref base no se puede comparar;

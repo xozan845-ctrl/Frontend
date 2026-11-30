@@ -114,6 +114,12 @@ export const FEATURE_GROUP_ALLOWED_ROOT_FILES = new Set(['README.md']);
  * contrato en el mismo PR.
  */
 export const FEATURE_CONTRACTS = {
+  businesses: {
+    kind: 'domain',
+    layers: ['adapters', 'models', 'repositories', 'services', 'state'],
+    publicApi: true,
+    publicUi: false,
+  },
   account: {
     kind: 'application',
     layers: ['components', 'models', 'pages', 'state'],

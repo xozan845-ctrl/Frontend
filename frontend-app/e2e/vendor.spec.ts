@@ -101,14 +101,15 @@ test('R-E-19: la lista de pedidos filtra por estado y el detalle carga', async (
 
 // R-E-21: el header público no mezcla módulos internos; el CTA de la portada
 // es la entrada al onboarding de propietario.
-test('R-E-21: la portada separa el onboarding de los módulos internos', async ({ page }) => {
+test('R-E-21: la raíz abre el acceso y el alta de empresa conserva su ruta', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveURL(/\/login/);
 
   await expect(page.getByTestId('header-vendor-link')).toHaveCount(0);
   await expect(page.getByTestId('header-billing-link')).toHaveCount(0);
   await expect(page.getByTestId('header-logistica-link')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Crear empresa' }).click();
+  await page.goto('/crear-empresa', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/crear-empresa/);
 });
 

@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { App } from './app.component';
-import { AUTH_REPOSITORY } from './features/domains/session/public-api';
+import { AUTH_REPOSITORY, AuthStore } from './features/domains/session/public-api';
 import { PRODUCT_REPOSITORY } from './features/domains/storefront/public-api';
 import { CartStore, CartUiStore } from './features/applications/cart/public-api';
 
@@ -27,6 +27,8 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter([
+          { path: 'login', component: StubPageComponent },
+          { path: 'app/private', component: StubPageComponent },
           { path: 'i/:token', component: StubPageComponent },
           { path: 'registro/vendedor', component: StubPageComponent },
         ]),
@@ -55,6 +57,22 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('desmonta la vista privada cuando expira o se limpia la sesión', async () => {
+    const fixture = TestBed.createComponent(App);
+    const auth = TestBed.inject(AuthStore);
+    const router = TestBed.inject(Router);
+    auth.setSession({
+      user: { id: 'user', name: 'Ana', email: 'ana@example.invalid' },
+      token: 'access',
+      refreshToken: 'refresh',
+    });
+    await fixture.whenStable();
+    await router.navigateByUrl('/app/private');
+    auth.clearSession();
+    await fixture.whenStable();
+    expect(router.url).toBe('/login');
   });
 
   it('should render app layout and header', async () => {

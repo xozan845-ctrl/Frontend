@@ -1,6 +1,6 @@
 /**
  * Roles emitidos por Core Engine en `SesionUsuarioResponseDto` y
- * `UsuarioContextoResponseDto` (OpenAPI `/api/v1/auth`).
+ * `UsuarioContextoResponseDto` (OpenAPI `/api/v2/auth`).
  */
 export type BackendRole =
   | 'super_admin'
@@ -46,6 +46,8 @@ export interface User {
   avatar?: string;
   /** Empresa activa del JWT (`tenant_id`). */
   tenantId?: string;
+  /** Negocio operativo activo del JWT (`negocio_id`), distinto de tienda. */
+  businessId?: string;
   /** Ficha de personal vinculada en field-service (`personal_id`). */
   personalId?: string;
   /** Tienda única asignada al vendedor (`tienda_id`). */
@@ -62,8 +64,22 @@ export interface User {
 
 export interface AuthResponse {
   user: User;
+  verificationRequired?: boolean;
   token?: string;
   refreshToken?: string;
+}
+
+/** No contiene tokens; cambia también si cambian tienda o permisos efectivos. */
+export function sessionContextKey(user: User | null): string | null {
+  return user
+    ? JSON.stringify([
+        user.id,
+        user.tenantId ?? null,
+        user.businessId ?? null,
+        user.storeId ?? null,
+        [...(user.permissions ?? [])].sort(),
+      ])
+    : null;
 }
 
 export interface LoginCredentials {

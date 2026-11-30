@@ -8,10 +8,10 @@ describe('toUserMessage', () => {
     expect(message).toBe('Ya tienes una tienda creada.');
   });
 
-  it('debe traducir el 403 a un mensaje de rol', () => {
+  it('debe traducir el 403 a permiso o alcance insuficiente', () => {
     const message = toUserMessage(new HttpErrorResponse({ status: 403 }), 'fallback');
 
-    expect(message).toBe('Necesitas una cuenta de vendedor para esta acción.');
+    expect(message).toBe('Tu sesión no tiene permiso o alcance suficiente para esta acción.');
   });
 
   it('debe traducir el 400 a un mensaje de datos', () => {
@@ -67,4 +67,12 @@ describe('toUserMessage', () => {
 
     expect(message).toBe('Ya tienes una tienda creada.');
   });
+});
+it('distingue una capacidad inactiva de una denegación de permisos', () => {
+  const message = toUserMessage(
+    new HttpErrorResponse({ status: 403, error: { codigo: 'CAPACIDAD_NO_ACTIVA' } }),
+    'fallback',
+  );
+  expect(message).toContain('capacidad no está activa');
+  expect(message).not.toContain('permiso o alcance');
 });

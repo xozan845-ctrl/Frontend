@@ -16,6 +16,7 @@ const SECTION_ORDER: readonly WorkspaceModuleSection[] = [
 const SECTION_LABELS: Readonly<
   Record<WorkspaceScope, Partial<Record<WorkspaceModuleSection, string>>>
 > = {
+  business: { operacion: 'Negocio' },
   company: {
     operacion: 'Operación',
     administracion: 'Administración',
@@ -55,6 +56,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.sales',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'ordenes.leer',
     label: 'Ventas',
     icon: 'fa-solid fa-cart-shopping',
     link: '/app/empresa/ventas',
@@ -66,6 +71,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.clients',
+    context: 'business',
     label: 'Clientes',
     icon: 'fa-solid fa-user-group',
     link: '/app/empresa/clientes',
@@ -77,6 +83,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.catalog',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'catalogo.leer',
     label: 'Productos / Servicios',
     icon: 'fa-solid fa-cube',
     link: '/app/empresa/productos',
@@ -88,6 +98,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.purchases',
+    context: 'business',
     label: 'Compras',
     icon: 'fa-solid fa-bag-shopping',
     link: '/app/empresa/compras',
@@ -99,6 +110,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.expenses',
+    context: 'business',
     label: 'Gastos',
     icon: 'fa-solid fa-dollar-sign',
     link: '/app/empresa/gastos',
@@ -110,6 +122,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.cash',
+    context: 'business',
     label: 'Caja / Pagos',
     icon: 'fa-solid fa-wallet',
     link: '/app/empresa/caja',
@@ -121,6 +134,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.banks',
+    context: 'business',
     label: 'Bancos',
     icon: 'fa-solid fa-building-columns',
     link: '/app/empresa/bancos',
@@ -132,6 +146,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.payables',
+    context: 'business',
     label: 'Cuentas por pagar',
     icon: 'fa-solid fa-file-invoice-dollar',
     link: '/app/empresa/cuentas-por-pagar',
@@ -143,6 +158,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.payroll',
+    context: 'business',
     label: 'Salarios',
     icon: 'fa-solid fa-users',
     link: '/app/empresa/salarios',
@@ -154,6 +170,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.quotes',
+    context: 'business',
     label: 'Proformas',
     icon: 'fa-solid fa-file-lines',
     link: '/app/empresa/proformas',
@@ -165,6 +182,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.barcodes',
+    context: 'business',
     label: 'Códigos de barras',
     icon: 'fa-solid fa-barcode',
     link: '/app/empresa/codigos-de-barras',
@@ -176,6 +194,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.credit',
+    context: 'business',
     label: 'Créditos',
     icon: 'fa-solid fa-credit-card',
     link: '/app/empresa/creditos',
@@ -187,6 +206,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.taxes',
+    context: 'business',
     label: 'Impuestos',
     icon: 'fa-solid fa-file-invoice',
     link: '/app/empresa/impuestos',
@@ -198,6 +218,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.reports',
+    context: 'business',
     label: 'Reportes',
     icon: 'fa-solid fa-chart-column',
     link: '/app/empresa/reportes',
@@ -209,6 +230,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.analytics',
+    context: 'business',
     label: 'Estadísticas',
     icon: 'fa-solid fa-wave-square',
     link: '/app/empresa/estadisticas',
@@ -253,6 +275,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'company.logistics',
+    context: 'business',
+    featureKey: 'fulfillment.delivery',
+    capabilityCode: 'fulfillment_delivery',
+    effectivePermission: 'logistica.leer',
     label: 'Logística',
     icon: 'fa-solid fa-truck-fast',
     link: '/app/empresa/logistica',
@@ -299,6 +325,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.catalog',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'catalogo.leer',
     label: 'Catálogo',
     icon: 'fa-solid fa-layer-group',
     link: '/app/tienda/catalogo',
@@ -310,6 +340,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.offers',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'catalogo.leer',
     label: 'Ofertas',
     icon: 'fa-solid fa-box',
     link: '/app/tienda/productos',
@@ -321,6 +355,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.clients',
+    context: 'business',
     label: 'Clientes',
     icon: 'fa-solid fa-user-group',
     link: '/app/tienda/clientes',
@@ -332,6 +367,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.sales',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'ordenes.leer',
     label: 'Ventas',
     icon: 'fa-solid fa-cart-shopping',
     link: '/app/tienda/ventas/nuevo',
@@ -343,6 +382,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.orders',
+    context: 'business',
+    featureKey: 'catalogo.items',
+    capabilityCode: 'catalogo_items',
+    effectivePermission: 'ordenes.leer',
     label: 'Pedidos',
     icon: 'fa-solid fa-receipt',
     link: '/app/tienda/pedidos',
@@ -376,6 +419,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.logistics',
+    context: 'business',
     label: 'Mi logística',
     icon: 'fa-solid fa-truck-fast',
     link: '/app/tienda/logistica',
@@ -387,6 +431,10 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.billing',
+    context: 'business',
+    featureKey: 'finanzas.facturacion',
+    capabilityCode: 'facturacion',
+    effectivePermission: 'facturacion.leer',
     label: 'Facturación',
     icon: 'fa-solid fa-file-invoice-dollar',
     link: '/app/tienda/facturacion/nueva',
@@ -398,6 +446,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.inventory',
+    context: 'business',
     label: 'Inventario',
     icon: 'fa-solid fa-warehouse',
     link: '/app/tienda/inventario',
@@ -420,6 +469,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.credit',
+    context: 'business',
     label: 'Créditos',
     icon: 'fa-solid fa-credit-card',
     link: '/app/tienda/creditos',
@@ -431,6 +481,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.barcodes',
+    context: 'business',
     label: 'Códigos de barras',
     icon: 'fa-solid fa-barcode',
     link: '/app/tienda/codigos-de-barras',
@@ -442,6 +493,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.banks',
+    context: 'business',
     label: 'Bancos',
     icon: 'fa-solid fa-building-columns',
     link: '/app/tienda/bancos',
@@ -453,6 +505,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.payables',
+    context: 'business',
     label: 'Cuentas por pagar',
     icon: 'fa-solid fa-file-invoice-dollar',
     link: '/app/tienda/cuentas-por-pagar',
@@ -464,6 +517,7 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   },
   {
     id: 'store.reports',
+    context: 'business',
     label: 'Reportes',
     icon: 'fa-solid fa-chart-line',
     link: '/app/tienda/reportes',

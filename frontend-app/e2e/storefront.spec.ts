@@ -168,23 +168,13 @@ test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
   await expect(page.getByTestId('company-nav-inicio')).toBeVisible();
 });
 
-test('R-E-20: la raíz lleva a la tienda y al asistente de alta', async ({ page }) => {
-  // regression: 126 — `/` quedaba vacío porque la ruta lazy con path vacío de
-  // `stores` resolvía antes que `ROOT_ROUTES`.
+test('R-E-20: la raíz abre la aplicación y la tienda mantiene su URL pública', async ({ page }) => {
   await open(page, '/');
-
-  // Buscador: un identificador válido resuelve el catálogo de esa tienda.
-  await expect(page.getByRole('heading', { name: 'Elige tu tienda' })).toBeVisible();
-  await page.locator('#storeId').fill('tienda-demo');
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL(/\/tienda\/tienda-demo\/shop/, { timeout: 30_000 });
-  await expect(page.locator('app-product-card').first()).toBeVisible({ timeout: 30_000 });
-
-  // Alta: el botón abre el asistente público de creación de empresa.
-  await open(page, '/');
-  await page.getByRole('button', { name: 'Crear empresa' }).click();
-  await expect(page).toHaveURL(/\/crear-empresa/);
-  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.locator('#email')).toBeVisible();
+  await open(page, STORE);
+  await expect(page).toHaveURL(/\/tienda\/tienda-demo\/shop/);
+  await expect(page.locator('app-product-card').first()).toBeVisible();
 });
 
 // R-E-28: el comprador confirma la orden desde el checkout y llega a la

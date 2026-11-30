@@ -21,6 +21,7 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     cart: '/carrito',
     vendor: '/vendedores',
     companies: '/empresas',
+    packs: '/packs',
     logisticsCompanies: '/logistics/companies',
     inventory: '/admin/inventario',
     shipments: '/envios',

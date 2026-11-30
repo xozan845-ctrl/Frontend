@@ -197,7 +197,7 @@ describe('CompanyServiceApiService', () => {
       'listado falló',
       'No se pudo crear el servicio.',
       'edición falló',
-      expect.stringContaining('cuenta de vendedor'),
+      expect.stringContaining('permiso o alcance'),
     ]);
   });
 

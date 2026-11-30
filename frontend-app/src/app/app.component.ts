@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal, effect } from '@angular/core';
+import { AuthStore } from './features/domains/session/public-api';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Header } from './layout/header/header.component';
@@ -26,6 +27,13 @@ import { FloatingSupportComponent } from './shared/ui/floating-support/floating-
 export class App {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly auth = inject(AuthStore);
+  private hadSession = false;
+  private readonly sessionBoundary = effect(() => {
+    const authenticated = this.auth.isAuthenticated();
+    if (this.hadSession && !authenticated) void this.router.navigateByUrl('/login');
+    this.hadSession = authenticated;
+  });
 
   /** El chrome público no debe envolver los workspaces autenticados. */
   readonly isBackoffice = signal(this.isBackofficeUrl(this.router.url));
