@@ -98,7 +98,7 @@ describe('fieldGuard', () => {
     });
 
     expect(await result).toBe(tree);
-    expect(router.createUrlTree).toHaveBeenCalledWith(['/']);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/cuenta']);
   });
 
   it('debe rechazar la plataforma aunque tenga permisos administrativos', async () => {

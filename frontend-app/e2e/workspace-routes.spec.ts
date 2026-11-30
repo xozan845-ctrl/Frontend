@@ -52,9 +52,16 @@ test('R-AR-12: facturación vive dentro de tienda', async ({ page }) => {
   await expect(page.getByTestId('billing-new-invoice-page')).toBeVisible();
 });
 
-test('R-AR-12: las rutas antiguas ya no existen', async ({ page }) => {
-  await page.goto('/vendedor/pedidos', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('404 - Página no encontrada')).toBeVisible({
-    timeout: 30_000,
+for (const path of [
+  '/vendedor/pedidos',
+  '/empresa/inicio',
+  '/admin/inventario',
+  '/logistica/dashboard',
+  '/facturacion/nueva',
+]) {
+  test(`R-AR-12: la ruta antigua ${path} no tiene alias`, async ({ page }) => {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByText('404 - Página no encontrada')).toBeVisible({ timeout: 30_000 });
   });
-});
+}

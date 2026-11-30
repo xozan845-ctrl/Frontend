@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { delay, of, throwError } from 'rxjs';
+import { delay, of, Subject, throwError } from 'rxjs';
+import type { AuthResponse } from '../../models/auth.model';
 import { AuthStore } from './auth.store';
 import { AuthRepository, AUTH_REPOSITORY } from '../../repositories/auth.repository';
 
@@ -40,6 +41,53 @@ describe('AuthStore', () => {
     localStorage.clear();
     sessionStorage.clear();
   });
+
+  it('no autentica una cuenta pendiente de verificación de correo', () => {
+    const store = setup();
+    vi.mocked(repo.register).mockReturnValue(
+      of({ user: authResponse.user, verificationRequired: true }),
+    );
+    store.register({ name: 'Ana', email: 'ana@tienda.com', password: 'secreto1' });
+    expect(store.verificationEmail()).toBe('ana@tienda.com');
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.refreshToken()).toBeNull();
+  });
+
+  it('una renovación tardía no reinstala la sesión durante logout', async () => {
+    const store = setup();
+    store.setSession(authResponse);
+    const pending = new Subject<AuthResponse>();
+    vi.mocked(repo.refresh).mockReturnValue(pending);
+    vi.mocked(repo.logout).mockReturnValue(new Subject<boolean>());
+    const result = store.refreshTokenOnce();
+    store.logout();
+    expect(store.isAuthenticated()).toBe(false);
+    pending.next({ ...authResponse, token: 'stale' });
+    expect(await result).toBe(false);
+    expect(store.token()).toBeNull();
+  });
+
+  it.each(['success', 'error'])(
+    'una renovación anterior no sobrescribe una nueva sesión: %s',
+    async (outcome) => {
+      const store = setup();
+      store.setSession(authResponse);
+      const pending = new Subject<AuthResponse>();
+      vi.mocked(repo.refresh).mockReturnValue(pending);
+      const result = store.refreshTokenOnce();
+      store.setSession({
+        ...authResponse,
+        user: { ...authResponse.user, businessId: 'business-b' },
+        token: 'new',
+        refreshToken: 'new-refresh',
+      });
+      if (outcome === 'success') pending.next({ ...authResponse, token: 'old' });
+      else pending.error(new Error('expirada'));
+      expect(await result).toBe(true);
+      expect(store.token()).toBe('new');
+      expect(store.user()?.businessId).toBe('business-b');
+    },
+  );
 
   it('debe iniciar sin sesión', () => {
     const store = setup();
@@ -113,7 +161,7 @@ describe('AuthStore', () => {
     store.logout();
 
     await vi.waitFor(() => expect(store.isAuthenticated()).toBe(false));
-    expect(repo.logout).toHaveBeenCalledWith('refresh-1');
+    expect(repo.logout).toHaveBeenCalledWith('refresh-1', 'jwt-token');
     expect(store.refreshToken()).toBeNull();
     await vi.waitFor(() => expect(sessionStorage.getItem('ecom_refresh_token')).toBeNull());
   });

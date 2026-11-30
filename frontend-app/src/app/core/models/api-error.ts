@@ -11,6 +11,14 @@ export function toUserMessage(error: unknown, fallback: string): string {
   if (error instanceof HttpErrorResponse) {
     const backend = extractBackendMessage(error.error);
     if (backend) return backend;
+    const body: unknown = error.error;
+    if (
+      body &&
+      typeof body === 'object' &&
+      'codigo' in body &&
+      body.codigo === 'CAPACIDAD_NO_ACTIVA'
+    )
+      return 'Esta capacidad no está activa en el negocio seleccionado. Actualiza sus capacidades o elige otro negocio.';
 
     switch (error.status) {
       case 0:
@@ -18,7 +26,7 @@ export function toUserMessage(error: unknown, fallback: string): string {
       case 400:
         return 'Revisa los datos e inténtalo de nuevo.';
       case 403:
-        return 'Necesitas una cuenta de vendedor para esta acción.';
+        return 'Tu sesión no tiene permiso o alcance suficiente para esta acción.';
       case 409:
         return 'Ya tienes una tienda creada.';
       default:

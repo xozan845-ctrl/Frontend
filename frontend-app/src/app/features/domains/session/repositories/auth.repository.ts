@@ -14,7 +14,7 @@ export interface AuthRepository {
   register(userData: RegisterData): Observable<AuthResponse>;
   refresh(refreshToken: string): Observable<AuthResponse>;
   /** Cierra la sesión del `refreshToken` indicado (o todas si se omite). */
-  logout(refreshToken?: string): Observable<boolean>;
+  logout(refreshToken?: string, accessToken?: string): Observable<boolean>;
   /** Perfil de la sesión actual (`GET /auth/me`). */
   me(): Observable<User>;
   /** Solicita el restablecimiento de contraseña por correo (`POST /auth/restablecer-contrasena`). */

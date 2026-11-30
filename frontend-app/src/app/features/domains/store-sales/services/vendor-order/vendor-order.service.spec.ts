@@ -159,7 +159,7 @@ describe('VendorOrderService', () => {
       .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
     expect(errors).toEqual([
-      'Necesitas una cuenta de vendedor para esta acción.',
+      'Tu sesión no tiene permiso o alcance suficiente para esta acción.',
       'No se pudo actualizar el pedido.',
       'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
     ]);

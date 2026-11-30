@@ -14,6 +14,7 @@ export interface ApiEndpointsConfig {
   cart: string;
   vendor: string;
   companies: string;
+  packs: string;
   logisticsCompanies: string;
   inventory: string;
   shipments: string;

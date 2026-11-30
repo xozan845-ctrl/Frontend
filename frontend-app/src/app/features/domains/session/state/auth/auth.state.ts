@@ -8,4 +8,5 @@ export interface AuthState {
   refreshToken: string | null;
   loading: boolean;
   error: string | null;
+  verificationEmail: string | null;
 }

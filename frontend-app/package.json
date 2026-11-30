@@ -13,7 +13,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
-    "contract:check": "node scripts/commands/check-identity-contract.mjs",
+    "contract:check": "node scripts/commands/check-business-fixtures.mjs && node scripts/commands/check-identity-contract.mjs",
     "lint": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.{css,scss,sass,less}\"",
     "rules:check": "node scripts/cli.mjs rules",

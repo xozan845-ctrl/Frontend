@@ -6,6 +6,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 
 describe('RegisterFormComponent', () => {
   const authStore = {
+    verificationEmail: () => null,
     login: vi.fn(),
     register: vi.fn(),
     isAuthenticated: () => false,

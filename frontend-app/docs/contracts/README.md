@@ -13,6 +13,18 @@ explícito para evitar validar silenciosamente la copia contra sí misma.
 Los autotests prueban también incompatibilidades deliberadas.
 
 `ManifiestoEmpresaResponseDto` mantiene `config` como objeto libre. Ese JSON
-no describe una pantalla. La Fase 0 seguirá pendiente hasta publicar y probar
-un esquema de UI versionado con tipos, validaciones y fallback definidos.
-No interpretar `config` para construir formularios antes de ese acuerdo.
+no describe una pantalla. El renderer acepta exclusivamente el formato explícito
+documentado en [ui-schema-v1.md](./ui-schema-v1.md); actualmente es una propuesta
+del consumidor y se muestra en lectura. Su publicación por el proveedor y su
+aceptación en stage siguen pendientes. Un pack sin `ui` permanece opaco.
+
+El comando también valida los dos fixtures de manifiesto contra los campos,
+tipos y referencias del OpenAPI aceptado, antes de comparar el export externo.
+La suite `test:engine` comprueba que un fixture incompatible falla. El listado
+de negocios del export actual declara elementos `object` sin propiedades;
+el adapter valida un contrato más estricto y se requiere confirmarlo con una
+respuesta de stage. No se interpreta ese hueco del export como aceptación.
+
+Los fixtures retail/farmacia se capturaron en pruebas HTTP locales con PostgreSQL
+antes de excluir el backend del alcance. No son evidencia de stage. No se
+modifica, publica ni promueve Core Engine en este trabajo.

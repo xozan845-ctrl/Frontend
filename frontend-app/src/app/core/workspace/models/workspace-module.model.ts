@@ -1,5 +1,5 @@
 /** Superficies de trabajo conocidas por el registro de módulos. */
-export type WorkspaceScope = 'platform' | 'company' | 'store' | 'logistics';
+export type WorkspaceScope = 'platform' | 'company' | 'business' | 'store' | 'logistics';
 
 /** Sección visual del sidebar de un workspace. */
 export type WorkspaceModuleSection =
@@ -21,6 +21,12 @@ export interface WorkspaceModule {
   section: WorkspaceModuleSection;
   /** Permiso requerido; la sesión lo evalúa al construir la navegación. */
   permission?: string;
+  /** Contexto operativo explícito, independiente de empresa o tienda. */
+  context?: 'business';
+  featureKey?: string;
+  capabilityCode?: string;
+  /** Acción efectiva de identity v2, sin inferirla del rol. */
+  effectivePermission?: string;
   status: WorkspaceModuleStatus;
   /** Marca el enlace activo solo en coincidencia exacta (p. ej. dashboard). */
   exact?: boolean;

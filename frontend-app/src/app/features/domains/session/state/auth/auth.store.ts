@@ -18,12 +18,15 @@ import {
   User,
   isCompanyOwnerRole,
   isSellerRole,
+  sessionContextKey,
 } from '../../models/auth.model';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { AUTH_REPOSITORY } from '../../repositories/auth.repository';
 import { NotificationService } from '@core/services/notification/notification.service';
 import type { AuthState } from './auth.state';
 
 const initialState: AuthState = {
+  verificationEmail: null,
   user: null,
   token: null,
   refreshToken: null,
@@ -52,6 +55,7 @@ export const AuthStore = signalStore(
       store,
       authService = inject(AUTH_REPOSITORY),
       notificationService = inject(NotificationService),
+      isolation = inject(ContextIsolationService),
     ) => {
       // Deduplica renovaciones concurrentes disparadas por 401 (R-SE-1).
       let refreshInFlight: Promise<boolean> | null = null;
@@ -63,6 +67,7 @@ export const AuthStore = signalStore(
             switchMap((credentials) =>
               authService.login(credentials).pipe(
                 tap((response) => {
+                  isolation.enterContext(sessionContextKey(response.user));
                   patchState(store, {
                     user: response.user,
                     token: response.token ?? null,
@@ -87,6 +92,22 @@ export const AuthStore = signalStore(
             switchMap((userData) =>
               authService.register(userData).pipe(
                 tap((response) => {
+                  if (response.verificationRequired) {
+                    isolation.enterContext(null);
+                    patchState(store, {
+                      user: null,
+                      token: null,
+                      refreshToken: null,
+                      loading: false,
+                      error: null,
+                      verificationEmail: response.user.email,
+                    });
+                    notificationService.showInfo(
+                      'Revisa tu correo para verificar la cuenta antes de iniciar sesión.',
+                    );
+                    return;
+                  }
+                  isolation.enterContext(sessionContextKey(response.user));
                   patchState(store, {
                     user: response.user,
                     token: response.token ?? null,
@@ -109,9 +130,18 @@ export const AuthStore = signalStore(
         ),
         logout: rxMethod<void>(
           pipe(
-            tap(() => patchState(store, { loading: true, error: null })),
-            switchMap(() =>
-              authService.logout(store.refreshToken() ?? undefined).pipe(
+            switchMap(() => {
+              const refresh = store.refreshToken();
+              const access = store.token();
+              isolation.enterContext(null);
+              patchState(store, {
+                user: null,
+                token: null,
+                refreshToken: null,
+                loading: true,
+                error: null,
+              });
+              return authService.logout(refresh ?? undefined, access ?? undefined).pipe(
                 tap(() => {
                   patchState(store, {
                     user: null,
@@ -131,8 +161,8 @@ export const AuthStore = signalStore(
                   });
                   return EMPTY;
                 }),
-              ),
-            ),
+              );
+            }),
           ),
         ),
         clearError() {
@@ -153,10 +183,12 @@ export const AuthStore = signalStore(
         },
         /** Limpia la sesión local sin llamar al backend (p. ej. tras cambiar contraseña). */
         clearSession(): void {
+          isolation.enterContext(null);
           patchState(store, { user: null, token: null, refreshToken: null, error: null });
         },
         /** Instala una sesión entregada por un flujo público, como una invitación aceptada. */
         setSession(response: { user: User; token?: string; refreshToken?: string }): void {
+          isolation.enterContext(sessionContextKey(response.user));
           patchState(store, {
             user: response.user,
             token: response.token ?? null,
@@ -172,10 +204,17 @@ export const AuthStore = signalStore(
         refreshTokenOnce(): Promise<boolean> {
           if (refreshInFlight) return refreshInFlight;
           const refreshToken = store.refreshToken();
+          const accessToken = store.token();
           if (!refreshToken) return Promise.resolve(false);
 
           refreshInFlight = firstValueFrom(authService.refresh(refreshToken))
             .then((response) => {
+              // Una renovación anterior no puede reinstalar la sesión tras
+              // logout, login o un cambio de negocio autorizado.
+              if (store.refreshToken() !== refreshToken || store.token() !== accessToken) {
+                return store.isAuthenticated();
+              }
+              isolation.enterContext(sessionContextKey(response.user));
               patchState(store, {
                 user: response.user,
                 token: response.token ?? null,
@@ -185,6 +224,10 @@ export const AuthStore = signalStore(
               return Boolean(response.token);
             })
             .catch((err: Error) => {
+              if (store.refreshToken() !== refreshToken || store.token() !== accessToken) {
+                return store.isAuthenticated();
+              }
+              isolation.enterContext(null);
               patchState(store, {
                 user: null,
                 token: null,

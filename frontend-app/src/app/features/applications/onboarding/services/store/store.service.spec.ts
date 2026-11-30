@@ -131,7 +131,9 @@ describe('StoreService', () => {
       .expectOne('https://api.test/vendedores/tienda')
       .flush({}, { status: 403, statusText: 'Forbidden' });
 
-    expect(error?.message).toBe('Necesitas una cuenta de vendedor para esta acción.');
+    expect(error?.message).toBe(
+      'Tu sesión no tiene permiso o alcance suficiente para esta acción.',
+    );
   });
 
   it('debe traducir un fallo de red (status 0) a un mensaje de negocio', () => {

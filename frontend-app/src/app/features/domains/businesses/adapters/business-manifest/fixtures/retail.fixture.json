@@ -1,0 +1,65 @@
+{
+  "empresa_id": "70a9a63e-fa1d-4291-be55-f6d12bf73548",
+  "negocio_id": "5a6147c3-1e67-45d0-8363-2832b26a7e8d",
+  "vertical_id": "retail",
+  "pack": {
+    "codigo": "pack_retail",
+    "version": 1,
+    "nombre": "Retail",
+    "config": {
+      "modelo": "comercio"
+    }
+  },
+  "region_tributaria": {
+    "codigo": "NI",
+    "nombre": "Nicaragua",
+    "pais_iso": "NI",
+    "moneda": "C$",
+    "moneda_iso": "NIO",
+    "simbolo_moneda": "C$",
+    "locale": "es-NI",
+    "zona_horaria": "America/Managua",
+    "tasa_iva": 0,
+    "documento_fiscal": {
+      "tipo": "RUC",
+      "emisor": "DGI",
+      "nombre": "Registro Unico de Contribuyente",
+      "etiqueta": "RUC",
+      "descripcion": "Identificacion fiscal del contribuyente"
+    },
+    "features": []
+  },
+  "modelos": [
+    {
+      "codigo": "comercio",
+      "nombre": "Comercio",
+      "descripcion": "Venta de productos con catálogo y precios.",
+      "config": {
+        "items": ["producto"]
+      }
+    }
+  ],
+  "capacidades": [
+    {
+      "codigo": "agenda_recursos",
+      "nombre": "Agenda y recursos",
+      "modulo": "scheduling",
+      "activo": true,
+      "config": {},
+      "features": [
+        "agenda.recursos",
+        "agenda.disponibilidad",
+        "agenda.citas",
+        "agenda.bloqueos",
+        "agenda.recordatorios"
+      ]
+    }
+  ],
+  "features": [
+    "agenda.bloqueos",
+    "agenda.citas",
+    "agenda.disponibilidad",
+    "agenda.recordatorios",
+    "agenda.recursos"
+  ]
+}
