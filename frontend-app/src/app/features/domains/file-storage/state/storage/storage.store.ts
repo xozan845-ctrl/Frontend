@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -35,6 +36,7 @@ function normalize(value: string): string {
  */
 export const StorageStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ bucket, objects, query, statusFilter }) => ({
     filteredObjects: computed(() => {
       const needle = normalize(query());

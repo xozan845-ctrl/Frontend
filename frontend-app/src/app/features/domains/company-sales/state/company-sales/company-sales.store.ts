@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -100,6 +102,7 @@ function loadStoredClients(storageKey: string): CompanySalesState['localClients'
  * `withComputed`; la página solo consume señales.
  */
 export const CompanySalesStore = signalStore(
+  withContextIsolation(),
   withOrders<OrderResponse>(COMPANY_ORDERS_SOURCE, {
     loadErrorMessage: 'No se pudieron cargar las ventas.',
   }),
@@ -301,10 +304,11 @@ export const CompanySalesStore = signalStore(
   ),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const authStore = inject(AuthStore);
       const tenantId = authStore.user()?.tenantId;
-      const salesKey = companySalesStorageKey(tenantId);
-      const clientsKey = clientsStorageKey('company', tenantId);
+      const salesKey = isolation.storageKey(companySalesStorageKey(tenantId));
+      const clientsKey = isolation.storageKey(clientsStorageKey('company', tenantId));
       const storedSales = loadStoredSales(salesKey);
       const storedClients = loadStoredClients(clientsKey);
 
@@ -312,6 +316,7 @@ export const CompanySalesStore = signalStore(
       if (storedClients.length > 0) patchState(store, { localClients: storedClients });
 
       effect(() => {
+        if (!isolation.canPersist(salesKey)) return;
         persistSales(salesKey, store.localSales());
       });
     },

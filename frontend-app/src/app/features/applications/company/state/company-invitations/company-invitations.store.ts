@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject, untracked } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -25,6 +26,7 @@ const initialState: CompanyInvitationsState = {
 /** Estado de vendedores e invitaciones del workspace empresarial. */
 export const CompanyInvitationsStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ sellers, invitations }) => ({
     /** Enlaces todavía utilizables; el resto pasa al historial. */
     pendingInvitations: computed(() =>

@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -96,6 +98,7 @@ function toText(value: string | null | undefined): string {
  */
 export const PurchasesStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => {
     const filteredRecords = computed(() =>
       filterPurchaseRecords(store.records(), {
@@ -386,12 +389,13 @@ export const PurchasesStore = signalStore(
   }),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const authStore = inject(AuthStore);
       const tenantId = authStore.user()?.tenantId;
-      const recordsKey = purchaseStorageKey('records', tenantId);
-      const ordersKey = purchaseStorageKey('orders', tenantId);
-      const suppliersKey = purchaseStorageKey('suppliers', tenantId);
-      const documentKey = purchaseStorageKey('document', tenantId);
+      const recordsKey = isolation.storageKey(purchaseStorageKey('records', tenantId));
+      const ordersKey = isolation.storageKey(purchaseStorageKey('orders', tenantId));
+      const suppliersKey = isolation.storageKey(purchaseStorageKey('suppliers', tenantId));
+      const documentKey = isolation.storageKey(purchaseStorageKey('document', tenantId));
 
       let records = sanitizePurchaseRecords(readStored(recordsKey));
       if (records.length === 0) {
@@ -429,10 +433,14 @@ export const PurchasesStore = signalStore(
         documentSettings,
       });
 
-      effect(() => persist(recordsKey, store.records()));
-      effect(() => persist(ordersKey, store.orders()));
-      effect(() => persist(suppliersKey, store.suppliers()));
-      effect(() => persist(documentKey, store.documentSettings()));
+      effect(() => isolation.persistFor(recordsKey, () => persist(recordsKey, store.records())));
+      effect(() => isolation.persistFor(ordersKey, () => persist(ordersKey, store.orders())));
+      effect(() =>
+        isolation.persistFor(suppliersKey, () => persist(suppliersKey, store.suppliers())),
+      );
+      effect(() =>
+        isolation.persistFor(documentKey, () => persist(documentKey, store.documentSettings())),
+      );
     },
   }),
 );

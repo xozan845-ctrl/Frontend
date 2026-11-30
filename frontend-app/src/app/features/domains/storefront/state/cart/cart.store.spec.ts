@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { of, throwError } from 'rxjs';
 import { CartStore } from './cart.store';
 import { CartItem, CartSnapshot } from '../../models/cart.model';
@@ -65,6 +66,27 @@ describe('CartStore', () => {
   });
 
   afterEach(() => localStorage.clear());
+
+  it('el carrito del comprador anterior no se convierte en carrito invitado al cerrar sesión', () => {
+    authenticated = true;
+    const store = setup();
+    const scope = TestBed.inject(ContextIsolationService);
+    scope.enterContext('buyer-a');
+    store.loadCart();
+    TestBed.tick();
+    expect(store.items()).toHaveLength(1);
+    authenticated = false;
+    scope.enterContext(null);
+    TestBed.tick();
+    expect(store.items()).toEqual([]);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    authenticated = true;
+    scope.enterContext('buyer-b');
+    vi.mocked(repo.getCart).mockReturnValue(of(emptySnapshot));
+    store.loadCart();
+    TestBed.tick();
+    expect(store.items()).toEqual([]);
+  });
 
   // ── Invitado (carrito local) ────────────────────────────────────────────────
   it('invitado: addItem es local, persiste y muestra el mensaje para registrarse', async () => {

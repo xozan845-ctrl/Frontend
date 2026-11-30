@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -51,6 +53,7 @@ function persist(storageKey: string, labels: readonly BarcodeLabel[]): void {
  */
 export const BarcodesStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => ({
     summary: computed(() => computeBarcodesSummary(store.labels())),
     hasLabels: computed(() => store.labels().length > 0),
@@ -81,15 +84,16 @@ export const BarcodesStore = signalStore(
   })),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const config = inject(BARCODES_SCOPE_CONFIG);
       const authStore = inject(AuthStore);
       const scopeId =
         config.storageScope === 'company' ? authStore.user()?.tenantId : authStore.user()?.storeId;
-      const storageKey = barcodesStorageKey(config.storageScope, scopeId);
+      const storageKey = isolation.storageKey(barcodesStorageKey(config.storageScope, scopeId));
       const stored = readStored(storageKey);
       if (stored.length > 0) patchState(store, { labels: stored });
 
-      effect(() => persist(storageKey, store.labels()));
+      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.labels())));
     },
   }),
 );

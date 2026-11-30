@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -62,6 +63,7 @@ const initialState: CompanyCatalogOperationsState = {
  */
 export const CompanyCatalogOperationsStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ combos, promotions, movements }) => ({
     comboCount: computed(() => combos().length),
     activeComboCount: computed(() => combos().filter((combo) => combo.status === 'activo').length),

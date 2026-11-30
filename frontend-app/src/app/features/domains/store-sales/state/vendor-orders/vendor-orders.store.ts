@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -51,6 +52,7 @@ function isSameLocalDay(iso: string, today: Date): boolean {
   );
 }
 export const VendorOrdersStore = signalStore(
+  withContextIsolation(),
   withOrders<VendorOrder, OrderStatus>(VENDOR_ORDERS_SOURCE),
   withState(initialState),
   withComputed((store) => ({

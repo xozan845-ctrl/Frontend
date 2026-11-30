@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { Subject, of, throwError } from 'rxjs';
 import { OrderDraftStore } from './order-draft.store';
 import {
@@ -47,7 +48,7 @@ describe('OrderDraftStore', () => {
   let repo: VendorOrderRepository;
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
 
-  const setup = () => {
+  const setup = (context?: string) => {
     repo = {
       listOrders: vi.fn(() => of([])),
       getOrder: vi.fn(() => of(order)),
@@ -61,6 +62,7 @@ describe('OrderDraftStore', () => {
         { provide: NotificationService, useValue: notification },
       ],
     });
+    if (context) TestBed.inject(ContextIsolationService).enterContext(context);
     return TestBed.inject(OrderDraftStore);
   };
 
@@ -71,6 +73,30 @@ describe('OrderDraftStore', () => {
   });
 
   afterEach(() => localStorage.clear());
+
+  it('descarta el borrador al cambiar negocio y nunca restaura el borrador legacy en una sesión v2', () => {
+    localStorage.setItem(
+      VENDOR_DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        client,
+        info: { storeId: 'old-store' },
+        lines: [{ product: product('old', 20), quantity: 1 }],
+      }),
+    );
+    const draft = setup('business-a');
+    expect(draft.lines()).toEqual([]);
+    draft.selectClient(client);
+    draft.addLine(product('one', 20));
+    draft.saveDraft();
+    const isolation = TestBed.inject(ContextIsolationService);
+    const firstKey = isolation.storageKey(VENDOR_DRAFT_STORAGE_KEY);
+    expect(JSON.parse(localStorage.getItem(firstKey)!).client.id).toBe(client.id);
+    isolation.enterContext('business-b');
+    TestBed.tick();
+    expect(draft.lines()).toEqual([]);
+    expect(draft.client()).toBeNull();
+    expect(localStorage.getItem(isolation.storageKey(VENDOR_DRAFT_STORAGE_KEY))).toBeNull();
+  });
 
   it('debe iniciar con un borrador vacío y la fecha de hoy', () => {
     const draft = setup();

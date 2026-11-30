@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -73,6 +75,7 @@ function persistClients(storageKey: string, records: readonly ClientRecord[]): v
  */
 export const ClientsStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ orders, localClients, search, tab, chip, page }) => {
     const allClients = computed(() => buildClients(orders(), localClients()));
     const kpis = computed(() => computeClientKpis(allClients()));
@@ -268,12 +271,14 @@ export const ClientsStore = signalStore(
   ),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const dataSource = inject(CLIENTS_DATA_SOURCE);
-      const storageKey = dataSource.storageKey();
+      const storageKey = isolation.storageKey(dataSource.storageKey());
       const stored = loadStoredClients(storageKey);
       if (stored.length > 0) patchState(store, { localClients: stored });
 
       effect(() => {
+        if (!isolation.canPersist(storageKey)) return;
         persistClients(storageKey, store.localClients());
       });
     },
