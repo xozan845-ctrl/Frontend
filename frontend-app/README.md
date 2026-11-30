@@ -4,7 +4,7 @@ Frontend web e-commerce ("Quantum Store") desarrollado con **Angular 22**,
 gestión de estado reactiva con **NgRx Signals** y diseño con **Tailwind CSS**.
 
 > Este repositorio es **solo el frontend**. Consume el API del backend
-> (gateway de Core Engine, `/api/v1`) y, de forma **independiente**, el backend
+> (gateway de Core Engine, `/api/v2`) y, de forma **independiente**, el backend
 > de IA `ai_scraper_executor` (`/api/v1`, ADR-18). La arquitectura, las reglas y
 > las decisiones del proyecto viven en [`docs/`](./docs).
 
@@ -71,9 +71,9 @@ La aplicación se recarga al modificar los archivos fuente.
 
 La URL base y los endpoints se configuran en
 [`src/environments/environment.ts`](./src/environments/environment.ts) —desarrollo:
-`http://localhost:8080/api/v1`— y
+`http://localhost:8080/api/v2`— y
 [`environment.prod.ts`](./src/environments/environment.prod.ts) —producción:
-`https://api.kbcoleccion.com/api-proxy/api/v1`— a través de `apiConfig`
+`https://api.kbcoleccion.com/api/v2`— a través de `apiConfig`
 (`src/app/core/config/api.config.ts`). Con `apiUrl: ''` y `dataSource: 'api'` la
 app avisa de que falta configuración; con `dataSource: 'mock'` usa datos de prueba.
 
@@ -89,23 +89,24 @@ permitir el origen del frontend (`CORS_ORIGINS`). Si exige autenticación, la
 
 ## 📜 Scripts
 
-| Comando                                 | Descripción                                           |
-| :-------------------------------------- | :---------------------------------------------------- |
-| `npm start`                             | Servidor de desarrollo en `http://localhost:4200`     |
-| `npm run build`                         | Build de producción en `dist/frontend-app/browser/`   |
-| `npm run watch`                         | Build de desarrollo con watch                         |
-| `npm test`                              | Pruebas unitarias/componentes con Vitest (`ng test`)  |
-| `npm run e2e`                           | Pruebas E2E con Playwright                            |
-| `npm run lint`                          | Lint con ESLint                                       |
-| `npm run format` / `format:check`       | Formatea / verifica formato con Prettier              |
-| `npm run rules:check`                   | Valida las reglas de gobernanza del repo              |
-| `npm run rules:baseline`                | Regenera la deuda aceptada del motor de reglas        |
-| `npm run test:engine`                   | Tests del motor de gobernanza                         |
-| `npm run og-image`                      | Regenera la imagen Open Graph por defecto             |
-| `npm run deploy` / `deploy:preview`     | Despliega en Firebase Hosting (live / staging)        |
-| `npm run release:check -- --tag vX.Y.Z` | Valida tag, versiones y procedencia antes de publicar |
-| `npm run release:readiness`             | Avisa si hay cambios de artefacto sin release/tag     |
-| `npm run patch` / `minor` / `major`     | Prepara el bump de versión (sin commit ni tag)        |
+| Comando                                     | Descripción                                           |
+| :------------------------------------------ | :---------------------------------------------------- |
+| `npm start`                                 | Servidor de desarrollo en `http://localhost:4200`     |
+| `npm run build`                             | Build de producción en `dist/frontend-app/browser/`   |
+| `npm run watch`                             | Build de desarrollo con watch                         |
+| `npm test`                                  | Pruebas unitarias/componentes con Vitest (`ng test`)  |
+| `npm run e2e`                               | Pruebas E2E con Playwright                            |
+| `npm run lint`                              | Lint con ESLint                                       |
+| `npm run format` / `format:check`           | Formatea / verifica formato con Prettier              |
+| `npm run rules:check`                       | Valida las reglas de gobernanza del repo              |
+| `npm run contract:check -- --spec <export>` | Compara identidad v2 contra OpenAPI del proveedor     |
+| `npm run rules:baseline`                    | Regenera la deuda aceptada del motor de reglas        |
+| `npm run test:engine`                       | Tests del motor de gobernanza                         |
+| `npm run og-image`                          | Regenera la imagen Open Graph por defecto             |
+| `npm run deploy` / `deploy:preview`         | Despliega en Firebase Hosting (live / staging)        |
+| `npm run release:check -- --tag vX.Y.Z`     | Valida tag, versiones y procedencia antes de publicar |
+| `npm run release:readiness`                 | Avisa si hay cambios de artefacto sin release/tag     |
+| `npm run patch` / `minor` / `major`         | Prepara el bump de versión (sin commit ni tag)        |
 
 ---
 

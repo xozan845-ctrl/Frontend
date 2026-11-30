@@ -1,7 +1,7 @@
 # 04 — Reglas de Contrato (frontend ↔ backend)
 
 Aplica al borde entre esta SPA y el API del backend del e-commerce (gateway de
-Core Engine, `/api/v1/**`). Los adapters (`R-AR-4`) absorben la forma del
+Core Engine, `/api/v2/**`, ADR-85). Los adapters (`R-AR-4`) absorben la forma del
 backend; el contrato fija qué se soporta y cómo se prueba.
 
 ## Shapes soportados

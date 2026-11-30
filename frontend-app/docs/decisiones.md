@@ -2166,3 +2166,19 @@ contexto y consecuencias.
 - **Consecuencias**: los archivos principales bajan de tamaño y las piezas
   extraídas son presentacionales o funciones puras con inputs/outputs. No
   cambian rutas ni comportamiento.
+
+## ADR-85: Alinear el acceso con el gateway Core Engine v2
+
+- **Fecha**: 2026-11-30
+- **Estado**: Aceptado
+- **Contexto**: Core Engine publica `/api/v2` y retiró `/api-proxy` y Basic
+  (ADR-0005 del backend). La configuración anterior llama rutas retiradas.
+- **Decisión**: usar el gateway directo `/api/v2` en runtime, producción y
+  desarrollo. Mantener independiente el API de IA. Versionar el export de
+  identidad y compararlo con el proveedor mediante `contract:check` antes de
+  integrar contexto de negocio. La sesión del servidor decide el negocio;
+  empresa, negocio, tienda y tenant logístico son conceptos distintos.
+- **Consecuencias**: sustituye el acceso de ADR-50. El prefijo v2 no garantiza
+  paridad de los adapters comerciales existentes. No promover hasta verificar
+  stage, manifiestos de dos negocios y el esquema versionado de UI; `config`
+  libre sigue siendo datos opacos y no instrucciones de renderizado.
