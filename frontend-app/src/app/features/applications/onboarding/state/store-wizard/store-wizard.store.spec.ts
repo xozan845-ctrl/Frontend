@@ -100,7 +100,7 @@ describe('StoreWizardStore', () => {
       delete: vi.fn(),
     };
     authStore = {
-      user: vi.fn(() => null),
+      user: vi.fn(() => ({ tenantId: 'c-1', businessId: 'b-1' })),
       refreshTokenOnce: vi.fn().mockResolvedValue(true),
     };
     TestBed.configureTestingModule({
@@ -123,11 +123,24 @@ describe('StoreWizardStore', () => {
     TestBed.resetTestingModule();
   });
 
-  it('debe iniciar en el paso 1 de 4', () => {
+  it('rechaza el alta sin negocio activo y crea solo la tienda con contexto autorizado', () => {
+    const wizard = setup();
+    authStore.user.mockReturnValue({ tenantId: 'c-1' });
+    wizard.createStore({ name: 'Canal', description: '' });
+    expect(repo.createStore).not.toHaveBeenCalled();
+    expect(wizard.error()).toContain('negocio autorizado');
+    authStore.user.mockReturnValue({ tenantId: 'c-1', businessId: 'b-1' });
+    wizard.createStore({ name: 'Canal', description: '' });
+    expect(repo.createStore).toHaveBeenCalledOnce();
+    expect(companyRepo.create).not.toHaveBeenCalled();
+    expect(storageRepo.requestUpload).not.toHaveBeenCalled();
+  });
+
+  it('debe iniciar en el paso de tienda, con tres pasos', () => {
     const wizard = setup();
 
     expect(wizard.step()).toBe(1);
-    expect(wizard.totalSteps()).toBe(4);
+    expect(wizard.totalSteps()).toBe(3);
     expect(wizard.store()).toBeNull();
   });
 
@@ -135,31 +148,15 @@ describe('StoreWizardStore', () => {
     const wizard = setup();
 
     wizard.goToStoreStep();
-    expect(wizard.step()).toBe(2);
+    expect(wizard.step()).toBe(1);
     wizard.goToProductsStep();
-    expect(wizard.step()).toBe(3);
-    wizard.goBack();
     expect(wizard.step()).toBe(2);
+    wizard.goBack();
+    expect(wizard.step()).toBe(1);
     wizard.reset();
 
     expect(wizard.step()).toBe(1);
     expect(wizard.store()).toBeNull();
-  });
-
-  it('debe avanzar al paso de tienda cuando hay sesión de vendedor', () => {
-    const wizard = setup();
-
-    wizard.startForSeller(true);
-
-    expect(wizard.step()).toBe(2);
-  });
-
-  it('debe permanecer en el paso de cuenta cuando no es vendedor', () => {
-    const wizard = setup();
-
-    wizard.startForSeller(false);
-
-    expect(wizard.step()).toBe(1);
   });
 
   it('debe quedarse en el paso 1 cuando retrocede en el primer paso', () => {
@@ -185,7 +182,7 @@ describe('StoreWizardStore', () => {
     const wizard = setup();
 
     wizard.publishOffers([]);
-    await vi.waitFor(() => expect(wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(wizard.step()).toBe(3));
 
     expect(wizard.isLastStep()).toBe(true);
     expect(wizard.isFirstStep()).toBe(false);
@@ -195,7 +192,7 @@ describe('StoreWizardStore', () => {
     const wizard = setup();
 
     wizard.createStore({ name: 'Mi Tienda', description: '' });
-    await vi.waitFor(() => expect(wizard.step()).toBe(3));
+    await vi.waitFor(() => expect(wizard.step()).toBe(2));
 
     expect(repo.createStore).toHaveBeenCalledWith({ name: 'Mi Tienda', description: '' });
     expect(wizard.store()).toEqual(store);
@@ -210,144 +207,8 @@ describe('StoreWizardStore', () => {
     wizard.createStore({ name: 'X', description: '' });
     await vi.waitFor(() => expect(wizard.error()).toBe('boom'));
 
-    expect(wizard.step()).toBe(2);
-    expect(notification.showError).toHaveBeenCalled();
-  });
-
-  it('debe crear la empresa y la tienda cuando el empresario no tiene tenant', async () => {
-    const wizard = setup();
-    authStore.user.mockReturnValue({
-      id: 'u-1',
-      name: 'Eva',
-      email: 'eva@tienda.test',
-      role: 'empresario',
-    });
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: 'Demo',
-      company: { name: 'Mi Empresa', logisticsMode: 'hibrida', type: 'logistica' },
-    });
-    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
-
-    expect(companyRepo.create).toHaveBeenCalledWith({
-      name: 'Mi Empresa',
-      logisticsMode: 'hibrida',
-      type: 'logistica',
-    });
-    expect(authStore.refreshTokenOnce).toHaveBeenCalled();
-    expect(repo.createStore).toHaveBeenCalledWith({ name: 'Mi Tienda', description: 'Demo' });
-  });
-
-  it('debe subir y asociar el logo de la empresa creada', async () => {
-    const wizard = setup();
-    authStore.user.mockReturnValue({
-      id: 'u-1',
-      name: 'Eva',
-      email: 'eva@tienda.test',
-      role: 'empresario',
-    });
-    const file = new File(['logo'], 'logo.png', { type: 'image/png' });
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: 'Demo',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma', logoFile: file },
-    });
-    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
-
-    expect(storageRepo.requestUpload).toHaveBeenCalledWith({
-      name: 'logo.png',
-      contentType: 'image/png',
-      sizeBytes: file.size,
-      folder: 'empresas',
-      isPublic: true,
-      description: 'Logo de la empresa',
-    });
-    expect(storageRepo.confirm).toHaveBeenCalledWith('o-1');
-    expect(companyRepo.updateProfile).toHaveBeenCalledWith('c-1', { logoObjectId: 'o-1' });
-    expect(notification.showError).not.toHaveBeenCalled();
-    // El tenant nuevo debe estar en el JWT antes de solicitar la subida.
-    expect(authStore.refreshTokenOnce.mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(storageRepo.requestUpload).mock.invocationCallOrder[0]!,
-    );
-  });
-
-  it('debe continuar con la tienda si el logo de la empresa falla', async () => {
-    const wizard = setup();
-    authStore.user.mockReturnValue({
-      id: 'u-1',
-      name: 'Eva',
-      email: 'eva@tienda.test',
-      role: 'empresario',
-    });
-    vi.mocked(storageRepo.requestUpload).mockReturnValue(
-      throwError(() => new Error('storage caído')),
-    );
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: 'Demo',
-      company: {
-        name: 'Mi Empresa',
-        logisticsMode: 'plataforma',
-        logoFile: new File(['logo'], 'logo.png', { type: 'image/png' }),
-      },
-    });
-    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
-
-    expect(notification.showError).toHaveBeenCalledWith('storage caído');
-    expect(repo.createStore).toHaveBeenCalled();
-  });
-
-  it('no debe crear la tienda si falla el alta de la empresa', async () => {
-    const wizard = setup();
-    vi.mocked(companyRepo.create).mockReturnValue(throwError(() => new Error('empresa duplicada')));
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma' },
-    });
-    await vi.waitFor(() => expect(wizard.error()).toBe('empresa duplicada'));
-
-    expect(repo.createStore).not.toHaveBeenCalled();
     expect(wizard.step()).toBe(1);
-  });
-
-  it('no debe crear la tienda si la sesión no se renueva tras la empresa', async () => {
-    const wizard = setup();
-    authStore.refreshTokenOnce.mockResolvedValue(false);
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'propia' },
-    });
-    await vi.waitFor(() => expect(wizard.error()).toContain('la sesión no se pudo renovar'));
-
-    expect(repo.createStore).not.toHaveBeenCalled();
-  });
-
-  it('debe omitir la empresa cuando el JWT ya trae el tenant', async () => {
-    const wizard = setup();
-    authStore.user.mockReturnValue({
-      id: 'u-1',
-      name: 'Eva',
-      email: 'eva@tienda.test',
-      role: 'empresario',
-      tenantId: 'c-1',
-    });
-
-    wizard.createStore({
-      name: 'Mi Tienda',
-      description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma' },
-    });
-    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
-
-    expect(companyRepo.create).not.toHaveBeenCalled();
-    expect(repo.createStore).toHaveBeenCalled();
+    expect(notification.showError).toHaveBeenCalled();
   });
 
   it('no debe publicar ofertas si aún no hay tienda', async () => {
@@ -377,7 +238,7 @@ describe('StoreWizardStore', () => {
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 
     wizard.publishOffers([{ productId: 'p-1', margin: 15 }]);
-    await vi.waitFor(() => expect(wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(wizard.step()).toBe(3));
 
     expect(repo.publishOffer).toHaveBeenCalledWith('t-1', { productId: 'p-1', margin: 15 });
     expect(wizard.publishedCount()).toBe(1);
@@ -399,7 +260,7 @@ describe('StoreWizardStore', () => {
         margin: 15,
       },
     ]);
-    await vi.waitFor(() => expect(wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(wizard.step()).toBe(3));
 
     expect(catalogProductRepo.create).toHaveBeenCalledWith({
       sku: 'SKU-1',
@@ -482,7 +343,7 @@ describe('StoreWizardStore', () => {
     const wizard = setup();
 
     wizard.publishOffers([]);
-    await vi.waitFor(() => expect(wizard.step()).toBe(4));
+    await vi.waitFor(() => expect(wizard.step()).toBe(3));
 
     expect(repo.publishOffer).not.toHaveBeenCalled();
     expect(wizard.publishedCount()).toBe(0);

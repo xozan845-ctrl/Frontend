@@ -1,5 +1,5 @@
 import { Component, HostListener, input, output } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import type { WorkspaceModuleGroup } from '../../../core/workspace/models/workspace-module.model';
 import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sidebar.component';
 
@@ -14,7 +14,7 @@ import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sideba
 @Component({
   selector: 'app-workspace-shell',
   standalone: true,
-  imports: [RouterOutlet, WorkspaceSidebarComponent],
+  imports: [RouterOutlet, RouterLink, WorkspaceSidebarComponent],
   templateUrl: './workspace-shell.component.html',
 })
 export class WorkspaceShellComponent {
@@ -25,6 +25,7 @@ export class WorkspaceShellComponent {
   readonly wide = input(false);
   readonly labelTopPadding = input(false);
   readonly contextLabel = input('');
+  readonly contextLink = input<string | null>(null);
   readonly sidebarId = input('workspace-sidebar');
   readonly toggleTestId = input('workspace-sidebar-toggle');
   readonly open = input(false);

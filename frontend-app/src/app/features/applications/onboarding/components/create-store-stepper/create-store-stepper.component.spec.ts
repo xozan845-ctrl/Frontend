@@ -20,7 +20,7 @@ describe('CreateStoreStepperComponent', () => {
     const fixture = await setup(2);
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelectorAll('[data-testid^="step-"]')).toHaveLength(4);
+    expect(host.querySelectorAll('[data-testid^="step-"]')).toHaveLength(3);
     expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
   });
 
@@ -39,9 +39,9 @@ describe('CreateStoreStepperComponent', () => {
         '[data-testid^="step-"]',
       ),
     );
-    const labels = ['Cuenta', 'Negocio', 'Productos', 'Listo'];
+    const labels = ['Tienda', 'Productos', 'Listo'];
 
-    expect(steps).toHaveLength(4);
+    expect(steps).toHaveLength(3);
     steps.forEach((step, index) => expect(step.textContent).toContain(labels[index]));
   });
 

@@ -115,17 +115,12 @@ test('R-E-21: la raíz abre el acceso y el alta de empresa conserva su ruta', as
 
 // R-E-22: un empresario sin empresa la crea desde el panel y ve su ficha
 // (ADR-27). El mock de auth distingue `empresario@…` (R-E-12).
-test('R-E-22: el empresario crea su empresa desde el workspace', async ({ page }) => {
+test('R-E-22: el workspace dirige al alta de empresa y negocio principal', async ({ page }) => {
   await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
 
-  await expect(page.getByTestId('create-company-form')).toBeVisible();
-  await page.getByTestId('company-name').fill('Mi Empresa');
-  await page.getByTestId('company-mode').selectOption('hibrida');
-  await page.getByTestId('create-company-submit').click();
-
-  await expect(page.getByTestId('company-card')).toBeVisible();
-  await expect(page.getByTestId('company-card')).toContainText('Mi Empresa');
-  await expect(page.getByTestId('company-logistics-mode')).toContainText('Híbrida');
+  await page.getByTestId('company-onboarding-link').click();
+  await expect(page).toHaveURL(/\/crear-empresa/);
+  await expect(page.getByTestId('business-name')).toBeVisible();
 });
 
 // R-E-37: un vendedor puede crear un tenant logístico independiente; después

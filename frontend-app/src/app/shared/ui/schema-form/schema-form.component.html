@@ -1,0 +1,45 @@
+<form class="card space-y-4 p-5" [formGroup]="view().form" (ngSubmit)="submit()">
+  <h2 class="text-lg font-bold">{{ schema().title }}</h2>
+  @for (field of view().fields; track field.key) {
+    <div>
+      <label class="mb-1 block" [for]="schema().id + '-' + field.key">{{ field.label }}</label>
+      @switch (field.type) {
+        @case ('select') {
+          <select
+            class="input w-full"
+            [id]="schema().id + '-' + field.key"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="field.control.invalid && field.control.touched"
+          >
+            <option value="">Selecciona una opción</option>
+            @for (option of field.options; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+        }
+        @case ('boolean') {
+          <input
+            type="checkbox"
+            [id]="schema().id + '-' + field.key"
+            [formControlName]="field.key"
+          />
+        }
+        @default {
+          <input
+            class="input w-full"
+            [type]="field.type"
+            [id]="schema().id + '-' + field.key"
+            [formControlName]="field.key"
+            [attr.aria-invalid]="field.control.invalid && field.control.touched"
+          />
+        }
+      }
+      @if (field.control.invalid && field.control.touched) {
+        <p class="alert alert-danger mt-1" role="alert">Revisa este campo.</p>
+      }
+    </div>
+  }
+  @if (!readOnly()) {
+    <button class="btn-primary" type="submit">Guardar</button>
+  }
+</form>

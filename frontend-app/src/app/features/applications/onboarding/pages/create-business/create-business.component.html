@@ -1,0 +1,158 @@
+<div class="mx-auto max-w-2xl px-4 py-10" data-testid="business-onboarding">
+  <section class="card space-y-5 p-6">
+    <h1 class="text-2xl font-bold">
+      {{ mode() === 'company' ? 'Crear empresa y negocio principal' : 'Crear otro negocio' }}
+    </h1>
+    <p>
+      La empresa conserva la región fiscal. El negocio define la operación y su pack. Una tienda se
+      crea después como canal de ese negocio.
+    </p>
+    @if (!auth.isAuthenticated()) {
+      <p>Primero crea tu cuenta de empresario o inicia sesión.</p>
+      <a
+        class="btn-primary"
+        routerLink="/register"
+        [queryParams]="{ rol: 'seller', returnUrl: '/crear-empresa' }"
+        >Crear cuenta de empresario</a
+      >
+      <a class="btn-secondary" routerLink="/login" [queryParams]="{ returnUrl: '/crear-empresa' }"
+        >Ya tengo cuenta</a
+      >
+    } @else if (setup.created()) {
+      <p class="alert alert-success" role="status">
+        {{ mode() === 'company' ? 'Empresa y negocio principal creados.' : 'Negocio creado.' }}
+      </p>
+      <a class="btn-primary" routerLink="/app/contexto">Elegir contexto operativo</a>
+      <a class="btn-secondary" routerLink="/crear-tienda">Crear una tienda</a>
+    } @else {
+      @if (mode() === 'business') {
+        <section class="glass rounded-xl p-4">
+          <h2 class="font-bold">Negocios de la empresa</h2>
+          @if (businesses.error(); as error) {
+            <p class="alert alert-danger" role="alert">{{ error }}</p>
+          }
+          @for (business of businesses.items(); track business.id) {
+            <article class="mt-3">
+              <h3 class="font-bold">{{ business.name }}</h3>
+              <p>
+                {{ business.verticalId }} · {{ business.pack?.code }} v{{
+                  business.pack?.version
+                }}
+                · {{ business.status }} · {{ business.isDefault ? 'Predeterminado' : 'Adicional' }}
+              </p>
+            </article>
+          } @empty {
+            <p>No hay negocios cargados.</p>
+          }
+        </section>
+      }
+      @if (setup.error(); as error) {
+        <p class="alert alert-danger" role="alert">{{ error }}</p>
+      }
+      @if (setup.loading()) {
+        <p role="status">Consultando configuración disponible…</p>
+      }
+      <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+        @if (form.touched && form.invalid) {
+          <p class="alert alert-danger" role="alert">
+            Revisa los datos obligatorios y el formato del identificador.
+          </p>
+        }
+        <label class="block" for="business-name">{{
+          mode() === 'company' ? 'Nombre de empresa' : 'Nombre de negocio'
+        }}</label>
+        <input
+          class="input w-full"
+          id="business-name"
+          data-testid="business-name"
+          formControlName="name"
+          autocomplete="organization"
+        />
+        @if (mode() === 'company') {
+          <label class="block" for="company-slug">Identificador público de empresa</label>
+          <input
+            class="input w-full"
+            id="company-slug"
+            data-testid="company-slug"
+            formControlName="slug"
+          />
+        } @else {
+          <label class="block" for="business-code">Código del negocio</label>
+          <input
+            class="input w-full"
+            id="business-code"
+            data-testid="business-code"
+            formControlName="code"
+          />
+        }
+        <label class="block" for="business-vertical">Vertical</label>
+        <select
+          class="input w-full"
+          id="business-vertical"
+          data-testid="business-vertical"
+          formControlName="vertical"
+          (change)="selectVertical()"
+        >
+          <option value="">Selecciona una vertical</option>
+          @for (vertical of setup.verticals(); track vertical.code) {
+            <option [value]="vertical.code">{{ vertical.name }}</option>
+          }
+        </select>
+        <label class="block" for="business-pack">Pack versionado</label>
+        <select
+          class="input w-full"
+          id="business-pack"
+          data-testid="business-pack"
+          formControlName="pack"
+          (change)="selectPack()"
+        >
+          <option value="">Selecciona un pack</option>
+          @for (pack of setup.packs(); track pack.code + '@' + pack.version) {
+            <option [value]="pack.code + '@' + pack.version">
+              {{ pack.name }} · v{{ pack.version }}
+            </option>
+          }
+        </select>
+        @if (mode() === 'company') {
+          <label class="block" for="company-region">Región tributaria de empresa</label>
+          <select
+            class="input w-full"
+            id="company-region"
+            data-testid="company-region"
+            formControlName="region"
+          >
+            <option value="">Selecciona una región admitida</option>
+            @for (region of setup.regions(); track region) {
+              <option [value]="region">{{ region }}</option>
+            }
+          </select>
+        }
+        <button
+          class="btn-primary"
+          data-testid="business-create"
+          type="submit"
+          [disabled]="setup.saving() || setup.loading()"
+        >
+          {{ setup.saving() ? 'Guardando…' : 'Crear' }}
+        </button>
+      </form>
+      @if (
+        packPreview.configuration().status === 'invalid' ||
+        packPreview.configuration().status === 'unsupported'
+      ) {
+        <p class="alert alert-warning" role="status">
+          La vista previa de este pack no está disponible.
+        </p>
+      }
+      @if (packPreview.configuration().forms.length) {
+        <section class="space-y-4" data-testid="pack-preview">
+          <h2 class="font-bold">Vista previa del pack</h2>
+          <p>Ejemplo de campos en lectura. El negocio se habilita después de crear el contexto.</p>
+          @for (schema of packPreview.configuration().forms; track schema.id) {
+            <app-schema-form [schema]="schema" [readOnly]="true" />
+          }
+        </section>
+      }
+    }
+  </section>
+</div>

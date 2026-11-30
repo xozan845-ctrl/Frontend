@@ -56,6 +56,9 @@ que son verificables por máquina.
 > del feature en el mismo PR (`R-AR-16`). Ejemplos vigentes: `logistica`
 > incorpora `adapters` y `repositories` para los envíos reales (ADR-37), y
 > `storage` nace con esas capas para el bucket del tenant (ADR-42).
+> `workspace` declara `pages/`, `state/` y API pública para el selector de negocio
+> y la proyección de navegación. Conserva `constants/` y `guards/`; las nuevas
+> capas no trasladan DTOs ni infraestructura HTTP a las páginas (ADR-86).
 > `empresas` ya no declara `components/`: su sidebar pasó a
 > `shared/ui/workspace-sidebar` y el resto de composición vive en módulos.
 > El feature `clients` es un dominio compartido por empresa y vendedor

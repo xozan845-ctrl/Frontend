@@ -53,14 +53,13 @@
     </section>
   } @else if (!hasCompany()) {
     @if (canCreateCompany()) {
-      <app-company-create-form
-        [saving]="saving()"
-        [logoPreviewUrl]="createLogoPreview()"
-        [uploadingLogo]="uploadingLogo()"
-        (createCompany)="onCreateCompany($event)"
-        (logoSelected)="onCreateLogoSelected($event)"
-        (logoRemoved)="onCreateLogoRemoved()"
-      />
+      <section class="card space-y-3 p-6" data-testid="company-onboarding">
+        <h2 class="text-lg font-bold">Configura tu empresa y negocio principal</h2>
+        <p>Elige la vertical, el pack y la región tributaria antes de comenzar.</p>
+        <a class="btn-primary" routerLink="/crear-empresa" data-testid="company-onboarding-link"
+          >Crear empresa</a
+        >
+      </section>
     } @else {
       <section class="card flex flex-col gap-2 p-6" data-testid="company-unavailable">
         <h2 class="font-heading text-lg font-black tracking-tight uppercase">Sin empresa activa</h2>

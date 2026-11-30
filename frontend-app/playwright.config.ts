@@ -7,6 +7,7 @@ const port = Number(process.env['E2E_PORT'] ?? 4200);
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'business-context.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,

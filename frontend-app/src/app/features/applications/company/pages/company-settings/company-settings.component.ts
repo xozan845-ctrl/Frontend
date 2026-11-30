@@ -1,5 +1,4 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { throwError } from 'rxjs';
@@ -32,7 +31,6 @@ import { CompanyStore } from '../../state/company/company.store';
 import { CompanyLogoStore } from '../../state/company-logo/company-logo.store';
 import { MAX_LENGTH, SLUG_PATTERN } from '../../constants/company-form.constants';
 import CompanySettingsSummaryComponent from '../../components/company-settings-summary/company-settings-summary.component';
-import CompanyCreateFormComponent from '../../components/company-create-form/company-create-form.component';
 
 /**
  * Gestión de la empresa del empresario (ADR-27): metadatos comerciales y
@@ -45,10 +43,8 @@ import CompanyCreateFormComponent from '../../components/company-create-form/com
   standalone: true,
   imports: [
     CompanySettingsSummaryComponent,
-    CompanyCreateFormComponent,
     ReactiveFormsModule,
     RouterLink,
-    DatePipe,
     SkeletonLoaderComponent,
     ImageDropzoneComponent,
     MediaBackgroundEditorComponent,
