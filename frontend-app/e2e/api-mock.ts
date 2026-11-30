@@ -2,8 +2,8 @@ import { type Page } from '@playwright/test';
 
 /**
  * Fixtures del backend Core Engine para la suite E2E (`R-E-12`, suite
- * hermética): `page.route` intercepta `/api/v1/**` y responde con datos
- * controlados. En el entorno `e2e` la app corre con `apiUrl: '/api/v1'`
+ * hermética): `page.route` intercepta `/api/v2/**` y responde con datos
+ * controlados. En el entorno `e2e` la app corre con `apiUrl: '/api/v2'`
  * (mismo origen), así que ningún test toca un backend real.
  */
 
@@ -473,7 +473,7 @@ function filtrarClientes(query: string): ClienteFixture[] {
 
 /**
  * Instala la intercepción del API en la página: se registra antes de navegar
- * (fixture `auto` de cada suite) y responde todo `/api/v1/**` con los datos
+ * (fixture `auto` de cada suite) y responde todo `/api/v2/**` con los datos
  * controlados de este módulo.
  */
 export async function mockApi(page: Page): Promise<void> {
@@ -823,11 +823,11 @@ export async function mockApi(page: Page): Promise<void> {
   ];
 
   await page.route(
-    (url) => url.pathname.startsWith('/api/v1/'),
+    (url) => url.pathname.startsWith('/api/v2/'),
     async (route) => {
       const request = route.request();
       const url = new URL(request.url());
-      const path = url.pathname.replace('/api/v1', '');
+      const path = url.pathname.replace('/api/v2', '');
       const method = request.method();
 
       if (method === 'GET' && path === '/configuracion/sitio') {
@@ -1101,7 +1101,7 @@ export async function mockApi(page: Page): Promise<void> {
             objeto_id: 'objeto-3',
             bucket: storageBucket.bucket,
             objeto: 'productos/objeto-3/nuevo.png',
-            url_subida: '/api/v1/storage/subida-mock',
+            url_subida: '/api/v2/storage/subida-mock',
             metodo: 'PUT',
             headers: { 'Content-Type': payload?.content_type ?? 'image/png' },
             expira_en: '2026-10-23T10:10:00.000Z',

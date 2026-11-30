@@ -79,7 +79,7 @@ Pasos:
 
 - El frontend **no** lleva secretos en el bundle (`R-CD-2`): la URL del API es
   configuración pública. `environment.prod.ts` apunta al gateway del backend:
-  `https://api.kbcoleccion.com/api/v1`.
+  `https://api.kbcoleccion.com/api/v2` (ADR-85).
 - Si se necesitan URLs distintas por entorno, usar `fileReplacements` de
   `angular.json`, no valores inyectados a mano en el servidor (`R-CD-4`).
 - **Configuración de runtime (`/config.json`)**: la app descarga `/config.json`
@@ -90,7 +90,7 @@ Pasos:
 
   | Variable  | Descripción                                                         | Ejemplo                              |
   | --------- | ------------------------------------------------------------------- | ------------------------------------ |
-  | `API_URL` | URL base del gateway de Core Engine (opcional; vacío = environment) | `https://api.kbcoleccion.com/api/v1` |
+  | `API_URL` | URL base del gateway de Core Engine (opcional; vacío = environment) | `https://api.kbcoleccion.com/api/v2` |
 
   En local se usa el fallback de `environment.ts`.
 
@@ -124,7 +124,7 @@ Dockploy activo mientras este destino siga fuera de operación.
 
 - **404 al refrescar rutas internas**: falta el `try_files` de SPA (§3).
 - **El frontend llama a un API vacío**: `environment.prod.ts` debe tener
-  `apiUrl` configurado (`https://api.kbcoleccion.com/api/v1`); con `''` la app avisa.
+  `apiUrl` configurado (`https://api.kbcoleccion.com/api/v2`); con `''` la app avisa.
 - **Contenedores con nombre de otro proyecto**: verificar que el proyecto Dockploy
   es `frontend-ecomerce` y no comparte nombres con `core-engine`.
 - **Assets con cache vieja tras deploy**: `index.html` debe servirse sin cache y
