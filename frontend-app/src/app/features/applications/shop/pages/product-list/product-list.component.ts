@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal, effect, computed, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { NgOptimizedImage } from '@angular/common';
 import {
   CartStore,
   ProductStore,
@@ -21,6 +22,7 @@ import { injectSeoCleanup } from '@core/services/seo/seo.service';
   selector: 'app-product-list',
   standalone: true,
   imports: [
+    NgOptimizedImage,
     ProductCardComponent,
     SkeletonLoaderComponent,
     SearchAutocompleteComponent,

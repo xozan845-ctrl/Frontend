@@ -17,6 +17,12 @@ export class Footer {
 
   /** Tienda activa (de la URL) para enlaces store-scoped. */
   readonly storeId = computed(() => this.productStore.storeId() ?? '');
+  readonly storeName = computed(() => this.productStore.store()?.name);
+  readonly description = computed(
+    () =>
+      this.productStore.store()?.description ||
+      'Accede a la aplicación y consulta el catálogo de cada tienda.',
+  );
   readonly homeLink = computed(() => (this.storeId() ? ['/tienda', this.storeId()] : ['/']));
   readonly shopLink = computed(() =>
     this.storeId() ? ['/tienda', this.storeId(), 'shop'] : ['/'],

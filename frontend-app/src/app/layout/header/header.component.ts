@@ -26,10 +26,10 @@ export class Header {
   readonly storeName = computed(() => this.productStore.store()?.name ?? '');
   readonly isCompanyOwner = computed(() => isCompanyOwnerRole(this.authStore.user()?.role));
   readonly homeLink = computed(() =>
-    this.isCompanyOwner()
-      ? ['/app/empresa/inicio']
-      : this.storeId()
-        ? ['/tienda', this.storeId()]
+    this.storeId()
+      ? ['/tienda', this.storeId()]
+      : this.isCompanyOwner()
+        ? ['/app/empresa/inicio']
         : ['/'],
   );
   readonly companyWorkspaceLink = ['/app/empresa/inicio'];

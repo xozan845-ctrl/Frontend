@@ -106,4 +106,18 @@ describe('Header', () => {
     expect(link.nativeElement.textContent).toContain('Panel empresa');
     expect(component.homeLink()).toEqual(['/app/empresa/inicio']);
   });
+
+  it('la marca de la tienda pública conserva su URL aunque el visitante sea empresario', () => {
+    currentUser.set({
+      id: 'owner',
+      name: 'Owner',
+      email: 'owner@example.invalid',
+      role: 'empresario',
+      tenantId: 'company',
+    });
+    component.productStore.loadStore('public-store');
+    fixture.detectChanges();
+    expect(component.homeLink()).toEqual(['/tienda', 'public-store']);
+    expect(component.companyWorkspaceLink).toEqual(['/app/empresa/inicio']);
+  });
 });

@@ -8,8 +8,17 @@
         <div
           class="badge badge-primary inline-block text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-sm"
         >
-          Temporada 2026
+          Tienda pública
         </div>
+        @if (store()?.logoUrl; as logo) {
+          <img
+            [ngSrc]="logo"
+            width="64"
+            height="64"
+            [alt]="store()?.name || 'Logo de la tienda'"
+            class="mb-4 rounded-xl object-contain"
+          />
+        }
         <h1
           class="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase font-heading leading-none"
           data-testid="storefront-name"

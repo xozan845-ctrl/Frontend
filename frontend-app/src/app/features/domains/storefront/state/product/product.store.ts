@@ -5,7 +5,6 @@ import { EMPTY, pipe } from 'rxjs';
 import { switchMap, tap, catchError } from 'rxjs/operators';
 import { PRODUCT_REPOSITORY } from '../../repositories/product.repository';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { FILTER_CATEGORIES } from '../../constants/categories.constants';
 import type { ProductState } from './product.state';
 
 const initialState: ProductState = {
@@ -33,7 +32,7 @@ export const ProductStore = signalStore(
         const dynamic = Array.from(
           new Set(prods.map((p) => p.category).filter((c) => Boolean(c && c.trim()))),
         );
-        return dynamic.length > 0 ? ['All', ...dynamic] : [...FILTER_CATEGORIES];
+        return ['All', ...dynamic];
       };
 
       const filteredProducts = () => {
@@ -95,7 +94,7 @@ export const ProductStore = signalStore(
        */
       const loadStore = rxMethod<string>(
         pipe(
-          tap((storeId) => patchState(store, { loading: true, error: null, storeId })),
+          tap((storeId) => patchState(store, { ...initialState, loading: true, storeId })),
           switchMap((storeId) =>
             productRepo.getStorefront(storeId).pipe(
               tap(({ store: tienda, products }) =>
