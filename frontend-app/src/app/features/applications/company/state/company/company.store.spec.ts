@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { of, throwError } from 'rxjs';
 import { CompanyStore } from './company.store';
 import { COMPANY_REPOSITORY, CompanyRepository } from '../../repositories/company.repository';
@@ -58,6 +59,17 @@ describe('CompanyStore', () => {
   };
 
   beforeEach(() => TestBed.resetTestingModule());
+
+  it('limpia empresa y vendedores al invalidar la sesión que los cargó', () => {
+    const store = setup();
+    const context = TestBed.inject(ContextIsolationService);
+    context.enterContext('company-session');
+    store.load(company.id);
+    expect(store.company()?.id).toBe(company.id);
+    context.enterContext(null);
+    expect(store.company()).toBeNull();
+    expect(store.sellers()).toEqual([]);
+  });
 
   it('debe iniciar sin empresa', () => {
     const store = setup();

@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -58,6 +59,7 @@ function validateProductForm(form: CompanyCatalogFormValue): string | null {
  */
 export const CompanyProductsStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ products, query, status, brand, sort, page, onlyRawMaterial }) => {
     const rows = computed(() => products().map((product) => buildProductRow(product)));
     const filteredRows = computed(() =>

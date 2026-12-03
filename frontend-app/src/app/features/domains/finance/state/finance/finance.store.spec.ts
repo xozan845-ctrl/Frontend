@@ -1,6 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { AuthStore } from '../../../session/public-api';
 import {
   CASH_MAX_RECORDS,
@@ -71,7 +72,7 @@ describe('FinanceStore', () => {
   };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
 
-  const setup = () => {
+  const setup = (context?: string) => {
     TestBed.configureTestingModule({
       providers: [
         FinanceStore,
@@ -79,6 +80,7 @@ describe('FinanceStore', () => {
         { provide: NotificationService, useValue: notification },
       ],
     });
+    if (context) TestBed.inject(ContextIsolationService).enterContext(context);
     return TestBed.inject(FinanceStore);
   };
 
@@ -90,6 +92,40 @@ describe('FinanceStore', () => {
   });
 
   afterEach(() => localStorage.clear());
+
+  it('debe impedir restaurar métodos y cachés anteriores cuando se reinicia durante un cambio de contexto', () => {
+    const store = setup('business-a');
+    const isolation = TestBed.inject(ContextIsolationService);
+    const previousKey = isolation.storageKey(financeStorageKey('cash-methods', 'tenant-1'));
+    TestBed.tick();
+    expect(store.activeMethods().length).toBeGreaterThan(0);
+    expect(localStorage.getItem(previousKey)).not.toBeNull();
+    expect(
+      store.addCashMovement({
+        date: localDate(),
+        type: 'ingreso',
+        concept: 'Saldo privado del negocio anterior',
+        amount: 200,
+        paymentMethod: 'efectivo',
+      }).ok,
+    ).toBe(true);
+    expect(store.cashBalance()).toBe(200);
+
+    isolation.beginTransition();
+    store.reset();
+    TestBed.tick();
+
+    expect(store.activeMethods()).toEqual([]);
+    expect(store.cashBalance()).toBe(0);
+    expect(localStorage.getItem(previousKey)).toBeNull();
+
+    isolation.enterContext('business-b');
+    TestBed.tick();
+    const nextKey = isolation.storageKey(financeStorageKey('cash-methods', 'tenant-1'));
+    expect(localStorage.getItem(previousKey)).toBeNull();
+    expect(localStorage.getItem(nextKey)).toBeNull();
+    expect(store.activeMethods()).toEqual([]);
+  });
 
   it('debe registrar compras, gastos y movimientos con sus totales', async () => {
     const store = setup();

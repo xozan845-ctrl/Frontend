@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -122,6 +124,7 @@ function hasStored(storageKey: string): boolean {
  */
 export const FinanceStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => {
     const movements = computed(() => mergeCashMovements(store.cash(), store.externalCash()));
     const ledger = computed(() => buildCashLedgerDesc(movements()));
@@ -423,16 +426,17 @@ export const FinanceStore = signalStore(
   })),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const authStore = inject(AuthStore);
       const tenantId = authStore.user()?.tenantId;
-      const purchaseKey = financeStorageKey('purchases', tenantId);
-      const expenseKey = financeStorageKey('expenses', tenantId);
-      const cashKey = financeStorageKey('cash', tenantId);
-      const methodsKey = financeStorageKey('cash-methods', tenantId);
-      const closuresKey = financeStorageKey('cash-closures', tenantId);
-      const pettyKey = financeStorageKey('cash-petty', tenantId);
-      const pettyFundKey = financeStorageKey('cash-petty-fund', tenantId);
-      const transfersKey = financeStorageKey('cash-transfers', tenantId);
+      const purchaseKey = isolation.storageKey(financeStorageKey('purchases', tenantId));
+      const expenseKey = isolation.storageKey(financeStorageKey('expenses', tenantId));
+      const cashKey = isolation.storageKey(financeStorageKey('cash', tenantId));
+      const methodsKey = isolation.storageKey(financeStorageKey('cash-methods', tenantId));
+      const closuresKey = isolation.storageKey(financeStorageKey('cash-closures', tenantId));
+      const pettyKey = isolation.storageKey(financeStorageKey('cash-petty', tenantId));
+      const pettyFundKey = isolation.storageKey(financeStorageKey('cash-petty-fund', tenantId));
+      const transfersKey = isolation.storageKey(financeStorageKey('cash-transfers', tenantId));
 
       const purchases = readStored(purchaseKey, sanitizePurchaseRecords);
       const expenses = readStored(expenseKey, sanitizeExpenseRecords);
@@ -455,14 +459,20 @@ export const FinanceStore = signalStore(
         ...(pettyFund ? { pettyFund } : {}),
       });
 
-      effect(() => persist(purchaseKey, store.purchases()));
-      effect(() => persist(expenseKey, store.expenses()));
-      effect(() => persist(cashKey, store.cash()));
-      effect(() => persist(methodsKey, store.methods()));
-      effect(() => persist(closuresKey, store.closures()));
-      effect(() => persist(pettyKey, store.pettyMovements()));
-      effect(() => persist(pettyFundKey, store.pettyFund()));
-      effect(() => persist(transfersKey, store.transfers()));
+      effect(() =>
+        isolation.persistFor(purchaseKey, () => persist(purchaseKey, store.purchases())),
+      );
+      effect(() => isolation.persistFor(expenseKey, () => persist(expenseKey, store.expenses())));
+      effect(() => isolation.persistFor(cashKey, () => persist(cashKey, store.cash())));
+      effect(() => isolation.persistFor(methodsKey, () => persist(methodsKey, store.methods())));
+      effect(() => isolation.persistFor(closuresKey, () => persist(closuresKey, store.closures())));
+      effect(() => isolation.persistFor(pettyKey, () => persist(pettyKey, store.pettyMovements())));
+      effect(() =>
+        isolation.persistFor(pettyFundKey, () => persist(pettyFundKey, store.pettyFund())),
+      );
+      effect(() =>
+        isolation.persistFor(transfersKey, () => persist(transfersKey, store.transfers())),
+      );
     },
   }),
 );

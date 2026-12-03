@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -53,6 +55,7 @@ function persist(storageKey: string, accounts: readonly BankAccount[]): void {
  */
 export const BanksStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => ({
     summary: computed(() => computeBanksSummary(store.accounts())),
     hasAccounts: computed(() => store.accounts().length > 0),
@@ -112,15 +115,16 @@ export const BanksStore = signalStore(
   })),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const config = inject(BANKS_SCOPE_CONFIG);
       const authStore = inject(AuthStore);
       const scopeId =
         config.storageScope === 'company' ? authStore.user()?.tenantId : authStore.user()?.storeId;
-      const storageKey = banksStorageKey(config.storageScope, scopeId);
+      const storageKey = isolation.storageKey(banksStorageKey(config.storageScope, scopeId));
       const stored = readStored(storageKey);
       if (stored.length > 0) patchState(store, { accounts: stored });
 
-      effect(() => persist(storageKey, store.accounts()));
+      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.accounts())));
     },
   }),
 );

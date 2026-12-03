@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { inject, untracked, type Provider } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -35,6 +36,7 @@ const initialState: CompanyState = {
  */
 export const CompanyStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ company }) => ({
     hasCompany: () => !!company(),
   })),

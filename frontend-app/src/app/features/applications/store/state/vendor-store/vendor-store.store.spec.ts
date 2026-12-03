@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { of, throwError } from 'rxjs';
 import { VendorStoreStore } from './vendor-store.store';
 import { STORE_REPOSITORY, StoreRepository } from '../../../onboarding/public-api';
@@ -48,6 +49,20 @@ describe('VendorStoreStore', () => {
     expect(vendorStore.store()).toBeNull();
     expect(vendorStore.loaded()).toBe(false);
     expect(vendorStore.loading()).toBe(false);
+  });
+
+  it('invalida la ficha anterior y permite cargar la tienda del nuevo contexto', () => {
+    const vendorStore = setup();
+    const context = TestBed.inject(ContextIsolationService);
+    context.enterContext('business-a');
+    vendorStore.load();
+    expect(vendorStore.store()?.id).toBe('t-1');
+    context.enterContext('business-b');
+    expect(vendorStore.store()).toBeNull();
+    expect(vendorStore.loaded()).toBe(false);
+    vi.mocked(repo.getMyStore).mockReturnValue(of({ ...store, id: 't-2' }));
+    vendorStore.load();
+    expect(vendorStore.store()?.id).toBe('t-2');
   });
 
   it('debe cargar la ficha de la tienda', async () => {

@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -54,6 +56,7 @@ function persist(storageKey: string, records: readonly CreditRecord[]): void {
  */
 export const CreditsStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => ({
     rows: computed(() => {
       const today = todayDate();
@@ -98,15 +101,16 @@ export const CreditsStore = signalStore(
   })),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const config = inject(CREDITS_SCOPE_CONFIG);
       const authStore = inject(AuthStore);
       const scopeId =
         config.storageScope === 'company' ? authStore.user()?.tenantId : authStore.user()?.storeId;
-      const storageKey = creditsStorageKey(config.storageScope, scopeId);
+      const storageKey = isolation.storageKey(creditsStorageKey(config.storageScope, scopeId));
       const stored = readStored(storageKey);
       if (stored.length > 0) patchState(store, { records: stored });
 
-      effect(() => persist(storageKey, store.records()));
+      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.records())));
     },
   }),
 );
