@@ -167,6 +167,7 @@ Cada capa documenta su contrato en su propio README:
 
 - **Índice de documentación**: [`docs/README.md`](./docs/README.md).
 - **Reglas del proyecto** (punto fijo): [`docs/rules/README.md`](./docs/rules/README.md).
+- **Contribuciones de IA**: presentar al programador el flujo Flowshot de antes y después antes de publicar cambios en un PR (`R-IA-7`); ver [regla](./docs/rules/ai/01-contribuciones.md) y [guía operativa](./docs/flowshot-windows.md).
 - **Decisiones de arquitectura**: [`docs/decisiones.md`](./docs/decisiones.md).
 - **Estado y evidencias** (auditoría): [`docs/rules/_meta/AUDIT.md`](./docs/rules/_meta/AUDIT.md).
 - **Despliegue en Dockploy**: [`docs/dockploy-setup.md`](./docs/dockploy-setup.md).

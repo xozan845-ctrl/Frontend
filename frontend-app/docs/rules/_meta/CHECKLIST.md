@@ -3,7 +3,8 @@
 > Resumen ejecutable de [`rules/test/`](../test/README.md),
 > [`rules/architecture/`](../architecture/README.md),
 > [`rules/frontend/`](../frontend/README.md), [`rules/ui/`](../ui/README.md),
-> [`rules/security/`](../security/README.md) y [`rules/git/`](../git/README.md).
+> [`rules/security/`](../security/README.md), [`rules/git/`](../git/README.md)
+> y [`rules/ai/`](../ai/README.md).
 > Copiar en la descripción del PR y marcar. Cada ítem remite a su regla.
 
 ## 1. Identificar tipo de cambio → capas obligatorias
@@ -22,6 +23,7 @@ Matriz completa en [`06-estandares-cobertura.md`](../test/06-estandares-cobertur
 
 ## 2. Universales (todo PR)
 
+- [ ] **R-IA-7** — Si contribuye una IA: informe Flowshot de antes y después presentado al programador antes de publicar el cambio en el PR; evidencia y acceso o reproducción en el cuerpo. Para UI/navegación, pantallas reales conectadas por acciones y rutas; para otros cambios, flujo técnico/documental identificado.
 - [ ] **R0** — Los tests asientan el requisito, no la implementación (nada de "actualizar el expected para que pase").
 - [ ] **R-U-2/R-U-3** — Nombres `debe <comportamiento> cuando <condición>`; un escenario por `it`.
 - [ ] **R-FL-3** — Nada depende de la timezone de la máquina (`TZ` fija en Vitest).

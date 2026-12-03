@@ -187,3 +187,40 @@ npx flowshot report --collect --inline
 
 Es un proyecto pequeño: conviene probarlo aquí, en una rama, antes de adoptarlo
 como infraestructura permanente.
+
+## 7. Presentar el flujo antes de publicar un PR
+
+La regla [`R-IA-7`](./rules/ai/01-contribuciones.md) exige presentar al programador
+un flujo Flowshot de antes y después para cada cambio de una IA, antes de
+publicarlo en un PR. También aplica a cambios de lógica, CI y documentación.
+
+Para un cambio de interfaz o navegación:
+
+1. Ejecuta la base inmediata y la versión propuesta en checkouts separados.
+   Conserva las revisiones comparadas y usa los mismos fixtures, viewport y tema.
+2. Recorre la aplicación en el navegador. Guarda las capturas de ambas versiones
+   en una subcarpeta de `.flowshot/`, sin modificar las baselines de `e2e/`.
+3. Define dos flujos en una configuración propia: **Antes** y **Después**.
+   Cada `step` identifica una captura real, una acción y la ruta resultante.
+   Incluye los recorridos y estados que cambian, aunque tengan distinto número
+   de pasos. Usa `filePattern` explícito para resolver los nombres de captura.
+4. Desde la carpeta de esa configuración ejecuta:
+
+   ```powershell
+   npx --no-install flowshot report --inline
+   ```
+
+5. Abre el HTML generado y comprueba las imágenes y la navegación. Presenta ese
+   informe al programador antes de publicar el cambio en el PR. En el cuerpo del
+   PR registra las revisiones, condiciones de captura, evidencia presentada y
+   acceso al HTML o instrucciones para reproducirlo.
+
+Para cambios sin interfaz, captura diagramas técnicos o documentales del flujo
+anterior y propuesto y conéctalos en Flowshot. Identifica su naturaleza y el
+motivo por el que no hay capturas de la aplicación. Una maqueta o un diagrama
+técnico no demuestra un cambio visual de la página.
+
+No ejecutes `--update-snapshots` para aceptar diferencias con el único fin de
+generar el reporte. Los informes son evidencia para revisión; las baselines y
+los gates de tests siguen su proceso de aceptación independiente. Si cambia la
+propuesta, actualiza el informe antes de publicar la actualización del PR.
