@@ -2183,6 +2183,43 @@ contexto y consecuencias.
   stage, manifiestos de dos negocios y el esquema versionado de UI; `config`
   libre sigue siendo datos opacos y no instrucciones de renderizado.
 
+## ADR-86: Contexto de negocio autorizado y composición local
+
+- **Fecha**: 2026-11-30
+- **Estado**: Aceptado para implementación del consumidor; aceptación de stage pendiente.
+- **Contexto**: empresa, negocio y tienda tenían alcances mezclados. Cambiar un
+  signal no modifica el claim del servidor y una respuesta tardía puede devolver
+  datos del contexto anterior. El usuario excluyó Core Engine del trabajo.
+- **Decisión**:
+  - Mantener Angular standalone, lazy loading y NgRx Signal Store. El dominio
+    `businesses` valida DTOs en adapters y accede a HTTP mediante puertos.
+  - Conservar `tenantId`, `businessId`, `storeId` y tenant logístico separados.
+    Los permisos efectivos, incluso vacíos, son la única fuente para permisos.
+    No se conserva el fallback por rol; los mocks suministran permisos explícitos.
+  - Rotar sesión con `POST /auth/negocio-activo`. Serializar rotaciones para no
+    perder un refresh consumido; cancelar lecturas anteriores con `switchMap`.
+    Verificar empresa, negocio, vertical y pack/version antes de usar el manifiesto.
+  - Cancelar HTTP contextual, vaciar stores privados y separar cachés por usuario,
+    empresa, negocio, tienda y permisos. El access token permanece en memoria y
+    únicamente el refresh persiste en `sessionStorage`.
+  - Componer módulos Angular permitidos desde `WORKSPACE_MODULES`, features,
+    capacidades activas y permisos. Un feature desconocido se oculta y genera
+    telemetría; no se transforma en ruta ni import arbitrario.
+  - `/` dirige a login o aplicación. `/crear-empresa` crea empresa y negocio
+    principal una vez; `/app/empresa/negocios` administra negocios adicionales;
+    `/crear-tienda` conserva su propio alta. La portada pública de tienda
+    redirige a su catálogo resuelto bajo `/tienda/:storeId/shop`.
+  - El renderer solo interpreta el formato explícito de `contracts/ui-schema-v1.md`
+    en lectura. El JSON libre no implica configuración de pantalla válida.
+  - Los módulos operativos heredados sin correspondencia confirmada de feature
+    permanecen fuera del registro disponible en modo API. No se fabrican claves
+    para volver a habilitarlos. Los módulos administrativos conservan su permiso
+    efectivo y contexto propios.
+- **Consecuencias**: las pruebas E2E de negocio usan una configuración `e2e-api`
+  y HTTP interceptado, separada de los mocks heredados. Ningún test hermético
+  prueba el despliegue real. Backend, gateway, permisos de stage y aceptación
+  autenticada quedan fuera de lo que puede certificarse desde este frontend.
+
 ## ADR-88: Revisión previa al PR con flujos Flowshot
 
 - **Fecha**: 2026-12-03

@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -21,6 +22,7 @@ const initialState: SellerInvitationState = {
 /** Estado público de una invitación de vendedor. */
 export const SellerInvitationStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withMethods((store, repository = inject(COMPANY_INVITATION_REPOSITORY)) => ({
     load: rxMethod<string>(
       pipe(

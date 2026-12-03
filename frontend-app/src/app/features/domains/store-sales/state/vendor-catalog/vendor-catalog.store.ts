@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -29,6 +30,7 @@ function normalizeText(value: string): string {
  */
 export const VendorCatalogStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => {
     const categories = computed(() =>
       [...new Set(store.products().map((product) => product.category))].sort((a, b) =>

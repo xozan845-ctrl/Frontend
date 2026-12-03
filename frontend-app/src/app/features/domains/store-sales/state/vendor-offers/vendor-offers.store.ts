@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { inject, untracked } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -26,6 +27,7 @@ const initialState: VendorOffersState = {
  */
 export const VendorOffersStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ page, pages, offers }) => ({
     isFirstPage: () => page() <= 1,
     isLastPage: () => page() >= pages(),

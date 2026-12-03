@@ -1,4 +1,5 @@
 import { inject, effect } from '@angular/core';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import {
   signalStore,
   withState,
@@ -78,6 +79,7 @@ function round2(value: number): number {
 export const CartStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ items, total }) => ({
     totalItems: () => items().reduce((acc, item) => acc + item.quantity, 0),
     // El servidor manda el total autoritativo; el invitado usa el derivado local.

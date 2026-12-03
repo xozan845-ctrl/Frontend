@@ -1,3 +1,5 @@
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
 import {
   patchState,
@@ -66,6 +68,7 @@ function persist(storageKey: string, records: readonly ExpenseRecord[]): void {
  */
 export const ExpensesStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed((store) => {
     const auth = inject(AuthStore);
     const categories = computed(() => {
@@ -212,16 +215,17 @@ export const ExpensesStore = signalStore(
   })),
   withHooks({
     onInit(store) {
+      const isolation = inject(ContextIsolationService);
       const authStore = inject(AuthStore);
       const tenantId = authStore.user()?.tenantId;
-      const storageKey = expensesStorageKey(tenantId);
-      const legacyKey = legacyExpensesStorageKey(tenantId);
+      const storageKey = isolation.storageKey(expensesStorageKey(tenantId));
+      const legacyKey = isolation.storageKey(legacyExpensesStorageKey(tenantId));
       const stored = readStored(storageKey);
       const legacy = stored.length === 0 ? readStored(legacyKey) : [];
       const records = stored.length > 0 ? stored : legacy;
       if (records.length > 0) patchState(store, { records });
 
-      effect(() => persist(storageKey, store.records()));
+      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.records())));
     },
   }),
 );

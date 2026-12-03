@@ -11,6 +11,8 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, filter, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { VENDOR_DRAFT_STORAGE_KEY, VENDOR_TAX_RATE } from '../../constants/vendor.constants';
 import {
   PosClient,
@@ -157,25 +159,25 @@ function parseDraft(raw: string | null): OrderDraft | null {
   }
 }
 
-function loadStoredDraft(): OrderDraft | null {
+function loadStoredDraft(key: string): OrderDraft | null {
   try {
-    return parseDraft(localStorage.getItem(VENDOR_DRAFT_STORAGE_KEY));
+    return parseDraft(localStorage.getItem(key));
   } catch {
     return null;
   }
 }
 
-function persistDraft(draft: OrderDraft): void {
+function persistDraft(draft: OrderDraft, key: string): void {
   try {
-    localStorage.setItem(VENDOR_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    localStorage.setItem(key, JSON.stringify(draft));
   } catch {
     // Storage no disponible: el borrador vive solo en memoria.
   }
 }
 
-function clearStoredDraft(): void {
+function clearStoredDraft(key: string): void {
   try {
-    localStorage.removeItem(VENDOR_DRAFT_STORAGE_KEY);
+    localStorage.removeItem(key);
   } catch {
     // Storage no disponible: se ignora.
   }
@@ -190,6 +192,7 @@ function clearStoredDraft(): void {
  */
 export const OrderDraftStore = signalStore(
   withState(createInitialState()),
+  withContextIsolation(),
   withComputed((store) => {
     const lineCount = computed(() => store.lines().reduce((acc, line) => acc + line.quantity, 0));
     const subtotal = computed(() =>
@@ -207,7 +210,9 @@ export const OrderDraftStore = signalStore(
       store,
       orderRepo = inject(VENDOR_ORDER_REPOSITORY),
       notificationService = inject(NotificationService),
+      isolation = inject(ContextIsolationService),
     ) => {
+      const storageKey = isolation.storageKey(VENDOR_DRAFT_STORAGE_KEY);
       const draft = (): OrderDraft => ({
         client: store.client(),
         info: store.info(),
@@ -290,14 +295,14 @@ export const OrderDraftStore = signalStore(
 
         /** Persiste el borrador y confirma al usuario (el guardado también es automático). */
         saveDraft(): void {
-          persistDraft(draft());
+          isolation.persistFor(storageKey, () => persistDraft(draft(), storageKey));
           notificationService.showSuccess('Borrador del pedido guardado.');
         },
 
         /** Descarta el borrador actual (memoria y storage), conservando la tienda. */
         clearDraft(): void {
           const { storeId, storeName } = store.info();
-          clearStoredDraft();
+          isolation.persistFor(storageKey, () => clearStoredDraft(storageKey));
           patchState(store, {
             ...createInitialState(),
             info: { ...defaultInfo(), storeId, storeName },
@@ -347,18 +352,25 @@ export const OrderDraftStore = signalStore(
   ),
   withHooks({
     onInit(store) {
-      const restored = loadStoredDraft();
+      const isolation = inject(ContextIsolationService);
+      const key = isolation.storageKey(VENDOR_DRAFT_STORAGE_KEY);
+      const restored = loadStoredDraft(key);
       if (restored) patchState(store, restored);
 
       // Persistencia centralizada y tolerante al salir de la ruta (`R-ST-7`).
       effect(() => {
-        persistDraft({
-          client: store.client(),
-          info: store.info(),
-          lines: store.lines(),
-          discountPercent: store.discountPercent(),
-          observations: store.observations(),
-        });
+        isolation.persistFor(key, () =>
+          persistDraft(
+            {
+              client: store.client(),
+              info: store.info(),
+              lines: store.lines(),
+              discountPercent: store.discountPercent(),
+              observations: store.observations(),
+            },
+            key,
+          ),
+        );
       });
     },
   }),

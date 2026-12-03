@@ -1,3 +1,4 @@
+import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -28,6 +29,7 @@ const initialState: CompanyPortalState = {
  */
 export const CompanyPortalStore = signalStore(
   withState(initialState),
+  withContextIsolation(),
   withComputed(({ orders, sales, stores, selectedOrderId }) => ({
     selectedOrder: computed(() => {
       const id = selectedOrderId();
