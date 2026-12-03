@@ -2166,3 +2166,27 @@ contexto y consecuencias.
 - **Consecuencias**: los archivos principales bajan de tamaño y las piezas
   extraídas son presentacionales o funciones puras con inputs/outputs. No
   cambian rutas ni comportamiento.
+
+## ADR-88: Revisión previa al PR con flujos Flowshot
+
+- **Fecha**: 2026-12-03
+- **Estado**: Propuesto
+- **Contexto**: un diagrama técnico no permite revisar cómo cambia una página
+  ni comprobar el recorrido de sus botones y enlaces. El programador necesita
+  evidencia de antes y después antes de recibir un cambio publicado en PR.
+- **Decisión**: añadir `R-IA-7` a contribuciones de IA. Todo cambio requiere un
+  flujo Flowshot presentado al programador antes de publicarlo en un PR. Los
+  cambios de interfaz o navegación usan capturas reales de ambas versiones,
+  conectadas por acciones y rutas; los cambios sin interfaz usan un flujo técnico
+  o documental identificado. Cada PR incluye el informe completo como adjunto
+  o enlace accesible al revisor y una vista previa visible. El cuerpo registra
+  las revisiones comparadas; una ruta local o instrucciones de reproducción
+  por sí solas no bastan. Cada actualización de la propuesta actualiza también
+  el informe, las vistas previas y los enlaces antes de publicarse. El informe
+  permanece accesible durante la revisión; si caduca, debe reponerse.
+- **Consecuencias**: el checklist y la guía operativa incorporan la revisión con
+  Flowshot. Los reportes identifican fixtures y condiciones de captura; no
+  sustituyen tests ni aprobación de PR, no aceptan baselines automáticamente y
+  no constituyen evidencia de stage por haber usado datos locales.
+  La comprobación de `R-IA-7` es manual mediante el checklist; el motor de reglas
+  no verifica automáticamente la existencia ni la fidelidad del informe.
