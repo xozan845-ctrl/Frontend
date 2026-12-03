@@ -276,12 +276,6 @@ v2 y sus schemas transitivos contra el export versionado en `docs/contracts/`.
 El export proveedor es obligatorio; los autotests comprueban rutas, bodies y
 schemas incompatibles. Forma parte de `npm run test:engine`.
 
-`coverage:diff` normaliza las rutas LCOV relativas/absolutas y los separadores
-Windows/Linux antes de compararlas con Git. La CLI usa `pathToFileURL` para
-ejecutarse también en Windows y falla si el ref base no se puede comparar;
-no convierte un error de Git en un diff vacío. Sus pruebas incluyen regresiones
-de ambas omisiones. Los umbrales de cobertura permanecen intactos.
-
 | Script                                       | Uso                                                                                                                                                                                                                       |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `commands/generate-og-image.mjs`             | Genera `public/og-image.png` y `public/og-invitacion.png` (1200 × 630) desde `docs/assets/*.html` con Playwright. Se ejecuta con `npm run og-image`.                                                                      |
@@ -291,3 +285,11 @@ de ambas omisiones. Los umbrales de cobertura permanecen intactos.
 
 Estas utilidades no forman parte del motor de reglas; sus pruebas se ejecutan en
 `npm run test:engine` (por el patrón `scripts/commands/*.test.mjs`).
+
+## Cobertura de líneas cambiadas
+
+`coverage:diff` normaliza las rutas LCOV relativas/absolutas y los separadores
+Windows/Linux antes de compararlas con Git. La CLI usa `pathToFileURL` para
+ejecutarse también en Windows y falla si el ref base no se puede comparar;
+no convierte un error de Git en un diff vacío. Sus pruebas incluyen regresiones
+de ambas omisiones. Los umbrales de cobertura permanecen intactos.
