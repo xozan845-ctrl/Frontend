@@ -167,6 +167,7 @@ Cada capa documenta su contrato en su propio README:
 
 - **Índice de documentación**: [`docs/README.md`](./docs/README.md).
 - **Reglas del proyecto** (punto fijo): [`docs/rules/README.md`](./docs/rules/README.md).
+- **Seguridad de dependencias**: actualización de `cross-spawn` y `minimatch` para restablecer el Security Gate; ver [alcance y verificación](./docs/qa/dependencias-security-gate.md).
 - **Decisiones de arquitectura**: [`docs/decisiones.md`](./docs/decisiones.md).
 - **Estado y evidencias** (auditoría): [`docs/rules/_meta/AUDIT.md`](./docs/rules/_meta/AUDIT.md).
 - **Despliegue en Dockploy**: [`docs/dockploy-setup.md`](./docs/dockploy-setup.md).
