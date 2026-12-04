@@ -2,13 +2,13 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
-import type { WorkspaceModuleGroup } from '../../../core/workspace/models/workspace-module.model';
+import type { CapabilityModuleGroup } from '../../../core/workspace/models/capability-module.model';
 import { WorkspaceSidebarComponent } from './workspace-sidebar.component';
 
 @Component({ standalone: true, template: '' })
 class StubPageComponent {}
 
-const GROUPS: WorkspaceModuleGroup[] = [
+const GROUPS: CapabilityModuleGroup[] = [
   {
     section: 'operacion',
     label: 'Tienda',

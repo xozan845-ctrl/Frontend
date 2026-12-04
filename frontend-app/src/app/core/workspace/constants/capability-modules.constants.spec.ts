@@ -4,10 +4,10 @@ import { COMPANY_WORKSPACE_ROUTE } from '../../../features/applications/company/
 import { LOGISTICA_ROUTES } from '../../../features/applications/logistica/logistica.routes';
 import { STORE_ROUTES } from '../../../features/applications/store/store.routes';
 import {
-  WORKSPACE_MODULES,
-  workspaceModuleById,
-  workspaceModuleGroups,
-} from './workspace-modules.constants';
+  CAPABILITY_MODULES,
+  capabilityModuleById,
+  capabilityModuleGroups,
+} from './capability-modules.constants';
 
 /** Árbol de rutas del backoffice con los `loadChildren` ya resueltos. */
 async function resolveRoutes(routes: Routes): Promise<Route[]> {
@@ -69,9 +69,9 @@ async function workspaceRouteTree(): Promise<Route[]> {
   ]);
 }
 
-describe('workspace-modules.constants', () => {
+describe('capability-modules.constants', () => {
   it('debe agrupar operación, administración y footer de empresa', () => {
-    const groups = workspaceModuleGroups('company', () => true);
+    const groups = capabilityModuleGroups('company', () => true);
 
     expect(groups.map((group) => group.section)).toEqual(['operacion', 'administracion', 'footer']);
     expect(groups[0].label).toBe('Operación');
@@ -82,10 +82,10 @@ describe('workspace-modules.constants', () => {
   });
 
   it('debe separar los módulos de tienda de los de empresa', () => {
-    const companyIds = workspaceModuleGroups('company', () => true).flatMap((group) =>
+    const companyIds = capabilityModuleGroups('company', () => true).flatMap((group) =>
       group.items.map((item) => item.id),
     );
-    const storeIds = workspaceModuleGroups('store', () => true).flatMap((group) =>
+    const storeIds = capabilityModuleGroups('store', () => true).flatMap((group) =>
       group.items.map((item) => item.id),
     );
 
@@ -96,25 +96,25 @@ describe('workspace-modules.constants', () => {
   });
 
   it('debe respetar el predicado de visibilidad', () => {
-    const groups = workspaceModuleGroups('company', (module) => !module.permission);
+    const groups = capabilityModuleGroups('company', (module) => !module.permission);
     const ids = groups.flatMap((group) => group.items.map((item) => item.id));
 
     expect(ids).toEqual([]);
   });
 
   it('debe resolver un módulo por id', () => {
-    expect(workspaceModuleById('company.sales')?.label).toBe('Ventas');
-    expect(workspaceModuleById('no.existe')).toBeUndefined();
+    expect(capabilityModuleById('company.sales')?.label).toBe('Ventas');
+    expect(capabilityModuleById('no.existe')).toBeUndefined();
   });
 
   it('debe incluir plataforma y logística', () => {
-    const platformIds = workspaceModuleGroups('platform', () => true).flatMap((group) =>
+    const platformIds = capabilityModuleGroups('platform', () => true).flatMap((group) =>
       group.items.map((item) => item.id),
     );
-    const logisticsIds = workspaceModuleGroups('logistics', () => true).flatMap((group) =>
+    const logisticsIds = capabilityModuleGroups('logistics', () => true).flatMap((group) =>
       group.items.map((item) => item.id),
     );
-    const storeIds = workspaceModuleGroups('store', () => true).flatMap((group) =>
+    const storeIds = capabilityModuleGroups('store', () => true).flatMap((group) =>
       group.items.map((item) => item.id),
     );
 
@@ -124,8 +124,8 @@ describe('workspace-modules.constants', () => {
   });
 
   it('debe mantener ids y testIds únicos', () => {
-    const ids = WORKSPACE_MODULES.map((module) => module.id);
-    const testIds = WORKSPACE_MODULES.map((module) => module.testId);
+    const ids = CAPABILITY_MODULES.map((module) => module.id);
+    const testIds = CAPABILITY_MODULES.map((module) => module.testId);
 
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(testIds).size).toBe(testIds.length);
@@ -136,7 +136,7 @@ describe('workspace-modules.constants', () => {
   // por defecto de 5 s, así que se le da margen sin relajar la aserción.
   it('todos los links del registro resuelven a una ruta canónica /app', async () => {
     const tree = await workspaceRouteTree();
-    const broken = WORKSPACE_MODULES.filter((module) => {
+    const broken = CAPABILITY_MODULES.filter((module) => {
       const segments = module.link
         .replace(/^\/app\/?/, '')
         .split('/')

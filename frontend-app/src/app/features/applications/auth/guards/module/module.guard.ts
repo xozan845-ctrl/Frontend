@@ -26,9 +26,9 @@ export function moduleGuard(moduleId: string): CanActivateFn {
     }
 
     const user = authStore.user();
-    const { workspaceModuleById } =
-      await import('@core/workspace/constants/workspace-modules.constants');
-    const module = workspaceModuleById(moduleId);
+    const { capabilityModuleById } =
+      await import('@core/workspace/constants/capability-modules.constants');
+    const module = capabilityModuleById(moduleId);
 
     // El manifiesto se carga antes de decidir para no dejar fuera una ruta
     // feature-gated en la primera navegación tras el login.

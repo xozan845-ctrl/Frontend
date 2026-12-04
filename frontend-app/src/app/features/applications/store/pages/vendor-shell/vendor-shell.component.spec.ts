@@ -6,7 +6,7 @@ import VendorShellComponent from './vendor-shell.component';
 import { WorkspaceSidebarComponent } from '@shared/ui/workspace-sidebar/workspace-sidebar.component';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { VendorStoreStore } from '../../state/vendor-store/vendor-store.store';
 import type { Store } from '../../../shop/public-api';
@@ -34,7 +34,7 @@ describe('VendorShellComponent', () => {
           },
         },
         {
-          provide: WorkspaceNavigationStore,
+          provide: NavigationStore,
           useValue: {
             storeGroups: signal([]),
             logisticsBasePath: signal('/app/logistica'),

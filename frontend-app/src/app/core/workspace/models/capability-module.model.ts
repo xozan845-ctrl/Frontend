@@ -2,17 +2,17 @@
 export type WorkspaceScope = 'platform' | 'company' | 'store' | 'logistics';
 
 /** Sección visual del sidebar de un workspace. */
-export type WorkspaceModuleSection =
+export type CapabilityModuleSection =
   'operacion' | 'administracion' | 'finanzas' | 'analisis' | 'footer';
 
 /** Estado de implementación del módulo. */
-export type WorkspaceModuleStatus = 'ready' | 'soon';
+export type CapabilityModuleStatus = 'ready' | 'soon';
 
 /** Feature(s) del manifiesto que habilitan el módulo. */
-export type WorkspaceModuleFeatures = string | readonly string[];
+export type CapabilityModuleFeatures = string | readonly string[];
 
 /** Entrada del registro de módulos de un workspace. */
-export interface WorkspaceModule {
+export interface CapabilityModule {
   id: string;
   label: string;
   icon: string;
@@ -21,30 +21,30 @@ export interface WorkspaceModule {
   path?: string;
   testId: string;
   workspace: WorkspaceScope;
-  section: WorkspaceModuleSection;
+  section: CapabilityModuleSection;
   /** Permiso requerido; la sesión lo evalúa al construir la navegación. */
   permission?: string;
   /**
    * Feature(s) del manifiesto que deben estar activas. Si se omite, el módulo
    * es baseline (dashboard, configuración) y solo lo filtra el permiso.
    */
-  features?: WorkspaceModuleFeatures;
+  features?: CapabilityModuleFeatures;
   /** `any` (por defecto) o `all` cuando se declaran varias features. */
   featureMode?: 'any' | 'all';
-  status: WorkspaceModuleStatus;
+  status: CapabilityModuleStatus;
   /** Marca el enlace activo solo en coincidencia exacta (p. ej. dashboard). */
   exact?: boolean;
 }
 
 /** Normaliza la declaración de features de un módulo a una lista. */
-export function moduleFeatureList(module: WorkspaceModule): string[] {
+export function moduleFeatureList(module: CapabilityModule): string[] {
   if (!module.features) return [];
   return typeof module.features === 'string' ? [module.features] : [...module.features];
 }
 
 /** Grupo de módulos listo para pintar en un sidebar. */
-export interface WorkspaceModuleGroup {
-  section: WorkspaceModuleSection;
+export interface CapabilityModuleGroup {
+  section: CapabilityModuleSection;
   label: string;
-  items: readonly WorkspaceModule[];
+  items: readonly CapabilityModule[];
 }

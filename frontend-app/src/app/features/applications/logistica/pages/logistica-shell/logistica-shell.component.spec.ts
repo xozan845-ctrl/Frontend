@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 import LogisticaShellComponent from './logistica-shell.component';
 
 describe('LogisticaShellComponent', () => {
@@ -22,7 +22,7 @@ describe('LogisticaShellComponent', () => {
           },
         },
         {
-          provide: WorkspaceNavigationStore,
+          provide: NavigationStore,
           useValue: {
             logisticsGroups: signal([]),
             logisticsBasePath: signal('/app/logistica'),

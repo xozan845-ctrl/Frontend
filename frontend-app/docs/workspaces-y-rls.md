@@ -154,3 +154,20 @@ navegación y UX; nunca sustituyen las políticas RLS del backend.
 4. Añadir pruebas negativas de integración: cross-tenant, cross-store,
    vendedor modificando producto de empresa y superadmin intentando mutar una
    flota.
+
+## Fronteras de workspace, vertical, dominio y rol
+
+Además del aislamiento de datos, el frontend separa cuatro ejes que no deben
+mezclarse (ADR-90):
+
+| Eje               | Responsabilidad                                                                                  | No es                                |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| **Workspace**     | composition root: rutas, shell, providers y guards (`platform`, `company`, `store`, `logistics`) | un vertical ni un bounded context    |
+| **Vertical**      | configuración de negocio (`vertical → pack → capacidades → features`)                            | un workspace ni un fork del frontend |
+| **Dominio**       | código compartido (catálogo, órdenes, agenda, inventario, etc.)                                  | propiedad de un workspace            |
+| **Rol / permiso** | autorización y visibilidad de acciones                                                           | diseño de componentes                |
+
+Regla práctica: un contenedor se duplica cuando cambia el **flujo, el layout o el
+contrato**; no se duplica por cambiar de rol o de workspace. Las primitivas
+presentacionales y el dominio se comparten. Los guards y el backend/RLS siguen
+siendo la autoridad; la UI solo compone.

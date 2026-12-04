@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 
 /**
@@ -20,7 +20,7 @@ export default class LogisticaShellComponent {
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
   private readonly capabilities = inject(CapabilitiesStore);
-  private readonly navigation = inject(WorkspaceNavigationStore);
+  private readonly navigation = inject(NavigationStore);
   readonly isSidebarOpen = signal(false);
 
   private readonly loadCapabilities = effect(() => {

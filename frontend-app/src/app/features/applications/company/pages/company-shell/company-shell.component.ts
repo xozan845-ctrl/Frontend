@@ -1,7 +1,7 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 import { resolveStorageAssetUrl, storagePublicObjectUrl } from '../../../storage/public-api';
@@ -19,7 +19,7 @@ export default class CompanyShellComponent {
   readonly isSidebarOpen = signal(false);
   private readonly auth = inject(AuthStore);
   private readonly capabilities = inject(CapabilitiesStore);
-  private readonly navigation = inject(WorkspaceNavigationStore);
+  private readonly navigation = inject(NavigationStore);
   private readonly companyStore = inject(CompanyStore);
   private readonly branding = inject(BrandingService);
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.branding.reset());

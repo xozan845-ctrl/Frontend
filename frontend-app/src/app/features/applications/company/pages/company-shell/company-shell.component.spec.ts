@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import CompanyShellComponent from './company-shell.component';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { CompanyStore } from '../../state/company/company.store';
 import type { Company } from '../../models/company.model';
@@ -32,7 +32,7 @@ describe('CompanyShellComponent', () => {
           },
         },
         {
-          provide: WorkspaceNavigationStore,
+          provide: NavigationStore,
           useValue: {
             companyGroups: signal([]),
             logisticsBasePath: signal('/app/logistica'),

@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import AdminShellComponent from './admin-shell.component';
 import { AuthStore } from '../../../auth/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
 
 describe('AdminShellComponent', () => {
   const setup = async () => {
@@ -22,7 +22,7 @@ describe('AdminShellComponent', () => {
           },
         },
         {
-          provide: WorkspaceNavigationStore,
+          provide: NavigationStore,
           useValue: {
             platformGroups: signal([]),
             logisticsBasePath: signal('/app/logistica'),

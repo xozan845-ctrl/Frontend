@@ -43,7 +43,7 @@ export default class CatalogComponent {
     if (!this.embedded()) this.seoService.reset();
   });
 
-  readonly canManage = () => this.authStore.user()?.role === 'empresario';
+  readonly canManage = this.authStore.canManageCatalog;
   readonly showForm = signal(false);
   readonly editing = signal<CatalogProduct | null>(null);
   readonly filterQuery = signal('');

@@ -4,7 +4,7 @@ import { CapabilitiesStore } from './capabilities.store';
 import { CAPABILITY_MANIFEST_REPOSITORY } from '../../repositories/capability-manifest.repository';
 import type { CapabilityManifest } from '../../models/capability-manifest.model';
 import type { User } from '@domains/session/public-api';
-import type { WorkspaceModule } from '@core/workspace/models/workspace-module.model';
+import type { CapabilityModule } from '@core/workspace/models/capability-module.model';
 
 const manifest: CapabilityManifest = {
   companyId: 'e-1',
@@ -43,7 +43,7 @@ const user: User = {
 };
 
 const moduleWithFeatures = (features: string[], featureMode: 'any' | 'all' = 'any') =>
-  ({ id: 'x', features, featureMode }) as unknown as WorkspaceModule;
+  ({ id: 'x', features, featureMode }) as unknown as CapabilityModule;
 
 describe('CapabilitiesStore', () => {
   let repo: { get: ReturnType<typeof vi.fn> };
@@ -87,7 +87,7 @@ describe('CapabilitiesStore', () => {
     const store = setup();
 
     expect(store.canView(moduleWithFeatures(['agenda.citas']))).toBe(false);
-    expect(store.canView({ id: 'baseline' } as WorkspaceModule)).toBe(true);
+    expect(store.canView({ id: 'baseline' } as CapabilityModule)).toBe(true);
   });
 
   it('respeta any/all y el manifiesto cargado', async () => {

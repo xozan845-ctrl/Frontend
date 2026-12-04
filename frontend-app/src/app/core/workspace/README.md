@@ -3,16 +3,16 @@
 Registro único de los módulos del workspace y de su visibilidad por sesión.
 No contiene lógica de negocio ni componentes de UI.
 
-| Unidad       | Responsabilidad                                                       |
-| ------------ | --------------------------------------------------------------------- |
-| `models/`    | `WorkspaceModule`, secciones, estado y `WorkspaceScope`.              |
-| `constants/` | `WORKSPACE_MODULES`, etiquetas de sección y agrupación por workspace. |
+| Unidad       | Responsabilidad                                                        |
+| ------------ | ---------------------------------------------------------------------- |
+| `models/`    | `CapabilityModule`, secciones, estado y `WorkspaceScope`.              |
+| `constants/` | `CAPABILITY_MODULES`, etiquetas de sección y agrupación por workspace. |
 
 ## Cómo funciona
 
 1. Cada módulo declara `workspace`, `permission` y `section`.
 2. El shell inyecta `AuthStore` y construye los grupos con
-   `workspaceModuleGroups(workspace, canView)`.
+   `capabilityModuleGroups(workspace, canView)`.
 3. `canView` comprueba `canEnterWorkspace(...)` + `hasPermission(...)`.
 4. El sidebar solo pinta los grupos recibidos; no conoce roles ni rutas
    hardcodeadas.
@@ -21,7 +21,7 @@ No contiene lógica de negocio ni componentes de UI.
 
 ## Añadir un módulo
 
-- Añadir la entrada a `WORKSPACE_MODULES` con `id`, metadatos, `workspace`,
+- Añadir la entrada a `CAPABILITY_MODULES` con `id`, metadatos, `workspace`,
   `permission` y `status`.
 - Añadir el permiso a `Permission` y a los roles que correspondan en
   `features/domains/session/models/authorization.model.ts`.

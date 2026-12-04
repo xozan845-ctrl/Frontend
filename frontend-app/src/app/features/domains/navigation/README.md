@@ -1,4 +1,4 @@
-# workspace-navigation · navegación por capacidades
+# navigation · navegación por capacidades
 
 Store de aplicación que compone los grupos del sidebar a partir de:
 

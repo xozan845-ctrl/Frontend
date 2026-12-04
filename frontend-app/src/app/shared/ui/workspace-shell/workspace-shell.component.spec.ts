@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import type { WorkspaceModuleGroup } from '../../../core/workspace/models/workspace-module.model';
+import type { CapabilityModuleGroup } from '../../../core/workspace/models/capability-module.model';
 import { WorkspaceShellComponent } from './workspace-shell.component';
 import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sidebar.component';
 
-const GROUPS: WorkspaceModuleGroup[] = [
+const GROUPS: CapabilityModuleGroup[] = [
   {
     section: 'operacion',
     label: 'Operación',

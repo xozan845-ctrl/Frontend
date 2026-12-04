@@ -8,7 +8,7 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { ImageDropzoneComponent } from '@shared/ui/image-dropzone/image-dropzone.component';
 import { MediaBackgroundEditorComponent } from '@shared/ui/media-background-editor/media-background-editor.component';
-import { AuthStore, isCompanyOwnerRole } from '../../../auth/public-api';
+import { AuthStore } from '../../../auth/public-api';
 import {
   STORAGE_REPOSITORY,
   StorageService,
@@ -82,7 +82,7 @@ export default class CompanySettingsComponent {
 
   readonly user = this.authStore.user;
   readonly tenantId = computed(() => this.user()?.tenantId ?? null);
-  readonly isEmpresario = computed(() => isCompanyOwnerRole(this.user()?.role));
+  readonly isEmpresario = this.authStore.canManageCompanySettings;
   readonly company = this.companyStore.company;
   readonly loading = this.companyStore.loading;
   readonly saving = this.companyStore.saving;
