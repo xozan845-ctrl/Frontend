@@ -4,13 +4,14 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
-import { adaptVendorProductsFromBackend } from '../../adapters/vendor/vendor.adapter';
+import { adaptVendorOffersAsProducts } from '../../adapters/vendor/vendor.adapter';
 import { VendorProduct } from '../../models/vendor-order.model';
 import { VendorProductRepository } from '../../repositories/vendor-product.repository';
 
 /**
- * Catálogo propio del vendedor (`GET /vendedores/me/productos`, contrato asumido
- * ADR-20). Respuestas normalizadas con el adapter tolerante (`R-C-3`).
+ * Catálogo vendible del vendedor: sus ofertas publicadas
+ * (`GET /vendedores/me/ofertas`). La oferta es la unidad del POS y su id se
+ * envía como `oferta_id` al checkout.
  */
 @Injectable({
   providedIn: 'root',
@@ -22,8 +23,8 @@ export class VendorProductService implements VendorProductRepository {
   listVendorProducts(): Observable<VendorProduct[]> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
-    return this.http.get<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/me/productos`).pipe(
-      map((response) => adaptVendorProductsFromBackend(response)),
+    return this.http.get<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/me/ofertas`).pipe(
+      map((response) => adaptVendorOffersAsProducts(response)),
       catchError((error: unknown) =>
         throwError(() => new Error(toUserMessage(error, 'No se pudo cargar tu catálogo.'))),
       ),

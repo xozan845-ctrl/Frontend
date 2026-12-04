@@ -4,6 +4,34 @@ import { commercialScopeRoutes } from '../workspace/constants/commercial.routes'
 import { companyGuard } from './guards/company/company.guard';
 
 /** Carga perezosa de una pantalla por capacidad: el servicio/store no entra al bundle inicial. */
+
+/** Carga perezosa de registros clínicos/genéricos. */
+const clinicalRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.clinicalRecordsRoutes(moduleId),
+    ),
+});
+
+/** Carga perezosa del panel de inteligencia. */
+const intelligenceRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.intelligenceRoutes(moduleId),
+    ),
+});
+
+/** Carga perezosa del programa de fidelización. */
+const loyaltyProgramRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.loyaltyProgramRoutes(moduleId),
+    ),
+});
+
 const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
   path,
   loadChildren: () =>
@@ -59,6 +87,14 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
         import('../../modules/shared/sales/sales.routes').then((module) => module.SALES_ROUTES),
     },
     ...commercialScopeRoutes('company'),
+    capabilityRoute('cotizaciones', 'cotizaciones', 'company.quotes'),
+    clinicalRoute('registros', 'company.records'),
+    intelligenceRoute('inteligencia', 'company.intelligence'),
+
+    capabilityRoute('tarjetas', 'fidelizacion-tarjetas', 'company.loyalty-cards'),
+    capabilityRoute('recompensas', 'fidelizacion-recompensas', 'company.loyalty-rewards'),
+    loyaltyProgramRoute('fidelizacion', 'company.loyalty-program'),
+    capabilityRoute('vehiculos', 'flota-vehiculos', 'company.vehicles'),
     capabilityRoute('agenda', 'agenda-citas', 'company.agenda'),
     capabilityRoute('recursos', 'agenda-recursos', 'company.agenda-recursos'),
     capabilityRoute('lotes', 'lotes', 'company.lots'),

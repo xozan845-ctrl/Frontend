@@ -33,18 +33,27 @@ describe('VendorProductService', () => {
 
     service.listVendorProducts().subscribe((result) => (products = result));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/me/productos');
+    const request = httpMock.expectOne('https://api.test/vendedores/me/ofertas');
     expect(request.request.method).toBe('GET');
     request.flush({
-      data: [{ id: 7, nombre: 'Camelia Oil', categoria: 'Tratamientos', precio: '195.00' }],
+      data: [
+        {
+          id: 'of-7',
+          producto_nombre: 'Camelia Oil',
+          precio_venta: '195.00',
+          stock: 4,
+          estado: 'activa',
+          sku: 'CAM-1',
+        },
+      ],
     });
 
     expect(products).toEqual([
       {
-        id: '7',
+        id: 'of-7',
         name: 'Camelia Oil',
-        sku: '',
-        category: 'Tratamientos',
+        sku: 'CAM-1',
+        category: 'General',
         price: 195,
         imageUrl: '',
         inStock: true,
@@ -59,7 +68,7 @@ describe('VendorProductService', () => {
 
     service.listVendorProducts().subscribe({ error: (err: Error) => (error = err) });
     httpMock
-      .expectOne('https://api.test/vendedores/me/productos')
+      .expectOne('https://api.test/vendedores/me/ofertas')
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     expect(error?.message).toBe('No se pudo cargar tu catálogo.');

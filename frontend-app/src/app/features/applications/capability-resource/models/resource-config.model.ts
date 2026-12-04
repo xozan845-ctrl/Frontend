@@ -64,6 +64,10 @@ export interface CapabilityResourceConfig {
   /** Feature que habilita la pantalla. */
   feature: string;
   endpoint: string;
+  /** Endpoint de alta cuando difiere del listado (p. ej. cotizaciones). */
+  createEndpoint?: string;
+  /** Campos fijos que se añaden al payload de alta. */
+  defaultPayload?: Record<string, unknown>;
   columns: readonly ResourceColumn[];
   fields: readonly ResourceField[];
   actions?: readonly ResourceRowAction[];

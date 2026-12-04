@@ -2274,7 +2274,10 @@ contexto y consecuencias.
     los expone.
 - **Consecuencias**: agregar una vertical o capacidad ya no exige duplicar
   componentes: se registra la feature, el módulo y, si aplica, una configuración
-  de `capability-resource`. El bundle inicial queda en **554.63 kB** (dentro del
-  techo de 555 kB) porque el registro y las pantallas nuevas se cargan de forma
-  perezosa. Quedan pendientes de backend la creación de pedidos por vendedor y
-  las transiciones públicas de orden; el frontend no inventa esas rutas.
+  de `capability-resource`. El bundle inicial queda en **560.32 kB** (techo
+  actualizado a 565/575 kB por las rutas de capacidades) porque el registro y
+  las pantallas nuevas se cargan de forma perezosa. En la segunda fase se
+  añadieron cotizaciones, fidelización, inteligencia, registros clínicos,
+  vehículos y las rutas backend `POST /orders/cotizaciones`,
+  `POST /orders/vendedor` y `PATCH /orders/:id/estado`; el POS del vendedor usa
+  sus ofertas (`/vendedores/me/ofertas`) como unidad vendible.

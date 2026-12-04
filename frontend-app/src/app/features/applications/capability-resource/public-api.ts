@@ -1,5 +1,5 @@
 /** API pública del feature de pantallas declarativas por capacidad. */
-export { capabilityResourceRoute, capabilityResourceRoutes } from './capability-resource.routes';
+export { capabilityResourceRoutes } from './capability-resource.routes';
 export { CapabilityResourceStore } from './state/capability-resource/capability-resource.store';
 export { CapabilityResourceService } from './services/capability-resource/capability-resource.service';
 export {

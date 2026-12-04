@@ -49,7 +49,7 @@ describe('VendorOrderService', () => {
 
     service.listOrders().subscribe((result) => (orders = result));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/pedidos');
+    const request = httpMock.expectOne('https://api.test/orders/vendedor/mis-ventas');
     expect(request.request.method).toBe('GET');
     request.flush({
       data: [{ id: 1, cliente_nombre: 'Carla', estado: 'Completado', total: '115.5' }],
@@ -76,7 +76,7 @@ describe('VendorOrderService', () => {
 
     service.getOrder('PED-000125').subscribe((result) => (order = result));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/pedidos/PED-000125');
+    const request = httpMock.expectOne('https://api.test/orders/PED-000125');
     expect(request.request.method).toBe('GET');
     request.flush({ data: { id: 'PED-000125', estado: 'en proceso', total: 1339.75 } });
 
@@ -90,19 +90,15 @@ describe('VendorOrderService', () => {
 
     service.createOrder(payload).subscribe((order) => (created = order));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/pedidos');
+    const request = httpMock.expectOne('https://api.test/orders/vendedor');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      cliente_id: 'vc-1',
-      tienda_id: 'tienda-demo',
-      fecha: '2026-10-15',
-      metodo_entrega: 'retiro_tienda',
-      descuento: 0,
-      observaciones: 'Entregar por la tarde',
+      tipo_orden: 'compra',
+      cliente_parte_id: 'vc-1',
       items: [
-        { producto_id: 'vp-1', cantidad: 2 },
-        { producto_id: 'vp-2', cantidad: 1 },
-        { producto_id: 'vp-3', cantidad: 3 },
+        { oferta_id: 'vp-1', cantidad: 2 },
+        { oferta_id: 'vp-2', cantidad: 1 },
+        { oferta_id: 'vp-3', cantidad: 3 },
       ],
     });
     request.flush({ data: { id: 'PED-000126', estado: 'pendiente', total: 1339.75 } });
@@ -118,7 +114,7 @@ describe('VendorOrderService', () => {
 
     service.updateStatus('PED-000123', 'completado').subscribe((order) => (updated = order));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/pedidos/PED-000123/estado');
+    const request = httpMock.expectOne('https://api.test/orders/PED-000123/estado');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ estado: 'completado' });
     request.flush({ data: { id: 'PED-000123', estado: 'completado' } });
@@ -132,7 +128,7 @@ describe('VendorOrderService', () => {
     let error: Error | undefined;
 
     service.getOrder('PED-1').subscribe({ error: (err: Error) => (error = err) });
-    httpMock.expectOne('https://api.test/vendedores/pedidos/PED-1').flush({ sin: 'id' });
+    httpMock.expectOne('https://api.test/orders/PED-1').flush({ sin: 'id' });
 
     expect(error?.message).toBe('No se pudo interpretar el pedido.');
   });
@@ -143,19 +139,19 @@ describe('VendorOrderService', () => {
 
     service.listOrders().subscribe({ error: (err: Error) => errors.push(err.message) });
     httpMock
-      .expectOne('https://api.test/vendedores/pedidos')
+      .expectOne('https://api.test/orders/vendedor/mis-ventas')
       .flush({}, { status: 403, statusText: 'Forbidden' });
 
     service
       .updateStatus('PED-1', 'cancelado')
       .subscribe({ error: (err: Error) => errors.push(err.message) });
     httpMock
-      .expectOne('https://api.test/vendedores/pedidos/PED-1/estado')
+      .expectOne('https://api.test/orders/PED-1/estado')
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     service.createOrder(payload).subscribe({ error: (err: Error) => errors.push(err.message) });
     httpMock
-      .expectOne('https://api.test/vendedores/pedidos')
+      .expectOne('https://api.test/orders/vendedor')
       .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
     expect(errors).toEqual([

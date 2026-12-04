@@ -8,7 +8,7 @@ export interface CapabilityResourceRepository {
   options(endpoint: string): Observable<ResourceRow[]>;
   create(endpoint: string, payload: Record<string, unknown>): Observable<ResourceRow>;
   action(
-    method: 'POST' | 'PATCH' | 'DELETE',
+    method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     path: string,
     payload?: Record<string, unknown>,
   ): Observable<unknown>;

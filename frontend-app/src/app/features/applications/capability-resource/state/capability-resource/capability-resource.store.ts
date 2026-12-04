@@ -80,7 +80,12 @@ export const CapabilityResourceStore = signalStore(
       ): Promise<boolean> {
         patchState(store, { saving: true, error: null });
         try {
-          await firstValueFrom(repository.create(config.endpoint, payload));
+          await firstValueFrom(
+            repository.create(config.createEndpoint ?? config.endpoint, {
+              ...config.defaultPayload,
+              ...payload,
+            }),
+          );
           patchState(store, { saving: false });
           await load(config, true);
           return true;

@@ -1,0 +1,95 @@
+<section class="flex flex-col gap-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+        Capacidad · registros
+      </p>
+      <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">Registros</h1>
+      <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+        Expedientes y registros genéricos por parte, validados por el esquema del tenant.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="!store.selectedParteId()"
+      (click)="toggleForm()"
+    >
+      {{ showForm() ? 'Cerrar' : 'Nuevo registro' }}
+    </button>
+  </header>
+
+  @if (store.error()) {
+    <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+  }
+
+  <div class="card p-6">
+    <label
+      for="clinical-parte"
+      class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+    >
+      Parte / paciente / cliente
+    </label>
+    <select id="clinical-parte" class="input mt-2" (change)="onSelectParte($event)">
+      @for (parte of store.partes(); track parte['id']) {
+        <option [value]="parte['id']" [selected]="parte['id'] === store.selectedParteId()">
+          {{ parte['nombre'] ?? parte['razon_social'] ?? parte['id'] }}
+        </option>
+      } @empty {
+        <option value="">Sin partes registradas</option>
+      }
+    </select>
+    @if (store.schemas().length) {
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (schema of store.schemas(); track schema['tipo'] ?? schema['codigo'] ?? $index) {
+          <span class="badge badge-neutral">
+            {{ schema['tipo'] ?? schema['codigo'] ?? schema['nombre'] }}
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (showForm() && store.selectedParteId()) {
+    <div class="card p-6">
+      <app-resource-form [fields]="fields" [saving]="store.saving()" (submitted)="submit($event)" />
+    </div>
+  }
+
+  <div class="card overflow-hidden">
+    @if (store.loading()) {
+      <div class="p-8 text-center text-sm font-bold text-slate-500">Cargando…</div>
+    } @else if (store.records().length === 0) {
+      <div class="p-8 text-center text-sm text-slate-500">Sin registros para esta parte.</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="glass-subtle text-[10px] font-black tracking-widest text-slate-500 uppercase"
+          >
+            <tr>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Título</th>
+              <th class="px-4 py-3">Creado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (record of store.records(); track record['id'] ?? $index) {
+              <tr class="hover:bg-white/5">
+                <td class="px-4 py-3">
+                  <span class="badge badge-primary">{{ record['tipo'] | resourceValue }}</span>
+                </td>
+                <td class="px-4 py-3 text-slate-700 dark:text-slate-200">
+                  {{ record['titulo'] | resourceValue }}
+                </td>
+                <td class="px-4 py-3 text-slate-500">
+                  {{ record['creado_en'] | resourceValue: 'datetime' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

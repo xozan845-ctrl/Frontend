@@ -1,0 +1,25 @@
+<section class="flex flex-col gap-6">
+  <header>
+    <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+      Capacidad · fidelizacion.programas
+    </p>
+    <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">
+      Programa de fidelización
+    </h1>
+    <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+      Define cómo se otorgan puntos, cuándo expiran y la configuración del programa.
+    </p>
+  </header>
+
+  @if (store.error()) {
+    <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+  }
+
+  <div class="card p-6">
+    @if (store.loading()) {
+      <p class="text-sm font-bold text-slate-500">Cargando programa…</p>
+    } @else {
+      <app-resource-form [fields]="fields" [saving]="store.saving()" (submitted)="submit($event)" />
+    }
+  </div>
+</section>
