@@ -63,7 +63,10 @@ describe('CompanySettingsComponent', () => {
     reset: vi.fn(),
   };
 
-  const authStore = { user: user.asReadonly() };
+  const authStore = {
+    user: user.asReadonly(),
+    canManageCompanySettings: computed(() => user()?.role === 'empresario'),
+  };
   const seo = { setPage: vi.fn(), updateTitle: vi.fn(), reset: vi.fn() };
   const storage = {
     requestUpload: vi.fn(),

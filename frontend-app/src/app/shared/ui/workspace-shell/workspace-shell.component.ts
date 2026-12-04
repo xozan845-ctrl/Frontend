@@ -1,6 +1,6 @@
 import { Component, HostListener, input, output } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import type { WorkspaceModuleGroup } from '../../../core/workspace/models/workspace-module.model';
+import type { CapabilityModuleGroup } from '../../../core/workspace/models/capability-module.model';
 import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sidebar.component';
 
 /**
@@ -18,7 +18,7 @@ import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sideba
   templateUrl: './workspace-shell.component.html',
 })
 export class WorkspaceShellComponent {
-  readonly groups = input.required<readonly WorkspaceModuleGroup[]>();
+  readonly groups = input.required<readonly CapabilityModuleGroup[]>();
   readonly sidebarLabel = input.required<string>();
   readonly eyebrow = input('');
   readonly title = input('');

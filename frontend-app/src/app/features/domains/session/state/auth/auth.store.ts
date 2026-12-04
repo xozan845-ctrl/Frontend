@@ -20,6 +20,7 @@ import {
   isSellerRole,
 } from '../../models/auth.model';
 import { AUTH_REPOSITORY } from '../../repositories/auth.repository';
+import { hasPermission } from '../../models/authorization.model';
 import { NotificationService } from '@core/services/notification/notification.service';
 import type { AuthState } from './auth.state';
 
@@ -46,6 +47,12 @@ export const AuthStore = signalStore(
     isCompanyOwner: () => isCompanyOwnerRole(user()?.role),
     /** Empresa activa disponible para el usuario autenticado (`R-ST-3`). */
     hasActiveCompany: () => isCompanyOwnerRole(user()?.role) && !!user()?.tenantId,
+    /** Permiso efectivo para administrar el catálogo en empresa o tienda. */
+    canManageCatalog: () =>
+      hasPermission(user(), 'company:catalog:manage') ||
+      hasPermission(user(), 'store:manage-products'),
+    /** Permiso efectivo para administrar la configuración de la empresa. */
+    canManageCompanySettings: () => hasPermission(user(), 'company:settings:manage'),
   })),
   withMethods(
     (

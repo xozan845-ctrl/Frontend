@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import CatalogComponent from './catalog.component';
@@ -69,7 +69,10 @@ describe('CatalogComponent', () => {
     clearError: vi.fn(),
     reset: vi.fn(),
   };
-  const authStore = { user: user.asReadonly() };
+  const authStore = {
+    user: user.asReadonly(),
+    canManageCatalog: computed(() => user()?.role === 'empresario'),
+  };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
 
   const setup = async () => {

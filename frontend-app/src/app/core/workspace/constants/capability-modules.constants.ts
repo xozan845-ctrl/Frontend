@@ -1,11 +1,11 @@
 import type {
-  WorkspaceModule,
-  WorkspaceModuleGroup,
-  WorkspaceModuleSection,
+  CapabilityModule,
+  CapabilityModuleGroup,
+  CapabilityModuleSection,
   WorkspaceScope,
-} from '../models/workspace-module.model';
+} from '../models/capability-module.model';
 
-const SECTION_ORDER: readonly WorkspaceModuleSection[] = [
+const SECTION_ORDER: readonly CapabilityModuleSection[] = [
   'operacion',
   'administracion',
   'finanzas',
@@ -14,7 +14,7 @@ const SECTION_ORDER: readonly WorkspaceModuleSection[] = [
 ];
 
 const SECTION_LABELS: Readonly<
-  Record<WorkspaceScope, Partial<Record<WorkspaceModuleSection, string>>>
+  Record<WorkspaceScope, Partial<Record<CapabilityModuleSection, string>>>
 > = {
   company: {
     operacion: 'Operación',
@@ -40,7 +40,7 @@ const SECTION_LABELS: Readonly<
  * Registro único de módulos del workspace. El sidebar y los guards consumen
  * esta lista; la visibilidad se resuelve por workspace + permiso, no por rol.
  */
-const BASE_WORKSPACE_MODULES: readonly WorkspaceModule[] = [
+const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   // ── Empresa ─────────────────────────────────────────────────────────────
   {
     id: 'company.dashboard',
@@ -1120,7 +1120,7 @@ const FEATURES_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Registro efectivo: la base estática + la exigencia de feature por módulo. */
-export const WORKSPACE_MODULES: readonly WorkspaceModule[] = BASE_WORKSPACE_MODULES.map(
+export const CAPABILITY_MODULES: readonly CapabilityModule[] = BASE_CAPABILITY_MODULES.map(
   (module) => {
     const features = FEATURES_BY_MODULE[module.id];
     return features?.length ? { ...module, features } : module;
@@ -1128,19 +1128,19 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = BASE_WORKSPACE_MODU
 );
 
 /** Busca un módulo por id. */
-export function workspaceModuleById(id: string): WorkspaceModule | undefined {
-  return WORKSPACE_MODULES.find((module) => module.id === id);
+export function capabilityModuleById(id: string): CapabilityModule | undefined {
+  return CAPABILITY_MODULES.find((module) => module.id === id);
 }
 
 /** Agrupa los módulos visibles de un workspace para el sidebar. */
-export function workspaceModuleGroups(
+export function capabilityModuleGroups(
   workspace: WorkspaceScope,
-  canView: (module: WorkspaceModule) => boolean,
-): WorkspaceModuleGroup[] {
+  canView: (module: CapabilityModule) => boolean,
+): CapabilityModuleGroup[] {
   return SECTION_ORDER.map((section) => ({
     section,
     label: SECTION_LABELS[workspace]?.[section] ?? '',
-    items: WORKSPACE_MODULES.filter(
+    items: CAPABILITY_MODULES.filter(
       (module) => module.workspace === workspace && module.section === section && canView(module),
     ),
   })).filter((group) => group.items.length > 0);

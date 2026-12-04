@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { WorkspaceNavigationStore } from './workspace-navigation.store';
+import { NavigationStore } from './navigation.store';
 import { AuthStore, type User } from '@domains/session/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
 
@@ -13,7 +13,7 @@ const owner: User = {
   negocioId: 'n-1',
 };
 
-describe('WorkspaceNavigationStore', () => {
+describe('NavigationStore', () => {
   let canView: ReturnType<typeof vi.fn>;
   let userSignal: ReturnType<typeof signal<User | null>>;
 
@@ -22,12 +22,12 @@ describe('WorkspaceNavigationStore', () => {
     userSignal = signal<User | null>(owner);
     TestBed.configureTestingModule({
       providers: [
-        WorkspaceNavigationStore,
+        NavigationStore,
         { provide: AuthStore, useValue: { user: userSignal.asReadonly() } },
         { provide: CapabilitiesStore, useValue: { canView } },
       ],
     });
-    return TestBed.inject(WorkspaceNavigationStore);
+    return TestBed.inject(NavigationStore);
   };
 
   beforeEach(() => TestBed.resetTestingModule());

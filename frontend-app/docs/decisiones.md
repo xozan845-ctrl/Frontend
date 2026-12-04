@@ -1484,10 +1484,10 @@ contexto y consecuencias.
   ve cada sesión. Además, los módulos financieros y de administración debían
   quedar reservados al propietario o a permisos delegados.
 - **Decisión**:
-  - Se crea `core/workspace` con el registro `WORKSPACE_MODULES`: id, etiqueta,
+  - Se crea `core/workspace` con el registro `CAPABILITY_MODULES`: id, etiqueta,
     icono, ruta, sección, workspace, permiso y estado (`ready`/`soon`).
   - Los shells construyen los grupos desde `AuthStore` y
-    `workspaceModuleGroups(...)`, que filtra por `canEnterWorkspace` y
+    `capabilityModuleGroups(...)`, que filtra por `canEnterWorkspace` y
     `hasPermission`. Los sidebars son presentacionales y reciben los grupos.
   - `moduleGuard(id)` protege las rutas con el mismo registro; el registro se
     importa de forma lazy para no aumentar el bundle inicial.
@@ -2202,7 +2202,7 @@ contexto y consecuencias.
   - Cancelar HTTP contextual, vaciar stores privados y separar cachés por usuario,
     empresa, negocio, tienda y permisos. El access token permanece en memoria y
     únicamente el refresh persiste en `sessionStorage`.
-  - Componer módulos Angular permitidos desde `WORKSPACE_MODULES`, features,
+  - Componer módulos Angular permitidos desde `CAPABILITY_MODULES`, features,
     capacidades activas y permisos. Un feature desconocido se oculta y genera
     telemetría; no se transforma en ruta ni import arbitrario.
   - `/` dirige a login o aplicación. `/crear-empresa` crea empresa y negocio
@@ -2257,7 +2257,7 @@ contexto y consecuencias.
   - Añadir el dominio `capabilities` con el manifiesto efectivo
     (`/empresas/:id/features` y `/empresas/:id/negocios/:id/features`), su
     puerto/adaptador y `CapabilitiesStore`. La sesión incorpora `negocioId`.
-  - Mover la composición del sidebar a `WorkspaceNavigationStore`: cruza
+  - Mover la composición del sidebar a `NavigationStore`: cruza
     workspace, permiso y feature del manifiesto. Las shells solo pintan señales;
     no derivan estado de dominio (R-ST-3).
   - `moduleGuard` exige la feature del módulo. Un módulo sin feature es baseline;
@@ -2286,3 +2286,39 @@ contexto y consecuencias.
   canjes de fidelización, administración de esquemas de registro, edición
   genérica por PATCH y el endpoint backend
   `GET /catalog/items?enriquecido=true` que compone precio/stock sin N+1.
+
+## ADR-90: Fronteras de workspace, vertical, dominio y rol
+
+- **Fecha**: 2026-12-04
+- **Estado**: Aceptado.
+- **Contexto**: el frontend ya consume el manifiesto multi-vertical, pero seguía
+  usando el término `WorkspaceModule` para el registro de navegación. Eso podía
+  confundir tres ejes distintos: el scope de operación (workspace), la
+  configuración de negocio (vertical/pack), el dominio compartido y la
+  autorización por rol/permiso.
+- **Decisión**:
+  - **Workspace = composition root + scope + guards**. Cada workspace declara
+    sus rutas, shell, providers y guards. No es un vertical ni un bounded
+    context. Los workspaces actuales son `platform`, `company`, `store` y
+    `logistics`.
+  - **Vertical = configuración + features**. `vertical → pack → capacidades →
+features` viene del backend. Añadir una vertical no crea un workspace ni
+    duplica componentes.
+  - **Dominio = código compartido**. Catálogo, órdenes, agenda, inventario,
+    fidelización, etc. viven en dominios reutilizables; los workspaces solo
+    componen contenedores, stores y providers.
+  - **Rol = permiso/capacidad**, no diseño de componentes. La UI no decide
+    bloques grandes con `if (role === ...)`: usa `hasPermission`,
+    `CapabilitiesStore` y composición de contenedores. El backend y RLS siguen
+    siendo la autoridad.
+  - Renombrar `WorkspaceModule` → `CapabilityModule`, `WORKSPACE_MODULES` →
+    `CAPABILITY_MODULES`, `WorkspaceNavigationStore` → `NavigationStore` y el
+    feature `workspace-navigation` → `navigation`.
+  - Regla de duplicación: se duplica un **contenedor** cuando cambia el flujo,
+    el layout o el contrato; no se duplica por cambiar de rol o de workspace.
+    Las primitivas presentacionales y el dominio se comparten.
+- **Consecuencias**: el registro de navegación describe capacidades, no
+  workspaces. Los shells siguen siendo cuatro composition roots. Añadir una
+  vertical es configuración; añadir una capacidad nueva exige registrar su
+  módulo y, si aplica, su configuración declarativa. La matriz
+  `workspace × vertical` no se materializa en código duplicado.

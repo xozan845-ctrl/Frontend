@@ -1,9 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import type {
-  WorkspaceModuleGroup,
-  WorkspaceModuleSection,
-} from '../../../core/workspace/models/workspace-module.model';
+  CapabilityModuleGroup,
+  CapabilityModuleSection,
+} from '../../../core/workspace/models/capability-module.model';
 
 /**
  * Sidebar presentacional compartido por los workspaces. Los shells aportan los
@@ -18,7 +18,7 @@ import type {
 })
 export class WorkspaceSidebarComponent {
   readonly open = input(false);
-  readonly groups = input<readonly WorkspaceModuleGroup[]>([]);
+  readonly groups = input<readonly CapabilityModuleGroup[]>([]);
   readonly sidebarLabel = input.required<string>();
   readonly eyebrow = input('');
   readonly title = input('');
@@ -27,7 +27,7 @@ export class WorkspaceSidebarComponent {
   readonly closed = output<void>();
   readonly itemSelected = output<void>();
 
-  groupClass(section: WorkspaceModuleSection): string {
+  groupClass(section: CapabilityModuleSection): string {
     if (section === 'footer') return 'mt-auto border-t border-white/10 pt-4';
     if (section === 'administracion') return 'pt-6';
     return '';

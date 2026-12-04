@@ -68,7 +68,7 @@ independiente. Solo existen las rutas canónicas `/app/...`; no se conservan
 rutas antiguas.
 
 Todos los contextos comparten `WorkspaceShellComponent` y el registro
-`WORKSPACE_MODULES`; el sidebar y los guards filtran por workspace + permiso.
+`CAPABILITY_MODULES`; el sidebar y los guards filtran por workspace + permiso + feature.
 La entrada `/app` restaura la sesión con el refresh token antes de resolver el
 contexto, igual que el resto de guards.
 Los módulos comerciales compartidos (clientes, bancos, cuentas por pagar,

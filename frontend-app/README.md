@@ -38,7 +38,7 @@ gestión de estado reactiva con **NgRx Signals** y diseño con **Tailwind CSS**.
 El backend Core Engine es **multi-vertical por capacidades** (`vertical → pack →
 capacidades → features`). El frontend consume `GET /empresas/:id/features` (o el
 manifiesto del negocio activo) y compone la navegación desde
-`CapabilitiesStore` + `WorkspaceNavigationStore`; los permisos siguen siendo el
+`CapabilitiesStore` + `NavigationStore`; los permisos siguen siendo el
 segundo filtro.
 
 - **Onboarding**: vertical → pack → región tributaria; la empresa se crea con
@@ -57,6 +57,13 @@ segundo filtro.
 - **Registros**: administración de esquemas JSON y registros por parte.
 - **Edición genérica**: vehículos, recompensas, contratos, mesas y comandas se
   editan con PATCH desde la misma pantalla declarativa.
+
+## 🧱 Fronteras de workspace
+
+- **Workspace** = composition root + scope + guards (`platform`, `company`, `store`, `logistics`).
+- **Vertical** = configuración + features del backend; no crea workspaces.
+- **Dominio** = código compartido entre workspaces.
+- **Rol** = permiso/capacidad; la UI compone contenedores, no ramifica por rol.
 
 ## 🛠️ Tecnologías
 

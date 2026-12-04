@@ -37,8 +37,8 @@ Facturación es un submódulo de tienda (`/app/tienda/facturacion`) y comparte e
 sidebar/guard del workspace; `/ia` es una herramienta independiente. Solo
 existen las rutas canónicas `/app/...`.
 
-Todos comparten `WorkspaceShellComponent` y el registro `WORKSPACE_MODULES`;
-el sidebar y los guards filtran por `workspace` + `permission`, no por rutas
+Todos comparten `WorkspaceShellComponent` y el registro `CAPABILITY_MODULES`;
+el sidebar y los guards filtran por `workspace` + `permission` + `feature`, no por rutas
 duplicadas. Los módulos comerciales compartidos (clientes, bancos, cuentas por
 pagar, códigos de barras, créditos y reportes) se montan desde
 `features/applications/workspace/constants/commercial.routes.ts` con providers

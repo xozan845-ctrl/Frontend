@@ -168,7 +168,7 @@ export const FEATURE_CONTRACTS = {
     publicApi: true,
     publicUi: false,
   },
-  'workspace-navigation': {
+  navigation: {
     kind: 'domain',
     layers: ['state'],
     publicApi: true,

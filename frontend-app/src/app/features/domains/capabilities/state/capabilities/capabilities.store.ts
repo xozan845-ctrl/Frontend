@@ -3,8 +3,8 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { firstValueFrom } from 'rxjs';
 import {
   moduleFeatureList,
-  type WorkspaceModule,
-} from '@core/workspace/models/workspace-module.model';
+  type CapabilityModule,
+} from '@core/workspace/models/capability-module.model';
 import type { User } from '@domains/session/public-api';
 import { CAPABILITY_MANIFEST_REPOSITORY } from '../../repositories/capability-manifest.repository';
 import type { CapabilitiesState } from './capabilities.state';
@@ -141,7 +141,7 @@ export const CapabilitiesStore = signalStore(
        * Visibilidad de un módulo del workspace. Los módulos sin `features` son
        * baseline (dashboard, configuración); los demás exigen manifiesto.
        */
-      canView(module: WorkspaceModule): boolean {
+      canView(module: CapabilityModule): boolean {
         const required = moduleFeatureList(module);
         if (required.length === 0) return true;
         if (!store.ready()) return false;

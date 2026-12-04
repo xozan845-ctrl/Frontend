@@ -1,10 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { workspaceModuleGroups } from '@core/workspace/constants/workspace-modules.constants';
+import { capabilityModuleGroups } from '@core/workspace/constants/capability-modules.constants';
 import type {
-  WorkspaceModuleGroup,
+  CapabilityModuleGroup,
   WorkspaceScope,
-} from '@core/workspace/models/workspace-module.model';
+} from '@core/workspace/models/capability-module.model';
 import {
   AuthStore,
   canEnterWorkspace,
@@ -14,9 +14,9 @@ import {
   type Workspace,
 } from '@domains/session/public-api';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
-import type { WorkspaceNavigationState } from './workspace-navigation.state';
+import type { NavigationState } from './navigation.state';
 
-const initialState: WorkspaceNavigationState = {
+const initialState: NavigationState = {
   logisticsBasePath: '/app/logistica',
 };
 
@@ -24,8 +24,8 @@ function buildGroups(
   scope: WorkspaceScope,
   user: User | null,
   capabilities: InstanceType<typeof CapabilitiesStore>,
-): WorkspaceModuleGroup[] {
-  return workspaceModuleGroups(
+): CapabilityModuleGroup[] {
+  return capabilityModuleGroups(
     scope,
     (module) =>
       canEnterWorkspace(user, module.workspace as Workspace) &&
@@ -41,7 +41,7 @@ function buildGroups(
  * autorización real sigue en el backend; aquí solo se decide qué enlaces
  * tienen sentido para el tenant activo.
  */
-export const WorkspaceNavigationStore = signalStore(
+export const NavigationStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
   withComputed((store) => {
