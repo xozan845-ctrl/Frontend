@@ -27,6 +27,7 @@ export default class CapabilityResourceComponent {
     this.route.snapshot.data['configId'] as string | undefined,
   );
   readonly showForm = signal(false);
+  readonly pendingAction = signal<{ action: ResourceRowAction; row: ResourceRow } | null>(null);
 
   private readonly loadResource = effect(() => {
     if (this.config) void this.store.load(this.config);
@@ -36,6 +37,28 @@ export default class CapabilityResourceComponent {
     if (!this.config) return;
     const saved = await this.store.create(this.config, payload);
     if (saved) this.showForm.set(false);
+  }
+
+  startAction(action: ResourceRowAction, row: ResourceRow): void {
+    if (action.fields?.length) {
+      this.pendingAction.set({ action, row });
+      return;
+    }
+    void this.run(action, row);
+  }
+
+  async submitAction(payload: Record<string, unknown>): Promise<void> {
+    const pending = this.pendingAction();
+    if (!pending || !this.config) return;
+    const fromRow = Object.fromEntries(
+      (pending.action.mergeRow ?? []).map((key) => [key, pending.row[key]]),
+    );
+    await this.store.runAction(
+      this.config,
+      { ...pending.action, payload: { ...pending.action.payload, ...fromRow, ...payload } },
+      pending.row,
+    );
+    this.pendingAction.set(null);
   }
 
   async run(action: ResourceRowAction, row: ResourceRow): Promise<void> {

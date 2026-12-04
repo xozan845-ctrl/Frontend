@@ -34,6 +34,24 @@
       </div>
     }
 
+    @if (pendingAction(); as pending) {
+      <div class="card p-6">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h2 class="font-heading text-sm font-black uppercase tracking-widest">
+            {{ pending.action.label }}
+          </h2>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="pendingAction.set(null)">
+            Cancelar
+          </button>
+        </div>
+        <app-resource-form
+          [fields]="pending.action.fields ?? []"
+          [saving]="store.saving()"
+          (submitted)="submitAction($event)"
+        />
+      </div>
+    }
+
     <div class="card overflow-hidden">
       @if (store.loading()) {
         <div class="p-8 text-center text-sm font-bold text-slate-500">Cargando…</div>
@@ -74,7 +92,7 @@
                             type="button"
                             class="btn btn-secondary btn-sm"
                             [disabled]="store.saving()"
-                            (click)="run(action, row)"
+                            (click)="startAction(action, row)"
                           >
                             {{ action.label }}
                           </button>

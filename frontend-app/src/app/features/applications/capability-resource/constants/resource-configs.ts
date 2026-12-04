@@ -159,6 +159,25 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
       },
       { key: 'proveedor_id', label: 'Proveedor (UUID)', type: 'text' },
     ],
+    actions: [
+      {
+        key: 'consumir',
+        label: 'Consumir FEFO',
+        method: 'POST',
+        path: '/admin/inventario/lotes/consumir',
+        mergeRow: ['item_id', 'codigo_lote'],
+        fields: [
+          {
+            key: 'cantidad',
+            label: 'Cantidad a consumir',
+            type: 'number',
+            required: true,
+            min: 1,
+            defaultValue: 1,
+          },
+        ],
+      },
+    ],
   },
   {
     id: 'contratos',
@@ -470,6 +489,26 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
       },
       { key: 'metodo_pago', label: 'Método de pago', type: 'text' },
       { key: 'moneda_pago', label: 'Moneda', type: 'text', placeholder: 'NIO' },
+    ],
+    actions: [
+      {
+        key: 'enviar',
+        label: 'Enviar',
+        method: 'POST',
+        path: '/orders/{id}/cotizacion/enviar',
+      },
+      {
+        key: 'aceptar',
+        label: 'Aceptar',
+        method: 'POST',
+        path: '/orders/{id}/cotizacion/aceptar',
+      },
+      {
+        key: 'rechazar',
+        label: 'Rechazar',
+        method: 'POST',
+        path: '/orders/{id}/cotizacion/rechazar',
+      },
     ],
   },
 ];
