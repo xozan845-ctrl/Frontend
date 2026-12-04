@@ -103,6 +103,13 @@ export function adaptCompanyFromBackend(raw: unknown): Company | null {
       : {}),
   };
 
+  assignText(company, 'verticalId', readString(record, ['vertical_id', 'verticalId']));
+  assignText(company, 'packCode', readString(record, ['pack_codigo', 'packCode']));
+  assignText(company, 'regionCode', readString(record, ['region_tributaria', 'regionCode']));
+
+  const packVersion = readNumber(record, ['pack_version', 'packVersion']);
+  if (packVersion !== null) company.packVersion = packVersion;
+
   assignText(company, 'taxId', readString(record, ['ruc']));
   assignText(company, 'legalName', readString(record, ['razon_social', 'legalName', 'legal_name']));
   assignText(

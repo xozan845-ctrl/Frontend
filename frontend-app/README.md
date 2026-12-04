@@ -33,6 +33,25 @@ gestión de estado reactiva con **NgRx Signals** y diseño con **Tailwind CSS**.
 
 ---
 
+## 🧩 Multi-vertical por capacidades
+
+El backend Core Engine es **multi-vertical por capacidades** (`vertical → pack →
+capacidades → features`). El frontend consume `GET /empresas/:id/features` (o el
+manifiesto del negocio activo) y compone la navegación desde
+`CapabilitiesStore` + `WorkspaceNavigationStore`; los permisos siguen siendo el
+segundo filtro.
+
+- **Onboarding**: vertical → pack → región tributaria; la empresa se crea con
+  `vertical_id`, `pack_codigo`, `pack_version` y `region_tributaria`.
+- **Pantallas declarativas** (`features/applications/capability-resource`):
+  agenda, recursos, bloqueos, lotes/FEFO, contratos, suscripciones, mesas,
+  comandas y liquidaciones se configuran con endpoint, columnas, campos y
+  acciones. No hay `belleza-service` ni `farmacia-service`.
+- **Fail-closed**: si el manifiesto no carga o no trae una feature, el módulo
+  feature-gated no se pinta y el guard redirige al workspace del usuario.
+- **Catálogo v2**: productos y servicios usan `/catalog/items?tipo=...`; precio y
+  stock se enriquecen best-effort desde pricing/inventory.
+
 ## 🛠️ Tecnologías
 
 | Tecnología         | Descripción                                                          |

@@ -19,6 +19,12 @@ import { OrderService } from './features/applications/cart/services/order/order.
 import { AUTH_REPOSITORY, AuthService } from './features/domains/session/public-api';
 import { CART_REPOSITORY } from './features/domains/storefront/public-api';
 import { CartService } from './features/domains/storefront/public-api';
+import {
+  CAPABILITY_MANIFEST_REPOSITORY,
+  CapabilityManifestService,
+  VERTICAL_PACK_REPOSITORY,
+  VerticalPackService,
+} from './features/domains/capabilities/public-api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -35,6 +41,8 @@ export const appConfig: ApplicationConfig = {
     { provide: ORDER_REPOSITORY, useClass: OrderService },
     { provide: AUTH_REPOSITORY, useClass: AuthService },
     { provide: CART_REPOSITORY, useClass: CartService },
+    { provide: CAPABILITY_MANIFEST_REPOSITORY, useClass: CapabilityManifestService },
+    { provide: VERTICAL_PACK_REPOSITORY, useClass: VerticalPackService },
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

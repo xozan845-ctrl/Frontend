@@ -1,0 +1,94 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+  <div class="grid gap-4 sm:grid-cols-2">
+    @for (item of fieldsView(); track item.field.key) {
+      <div
+        class="flex flex-col gap-2"
+        [class.sm:col-span-2]="item.field.type === 'textarea' || item.field.type === 'json'"
+      >
+        <label
+          [for]="'resource-' + item.field.key"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          {{ item.field.label }}
+          @if (item.field.required) {
+            <span class="text-red-500">*</span>
+          }
+        </label>
+
+        @switch (item.field.type) {
+          @case ('select') {
+            <select
+              [id]="'resource-' + item.field.key"
+              [formControlName]="item.field.key"
+              class="input"
+            >
+              <option value="">Selecciona…</option>
+              @for (option of item.options; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          }
+          @case ('textarea') {
+            <textarea
+              [id]="'resource-' + item.field.key"
+              [formControlName]="item.field.key"
+              rows="3"
+              class="input resize-none"
+              [placeholder]="item.field.placeholder ?? ''"
+            ></textarea>
+          }
+          @case ('json') {
+            <textarea
+              [id]="'resource-' + item.field.key"
+              [formControlName]="item.field.key"
+              rows="4"
+              class="input font-mono text-xs"
+              placeholder="{}"
+            ></textarea>
+          }
+          @case ('checkbox') {
+            <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                [id]="'resource-' + item.field.key"
+                [formControlName]="item.field.key"
+                class="h-4 w-4 rounded border-slate-300"
+              />
+              {{ item.field.help ?? 'Sí' }}
+            </label>
+          }
+          @default {
+            <input
+              [id]="'resource-' + item.field.key"
+              [type]="
+                item.field.type === 'datetime'
+                  ? 'datetime-local'
+                  : item.field.type === 'date'
+                    ? 'date'
+                    : item.field.type === 'number'
+                      ? 'number'
+                      : 'text'
+              "
+              [formControlName]="item.field.key"
+              class="input"
+              [placeholder]="item.field.placeholder ?? ''"
+              [attr.min]="item.field.min ?? null"
+              [attr.max]="item.field.max ?? null"
+              [attr.step]="item.field.step ?? null"
+            />
+          }
+        }
+
+        @if (item.field.help && item.field.type !== 'checkbox') {
+          <p class="text-[11px] text-slate-500">{{ item.field.help }}</p>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="flex items-center justify-end gap-3">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

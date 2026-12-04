@@ -28,7 +28,7 @@ function servicePayload(
   if (data.cost !== undefined) payload['costo'] = data.cost.trim();
   if (data.unit !== undefined) payload['unidad'] = data.unit.trim();
   if (data.durationMinutes !== undefined) {
-    payload['duracion_minutos'] = data.durationMinutes;
+    payload['duration_minutes'] = data.durationMinutes;
   }
   if (data.status !== undefined) payload['estado'] = data.status;
   return payload;
@@ -84,6 +84,7 @@ export class CompanyServiceApiService implements CompanyServiceRepository {
           ),
         );
       }),
+      switchMap((services) => this.enrichPrices(services)),
       catchError((error: unknown) =>
         throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los servicios.'))),
       ),
@@ -92,7 +93,7 @@ export class CompanyServiceApiService implements CompanyServiceRepository {
 
   /** `GET` de una página; usa el máximo permitido para reducir peticiones. */
   private listPage(page: number): Observable<unknown> {
-    const params: Record<string, string | number> = { limite: 100 };
+    const params: Record<string, string | number> = { limite: 100, tipo: 'servicio' };
     if (page > 1) params['pagina'] = page;
     return this.http.get<unknown>(`${environment.apiUrl}${this.endpoint}`, { params });
   }
@@ -101,9 +102,16 @@ export class CompanyServiceApiService implements CompanyServiceRepository {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     return this.http
-      .post<unknown>(`${environment.apiUrl}${this.endpoint}`, servicePayload(data))
+      .post<unknown>(`${environment.apiUrl}${this.endpoint}`, {
+        tipo: 'servicio',
+        ...servicePayload(data),
+      })
       .pipe(
-        map((response) => this.requireService(response, 'No se pudo interpretar el servicio.')),
+        map((response) => ({
+          ...this.requireService(response, 'No se pudo interpretar el servicio.'),
+          price: Number(data.price) || 0,
+          durationMinutes: data.durationMinutes,
+        })),
         catchError((error: unknown) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo crear el servicio.'))),
         ),
@@ -119,7 +127,11 @@ export class CompanyServiceApiService implements CompanyServiceRepository {
         servicePayload(data),
       )
       .pipe(
-        map((response) => this.requireService(response, 'No se pudo interpretar el servicio.')),
+        map((response) => ({
+          ...this.requireService(response, 'No se pudo interpretar el servicio.'),
+          ...(data.price !== undefined ? { price: Number(data.price) || 0 } : {}),
+          ...(data.durationMinutes !== undefined ? { durationMinutes: data.durationMinutes } : {}),
+        })),
         catchError((error: unknown) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el servicio.'))),
         ),
@@ -139,6 +151,41 @@ export class CompanyServiceApiService implements CompanyServiceRepository {
   }
 
   /** El backend devuelve un único servicio; se acepta envuelto o plano. */
+  /** El item no expone precio; pricing lo resuelve por servicio. */
+  private enrichPrices(services: CompanyService[]): Observable<CompanyService[]> {
+    if (services.length === 0) return of([]);
+    return forkJoin(
+      services.map((service) =>
+        this.http
+          .get<unknown>(
+            `${environment.apiUrl}/catalog/items/${encodeURIComponent(service.id)}/precio`,
+          )
+          .pipe(catchError(() => of(null))),
+      ),
+    ).pipe(
+      map((responses) =>
+        services.map((service, index) => {
+          const price = this.priceFrom(responses[index]);
+          return price === null ? service : { ...service, price };
+        }),
+      ),
+    );
+  }
+
+  private priceFrom(raw: unknown): number | null {
+    const record = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+    const data =
+      record && record['data'] && typeof record['data'] === 'object'
+        ? (record['data'] as Record<string, unknown>)
+        : record;
+    if (!data) return null;
+    const cents = data['precio_unitario_cents'];
+    if (typeof cents === 'number' && Number.isFinite(cents)) return cents / 100;
+    const amount = data['precio_unitario'] ?? data['precio_venta'] ?? data['precio'];
+    const numeric = typeof amount === 'string' ? Number(amount.replace(',', '.')) : amount;
+    return typeof numeric === 'number' && Number.isFinite(numeric) ? numeric : null;
+  }
+
   private requireService(response: unknown, message: string): CompanyService {
     const [service] = adaptCompanyServicesFromBackend(
       Array.isArray(response) ? response : [response],

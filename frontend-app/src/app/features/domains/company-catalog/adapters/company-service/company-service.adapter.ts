@@ -98,18 +98,27 @@ export function adaptCompanyServiceFromBackend(raw: unknown): CompanyService | n
   const service = unwrapApiSingleResponse<BackendCompanyServiceDTO>(raw);
   if (!service || typeof service !== 'object') return null;
 
-  const id = service.id;
+  const id = service.item_id ?? service.id;
   if (!hasId(id)) return null;
 
   const code = normalizeCompanyServiceCode(toText(service.codigo ?? service.code));
   const name = toText(service.nombre ?? service.name);
-  const price = parseCompanyServicePrice(
-    toPriceInput(service.precio ?? service.precio_venta ?? service.price ?? null),
-  );
-  const durationMinutes = parseCompanyServiceDuration(
-    service.duracion_minutos ?? service.duracionMinutos ?? service.durationMinutes,
-  );
-  if (!CODE_PATTERN.test(code) || !name || price === null || durationMinutes === null) return null;
+  const rawPrice = toPriceInput(service.precio ?? service.precio_venta ?? service.price ?? null);
+  const parsedPrice = rawPrice ? parseCompanyServicePrice(rawPrice) : 0;
+  if (parsedPrice === null) return null;
+
+  const rawDuration =
+    service.duration_minutes ??
+    service.duracion_minutos ??
+    service.duracionMinutos ??
+    service.durationMinutes;
+  const durationMinutes =
+    rawDuration === null || rawDuration === undefined
+      ? 1
+      : parseCompanyServiceDuration(rawDuration);
+  if (durationMinutes === null) return null;
+
+  if (!CODE_PATTERN.test(code) || !name) return null;
 
   const createdAt = toIso(service.creado_en ?? service.creadoEn, new Date(0).toISOString());
   return {
@@ -123,7 +132,7 @@ export function adaptCompanyServiceFromBackend(raw: unknown): CompanyService | n
     category: toText(service.categoria),
     brand: toText(service.marca),
     barcode: toText(service.codigo_barras ?? service.codigoBarras),
-    price,
+    price: parsedPrice,
     cost: parseCompanyServicePrice(toPriceInput(service.costo)) ?? 0,
     unit: toText(service.unidad, 'Hora (h)'),
     durationMinutes,

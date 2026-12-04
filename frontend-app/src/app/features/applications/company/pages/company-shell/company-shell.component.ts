@@ -1,12 +1,7 @@
 import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
-import {
-  AuthStore,
-  canEnterWorkspace,
-  hasPermission,
-  type Permission,
-  type Workspace,
-} from '../../../auth/public-api';
-import { workspaceModuleGroups } from '@core/workspace/constants/workspace-modules.constants';
+import { AuthStore } from '../../../auth/public-api';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
+import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 import { resolveStorageAssetUrl, storagePublicObjectUrl } from '../../../storage/public-api';
@@ -23,15 +18,23 @@ import { COMPANY_WORKSPACE_PROVIDERS, CompanyStore } from '../../state/company/c
 export default class CompanyShellComponent {
   readonly isSidebarOpen = signal(false);
   private readonly auth = inject(AuthStore);
+  private readonly capabilities = inject(CapabilitiesStore);
+  private readonly navigation = inject(WorkspaceNavigationStore);
   private readonly companyStore = inject(CompanyStore);
   private readonly branding = inject(BrandingService);
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.branding.reset());
-  readonly navGroups = workspaceModuleGroups('company', (module) => {
+
+  /** Navegación derivada en store: sesión + permisos + manifiesto. */
+  readonly navGroups = this.navigation.companyGroups;
+
+  /** Carga el manifiesto del tenant/negocio activo al entrar al workspace. */
+  private readonly loadCapabilities = effect(() => {
     const user = this.auth.user();
-    return (
-      canEnterWorkspace(user, module.workspace as Workspace) &&
-      (!module.permission || hasPermission(user, module.permission as Permission))
-    );
+    if (!user?.tenantId) {
+      if (this.capabilities.manifest()) this.capabilities.reset();
+      return;
+    }
+    void this.capabilities.ensureLoaded(user);
   });
 
   /** Carga la empresa activa para reflejar su logo en la pestaña. */

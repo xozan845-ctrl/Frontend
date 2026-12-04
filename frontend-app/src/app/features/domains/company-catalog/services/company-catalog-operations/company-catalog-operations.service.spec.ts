@@ -248,7 +248,7 @@ describe('CompanyCatalogOperationsService', () => {
         },
       ])
       .subscribe();
-    const importRequest = httpMock.expectOne('https://api.test/catalog/productos/importar');
+    const importRequest = httpMock.expectOne('https://api.test/catalog/items/importar');
     expect(importRequest.request.body).toMatchObject({ filas: [{ sku: 'SKU-1' }] });
     importRequest.flush({ importados: 1, omitidos: 0, errores: [] });
 
@@ -462,7 +462,7 @@ describe('CompanyCatalogOperationsService · errores de mutación', () => {
 
     service.importProducts([]).subscribe({ error: (error: Error) => errors.push(error.message) });
     httpMock
-      .expectOne('https://api.test/catalog/productos/importar')
+      .expectOne('https://api.test/catalog/items/importar')
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     expect(errors).toEqual(['no se puede', 'No se pudo importar el archivo.']);

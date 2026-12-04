@@ -36,7 +36,6 @@ describe('ProductService', () => {
 
     const storefrontRequest = httpMock.expectOne('https://api.test/tiendas/tienda-1');
     expect(storefrontRequest.request.method).toBe('GET');
-    httpMock.expectOne('https://api.test/catalog/productos').flush({ items: [] });
 
     storefrontRequest.flush({
       tienda: { id: 'tienda-1', nombre: 'Mi Tienda', descripcion: 'Demo' },
@@ -61,24 +60,13 @@ describe('ProductService', () => {
     });
   });
 
-  it('debe enriquecer la oferta con descripción y categoría del catálogo', () => {
+  it('usa el SKU como descripción cuando la oferta no trae categoría', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: Storefront | undefined;
 
     service.getStorefront('tienda-1').subscribe((storefront) => (result = storefront));
 
-    httpMock.expectOne('https://api.test/catalog/productos').flush({
-      items: [
-        {
-          id: 'p-1',
-          sku: 'SKU-TEC',
-          nombre: 'Teclado',
-          descripcion: 'RGB',
-          categoria: 'Periféricos',
-        },
-      ],
-    });
     httpMock.expectOne('https://api.test/tiendas/tienda-1').flush({
       tienda: { id: 'tienda-1', nombre: 'Mi Tienda' },
       ofertas: [
@@ -94,8 +82,8 @@ describe('ProductService', () => {
     });
 
     expect(result?.products[0]).toMatchObject({
-      description: 'RGB',
-      category: 'Periféricos',
+      description: 'SKU SKU-TEC',
+      category: 'General',
     });
   });
 
@@ -106,7 +94,6 @@ describe('ProductService', () => {
 
     service.getStorefront('tienda-1').subscribe((storefront) => (result = storefront));
 
-    httpMock.expectOne('https://api.test/catalog/productos').error(new ProgressEvent('error'));
     httpMock.expectOne('https://api.test/tiendas/tienda-1').flush({
       tienda: { id: 'tienda-1' },
       ofertas: [{ id: 'of-1', producto_nombre: 'Teclado', precio_venta: '100.00', stock: 1 }],
@@ -123,7 +110,6 @@ describe('ProductService', () => {
     service.getStorefront('tienda-1').subscribe({ error: (err: Error) => (error = err) });
 
     const storefront = httpMock.expectOne('https://api.test/tiendas/tienda-1');
-    httpMock.expectOne('https://api.test/catalog/productos').flush({ items: [] });
     storefront.flush({ mensaje: 'Tienda no encontrada' }, { status: 404, statusText: 'Not Found' });
 
     expect(error?.message).toBe('Tienda no encontrada');

@@ -5,7 +5,7 @@ import { environment } from '../../../../../../environments/environment';
 import { CompanyServiceApiService } from './company-service-api.service';
 
 const SERVICE_RAW = {
-  id: 'srv-1',
+  item_id: 'srv-1',
   empresa_id: 'e-1',
   codigo: 'SRV-001',
   nombre: 'Mantenimiento',
@@ -13,14 +13,26 @@ const SERVICE_RAW = {
   categoria: 'Soporte',
   marca: 'Marca Demo',
   codigo_barras: '750123',
-  precio: '1500.00',
   costo: '500.00',
   unidad: 'Hora (h)',
-  duracion_minutos: 90,
+  duration_minutes: 90,
   estado: 'activo',
   creado_en: '2026-10-27T00:00:00.000Z',
   actualizado_en: '2026-10-27T00:00:00.000Z',
 };
+
+async function flushPrice(
+  httpMock: HttpTestingController,
+  id: string,
+  cents: number,
+): Promise<void> {
+  const url = `https://api.test/catalog/items/${id}/precio`;
+  await vi.waitFor(() => {
+    const request = httpMock.match(url)[0];
+    expect(request).toBeTruthy();
+    request.flush({ data: { precio_unitario_cents: cents } });
+  });
+}
 
 describe('CompanyServiceApiService', () => {
   let service: CompanyServiceApiService;
@@ -46,61 +58,68 @@ describe('CompanyServiceApiService', () => {
     httpMock.verify();
   });
 
-  it('debe listar servicios desde un envelope items', () => {
+  it('debe listar servicios desde un envelope items y enriquecer el precio', async () => {
     let result: unknown;
     service.list().subscribe((items) => (result = items));
 
     const request = httpMock.expectOne(
       (candidate) =>
-        candidate.url === 'https://api.test/catalog/servicios' &&
+        candidate.url === 'https://api.test/catalog/items' &&
+        candidate.params.get('tipo') === 'servicio' &&
         candidate.params.get('limite') === '100' &&
         !candidate.params.has('pagina'),
     );
     expect(request.request.method).toBe('GET');
     request.flush({ items: [SERVICE_RAW], total: 1, pagina: 1, limite: 100, paginas: 1 });
+    await flushPrice(httpMock, 'srv-1', 150000);
 
     expect(result).toMatchObject([
       { id: 'srv-1', code: 'SRV-001', price: 1500, cost: 500, durationMinutes: 90 },
     ]);
   });
 
-  it('debe listar desde un array directo y descartar inválidos', () => {
+  it('debe listar desde un array directo y descartar inválidos', async () => {
     let result: unknown;
     service.list().subscribe((items) => (result = items));
 
     httpMock
       .expectOne(
         (candidate) =>
-          candidate.url === 'https://api.test/catalog/servicios' &&
+          candidate.url === 'https://api.test/catalog/items' &&
+          candidate.params.get('tipo') === 'servicio' &&
           candidate.params.get('limite') === '100',
       )
-      .flush([SERVICE_RAW, { id: 'sin-datos' }]);
+      .flush([SERVICE_RAW, { item_id: 'sin-datos' }]);
+    await flushPrice(httpMock, 'srv-1', 150000);
 
     expect(result).toHaveLength(1);
   });
 
-  it('debe unir todas las páginas anunciadas por el backend', () => {
+  it('debe unir todas las páginas anunciadas por el backend', async () => {
     let result: unknown;
     service.list().subscribe((items) => (result = items));
 
     const first = httpMock.expectOne(
       (request) =>
-        request.url === 'https://api.test/catalog/servicios' && !request.params.has('pagina'),
+        request.url === 'https://api.test/catalog/items' && !request.params.has('pagina'),
     );
     first.flush({ items: [SERVICE_RAW], total: 2, pagina: 1, paginas: 2 });
 
     const second = httpMock.expectOne(
       (request) =>
-        request.url === 'https://api.test/catalog/servicios' &&
+        request.url === 'https://api.test/catalog/items' &&
+        request.params.get('tipo') === 'servicio' &&
         request.params.get('limite') === '100' &&
         request.params.get('pagina') === '2',
     );
     second.flush({
-      items: [{ ...SERVICE_RAW, id: 'srv-2', codigo: 'SRV-002' }],
+      items: [{ ...SERVICE_RAW, item_id: 'srv-2', codigo: 'SRV-002' }],
       total: 2,
       pagina: 2,
       paginas: 2,
     });
+    await flushPrice(httpMock, 'srv-1', 150000);
+    await flushPrice(httpMock, 'srv-2', 25000);
 
     expect(result).toHaveLength(2);
   });
@@ -123,9 +142,10 @@ describe('CompanyServiceApiService', () => {
       })
       .subscribe((created) => (result = created));
 
-    const request = httpMock.expectOne('https://api.test/catalog/servicios');
+    const request = httpMock.expectOne('https://api.test/catalog/items');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
+      tipo: 'servicio',
       codigo: 'srv-002',
       nombre: 'Instalación',
       descripcion: 'En sitio',
@@ -135,18 +155,18 @@ describe('CompanyServiceApiService', () => {
       precio: '250.50',
       costo: '100.00',
       unidad: 'Servicio',
-      duracion_minutos: 120,
+      duration_minutes: 120,
       estado: 'inactivo',
     });
-    request.flush({ data: SERVICE_RAW });
+    request.flush(SERVICE_RAW);
 
-    expect(result).toMatchObject({ id: 'srv-1', name: 'Mantenimiento' });
+    expect(result).toMatchObject({ id: 'srv-1', name: 'Mantenimiento', price: 250.5 });
   });
 
   it('debe actualizar un servicio sin enviar el código', () => {
     service.update('srv-1', { name: 'Nuevo', price: '120.00' }).subscribe();
 
-    const request = httpMock.expectOne('https://api.test/catalog/servicios/srv-1');
+    const request = httpMock.expectOne('https://api.test/catalog/items/srv-1');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ nombre: 'Nuevo', precio: '120.00' });
     request.flush(SERVICE_RAW);
@@ -156,7 +176,7 @@ describe('CompanyServiceApiService', () => {
     let completed = false;
     service.remove('srv-1').subscribe({ complete: () => (completed = true) });
 
-    const request = httpMock.expectOne('https://api.test/catalog/servicios/srv-1');
+    const request = httpMock.expectOne('https://api.test/catalog/items/srv-1');
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
 
@@ -169,8 +189,8 @@ describe('CompanyServiceApiService', () => {
     httpMock
       .expectOne(
         (candidate) =>
-          candidate.url === 'https://api.test/catalog/servicios' &&
-          candidate.params.get('limite') === '100',
+          candidate.url === 'https://api.test/catalog/items' &&
+          candidate.params.get('tipo') === 'servicio',
       )
       .flush({ mensaje: 'listado falló' }, { status: 400, statusText: 'Bad Request' });
 
@@ -178,19 +198,19 @@ describe('CompanyServiceApiService', () => {
       error: (error: Error) => errors.push(error.message),
     });
     httpMock
-      .expectOne('https://api.test/catalog/servicios')
+      .expectOne('https://api.test/catalog/items')
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     service.update('srv-1', { name: 'Dos' }).subscribe({
       error: (error: Error) => errors.push(error.message),
     });
     httpMock
-      .expectOne('https://api.test/catalog/servicios/srv-1')
+      .expectOne('https://api.test/catalog/items/srv-1')
       .flush({ mensaje: 'edición falló' }, { status: 409, statusText: 'Conflict' });
 
     service.remove('srv-1').subscribe({ error: (error: Error) => errors.push(error.message) });
     httpMock
-      .expectOne('https://api.test/catalog/servicios/srv-1')
+      .expectOne('https://api.test/catalog/items/srv-1')
       .flush({}, { status: 403, statusText: 'Forbidden' });
 
     expect(errors).toEqual([
@@ -206,12 +226,12 @@ describe('CompanyServiceApiService', () => {
     service.create({ code: 'SRV-1', name: 'Uno', price: '1.00', durationMinutes: 30 }).subscribe({
       error: (error: Error) => errors.push(error.message),
     });
-    httpMock.expectOne('https://api.test/catalog/servicios').flush({ id: 'sin-campos' });
+    httpMock.expectOne('https://api.test/catalog/items').flush({ id: 'sin-campos' });
 
     service.update('srv-1', { name: 'Dos' }).subscribe({
       error: (error: Error) => errors.push(error.message),
     });
-    httpMock.expectOne('https://api.test/catalog/servicios/srv-1').flush([{ id: 'sin-campos' }]);
+    httpMock.expectOne('https://api.test/catalog/items/srv-1').flush([{ id: 'sin-campos' }]);
 
     expect(errors).toEqual([
       'No se pudo interpretar el servicio.',

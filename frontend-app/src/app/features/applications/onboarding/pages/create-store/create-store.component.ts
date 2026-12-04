@@ -3,13 +3,11 @@ import { NgClass } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
-import type { CompanyType } from '../../../company/public-api';
 import { StoreWizardStore } from '../../state/store-wizard/store-wizard.store';
 import {
   CatalogProductOption,
   CreateStoreProductDraft,
   OfferDraft,
-  StoreCompanyMode,
   WIZARD_STEPS,
 } from '../../models/store-wizard.model';
 import { CreateStoreStepperComponent } from '../../components/create-store-stepper/create-store-stepper.component';
@@ -74,13 +72,58 @@ export default class CreateStoreComponent {
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
-  // Paso 2 — empresa (si falta) y datos de la tienda
+  // Paso 2 — empresa (vertical → pack → región) y datos de la tienda
   readonly storeForm = this.fb.nonNullable.group({
     companyName: [''],
-    logisticsMode: this.fb.nonNullable.control<StoreCompanyMode>('plataforma'),
-    companyType: this.fb.nonNullable.control<CompanyType>('comercial'),
+    verticalId: [''],
+    /** `${pack.code}|${pack.version}` para distinguir versiones del mismo código. */
+    packKey: [''],
+    region: [''],
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     description: [''],
+  });
+
+  /** Carga el catálogo de verticales una vez, cuando el alta requiere empresa. */
+  private setupCatalogRequested = false;
+  private readonly loadSetupCatalog = effect(() => {
+    if (!this.needsCompany() || this.setupCatalogRequested) return;
+    this.setupCatalogRequested = true;
+    this.wizard.loadVerticals();
+  });
+
+  /** Al cambiar de vertical se recargan sus packs y se limpia la región. */
+  onVerticalChange(): void {
+    const verticalId = this.storeForm.controls.verticalId.value;
+    this.storeForm.controls.packKey.setValue('');
+    this.storeForm.controls.region.setValue('');
+    if (verticalId) this.wizard.loadPacks(verticalId);
+  }
+
+  /** Al cambiar de pack se recargan sus regiones tributarias admitidas. */
+  onPackChange(): void {
+    const packKey = this.storeForm.controls.packKey.value;
+    this.storeForm.controls.region.setValue('');
+    const pack = this.wizard.packs().find((item) => `${item.code}|${item.version}` === packKey);
+    if (pack) this.wizard.loadRegions(pack);
+  }
+
+  /** Autoselecciona el primer pack disponible para reducir fricción. */
+  private readonly syncFirstPack = effect(() => {
+    const packs = this.wizard.packs();
+    if (!packs.length || this.storeForm.controls.packKey.value) return;
+    const first = packs[0];
+    this.storeForm.controls.packKey.setValue(`${first.code}|${first.version}`, {
+      emitEvent: false,
+    });
+    this.wizard.loadRegions(first);
+  });
+
+  /** Autoselecciona la región predeterminada del pack. */
+  private readonly syncFirstRegion = effect(() => {
+    const regions = this.wizard.regions();
+    if (!regions.length || this.storeForm.controls.region.value) return;
+    const preferred = regions.find((region) => region.isDefault) ?? regions[0];
+    this.storeForm.controls.region.setValue(preferred.code, { emitEvent: false });
   });
 
   // Paso 3 — productos a ofertar (margen por producto, 0–90)
@@ -142,13 +185,27 @@ export default class CreateStoreComponent {
       this.storeForm.markAllAsTouched();
       return;
     }
-    const { name, description, companyName, logisticsMode, companyType } =
+
+    const { name, description, companyName, verticalId, packKey, region } =
       this.storeForm.getRawValue();
+
+    if (this.needsCompany() && (!verticalId || !packKey || !region)) {
+      this.storeForm.markAllAsTouched();
+      return;
+    }
+
+    const [packCode, packVersion] = packKey.split('|');
     const company = this.needsCompany()
       ? {
           name: companyName.trim() || name,
-          logisticsMode,
-          type: companyType,
+          verticalId,
+          packCode,
+          packVersion: Number(packVersion) || 1,
+          region,
+          // Legacy: el backend v2 deriva el modelo del pack. Se mantiene para
+          // despliegues que aún lean `tipo_empresa`/`modalidad_logistica`.
+          logisticsMode: 'plataforma' as const,
+          type: verticalId === 'flota' ? ('logistica' as const) : ('comercial' as const),
           ...(this.companyLogoFile ? { logoFile: this.companyLogoFile } : {}),
         }
       : undefined;

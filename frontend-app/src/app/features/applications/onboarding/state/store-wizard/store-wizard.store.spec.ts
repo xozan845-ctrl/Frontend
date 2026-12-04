@@ -9,6 +9,7 @@ import { AuthStore } from '../../../auth/public-api';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { CATALOG_PRODUCT_REPOSITORY } from '@domains/catalog/public-api';
 import { Store } from '../../../shop/public-api';
+import { VERTICAL_PACK_REPOSITORY } from '@domains/capabilities/public-api';
 
 const store: Store = { id: 't-1', vendorId: 'v-1', name: 'Mi Tienda', description: '' };
 const company = {
@@ -29,6 +30,12 @@ describe('StoreWizardStore', () => {
   let catalogProductRepo: { create: ReturnType<typeof vi.fn> };
   let authStore: { user: ReturnType<typeof vi.fn>; refreshTokenOnce: ReturnType<typeof vi.fn> };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const verticalPackRepo = {
+    listVerticals: vi.fn(() => of([])),
+    listPacks: vi.fn(() => of([])),
+    getPack: vi.fn(() => of(null)),
+    listPackRegions: vi.fn(() => of([])),
+  };
 
   const setup = () => {
     repo = {
@@ -111,6 +118,7 @@ describe('StoreWizardStore', () => {
         { provide: COMPANY_REPOSITORY, useValue: companyRepo },
         { provide: STORAGE_REPOSITORY, useValue: storageRepo },
         { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogProductRepo },
+        { provide: VERTICAL_PACK_REPOSITORY, useValue: verticalPackRepo },
         { provide: AuthStore, useValue: authStore },
         { provide: NotificationService, useValue: notification },
       ],
@@ -226,12 +234,24 @@ describe('StoreWizardStore', () => {
     wizard.createStore({
       name: 'Mi Tienda',
       description: 'Demo',
-      company: { name: 'Mi Empresa', logisticsMode: 'hibrida', type: 'logistica' },
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'hibrida',
+        type: 'logistica',
+      },
     });
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 
     expect(companyRepo.create).toHaveBeenCalledWith({
       name: 'Mi Empresa',
+      verticalId: 'retail',
+      packCode: 'pack_retail',
+      packVersion: 1,
+      region: 'NI',
       logisticsMode: 'hibrida',
       type: 'logistica',
     });
@@ -252,7 +272,15 @@ describe('StoreWizardStore', () => {
     wizard.createStore({
       name: 'Mi Tienda',
       description: 'Demo',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma', logoFile: file },
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'plataforma',
+        logoFile: file,
+      },
     });
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 
@@ -290,6 +318,10 @@ describe('StoreWizardStore', () => {
       description: 'Demo',
       company: {
         name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
         logisticsMode: 'plataforma',
         logoFile: new File(['logo'], 'logo.png', { type: 'image/png' }),
       },
@@ -307,7 +339,14 @@ describe('StoreWizardStore', () => {
     wizard.createStore({
       name: 'Mi Tienda',
       description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma' },
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'plataforma',
+      },
     });
     await vi.waitFor(() => expect(wizard.error()).toBe('empresa duplicada'));
 
@@ -322,7 +361,14 @@ describe('StoreWizardStore', () => {
     wizard.createStore({
       name: 'Mi Tienda',
       description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'propia' },
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'propia',
+      },
     });
     await vi.waitFor(() => expect(wizard.error()).toContain('la sesión no se pudo renovar'));
 
@@ -342,7 +388,14 @@ describe('StoreWizardStore', () => {
     wizard.createStore({
       name: 'Mi Tienda',
       description: '',
-      company: { name: 'Mi Empresa', logisticsMode: 'plataforma' },
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'plataforma',
+      },
     });
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 

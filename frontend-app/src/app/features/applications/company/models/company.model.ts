@@ -44,6 +44,13 @@ export interface Company extends CompanyProfileData {
   name: string;
   /** Identificador público estable; nunca sustituye al id interno en API/RLS. */
   slug?: string;
+  /** Vertical operativa efectiva (`identity.empresas.vertical_id`). */
+  verticalId?: string;
+  /** Pack versionado aplicado (`identity.packs`). */
+  packCode?: string;
+  packVersion?: number;
+  /** Región tributaria efectiva (`identity.empresas.region_tributaria`). */
+  regionCode?: string;
   logisticsMode: LogisticsMode;
   type: CompanyType;
   status: string;
@@ -61,8 +68,20 @@ export interface CreateCompanyData extends CompanyProfileData {
   name: string;
   /** Slug público; si se omite el backend lo deriva del nombre. */
   slug?: string;
-  logisticsMode: LogisticsMode;
-  /** Clasificación inicial; el backend usa `comercial` por defecto. */
+  /** Vertical obligatoria en el contrato v2. */
+  verticalId?: string;
+  /** Pack obligatorio en el contrato v2. */
+  packCode?: string;
+  /** Versión del pack; el backend usa la última si se omite. */
+  packVersion?: number;
+  /** Región tributaria admitida por el pack. */
+  region?: string;
+  /**
+   * Campos legacy. El modelo se deriva del pack; se mantienen opcionales para
+   * no romper flujos antiguos mientras dura la migración.
+   */
+  logisticsMode?: LogisticsMode;
+  /** Clasificación legacy; el backend usa `comercial` por defecto. */
   type?: CompanyType;
 }
 

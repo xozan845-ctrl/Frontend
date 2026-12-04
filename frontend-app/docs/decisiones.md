@@ -2243,3 +2243,38 @@ contexto y consecuencias.
   no constituyen evidencia de stage por haber usado datos locales.
   La comprobación de `R-IA-7` es manual mediante el checklist; el motor de reglas
   no verifica automáticamente la existencia ni la fidelidad del informe.
+
+## ADR-89: Shell multi-vertical por manifiesto de capacidades
+
+- **Fecha**: 2026-12-04
+- **Estado**: Aceptado para implementación; validación contra stage pendiente.
+- **Contexto**: el backend Core Engine es multi-vertical por capacidades
+  (`vertical → pack → capacidades → features`), pero la navegación del frontend
+  era un registro estático filtrado solo por rol/permiso. Belleza, dental y
+  farmacia no podían operar agenda, lotes ni trazabilidad aunque el tenant
+  tuviera la capacidad activa.
+- **Decisión**:
+  - Añadir el dominio `capabilities` con el manifiesto efectivo
+    (`/empresas/:id/features` y `/empresas/:id/negocios/:id/features`), su
+    puerto/adaptador y `CapabilitiesStore`. La sesión incorpora `negocioId`.
+  - Mover la composición del sidebar a `WorkspaceNavigationStore`: cruza
+    workspace, permiso y feature del manifiesto. Las shells solo pintan señales;
+    no derivan estado de dominio (R-ST-3).
+  - `moduleGuard` exige la feature del módulo. Un módulo sin feature es baseline;
+    uno con feature se oculta si el manifiesto no la trae o falla cerrado.
+  - El onboarding crea la empresa con `vertical_id`, `pack_codigo`,
+    `pack_version` y `region_tributaria`; los campos legacy
+    `tipo_empresa`/`modalidad_logistica` quedan opcionales.
+  - Añadir `capability-resource`: pantallas declarativas por capacidad
+    (columnas, campos, selects remotos y acciones). Agenda, recursos, bloqueos,
+    lotes, contratos, suscripciones, mesas, comandas y liquidaciones se registran
+    como configuración, no como features duplicados.
+  - Alinear catálogo y servicios con `/catalog/items`; el precio y el stock se
+    componen best-effort desde pricing e inventory, porque el contrato `item` no
+    los expone.
+- **Consecuencias**: agregar una vertical o capacidad ya no exige duplicar
+  componentes: se registra la feature, el módulo y, si aplica, una configuración
+  de `capability-resource`. El bundle inicial queda en **554.63 kB** (dentro del
+  techo de 555 kB) porque el registro y las pantallas nuevas se cargan de forma
+  perezosa. Quedan pendientes de backend la creación de pedidos por vendedor y
+  las transiciones públicas de orden; el frontend no inventa esas rutas.

@@ -32,6 +32,8 @@ export function adaptUserFromBackend(raw: unknown, fallbackEmail = ''): User {
     typeof rawName === 'string' && rawName ? rawName : email ? email.split('@')[0] : 'Usuario';
   const roles = u['roles'];
   const tenantId = u['tenant_id'] ?? u['tenantId'];
+  const negocioId =
+    u['negocio_id'] ?? u['negocioId'] ?? u['business_id'] ?? u['businessId'] ?? u['negocio_activo'];
   const personalId = u['personal_id'] ?? u['personalId'];
   const storeId = u['tienda_id'] ?? u['storeId'] ?? u['store_id'];
   const permissions = u['permissions'] ?? u['permisos'];
@@ -55,6 +57,7 @@ export function adaptUserFromBackend(raw: unknown, fallbackEmail = ''): User {
       (typeof u['photo'] === 'string' && u['photo']) ||
       undefined,
     ...(typeof tenantId === 'string' && tenantId ? { tenantId } : {}),
+    ...(typeof negocioId === 'string' && negocioId ? { negocioId } : {}),
     ...(typeof personalId === 'string' && personalId ? { personalId } : {}),
     ...(typeof storeId === 'string' && storeId ? { storeId } : {}),
     ...(Array.isArray(permissions)

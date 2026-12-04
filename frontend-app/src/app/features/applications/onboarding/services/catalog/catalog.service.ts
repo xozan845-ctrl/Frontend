@@ -24,12 +24,16 @@ export class CatalogService implements CatalogRepository {
     if (this.isMock()) return of(MOCK_CATALOG).pipe(delay(300));
     if (!environment.apiUrl) return this.missingApiUrl();
 
-    return this.http.get<unknown>(`${environment.apiUrl}${this.catalogEndpoint}`).pipe(
-      map((response) => adaptCatalogOptionsFromBackend(response)),
-      catchError((error: unknown) =>
-        throwError(() => new Error(toUserMessage(error, 'No se pudo cargar el catálogo.'))),
-      ),
-    );
+    return this.http
+      .get<unknown>(`${environment.apiUrl}${this.catalogEndpoint}`, {
+        params: { tipo: 'producto' },
+      })
+      .pipe(
+        map((response) => adaptCatalogOptionsFromBackend(response)),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo cargar el catálogo.'))),
+        ),
+      );
   }
 
   private isMock(): boolean {

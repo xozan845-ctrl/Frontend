@@ -1,0 +1,100 @@
+@if (config) {
+  <section class="flex flex-col gap-6">
+    <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+          Capacidad · {{ config.feature }}
+        </p>
+        <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">
+          {{ config.title }}
+        </h1>
+        <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+          {{ config.description }}
+        </p>
+      </div>
+      @if (config.fields.length) {
+        <button type="button" class="btn btn-primary" (click)="toggleForm()">
+          {{ showForm() ? 'Cerrar' : (config.createLabel ?? 'Nuevo') }}
+        </button>
+      }
+    </header>
+
+    @if (store.error()) {
+      <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+    }
+
+    @if (showForm() && config.fields.length) {
+      <div class="card p-6">
+        <app-resource-form
+          [fields]="config.fields"
+          [options]="store.options()"
+          [saving]="store.saving()"
+          (submitted)="submit($event)"
+        />
+      </div>
+    }
+
+    <div class="card overflow-hidden">
+      @if (store.loading()) {
+        <div class="p-8 text-center text-sm font-bold text-slate-500">Cargando…</div>
+      } @else if (store.rows().length === 0) {
+        <div class="p-8 text-center text-sm text-slate-500">
+          {{ config.emptyMessage ?? 'Sin registros.' }}
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead
+              class="glass-subtle text-[10px] font-black tracking-widest text-slate-500 uppercase"
+            >
+              <tr>
+                @for (column of config.columns; track column.key) {
+                  <th class="px-4 py-3">{{ column.label }}</th>
+                }
+                @if (config.actions?.length) {
+                  <th class="px-4 py-3 text-right">Acciones</th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (row of store.rows(); track row['id'] ?? $index) {
+                <tr class="hover:bg-white/5">
+                  @for (column of config.columns; track column.key) {
+                    <td class="px-4 py-3 text-slate-700 dark:text-slate-200">
+                      <span [class]="column.type === 'badge' ? 'badge badge-primary' : ''">
+                        {{ row[column.key] | resourceValue: column.type }}
+                      </span>
+                    </td>
+                  }
+                  @if (config.actions?.length) {
+                    <td class="px-4 py-3 text-right">
+                      <div class="flex justify-end gap-2">
+                        @for (action of config.actions; track action.key) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            [disabled]="store.saving()"
+                            (click)="run(action, row)"
+                          >
+                            {{ action.label }}
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="card p-8">
+    <h1 class="font-heading text-xl font-black uppercase">Pantalla no configurada</h1>
+    <p class="mt-2 text-sm text-slate-500">
+      El identificador de capacidad no existe en el registro declarativo.
+    </p>
+  </div>
+}

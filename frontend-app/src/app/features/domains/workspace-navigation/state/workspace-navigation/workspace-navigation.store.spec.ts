@@ -1,0 +1,77 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { WorkspaceNavigationStore } from './workspace-navigation.store';
+import { AuthStore, type User } from '@domains/session/public-api';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
+
+const owner: User = {
+  id: 'u-1',
+  email: 'owner@test.com',
+  name: 'Owner',
+  role: 'empresario',
+  tenantId: 'e-1',
+  negocioId: 'n-1',
+};
+
+describe('WorkspaceNavigationStore', () => {
+  let canView: ReturnType<typeof vi.fn>;
+  let userSignal: ReturnType<typeof signal<User | null>>;
+
+  const setup = () => {
+    canView = vi.fn(() => true);
+    userSignal = signal<User | null>(owner);
+    TestBed.configureTestingModule({
+      providers: [
+        WorkspaceNavigationStore,
+        { provide: AuthStore, useValue: { user: userSignal.asReadonly() } },
+        { provide: CapabilitiesStore, useValue: { canView } },
+      ],
+    });
+    return TestBed.inject(WorkspaceNavigationStore);
+  };
+
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('compone la navegación de empresa con permisos y capacidades', () => {
+    const store = setup();
+    const items = store.companyGroups().flatMap((group) => group.items);
+
+    expect(items.some((item) => item.id === 'company.sales')).toBe(true);
+    expect(items.some((item) => item.id === 'company.catalog')).toBe(true);
+    expect(canView).toHaveBeenCalled();
+  });
+
+  it('oculta módulos cuando la capacidad no está activa', () => {
+    const store = setup();
+    canView.mockImplementation((module: { features?: unknown }) => !module.features);
+
+    const items = store.companyGroups().flatMap((group) => group.items);
+
+    expect(items.some((item) => item.id === 'company.catalog')).toBe(false);
+    expect(items.some((item) => item.id === 'company.dashboard')).toBe(true);
+  });
+
+  it('no muestra navegación de empresa a un comprador', () => {
+    const store = setup();
+    userSignal.set({ id: 'u-2', email: 'b@test.com', name: 'B', role: 'comprador' });
+
+    expect(store.companyGroups()).toEqual([]);
+  });
+
+  it('ajusta los enlaces del contexto logístico al prefijo activo', () => {
+    const store = setup();
+    store.setLogisticsBasePath('/app/empresa/logistica/');
+
+    const logistics = store.logisticsGroups().flatMap((group) => group.items);
+
+    expect(logistics.every((item) => item.link.startsWith('/app/empresa/logistica'))).toBe(true);
+    expect(store.logisticsBasePath()).toBe('/app/empresa/logistica');
+  });
+
+  it('ignora un prefijo logístico vacío', () => {
+    const store = setup();
+    store.setLogisticsBasePath('');
+
+    expect(store.logisticsBasePath()).toBe('/app/logistica');
+  });
+});

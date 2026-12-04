@@ -26,15 +26,19 @@ describe('CatalogService', () => {
     environment.apiConfig.dataSource = originalDataSource;
   });
 
-  it('debe listar el catálogo (GET /catalog/productos)', () => {
+  it('debe listar el catálogo (GET /catalog/items?tipo=producto)', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: unknown[] | undefined;
 
     service.listCatalog().subscribe((options) => (result = options));
     httpMock
-      .expectOne('https://api.test/catalog/productos')
-      .flush({ items: [{ id: 'p-1', nombre: 'Teclado', sku: 'SKU-1' }] });
+      .expectOne(
+        (request) =>
+          request.url === 'https://api.test/catalog/items' &&
+          request.params.get('tipo') === 'producto',
+      )
+      .flush({ items: [{ item_id: 'p-1', nombre: 'Teclado', codigo: 'SKU-1' }] });
 
     expect(result).toEqual([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }]);
   });
@@ -57,7 +61,11 @@ describe('CatalogService', () => {
 
     service.listCatalog().subscribe({ error: (err: Error) => (error = err) });
     httpMock
-      .expectOne('https://api.test/catalog/productos')
+      .expectOne(
+        (request) =>
+          request.url === 'https://api.test/catalog/items' &&
+          request.params.get('tipo') === 'producto',
+      )
       .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
     expect(error?.message).toContain('No pudimos conectar con el servidor');
@@ -69,7 +77,13 @@ describe('CatalogService', () => {
     let options: unknown[] | undefined;
 
     service.listCatalog().subscribe((catalog) => (options = catalog));
-    httpMock.expectOne('https://api.test/catalog/productos').flush({});
+    httpMock
+      .expectOne(
+        (request) =>
+          request.url === 'https://api.test/catalog/items' &&
+          request.params.get('tipo') === 'producto',
+      )
+      .flush({});
 
     expect(options).toEqual([]);
   });
@@ -81,7 +95,11 @@ describe('CatalogService', () => {
 
     service.listCatalog().subscribe({ error: (err: Error) => (error = err) });
     httpMock
-      .expectOne('https://api.test/catalog/productos')
+      .expectOne(
+        (request) =>
+          request.url === 'https://api.test/catalog/items' &&
+          request.params.get('tipo') === 'producto',
+      )
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     expect(error?.message).toBe('No se pudo cargar el catálogo.');

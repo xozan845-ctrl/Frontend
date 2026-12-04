@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { moduleGuard } from './module.guard';
 import { AuthStore } from '@domains/session/public-api';
 import type { User } from '@domains/session/public-api';
+import { CAPABILITY_MANIFEST_REPOSITORY } from '@domains/capabilities/public-api';
+import { of } from 'rxjs';
 
 const user = signal<User | null>(null);
 const refreshToken = signal<string | null>(null);
@@ -13,6 +15,17 @@ const authStore = {
   isAuthenticated: () => !!user(),
   refreshToken: refreshToken.asReadonly(),
   refreshTokenOnce,
+};
+const manifestRepo = {
+  get: () =>
+    of({
+      companyId: 'empresa-1',
+      businessId: 'negocio-1',
+      verticalId: 'retail',
+      models: [],
+      capabilities: [],
+      features: ['catalogo.items', 'finanzas.facturacion'],
+    }),
 };
 
 const owner: User = {
@@ -38,6 +51,7 @@ describe('moduleGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthStore, useValue: authStore },
+        { provide: CAPABILITY_MANIFEST_REPOSITORY, useValue: manifestRepo },
         { provide: Router, useValue: router },
       ],
     });

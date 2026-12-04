@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 import VendorShellComponent from './vendor-shell.component';
 import { WorkspaceSidebarComponent } from '@shared/ui/workspace-sidebar/workspace-sidebar.component';
 import { AuthStore } from '../../../auth/public-api';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
+import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { VendorStoreStore } from '../../state/vendor-store/vendor-store.store';
 import type { Store } from '../../../shop/public-api';
@@ -23,6 +25,22 @@ describe('VendorShellComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthStore, useValue: { user: signal(null) } },
+        {
+          provide: CapabilitiesStore,
+          useValue: {
+            ensureLoaded: vi.fn(() => Promise.resolve(true)),
+            manifest: signal(null),
+            reset: vi.fn(),
+          },
+        },
+        {
+          provide: WorkspaceNavigationStore,
+          useValue: {
+            storeGroups: signal([]),
+            logisticsBasePath: signal('/app/logistica'),
+            setLogisticsBasePath: vi.fn(),
+          },
+        },
         { provide: VendorStoreStore, useValue: vendorStore },
         { provide: BrandingService, useValue: branding },
       ],
