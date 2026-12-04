@@ -7,10 +7,10 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
   authType: 'bearer',
   withCredentials: false,
   endpoints: {
-    products: '/catalog/productos',
-    companyServices: '/catalog/servicios',
+    products: '/catalog/items',
+    companyServices: '/catalog/items',
     catalogInventorySettings: '/catalog/configuracion-inventario',
-    catalogImport: '/catalog/productos/importar',
+    catalogImport: '/catalog/items/importar',
     catalogScan: '/catalog/escanear',
     catalogCombos: '/catalog/combos',
     catalogPromotions: '/catalog/promociones',

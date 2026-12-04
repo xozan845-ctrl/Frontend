@@ -40,7 +40,7 @@ const SECTION_LABELS: Readonly<
  * Registro único de módulos del workspace. El sidebar y los guards consumen
  * esta lista; la visibilidad se resuelve por workspace + permiso, no por rol.
  */
-export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
+const BASE_WORKSPACE_MODULES: readonly WorkspaceModule[] = [
   // ── Empresa ─────────────────────────────────────────────────────────────
   {
     id: 'company.dashboard',
@@ -285,6 +285,103 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
     status: 'soon',
   },
 
+  {
+    id: 'company.agenda',
+    label: 'Agenda',
+    icon: 'fa-solid fa-calendar-days',
+    link: '/app/empresa/agenda',
+    testId: 'company-nav-agenda',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:read',
+    features: ['agenda.citas'],
+    status: 'ready',
+  },
+  {
+    id: 'company.agenda-recursos',
+    label: 'Recursos',
+    icon: 'fa-solid fa-user-clock',
+    link: '/app/empresa/recursos',
+    testId: 'company-nav-recursos',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:read',
+    features: ['agenda.recursos'],
+    status: 'ready',
+  },
+  {
+    id: 'company.lots',
+    label: 'Lotes',
+    icon: 'fa-solid fa-boxes-stacked',
+    link: '/app/empresa/lotes',
+    testId: 'company-nav-lotes',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:catalog:manage',
+    features: ['inventario.lotes'],
+    status: 'ready',
+  },
+  {
+    id: 'company.contracts',
+    label: 'Contratos',
+    icon: 'fa-solid fa-file-signature',
+    link: '/app/empresa/contratos',
+    testId: 'company-nav-contratos',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:sales:read',
+    features: ['ordenes.contratos'],
+    status: 'ready',
+  },
+  {
+    id: 'company.subscriptions',
+    label: 'Suscripciones',
+    icon: 'fa-solid fa-arrows-rotate',
+    link: '/app/empresa/suscripciones',
+    testId: 'company-nav-suscripciones',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:sales:read',
+    features: ['ordenes.suscripciones'],
+    status: 'ready',
+  },
+  {
+    id: 'company.tables',
+    label: 'Mesas',
+    icon: 'fa-solid fa-chair',
+    link: '/app/empresa/mesas',
+    testId: 'company-nav-mesas',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:sales:read',
+    features: ['ordenes.mesas'],
+    status: 'ready',
+  },
+  {
+    id: 'company.commands',
+    label: 'Comandas',
+    icon: 'fa-solid fa-bell-concierge',
+    link: '/app/empresa/comandas',
+    testId: 'company-nav-comandas',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:sales:read',
+    features: ['ordenes.comandas'],
+    status: 'ready',
+  },
+  {
+    id: 'company.commissions',
+    label: 'Liquidaciones',
+    icon: 'fa-solid fa-hand-holding-dollar',
+    link: '/app/empresa/liquidaciones',
+    testId: 'company-nav-liquidaciones',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:reports:read',
+    features: ['comisiones.liquidaciones'],
+    status: 'ready',
+  },
+
   // ── Vendedor / tienda ───────────────────────────────────────────────────
   {
     id: 'store.home',
@@ -496,6 +593,91 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
     status: 'soon',
   },
 
+  {
+    id: 'store.agenda',
+    label: 'Agenda',
+    icon: 'fa-solid fa-calendar-days',
+    link: '/app/tienda/agenda',
+    testId: 'vendor-nav-agenda',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:read',
+    features: ['agenda.citas'],
+    status: 'ready',
+  },
+  {
+    id: 'store.lots',
+    label: 'Lotes',
+    icon: 'fa-solid fa-boxes-stacked',
+    link: '/app/tienda/lotes',
+    testId: 'vendor-nav-lotes',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:manage-products',
+    features: ['inventario.lotes'],
+    status: 'ready',
+  },
+  {
+    id: 'store.contracts',
+    label: 'Contratos',
+    icon: 'fa-solid fa-file-signature',
+    link: '/app/tienda/contratos',
+    testId: 'vendor-nav-contratos',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:manage-orders',
+    features: ['ordenes.contratos'],
+    status: 'ready',
+  },
+  {
+    id: 'store.subscriptions',
+    label: 'Suscripciones',
+    icon: 'fa-solid fa-arrows-rotate',
+    link: '/app/tienda/suscripciones',
+    testId: 'vendor-nav-suscripciones',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:manage-orders',
+    features: ['ordenes.suscripciones'],
+    status: 'ready',
+  },
+  {
+    id: 'store.tables',
+    label: 'Mesas',
+    icon: 'fa-solid fa-chair',
+    link: '/app/tienda/mesas',
+    testId: 'vendor-nav-mesas',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:manage-orders',
+    features: ['ordenes.mesas'],
+    status: 'ready',
+  },
+  {
+    id: 'store.commands',
+    label: 'Comandas',
+    icon: 'fa-solid fa-bell-concierge',
+    link: '/app/tienda/comandas',
+    testId: 'vendor-nav-comandas',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:manage-orders',
+    features: ['ordenes.comandas'],
+    status: 'ready',
+  },
+  {
+    id: 'store.commissions',
+    label: 'Liquidaciones',
+    icon: 'fa-solid fa-hand-holding-dollar',
+    link: '/app/tienda/liquidaciones',
+    testId: 'vendor-nav-liquidaciones',
+    workspace: 'store',
+    section: 'operacion',
+    permission: 'store:reports:read',
+    features: ['comisiones.liquidaciones'],
+    status: 'ready',
+  },
+
   // ── Administración de plataforma ───────────────────────────────────────
   {
     id: 'platform.inventory',
@@ -665,6 +847,66 @@ export const WORKSPACE_MODULES: readonly WorkspaceModule[] = [
     status: 'ready',
   },
 ];
+
+/**
+ * Features del manifiesto que habilitan cada módulo. La lista es la traducción
+ * estable `capacidad → feature → pantalla`; un módulo sin entrada es baseline y
+ * solo lo filtra el permiso. El backend sigue siendo la autoridad: si una
+ * feature no está en `GET /empresas/:id/features`, el módulo no se pinta.
+ */
+const FEATURES_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
+  'company.sales': ['catalogo.items'],
+  'company.catalog': ['catalogo.items'],
+  'company.purchases': ['finanzas.compras'],
+  'company.expenses': ['finanzas.gastos'],
+  'company.cash': ['finanzas.ledger'],
+  'company.banks': ['finanzas.bancos'],
+  'company.payables': ['finanzas.compras'],
+  'company.quotes': ['ordenes.cotizaciones'],
+  'company.barcodes': ['catalogo.codigo_barras'],
+  'company.credit': ['finanzas.credito'],
+  'company.taxes': ['finanzas.impuestos'],
+  'company.analytics': ['inteligencia.demanda'],
+  'company.logistics': [
+    'logistica.rutas',
+    'fulfillment.delivery',
+    'fulfillment.pickup',
+    'fulfillment.onsite',
+  ],
+  'store.catalog': ['catalogo.items'],
+  'store.offers': ['catalogo.items'],
+  'store.sales': ['catalogo.items'],
+  'store.orders': ['catalogo.items'],
+  'store.logistics': [
+    'logistica.rutas',
+    'fulfillment.delivery',
+    'fulfillment.pickup',
+    'fulfillment.onsite',
+  ],
+  'store.billing': ['finanzas.facturacion'],
+  'store.inventory': ['inventario.stock'],
+  'store.credit': ['finanzas.credito'],
+  'store.barcodes': ['catalogo.codigo_barras'],
+  'store.banks': ['finanzas.bancos'],
+  'store.payables': ['finanzas.compras'],
+  'logistics.shipments': ['logistica.guias', 'fulfillment.delivery'],
+  'logistics.map': ['campo.tracking', 'logistica.rutas'],
+  'logistics.routes': ['logistica.rutas'],
+  'logistics.orders': ['logistica.rutas', 'fulfillment.delivery'],
+  'logistics.couriers': ['campo.personal'],
+  'logistics.zones': ['campo.tracking'],
+  'logistics.incidents': ['campo.incidencias'],
+  'logistics.reports': ['logistica.rutas'],
+  'logistics.settings': ['logistica.rutas'],
+};
+
+/** Registro efectivo: la base estática + la exigencia de feature por módulo. */
+export const WORKSPACE_MODULES: readonly WorkspaceModule[] = BASE_WORKSPACE_MODULES.map(
+  (module) => {
+    const features = FEATURES_BY_MODULE[module.id];
+    return features?.length ? { ...module, features } : module;
+  },
+);
 
 /** Busca un módulo por id. */
 export function workspaceModuleById(id: string): WorkspaceModule | undefined {

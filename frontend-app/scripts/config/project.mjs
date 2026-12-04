@@ -56,6 +56,7 @@ export const FEATURE_LAYER_DEPENDENCIES = {
     'resolvers',
   ]),
   components: new Set(['models', 'components', 'constants']),
+  pipes: new Set(['models', 'pipes']),
   guards: new Set(['models', 'services', 'repositories', 'state', 'guards']),
   interceptors: new Set([
     'models',
@@ -85,6 +86,7 @@ export const FEATURE_ALLOWED_LAYERS = new Set([
   'models',
   'constants',
   'mocks',
+  'pipes',
   'guards',
   'interceptors',
   'resolvers',
@@ -160,6 +162,18 @@ export const FEATURE_CONTRACTS = {
     publicApi: true,
     publicUi: false,
   },
+  capabilities: {
+    kind: 'domain',
+    layers: ['adapters', 'models', 'repositories', 'services', 'state'],
+    publicApi: true,
+    publicUi: false,
+  },
+  'workspace-navigation': {
+    kind: 'domain',
+    layers: ['state'],
+    publicApi: true,
+    publicUi: false,
+  },
   catalog: {
     kind: 'domain',
     layers: ['adapters', 'models', 'repositories', 'services'],
@@ -199,6 +213,12 @@ export const FEATURE_CONTRACTS = {
   clients: {
     kind: 'domain',
     layers: ['adapters', 'constants', 'models', 'repositories', 'services', 'state'],
+    publicApi: true,
+    publicUi: false,
+  },
+  'capability-resource': {
+    kind: 'application',
+    layers: ['components', 'constants', 'models', 'pages', 'repositories', 'services', 'state'],
     publicApi: true,
     publicUi: false,
   },
@@ -529,6 +549,7 @@ export const GLASS_ADOPTION_ADOPTED = [
   'features/modules/company/expenses',
   'features/applications/store',
   'features/modules/shared/clients',
+  'features/applications/capability-resource',
   'features/applications/billing',
   'features/applications/cart',
   'features/applications/company',

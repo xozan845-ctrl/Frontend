@@ -1,6 +1,7 @@
 /** `ServicioResponseDto` de Core Engine (snake_case y aliases camelCase). */
 export interface BackendCompanyServiceDTO {
   id?: string | number | null;
+  item_id?: string | number | null;
   empresa_id?: string | number | null;
   empresaId?: string | number | null;
   codigo?: string | null;
@@ -21,6 +22,7 @@ export interface BackendCompanyServiceDTO {
   duracion_minutos?: number | string | null;
   duracionMinutos?: number | string | null;
   durationMinutes?: number | string | null;
+  duration_minutes?: number | string | null;
   estado?: string | null;
   creado_en?: string | null;
   creadoEn?: string | null;

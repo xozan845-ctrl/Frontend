@@ -1,13 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  AuthStore,
-  canEnterWorkspace,
-  hasPermission,
-  type Permission,
-  type Workspace,
-} from '../../../auth/public-api';
-import { workspaceModuleGroups } from '@core/workspace/constants/workspace-modules.constants';
+import { AuthStore } from '../../../auth/public-api';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
+import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
 import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-shell.component';
 
 /**
@@ -24,7 +19,18 @@ import { WorkspaceShellComponent } from '@shared/ui/workspace-shell/workspace-sh
 export default class LogisticaShellComponent {
   private readonly router = inject(Router);
   private readonly authStore = inject(AuthStore);
+  private readonly capabilities = inject(CapabilitiesStore);
+  private readonly navigation = inject(WorkspaceNavigationStore);
   readonly isSidebarOpen = signal(false);
+
+  private readonly loadCapabilities = effect(() => {
+    const user = this.authStore.user();
+    if (!user?.tenantId) {
+      if (this.capabilities.manifest()) this.capabilities.reset();
+      return;
+    }
+    void this.capabilities.ensureLoaded(user);
+  });
   readonly basePath = computed(() => {
     const url = this.router.url;
     if (url.startsWith('/app/empresa/logistica')) return '/app/empresa/logistica';
@@ -39,17 +45,9 @@ export default class LogisticaShellComponent {
     return 'Logística';
   });
 
-  readonly navGroups = workspaceModuleGroups('logistics', (module) => {
-    const user = this.authStore.user();
-    return (
-      canEnterWorkspace(user, module.workspace as Workspace) &&
-      (!module.permission || hasPermission(user, module.permission as Permission))
-    );
-  }).map((group) => ({
-    ...group,
-    items: group.items.map((item) => ({
-      ...item,
-      link: `${this.basePath()}/${item.path ?? ''}`.replace(/\/+$/, ''),
-    })),
-  }));
+  readonly navGroups = this.navigation.logisticsGroups;
+
+  private readonly syncBasePath = effect(() =>
+    this.navigation.setLogisticsBasePath(this.basePath()),
+  );
 }

@@ -32,6 +32,8 @@ export interface BackendTiendaDTO {
 /** DTO de un producto del catálogo global (`GET /catalog/productos`, `R-NC-9`). */
 export interface BackendProductoCatalogoDTO {
   id?: string | number | null;
+  item_id?: string | number | null;
+  codigo?: string | null;
   nombre?: string;
   sku?: string;
 }

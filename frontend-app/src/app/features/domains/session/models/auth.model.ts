@@ -46,6 +46,8 @@ export interface User {
   avatar?: string;
   /** Empresa activa del JWT (`tenant_id`). */
   tenantId?: string;
+  /** Negocio activo del JWT (`negocio_id`); unidad operativa dentro de la empresa. */
+  negocioId?: string;
   /** Ficha de personal vinculada en field-service (`personal_id`). */
   personalId?: string;
   /** Tienda única asignada al vendedor (`tienda_id`). */

@@ -6,6 +6,7 @@ import { switchMap, tap, catchError, map } from 'rxjs/operators';
 import { AuthStore } from '../../../auth/public-api';
 import { COMPANY_REPOSITORY } from '../../../company/public-api';
 import { CATALOG_PRODUCT_REPOSITORY } from '@domains/catalog/public-api';
+import { VERTICAL_PACK_REPOSITORY, type Pack } from '@domains/capabilities/public-api';
 import { STORAGE_REPOSITORY } from '../../../storage/public-api';
 import {
   CreateStoreProductDraft,
@@ -27,6 +28,10 @@ const initialState: StoreWizardState = {
   catalog: [],
   catalogLoading: false,
   publishedCount: 0,
+  verticals: [],
+  packs: [],
+  regions: [],
+  setupLoading: false,
 };
 
 /**
@@ -49,6 +54,7 @@ export const StoreWizardStore = signalStore(
       storeRepo = inject(STORE_REPOSITORY),
       catalogRepo = inject(CATALOG_REPOSITORY),
       companyRepo = inject(COMPANY_REPOSITORY),
+      verticalPackRepo = inject(VERTICAL_PACK_REPOSITORY),
       catalogProductRepo = inject(CATALOG_PRODUCT_REPOSITORY),
       storageRepo = inject(STORAGE_REPOSITORY),
       authStore = inject(AuthStore),
@@ -86,7 +92,11 @@ export const StoreWizardStore = signalStore(
         companyRepo
           .create({
             name: company.name,
-            logisticsMode: company.logisticsMode,
+            verticalId: company.verticalId,
+            packCode: company.packCode,
+            packVersion: company.packVersion,
+            region: company.region,
+            ...(company.logisticsMode ? { logisticsMode: company.logisticsMode } : {}),
             ...(company.type ? { type: company.type } : {}),
           })
           .pipe(
@@ -135,9 +145,74 @@ export const StoreWizardStore = signalStore(
         ),
       );
 
+      /** Carga las verticales configurables del backend. */
+      const loadVerticals = rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { setupLoading: true, error: null })),
+          switchMap(() =>
+            verticalPackRepo.listVerticals().pipe(
+              tap((verticals) =>
+                patchState(store, { verticals, setupLoading: false, error: null }),
+              ),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudieron cargar las verticales.';
+                patchState(store, { setupLoading: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      );
+
+      /** Carga los packs de una vertical y limpia la selección dependiente. */
+      const loadPacks = rxMethod<string>(
+        pipe(
+          tap(() => patchState(store, { setupLoading: true, error: null, regions: [] })),
+          switchMap((verticalCode) =>
+            verticalPackRepo.listPacks(verticalCode).pipe(
+              tap((packs) => patchState(store, { packs, setupLoading: false, error: null })),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudieron cargar los packs.';
+                patchState(store, {
+                  loading: false,
+                  setupLoading: false,
+                  packs: [],
+                  error: message,
+                });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      );
+
+      /** Carga las regiones tributarias admitidas por el pack elegido. */
+      const loadRegions = rxMethod<Pack>(
+        pipe(
+          tap(() => patchState(store, { setupLoading: true, error: null })),
+          switchMap((pack) =>
+            verticalPackRepo.listPackRegions(pack.code, pack.version).pipe(
+              tap((regions) => patchState(store, { regions, setupLoading: false, error: null })),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudieron cargar las regiones tributarias.';
+                patchState(store, { setupLoading: false, regions: [], error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      );
+
       return {
         /** (Re)carga el catálogo global para ofertar productos. */
         loadCatalog,
+        /** Carga el catálogo vertical → pack → región del onboarding. */
+        loadVerticals,
+        loadPacks,
+        loadRegions,
 
         /** Avanza al paso de datos de la tienda (p. ej. vendedor ya autenticado). */
         goToStoreStep(): void {

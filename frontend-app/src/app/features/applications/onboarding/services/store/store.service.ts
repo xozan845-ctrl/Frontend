@@ -63,7 +63,8 @@ export class StoreService implements StoreRepository {
     return this.http
       .post<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/productos`, {
         tienda_id: storeId,
-        producto_id: offer.productId,
+        item_id: offer.productId,
+        item_type: 'producto',
         margen: offer.margin,
       })
       .pipe(

@@ -13,6 +13,7 @@ import { STORAGE_REPOSITORY } from '../../../storage/public-api';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import type { User } from '../../../auth/public-api';
+import { VERTICAL_PACK_REPOSITORY } from '@domains/capabilities/public-api';
 
 const createdStore = { id: 't-1', vendorId: 'v-1', name: 'Mi Tienda', description: '' };
 
@@ -57,6 +58,50 @@ describe('CreateStoreComponent', () => {
   const catalogProductRepo = {
     create: vi.fn((data: { sku: string; name: string }) =>
       of({ id: `created-${data.sku}`, name: data.name }),
+    ),
+  };
+  const verticalPackRepo = {
+    listVerticals: vi.fn(() =>
+      of([
+        { code: 'retail', name: 'Retail', operationModel: 'comercio', active: true },
+        { code: 'belleza', name: 'Belleza', operationModel: 'servicios_agendados', active: true },
+      ]),
+    ),
+    listPacks: vi.fn(() =>
+      of([
+        {
+          code: 'pack_retail',
+          version: 1,
+          verticalCode: 'retail',
+          name: 'Retail',
+          description: '',
+          config: {},
+          capabilities: [],
+          regions: [],
+        },
+      ]),
+    ),
+    getPack: vi.fn(() => of(null)),
+    listPackRegions: vi.fn(() =>
+      of([
+        {
+          code: 'NI',
+          name: 'Nicaragua',
+          countryIso: 'NI',
+          currency: 'C$',
+          currencyIso: 'NIO',
+          symbol: 'C$',
+          locale: 'es-NI',
+          timezone: 'America/Managua',
+          vatRate: 0.15,
+          irRate: 0.3,
+          filingPeriodicity: 'MENSUAL',
+          document: {},
+          profile: {},
+          laws: {},
+          isDefault: true,
+        },
+      ]),
     ),
   };
   let currentUser: User | null;
@@ -114,6 +159,7 @@ describe('CreateStoreComponent', () => {
         { provide: COMPANY_REPOSITORY, useValue: companyRepo },
         { provide: STORAGE_REPOSITORY, useValue: storageRepo },
         { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogProductRepo },
+        { provide: VERTICAL_PACK_REPOSITORY, useValue: verticalPackRepo },
         { provide: AuthStore, useValue: authStore },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
@@ -183,8 +229,9 @@ describe('CreateStoreComponent', () => {
 
     fixture.componentInstance.storeForm.setValue({
       companyName: 'Mi Empresa',
-      logisticsMode: 'hibrida',
-      companyType: 'comercial',
+      verticalId: 'retail',
+      packKey: 'pack_retail|1',
+      region: 'NI',
       name: 'Mi Tienda',
       description: 'Demo',
     });
@@ -193,7 +240,11 @@ describe('CreateStoreComponent', () => {
     await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
     expect(companyRepo.create).toHaveBeenCalledWith({
       name: 'Mi Empresa',
-      logisticsMode: 'hibrida',
+      verticalId: 'retail',
+      packCode: 'pack_retail',
+      packVersion: 1,
+      region: 'NI',
+      logisticsMode: 'plataforma',
       type: 'comercial',
     });
     expect(repo.createStore).toHaveBeenCalledWith({
@@ -218,8 +269,9 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.onCompanyLogoSelected(file);
     fixture.componentInstance.storeForm.setValue({
       companyName: 'Mi Empresa',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
+      verticalId: 'retail',
+      packKey: 'pack_retail|1',
+      region: 'NI',
       name: 'Mi Tienda',
       description: 'Demo',
     });
@@ -243,8 +295,9 @@ describe('CreateStoreComponent', () => {
 
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
+      verticalId: 'retail',
+      packKey: 'pack_retail|1',
+      region: 'NI',
       name: 'Mi Tienda',
       description: '',
     });
@@ -253,6 +306,10 @@ describe('CreateStoreComponent', () => {
     await vi.waitFor(() => expect(companyRepo.create).toHaveBeenCalled());
     expect(companyRepo.create).toHaveBeenCalledWith({
       name: 'Mi Tienda',
+      verticalId: 'retail',
+      packCode: 'pack_retail',
+      packVersion: 1,
+      region: 'NI',
       logisticsMode: 'plataforma',
       type: 'comercial',
     });
@@ -271,8 +328,9 @@ describe('CreateStoreComponent', () => {
     const fixture = await setup();
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
+      verticalId: 'retail',
+      packKey: 'pack_retail|1',
+      region: 'NI',
       name: 'Mi Tienda',
       description: 'Demo',
     });
@@ -438,8 +496,9 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.wizard.goToStoreStep();
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
-      logisticsMode: 'plataforma',
-      companyType: 'comercial',
+      verticalId: 'retail',
+      packKey: 'pack_retail|1',
+      region: 'NI',
       name: 'Mi Tienda',
       description: '',
     });

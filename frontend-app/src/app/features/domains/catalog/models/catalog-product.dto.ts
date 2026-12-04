@@ -1,14 +1,22 @@
 /** `ProductoResponseDto` de Core Engine (snake_case y aliases camelCase). */
 export interface BackendCatalogProductDTO {
   id?: string | number | null;
+  item_id?: string | number | null;
+  tipo?: string | null;
+  codigo?: string | null;
   empresa_id?: string | number | null;
   empresaId?: string | number | null;
   sku?: string | null;
   nombre?: string | null;
   descripcion?: string | null;
   categoria?: string | null;
+  precio?: number | string | null;
   precio_base?: number | string | null;
   precioBase?: number | string | null;
+  track_inventory?: boolean | null;
+  duration_minutes?: number | string | null;
+  atributos?: Record<string, unknown> | null;
+  imagenes?: unknown[] | null;
   stock?: number | string | null;
   estado?: string | null;
   /** Alta/baja comercial (R-PS-03). */

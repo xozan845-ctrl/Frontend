@@ -37,6 +37,16 @@ import { MediaBackgroundUploadService } from '../../domains/media-background/pub
  * (`R-UX-6`). La página vive en `shared/ui` porque también la usa logística
  * (`R-SH-3`).
  */
+
+/** Carga perezosa de una pantalla por capacidad: el servicio/store no entra al bundle inicial. */
+const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.capabilityResourceRoutes(configId, moduleId),
+    ),
+});
+
 const comingSoonRoute = (
   title: string,
   description: string,
@@ -104,6 +114,13 @@ export const STORE_ROUTES: Routes = [
           import('../../modules/shared/sales/pages/order-detail/order-detail.component'),
       },
       ...commercialScopeRoutes('store'),
+      capabilityRoute('agenda', 'agenda-citas', 'store.agenda'),
+      capabilityRoute('lotes', 'lotes', 'store.lots'),
+      capabilityRoute('contratos', 'contratos', 'store.contracts'),
+      capabilityRoute('suscripciones', 'suscripciones', 'store.subscriptions'),
+      capabilityRoute('mesas', 'mesas', 'store.tables'),
+      capabilityRoute('comandas', 'comandas', 'store.commands'),
+      capabilityRoute('liquidaciones', 'liquidaciones', 'store.commissions'),
       {
         path: 'facturacion',
         canActivate: [moduleGuard('store.billing')],

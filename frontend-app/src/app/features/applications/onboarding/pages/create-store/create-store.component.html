@@ -199,28 +199,79 @@
                 </div>
                 <div class="flex flex-col gap-2">
                   <label
-                    for="company-logistics-mode"
+                    for="company-vertical"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Modalidad logística</label
+                    >Vertical / rubro</label
                   >
-                  <select id="company-logistics-mode" formControlName="logisticsMode" class="input">
-                    <option value="plataforma">Plataforma (logística global)</option>
-                    <option value="propia">Propia (flota de tu empresa)</option>
-                    <option value="hibrida">Híbrida (eliges por envío)</option>
+                  <select
+                    id="company-vertical"
+                    formControlName="verticalId"
+                    class="input"
+                    (change)="onVerticalChange()"
+                    data-testid="company-vertical"
+                  >
+                    <option value="">Selecciona tu modelo de operación</option>
+                    @for (vertical of wizard.verticals(); track vertical.code) {
+                      <option [value]="vertical.code">{{ vertical.name }}</option>
+                    }
                   </select>
+                  <p class="text-[11px] text-slate-500">
+                    Define el modelo: retail, farmacia, belleza, dental o flota.
+                  </p>
                 </div>
                 <div class="flex flex-col gap-2">
                   <label
-                    for="company-type"
+                    for="company-pack"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Tipo de empresa</label
+                    >Pack de capacidades</label
                   >
-                  <select id="company-type" formControlName="companyType" class="input">
-                    <option value="comercial">Comercial (catálogo propio)</option>
-                    <option value="logistica">Logística (envíos para empresas)</option>
-                    <option value="plataforma">Plataforma (operación global)</option>
+                  <select
+                    id="company-pack"
+                    formControlName="packKey"
+                    class="input"
+                    (change)="onPackChange()"
+                    [disabled]="!storeForm.controls.verticalId.value"
+                    data-testid="company-pack"
+                  >
+                    <option value="">Selecciona un pack</option>
+                    @for (pack of wizard.packs(); track pack.code + '@' + pack.version) {
+                      <option [value]="pack.code + '|' + pack.version">
+                        {{ pack.name }} · v{{ pack.version }}
+                      </option>
+                    }
                   </select>
+                  <p class="text-[11px] text-slate-500">
+                    Preset versionado de capacidades. Puedes ajustarlo después.
+                  </p>
                 </div>
+                <div class="flex flex-col gap-2">
+                  <label
+                    for="company-region"
+                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+                    >Región tributaria</label
+                  >
+                  <select
+                    id="company-region"
+                    formControlName="region"
+                    class="input"
+                    [disabled]="!storeForm.controls.packKey.value"
+                    data-testid="company-region"
+                  >
+                    <option value="">Selecciona la jurisdicción fiscal</option>
+                    @for (region of wizard.regions(); track region.code) {
+                      <option [value]="region.code">
+                        {{ region.name }} · {{ region.currencyIso }} · IVA
+                        {{ region.vatRate * 100 }}%
+                      </option>
+                    }
+                  </select>
+                  <p class="text-[11px] text-slate-500">
+                    Moneda, IVA, documento fiscal y zona horaria del tenant.
+                  </p>
+                </div>
+                @if (wizard.setupLoading()) {
+                  <p class="text-[11px] font-bold text-slate-500">Cargando configuración…</p>
+                }
                 <app-image-dropzone
                   label="Logo de la empresa (opcional)"
                   hint="PNG, JPG, WebP o SVG · máximo 5 MB. Se sube al crear la empresa."

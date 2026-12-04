@@ -3,6 +3,15 @@ import { moduleGuard } from '../auth/public-api';
 import { commercialScopeRoutes } from '../workspace/constants/commercial.routes';
 import { companyGuard } from './guards/company/company.guard';
 
+/** Carga perezosa de una pantalla por capacidad: el servicio/store no entra al bundle inicial. */
+const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.capabilityResourceRoutes(configId, moduleId),
+    ),
+});
+
 const companySoonRoute = (
   path: string,
   title: string,
@@ -50,6 +59,14 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
         import('../../modules/shared/sales/sales.routes').then((module) => module.SALES_ROUTES),
     },
     ...commercialScopeRoutes('company'),
+    capabilityRoute('agenda', 'agenda-citas', 'company.agenda'),
+    capabilityRoute('recursos', 'agenda-recursos', 'company.agenda-recursos'),
+    capabilityRoute('lotes', 'lotes', 'company.lots'),
+    capabilityRoute('contratos', 'contratos', 'company.contracts'),
+    capabilityRoute('suscripciones', 'suscripciones', 'company.subscriptions'),
+    capabilityRoute('mesas', 'mesas', 'company.tables'),
+    capabilityRoute('comandas', 'comandas', 'company.commands'),
+    capabilityRoute('liquidaciones', 'liquidaciones', 'company.commissions'),
     {
       path: 'productos',
       canActivate: [moduleGuard('company.catalog')],

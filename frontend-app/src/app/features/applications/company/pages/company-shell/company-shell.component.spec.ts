@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 import CompanyShellComponent from './company-shell.component';
 import { AuthStore } from '../../../auth/public-api';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
+import { WorkspaceNavigationStore } from '@domains/workspace-navigation/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { CompanyStore } from '../../state/company/company.store';
 import type { Company } from '../../models/company.model';
@@ -21,6 +23,22 @@ describe('CompanyShellComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthStore, useValue: { user: signal(null) } },
+        {
+          provide: CapabilitiesStore,
+          useValue: {
+            ensureLoaded: vi.fn(() => Promise.resolve(true)),
+            manifest: signal(null),
+            reset: vi.fn(),
+          },
+        },
+        {
+          provide: WorkspaceNavigationStore,
+          useValue: {
+            companyGroups: signal([]),
+            logisticsBasePath: signal('/app/logistica'),
+            setLogisticsBasePath: vi.fn(),
+          },
+        },
         { provide: CompanyStore, useValue: companyStore },
         { provide: BrandingService, useValue: branding },
       ],

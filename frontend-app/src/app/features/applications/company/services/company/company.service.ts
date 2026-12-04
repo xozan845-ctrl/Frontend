@@ -70,7 +70,7 @@ export class CompanyService implements CompanyRepository {
         ...MOCK_COMPANY,
         name: data.name,
         slug: data.slug,
-        logisticsMode: data.logisticsMode,
+        logisticsMode: data.logisticsMode ?? MOCK_COMPANY.logisticsMode,
         type: data.type ?? MOCK_COMPANY.type,
         ...this.profileData(data),
       }).pipe(delay(400));
@@ -79,9 +79,17 @@ export class CompanyService implements CompanyRepository {
     return this.http
       .post<unknown>(this.apiUrl, {
         nombre: data.name,
-        modalidad_logistica: data.logisticsMode,
-        tipo_empresa: data.type,
         slug: data.slug?.trim(),
+        // Contrato v2: el pack resuelve vertical, modelos, capacidades y la
+        // región tributaria efectiva (ADR-0001/ADR-0049).
+        ...(data.verticalId ? { vertical_id: data.verticalId } : {}),
+        ...(data.packCode ? { pack_codigo: data.packCode } : {}),
+        ...(data.packVersion ? { pack_version: data.packVersion } : {}),
+        ...(data.region ? { region_tributaria: data.region } : {}),
+        // Campos legacy: el backend los ignora para el modelo, pero se envían
+        // mientras un despliegue antiguo siga aceptándolos.
+        ...(data.logisticsMode ? { modalidad_logistica: data.logisticsMode } : {}),
+        ...(data.type ? { tipo_empresa: data.type } : {}),
         ...this.profilePayload(data, { omitEmpty: true }),
       })
       .pipe(

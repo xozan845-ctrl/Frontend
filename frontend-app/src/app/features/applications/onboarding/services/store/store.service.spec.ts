@@ -66,7 +66,8 @@ describe('StoreService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       tienda_id: 't-1',
-      producto_id: 'p-1',
+      item_id: 'p-1',
+      item_type: 'producto',
       margen: 20,
     });
     request.flush({ id: 'of-1' });

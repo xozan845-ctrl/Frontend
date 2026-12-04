@@ -8,7 +8,6 @@ import {
   CatalogProductOperationalStatus,
   CatalogProductPage,
   CatalogProductPriceType,
-  CatalogProductStatus,
 } from '../../models/catalog-product.model';
 
 function toObject<T>(raw: unknown): T | null {
@@ -56,10 +55,6 @@ function toBoolean(value: unknown): boolean {
   return value === true;
 }
 
-function toStatus(value: unknown): CatalogProductStatus {
-  return value === 'agotado' ? 'agotado' : 'disponible';
-}
-
 function toOperationalStatus(value: unknown): CatalogProductOperationalStatus {
   return value === 'inactivo' ? 'inactivo' : 'activo';
 }
@@ -75,22 +70,28 @@ function toPriceType(value: unknown): CatalogProductPriceType {
 export function adaptCatalogProductFromBackend(raw: unknown): CatalogProduct | null {
   const producto = unwrapApiSingleResponse<BackendCatalogProductDTO>(raw);
   if (!producto || typeof producto !== 'object') return null;
-  if (!hasId(producto.id)) return null;
+  const identifier = producto.item_id ?? producto.id;
+  if (!hasId(identifier)) return null;
 
   const createdAt = toText(producto.creado_en ?? producto.creadoEn, '');
+  const stock = toCount(producto.stock);
 
   return {
-    id: String(producto.id),
+    id: String(identifier),
     companyId: hasId(producto.empresa_id ?? producto.empresaId)
       ? String(producto.empresa_id ?? producto.empresaId)
       : '',
-    sku: toText(producto.sku, ''),
+    sku: toText(producto.codigo ?? producto.sku, ''),
     name: toText(producto.nombre, 'Producto'),
     description: toText(producto.descripcion, ''),
     category: toText(producto.categoria, ''),
-    basePrice: toAmount(producto.precio_base ?? producto.precioBase),
-    stock: toCount(producto.stock),
-    status: toStatus(producto.estado),
+    basePrice: toAmount(producto.precio ?? producto.precio_base ?? producto.precioBase),
+    stock,
+    status:
+      producto.estado === 'agotado' ||
+      (producto.stock !== null && producto.stock !== undefined && stock <= 0)
+        ? 'agotado'
+        : 'disponible',
     operationalStatus: toOperationalStatus(producto.estado_operativo ?? producto.estadoOperativo),
     cost: toOptionalAmount(producto.costo),
     brand: toText(producto.marca, ''),

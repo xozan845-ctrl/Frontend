@@ -27,8 +27,18 @@ export type StoreCompanyMode = 'plataforma' | 'propia' | 'hibrida';
 /** Empresa que se crea junto a la tienda cuando el usuario aún no tiene tenant. */
 export interface StoreCompanySetup {
   name: string;
-  logisticsMode: StoreCompanyMode;
-  /** Clasificación inicial; identity-service usa `comercial` si se omite. */
+  /** Vertical operativa elegida (`GET /packs/verticales`). */
+  verticalId: string;
+  /** Pack versionado elegido (`GET /packs?vertical_id=...`). */
+  packCode: string;
+  packVersion: number;
+  /** Región tributaria admitida por el pack (`GET /packs/:codigo/:version/regiones`). */
+  region: string;
+  /**
+   * Campos legacy (`tipo_empresa`/`modalidad_logistica`). El backend v2 deriva
+   * el modelo del pack; se conservan solo para compatibilidad de despliegue.
+   */
+  logisticsMode?: StoreCompanyMode;
   type?: CompanyType;
   /** Archivo elegido en el paso 2; se sube tras crear la empresa. */
   logoFile?: File;

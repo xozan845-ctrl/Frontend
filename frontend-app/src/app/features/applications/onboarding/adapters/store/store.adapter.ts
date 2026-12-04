@@ -74,12 +74,17 @@ export function adaptCatalogOptionsFromBackend(response: unknown): CatalogProduc
     .map((raw) => {
       if (!raw || typeof raw !== 'object') return null;
       const producto = raw as BackendProductoCatalogoDTO;
-      const id = producto.id;
+      const id = producto.item_id ?? producto.id;
       if (id === null || id === undefined || id === '') return null;
       return {
         id: String(id),
         name: typeof producto.nombre === 'string' ? producto.nombre : 'Producto',
-        sku: typeof producto.sku === 'string' ? producto.sku : '',
+        sku:
+          typeof producto.codigo === 'string'
+            ? producto.codigo
+            : typeof producto.sku === 'string'
+              ? producto.sku
+              : '',
       };
     })
     .filter((option): option is CatalogProductOption => option !== null);

@@ -128,7 +128,7 @@ describe('company-service adapter', () => {
       ],
     });
 
-    expect(result.map((item) => item.id)).toEqual(['srv-1', 'srv-3']);
+    expect(result.map((item) => item.id)).toEqual(['srv-1', 'srv-3', 'sin-precio']);
   });
 
   it('descarta servicios con campos obligatorios inválidos', () => {
