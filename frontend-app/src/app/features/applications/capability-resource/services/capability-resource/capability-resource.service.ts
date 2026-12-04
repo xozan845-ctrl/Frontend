@@ -77,14 +77,18 @@ export class CapabilityResourceService implements CapabilityResourceRepository {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     const url = this.url(path);
+    const user = this.auth.user();
+    const body: Record<string, unknown> = { ...payload };
+    if (user?.tenantId && !body['empresa_id']) body['empresa_id'] = user.tenantId;
+    if (user?.negocioId && !body['negocio_id']) body['negocio_id'] = user.negocioId;
     const request =
       method === 'DELETE'
         ? this.http.delete<unknown>(url)
         : method === 'PATCH'
-          ? this.http.patch<unknown>(url, payload)
+          ? this.http.patch<unknown>(url, body)
           : method === 'PUT'
-            ? this.http.put<unknown>(url, payload)
-            : this.http.post<unknown>(url, payload);
+            ? this.http.put<unknown>(url, body)
+            : this.http.post<unknown>(url, body);
 
     return request.pipe(
       catchError((error) =>

@@ -54,6 +54,10 @@ export interface ResourceRowAction {
   path: string;
   confirm?: string;
   payload?: Record<string, unknown>;
+  /** Campos que se piden antes de ejecutar la acción. */
+  fields?: readonly ResourceField[];
+  /** Claves de la fila que se copian al payload de la acción. */
+  mergeRow?: readonly string[];
 }
 
 /** Configuración declarativa de una pantalla de capacidad. */
