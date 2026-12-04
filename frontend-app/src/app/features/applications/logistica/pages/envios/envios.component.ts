@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
@@ -35,11 +35,8 @@ export default class EnviosComponent {
   readonly providerDrafts = signal<Partial<Record<string, ShipmentProvider>>>({});
   readonly statusDrafts = signal<Partial<Record<string, string>>>({});
 
-  readonly isAdmin = computed(() => {
-    const role = this.authStore.user()?.role;
-    return role === 'admin' || role === 'super_admin';
-  });
-  readonly isEmpresario = computed(() => this.authStore.user()?.role === 'empresario');
+  readonly isAdmin = this.authStore.canManagePlatform;
+  readonly isEmpresario = this.authStore.canManageCompany;
 
   private readonly loadShipments = this.envios.load();
 

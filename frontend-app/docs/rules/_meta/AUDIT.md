@@ -34,20 +34,20 @@
 - La sesión y el almacenamiento viven en `domains/session` y
   `domains/file-storage`; las aplicaciones `auth` y `storage` conservan solo
   páginas, guards y rutas. `R-AR-20` impide que un dominio importe una
-  aplicación y `R-AR-21` protege el grafo de ciclos.
+  aplicación y `R-AR-21` protege el grafo de ciclos y `R-AR-22` fija las fronteras workspace/vertical/dominio/rol.
 - El catálogo maestro vive en `domains/catalog` y el administrable de empresa en
   `domains/company-catalog`; `applications/company` ya no exporta catálogo.
   Las ventas y el portal de tiendas viven en `domains/company-sales`; el POS y
   los pedidos de tienda en `domains/store-sales`; productos, carrito, wishlist y
   reseñas en `domains/storefront`.
-- El grafo de features es acíclico: `R-AR-21` no tiene deuda en el baseline.
+- El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
 - Evidencia: **349 archivos / 1.930 tests**, 24 suites de reglas (53/259 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
   `1.27.0`.
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Build (G-3)         | `npm run build`                              | ✅ initial **559.60 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
+| Build (G-3)         | `npm run build`                              | ✅ initial **559.69 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
 | Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **327 archivos / 1.785 tests**                                                    |
 | Cobertura (G-2)     | idem                                         | ✅ 95.31 / 89.55 / 94.84 / 96.11 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **27 flujos Playwright** (incluye axe en desktop y Pixel 5, `R-E-25`)             |
@@ -99,7 +99,7 @@
 | R-SH-1..6                   | ✅     | `shared/` sin dependencias a features; ≥2 consumidores                                                                                        |
 | R-LZ-1..6                   | ✅     | Rutas lazy + `@defer (on idle)`; mocks fuera del bundle inicial; sin preloading                                                               |
 | R-ST-1..7                   | ✅     | Stores con `withState/Computed/Methods/Hooks` + `rxMethod`; KPIs y filtros en `withComputed`; `store-guards` + `presentation-guards` (R-ST-3) |
-| R-PF-1/3/5                  | ✅     | Build **559.60 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
+| R-PF-1/3/5                  | ✅     | Build **559.69 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
 | R-PF-2 imágenes             | ✅     | `aspect-square`, `priority` estático para LCP y preconnect; **0** `NG0295x`                                                                   |
 | R-PF-4/6/7                  | ✅     | Derivados en `computed`/pipes; **sin** métodos del componente en plantilla; **sin** `setTimeout`/`setInterval`; zoneless                      |
 | R-HI-\*                     | N/A    | Sin SSR (diferido, ADR-09)                                                                                                                    |

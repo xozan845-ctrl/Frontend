@@ -44,7 +44,11 @@ describe('EnviosComponent', () => {
     setStatusFilter: vi.fn((status: string) => statusFilter.set(status)),
   };
   const authUser = signal<{ id: string; role: string }>({ id: 'u-1', role: 'admin' });
-  const authStore = { user: authUser.asReadonly() };
+  const authStore = {
+    user: authUser.asReadonly(),
+    canManagePlatform: computed(() => ['admin', 'super_admin'].includes(authUser().role)),
+    canManageCompany: computed(() => authUser().role === 'empresario'),
+  };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
 
   const setup = async () => {

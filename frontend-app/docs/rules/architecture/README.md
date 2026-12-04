@@ -10,7 +10,7 @@ casi todas las demás.
 
 | Archivo              | Contenido                                                                                                                                                                                        | Sufijo        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `01-arquitectura.md` | Capas `core/shared/layout/features`, dirección de dependencias, DIP, adapters/ACL, NgRx Signals, rutas por feature, formularios, errores, ciclo de vida, configuración y fronteras automatizadas | `R-AR` (1–19) |
+| `01-arquitectura.md` | Capas `core/shared/layout/features`, dirección de dependencias, DIP, adapters/ACL, NgRx Signals, rutas por feature, formularios, errores, ciclo de vida, configuración y fronteras automatizadas | `R-AR` (1–22) |
 | `02-naming.md`       | Archivos, clases, selectores, tipos, rutas, claves de storage, idioma, commits                                                                                                                   | `R-NC` (1–13) |
 
 > Los documentos derivados de esta área (**AUDIT, CHECKLIST, historiales**) no
@@ -21,7 +21,7 @@ casi todas las demás.
 
 | Prefijo  | Rango | Archivo              | Ámbito                                                                                                 |
 | -------- | ----- | -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `R-AR-*` | 1–19  | `01-arquitectura.md` | Capas, DI, adapters, estado, rutas, ciclo de vida, empaquetado y fronteras estructurales automatizadas |
+| `R-AR-*` | 1–22  | `01-arquitectura.md` | Capas, DI, adapters, estado, rutas, ciclo de vida, empaquetado y fronteras estructurales automatizadas |
 | `R-NC-*` | 1–13  | `02-naming.md`       | Nomenclatura de código, archivos, tipos y commits                                                      |
 
 ## Estructura por capas (ADR-12)
