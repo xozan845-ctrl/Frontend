@@ -402,9 +402,9 @@ describe('OrderDraftStore', () => {
       discountPercent: 0,
       observations: 'Entregar por la tarde',
       items: [
-        { productId: 'p-1', quantity: 2 },
-        { productId: 'p-2', quantity: 1 },
-        { productId: 'p-3', quantity: 3 },
+        { productId: 'p-1', quantity: 2, fulfillment: 'pickup' },
+        { productId: 'p-2', quantity: 1, fulfillment: 'pickup' },
+        { productId: 'p-3', quantity: 3, fulfillment: 'pickup' },
       ],
     });
     expect(notification.showSuccess).toHaveBeenCalledWith('Pedido PED-000126 registrado.');

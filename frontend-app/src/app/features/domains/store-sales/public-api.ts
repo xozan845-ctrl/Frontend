@@ -12,6 +12,7 @@ export type {
   CreateClientPayload,
   CreateOrderPayload,
   DeliveryMethod,
+  Fulfillment,
   OrderDraft,
   OrderDraftInfo,
   OrderDraftLine,

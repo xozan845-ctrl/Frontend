@@ -36,6 +36,8 @@ export class ResourceFormComponent {
   readonly fields = input.required<readonly ResourceField[]>();
   readonly options = input<Record<string, ResourceRow[]>>({});
   readonly saving = input(false);
+  /** Valores iniciales para edición; si falta una clave se usa el default. */
+  readonly initial = input<Record<string, unknown> | null>(null);
 
   readonly submitted = output<Record<string, unknown>>();
 
@@ -50,11 +52,17 @@ export class ResourceFormComponent {
     for (const key of Object.keys(this.form.controls)) {
       this.form.removeControl(key);
     }
+    const initial = this.initial();
     for (const field of fields) {
       const validators = field.required ? [Validators.required] : [];
+      const raw = initial?.[field.key];
+      const value =
+        raw === undefined || raw === null
+          ? this.defaultValue(field)
+          : this.initialValue(field, raw);
       this.form.addControl(
         field.key,
-        new FormControl(this.defaultValue(field), {
+        new FormControl(value, {
           nonNullable: true,
           validators,
         }),
@@ -79,6 +87,15 @@ export class ResourceFormComponent {
       payload[field.key] = this.serialize(field, value);
     }
     this.submitted.emit(payload);
+  }
+
+  private initialValue(field: ResourceField, raw: unknown): string | number | boolean {
+    if (field.type === 'json') {
+      return typeof raw === 'string' ? raw : JSON.stringify(raw, null, 2);
+    }
+    if (field.type === 'number') return Number(raw) || 0;
+    if (field.type === 'checkbox') return Boolean(raw);
+    return String(raw);
   }
 
   private defaultValue(field: ResourceField): string | number | boolean {

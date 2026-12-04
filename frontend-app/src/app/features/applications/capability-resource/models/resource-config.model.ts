@@ -72,6 +72,8 @@ export interface CapabilityResourceConfig {
   createEndpoint?: string;
   /** Campos fijos que se añaden al payload de alta. */
   defaultPayload?: Record<string, unknown>;
+  /** Habilita edición inline con PATCH `${endpoint}/{id}`. */
+  editable?: boolean;
   columns: readonly ResourceColumn[];
   fields: readonly ResourceField[];
   actions?: readonly ResourceRowAction[];

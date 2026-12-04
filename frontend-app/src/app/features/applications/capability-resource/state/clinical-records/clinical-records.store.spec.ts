@@ -68,6 +68,17 @@ describe('ClinicalRecordsStore', () => {
     });
   });
 
+  it('guarda el esquema con PUT y recarga', async () => {
+    const store = setup();
+    await store.load();
+
+    await expect(store.saveSchema('nota', { type: 'object' })).resolves.toBe(true);
+
+    expect(repository.action).toHaveBeenCalledWith('PUT', '/empresas/e-1/registros/esquemas/nota', {
+      esquema: { type: 'object' },
+    });
+  });
+
   it('falla cerrado sin empresa activa', async () => {
     TestBed.configureTestingModule({
       providers: [

@@ -36,6 +36,7 @@ describe('CatalogProductService', () => {
       (req) =>
         req.url === 'https://api.test/catalog/items' &&
         req.params.get('tipo') === 'producto' &&
+        req.params.get('enriquecido') === 'true' &&
         req.params.get('q') === 'teclado' &&
         req.params.get('categoria') === 'Periféricos' &&
         req.params.get('pagina') === '2' &&
@@ -43,19 +44,12 @@ describe('CatalogProductService', () => {
     );
     expect(request.request.method).toBe('GET');
     request.flush({
-      items: [{ item_id: 'p-1', codigo: 'SKU-1', nombre: 'Teclado' }],
+      items: [{ item_id: 'p-1', codigo: 'SKU-1', nombre: 'Teclado', precio: '100.00', stock: 2 }],
       total: 1,
       pagina: 2,
       limite: 10,
       paginas: 1,
     });
-    httpMock
-      .expectOne('https://api.test/catalog/items/p-1/precio')
-      .flush({ data: { precio_unitario_cents: 10000 } });
-    httpMock
-      .expectOne('https://api.test/admin/inventario')
-      .flush({ data: [{ sku: 'SKU-1', disponible: 2 }] });
-
     expect(result).toMatchObject({ total: 1, page: 2, limit: 10, pages: 1 });
   });
 
@@ -70,7 +64,7 @@ describe('CatalogProductService', () => {
         candidate.url === 'https://api.test/catalog/items' &&
         candidate.params.get('tipo') === 'producto',
     );
-    expect(request.request.params.keys()).toEqual(['tipo']);
+    expect(request.request.params.get('enriquecido')).toBe('true');
     request.flush({ items: [], total: 0, pagina: 1, limite: 20, paginas: 1 });
   });
 
@@ -81,7 +75,11 @@ describe('CatalogProductService', () => {
 
     service.getById('p-1').subscribe((product) => (result = product));
 
-    const request = httpMock.expectOne('https://api.test/catalog/items/p-1');
+    const request = httpMock.expectOne(
+      (candidate) =>
+        candidate.url === 'https://api.test/catalog/items/p-1' &&
+        candidate.params.get('enriquecido') === 'true',
+    );
     expect(request.request.method).toBe('GET');
     request.flush({ item_id: 'p-1', codigo: 'SKU-1', nombre: 'Teclado' });
 

@@ -50,6 +50,19 @@
     }
   </div>
 
+  @if (showSchemaForm()) {
+    <div class="card p-6">
+      <h2 class="mb-4 font-heading text-sm font-black uppercase tracking-widest">
+        Esquema de registro
+      </h2>
+      <app-resource-form
+        [fields]="schemaFields"
+        [saving]="store.saving()"
+        (submitted)="submitSchema($event)"
+      />
+    </div>
+  }
+
   @if (showForm() && store.selectedParteId()) {
     <div class="card p-6">
       <app-resource-form [fields]="fields" [saving]="store.saving()" (submitted)="submit($event)" />

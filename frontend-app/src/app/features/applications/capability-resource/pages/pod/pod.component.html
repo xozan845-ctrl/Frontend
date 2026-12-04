@@ -1,0 +1,114 @@
+<section class="flex flex-col gap-6">
+  <header>
+    <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+      Capacidad · logistica.prueba_entrega
+    </p>
+    <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">Prueba de entrega</h1>
+    <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+      Registra receptor, notas y evidencia fotográfica o firma del envío.
+    </p>
+  </header>
+
+  @if (store.error()) {
+    <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+  }
+  @if (store.success()) {
+    <div class="alert alert-success p-4 text-xs font-bold">{{ store.success() }}</div>
+  }
+
+  <div class="card p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label
+          for="pod-shipment"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          ID del envío
+        </label>
+        <input
+          id="pod-shipment"
+          type="text"
+          class="input"
+          [value]="shipmentId()"
+          (input)="onShipment($event)"
+        />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label
+          for="pod-receptor"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          Receptor
+        </label>
+        <input
+          id="pod-receptor"
+          type="text"
+          class="input"
+          [value]="receptor()"
+          (input)="onReceptor($event)"
+        />
+      </div>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label
+          for="pod-photo"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          Foto de evidencia
+        </label>
+        <input
+          id="pod-photo"
+          type="file"
+          accept="image/*"
+          class="input"
+          (change)="onPhoto($event)"
+        />
+      </div>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label
+          for="pod-signature"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          Firma
+        </label>
+        <input
+          id="pod-signature"
+          type="file"
+          accept="image/*"
+          class="input"
+          (change)="onSignature($event)"
+        />
+      </div>
+      <div class="flex flex-col gap-2 sm:col-span-2">
+        <label
+          for="pod-notes"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+        >
+          Notas
+        </label>
+        <textarea
+          id="pod-notes"
+          rows="3"
+          class="input resize-none"
+          [value]="notas()"
+          (input)="onNotes($event)"
+        ></textarea>
+      </div>
+    </div>
+    <div class="mt-6 flex justify-end">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="store.uploading() || store.saving()"
+        (click)="submit()"
+      >
+        {{
+          store.uploading()
+            ? 'Subiendo evidencia…'
+            : store.saving()
+              ? 'Registrando…'
+              : 'Registrar entrega'
+        }}
+      </button>
+    </div>
+  </div>
+</section>

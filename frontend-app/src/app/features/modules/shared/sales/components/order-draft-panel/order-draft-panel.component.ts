@@ -1,5 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
-import { VENDOR_TAX_RATE, type OrderDraftLine } from '@domains/store-sales/public-api';
+import {
+  VENDOR_TAX_RATE,
+  type Fulfillment,
+  type OrderDraftLine,
+} from '@domains/store-sales/public-api';
 import { OrderLineComponent } from '../order-line/order-line.component';
 import { OrderTotalsComponent } from '@shared/orders/components/order-totals/order-totals.component';
 import type { OrderLineQuantityChange } from './order-draft-panel.types';
@@ -26,6 +30,7 @@ export class OrderDraftPanelComponent {
   readonly observations = input.required<string>();
   readonly submitting = input(false);
   readonly quantityChange = output<OrderLineQuantityChange>();
+  readonly fulfillmentChange = output<{ productId: string; fulfillment: Fulfillment }>();
   readonly removeLine = output<string>();
   readonly discountChange = output<number>();
   readonly observationsChange = output<string>();

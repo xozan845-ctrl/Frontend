@@ -74,6 +74,7 @@
         [observations]="draft.observations()"
         [submitting]="draft.submitting()"
         (quantityChange)="draft.updateQuantity($event.productId, $event.quantity)"
+        (fulfillmentChange)="draft.setLineFulfillment($event.productId, $event.fulfillment)"
         (removeLine)="draft.removeLine($event)"
         (discountChange)="draft.setDiscountPercent($event)"
         (observationsChange)="draft.setObservations($event)"

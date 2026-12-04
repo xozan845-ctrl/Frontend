@@ -13,6 +13,7 @@ const line: OrderDraftLine = {
     inStock: true,
   },
   quantity: 2,
+  fulfillment: 'pickup',
 };
 
 describe('OrderLineComponent', () => {

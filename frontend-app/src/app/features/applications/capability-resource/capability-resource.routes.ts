@@ -6,6 +6,10 @@ import { CapabilityResourceStore } from './state/capability-resource/capability-
 import { ClinicalRecordsStore } from './state/clinical-records/clinical-records.store';
 import { IntelligenceStore } from './state/intelligence/intelligence.store';
 import { LoyaltyProgramStore } from './state/loyalty-program/loyalty-program.store';
+import { LoyaltyRedemptionStore } from './state/loyalty-redemption/loyalty-redemption.store';
+import { DigitalDeliveriesStore } from './state/digital-deliveries/digital-deliveries.store';
+import { PodStore } from './state/pod/pod.store';
+import { STORAGE_REPOSITORY, StorageService } from '@features/applications/storage/public-api';
 
 /**
  * Ruta declarativa para una pantalla de capacidad. El `configId` selecciona la
@@ -87,5 +91,69 @@ export function loyaltyProgramRoute(path: string, moduleId: string): Route {
       import('./capability-resource.routes').then((module) =>
         module.loyaltyProgramRoutes(moduleId),
       ),
+  };
+}
+
+/** Rutas lazy del canje de recompensas. */
+export function loyaltyRedemptionRoutes(moduleId: string): Routes {
+  return [
+    {
+      path: '',
+      canActivate: [moduleGuard(moduleId)],
+      loadComponent: () => import('./pages/loyalty-redemption/loyalty-redemption.component'),
+      providers: [LoyaltyRedemptionStore],
+    },
+  ];
+}
+
+export function loyaltyRedemptionRoute(path: string, moduleId: string): Route {
+  return {
+    path,
+    loadChildren: () =>
+      import('./capability-resource.routes').then((module) =>
+        module.loyaltyRedemptionRoutes(moduleId),
+      ),
+  };
+}
+
+/** Rutas lazy de accesos digitales por orden. */
+export function digitalDeliveriesRoutes(moduleId: string): Routes {
+  return [
+    {
+      path: '',
+      canActivate: [moduleGuard(moduleId)],
+      loadComponent: () => import('./pages/digital-deliveries/digital-deliveries.component'),
+      providers: [DigitalDeliveriesStore],
+    },
+  ];
+}
+
+export function digitalDeliveriesRoute(path: string, moduleId: string): Route {
+  return {
+    path,
+    loadChildren: () =>
+      import('./capability-resource.routes').then((module) =>
+        module.digitalDeliveriesRoutes(moduleId),
+      ),
+  };
+}
+
+/** Rutas lazy de prueba de entrega con evidencia en storage. */
+export function podRoutes(moduleId: string): Routes {
+  return [
+    {
+      path: '',
+      canActivate: [moduleGuard(moduleId)],
+      loadComponent: () => import('./pages/pod/pod.component'),
+      providers: [PodStore, { provide: STORAGE_REPOSITORY, useClass: StorageService }],
+    },
+  ];
+}
+
+export function podRoute(path: string, moduleId: string): Route {
+  return {
+    path,
+    loadChildren: () =>
+      import('./capability-resource.routes').then((module) => module.podRoutes(moduleId)),
   };
 }

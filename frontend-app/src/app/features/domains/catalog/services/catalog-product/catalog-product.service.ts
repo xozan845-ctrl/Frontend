@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, Observable, of, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
 import {
@@ -58,7 +58,7 @@ export class CatalogProductService implements CatalogProductRepository {
   list(filters: CatalogProductFilters): Observable<CatalogProductPage> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
-    const params: Record<string, string | number> = { tipo: 'producto' };
+    const params: Record<string, string | number> = { tipo: 'producto', enriquecido: 'true' };
     if (filters.q?.trim()) params['q'] = filters.q.trim();
     if (filters.category?.trim()) params['categoria'] = filters.category.trim();
     // Core Engine valida `pagina`/`limite` como números sin transformar la query
@@ -69,7 +69,6 @@ export class CatalogProductService implements CatalogProductRepository {
 
     return this.http.get<unknown>(`${environment.apiUrl}${this.endpoint}`, { params }).pipe(
       map((response) => adaptCatalogProductPageFromBackend(response)),
-      switchMap((page) => this.enrich(page)),
       catchError((error: unknown) =>
         throwError(() => new Error(toUserMessage(error, 'No se pudo cargar el catálogo.'))),
       ),
@@ -80,7 +79,9 @@ export class CatalogProductService implements CatalogProductRepository {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     return this.http
-      .get<unknown>(`${environment.apiUrl}${this.endpoint}/${encodeURIComponent(id)}`)
+      .get<unknown>(`${environment.apiUrl}${this.endpoint}/${encodeURIComponent(id)}`, {
+        params: { enriquecido: 'true' },
+      })
       .pipe(
         map((response) => this.requireProduct(response)),
         catchError((error: unknown) =>
@@ -139,80 +140,6 @@ export class CatalogProductService implements CatalogProductRepository {
           throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el producto.'))),
         ),
       );
-  }
-
-  /**
-   * El contrato `item` no expone precio ni stock (los poseen pricing e
-   * inventory). Se enriquecen en paralelo y de forma best-effort: si un
-   * servicio auxiliar falla, el catálogo sigue visible sin ese dato.
-   */
-  private enrich(page: CatalogProductPage): Observable<CatalogProductPage> {
-    if (page.items.length === 0) return of(page);
-
-    const prices$ = forkJoin(
-      page.items.map((item) =>
-        this.http
-          .get<unknown>(
-            `${environment.apiUrl}${this.endpoint}/${encodeURIComponent(item.id)}/precio`,
-          )
-          .pipe(catchError(() => of(null))),
-      ),
-    );
-    const stock$ = this.http
-      .get<unknown>(`${environment.apiUrl}/admin/inventario`)
-      .pipe(catchError(() => of(null)));
-
-    return forkJoin({ prices: prices$, stock: stock$ }).pipe(
-      map(({ prices, stock }) => {
-        const stockBySku = this.stockBySku(stock);
-        return {
-          ...page,
-          items: page.items.map((item, index) => {
-            const price = this.priceFrom(prices[index]);
-            const available = stockBySku.get(item.sku);
-            const nextStock = available ?? item.stock;
-            return {
-              ...item,
-              ...(price !== null ? { basePrice: price } : {}),
-              stock: nextStock,
-              status: nextStock > 0 ? 'disponible' : 'agotado',
-            } as CatalogProduct;
-          }),
-        };
-      }),
-    );
-  }
-
-  private priceFrom(raw: unknown): number | null {
-    const record = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
-    const data =
-      record && record['data'] && typeof record['data'] === 'object'
-        ? (record['data'] as Record<string, unknown>)
-        : record;
-    if (!data) return null;
-    const cents = data['precio_unitario_cents'];
-    if (typeof cents === 'number' && Number.isFinite(cents)) return cents / 100;
-    const amount = data['precio_unitario'] ?? data['precio_venta'] ?? data['precio'];
-    const numeric = typeof amount === 'string' ? Number(amount.replace(',', '.')) : amount;
-    return typeof numeric === 'number' && Number.isFinite(numeric) ? numeric : null;
-  }
-
-  private stockBySku(raw: unknown): Map<string, number> {
-    const root = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
-    const data = root?.['data'] ?? raw;
-    const rows = Array.isArray(data) ? data : [];
-    const map = new Map<string, number>();
-    for (const row of rows) {
-      if (!row || typeof row !== 'object') continue;
-      const record = row as Record<string, unknown>;
-      const sku = record['sku'];
-      const available = record['disponible'] ?? record['stock_fisico'] ?? record['stock'];
-      const numeric = typeof available === 'string' ? Number(available) : available;
-      if (typeof sku === 'string' && typeof numeric === 'number' && Number.isFinite(numeric)) {
-        map.set(sku, numeric);
-      }
-    }
-    return map;
   }
 
   private requireProduct(response: unknown): CatalogProduct {

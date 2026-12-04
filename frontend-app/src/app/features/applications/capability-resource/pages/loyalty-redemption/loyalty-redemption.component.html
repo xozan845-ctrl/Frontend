@@ -1,0 +1,86 @@
+<section class="flex flex-col gap-6">
+  <header>
+    <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+      Capacidad · fidelizacion.canjes
+    </p>
+    <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">Canjear recompensa</h1>
+    <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+      Descuenta puntos de una tarjeta y registra el canje de una recompensa.
+    </p>
+  </header>
+
+  @if (store.error()) {
+    <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+  }
+  @if (store.success()) {
+    <div class="alert alert-success p-4 text-xs font-bold">{{ store.success() }}</div>
+  }
+
+  <div class="card p-6">
+    @if (store.loading()) {
+      <p class="text-sm font-bold text-slate-500">Cargando tarjetas y recompensas…</p>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label
+            for="redemption-card"
+            class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+          >
+            Tarjeta
+          </label>
+          <select id="redemption-card" class="input" (change)="onCard($event)">
+            <option value="">Selecciona una tarjeta</option>
+            @for (card of store.cards(); track card['id']) {
+              <option [value]="card['id']">
+                {{ card['codigo'] }} · {{ card['parte_nombre'] ?? 'Cliente' }} ·
+                {{ card['puntos'] }} pts
+              </option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label
+            for="redemption-reward"
+            class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+          >
+            Recompensa
+          </label>
+          <select id="redemption-reward" class="input" (change)="onReward($event)">
+            <option value="">Selecciona una recompensa</option>
+            @for (reward of store.rewards(); track reward['id']) {
+              <option [value]="reward['id']">
+                {{ reward['nombre'] }} · {{ reward['puntos'] }} pts
+              </option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label
+            for="redemption-quantity"
+            class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+          >
+            Cantidad
+          </label>
+          <input
+            id="redemption-quantity"
+            type="number"
+            min="1"
+            class="input"
+            [value]="quantity()"
+            (input)="onQuantity($event)"
+          />
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="store.saving()"
+          (click)="submit()"
+        >
+          {{ store.saving() ? 'Canjeando…' : 'Registrar canje' }}
+        </button>
+      </div>
+    }
+  </div>
+</section>

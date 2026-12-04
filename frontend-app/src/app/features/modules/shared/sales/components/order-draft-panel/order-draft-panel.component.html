@@ -38,6 +38,9 @@
         <app-order-line
           [line]="line"
           (quantityChange)="quantityChange.emit({ productId: line.product.id, quantity: $event })"
+          (fulfillmentChange)="
+            fulfillmentChange.emit({ productId: line.product.id, fulfillment: $event })
+          "
           (remove)="removeLine.emit(line.product.id)"
         />
       }

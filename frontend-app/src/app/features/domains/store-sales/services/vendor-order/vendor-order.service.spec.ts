@@ -20,9 +20,9 @@ describe('VendorOrderService', () => {
     discountPercent: 0,
     observations: 'Entregar por la tarde',
     items: [
-      { productId: 'vp-1', quantity: 2 },
-      { productId: 'vp-2', quantity: 1 },
-      { productId: 'vp-3', quantity: 3 },
+      { productId: 'vp-1', quantity: 2, fulfillment: 'pickup' },
+      { productId: 'vp-2', quantity: 1, fulfillment: 'delivery' },
+      { productId: 'vp-3', quantity: 3, fulfillment: 'digital' },
     ],
   };
 
@@ -96,9 +96,9 @@ describe('VendorOrderService', () => {
       tipo_orden: 'compra',
       cliente_parte_id: 'vc-1',
       items: [
-        { oferta_id: 'vp-1', cantidad: 2 },
-        { oferta_id: 'vp-2', cantidad: 1 },
-        { oferta_id: 'vp-3', cantidad: 3 },
+        { oferta_id: 'vp-1', cantidad: 2, fulfillment: 'pickup' },
+        { oferta_id: 'vp-2', cantidad: 1, fulfillment: 'delivery' },
+        { oferta_id: 'vp-3', cantidad: 3, fulfillment: 'digital' },
       ],
     });
     request.flush({ data: { id: 'PED-000126', estado: 'pendiente', total: 1339.75 } });

@@ -14,25 +14,13 @@ const SERVICE_RAW = {
   marca: 'Marca Demo',
   codigo_barras: '750123',
   costo: '500.00',
+  precio: '1500.00',
   unidad: 'Hora (h)',
   duration_minutes: 90,
   estado: 'activo',
   creado_en: '2026-10-27T00:00:00.000Z',
   actualizado_en: '2026-10-27T00:00:00.000Z',
 };
-
-async function flushPrice(
-  httpMock: HttpTestingController,
-  id: string,
-  cents: number,
-): Promise<void> {
-  const url = `https://api.test/catalog/items/${id}/precio`;
-  await vi.waitFor(() => {
-    const request = httpMock.match(url)[0];
-    expect(request).toBeTruthy();
-    request.flush({ data: { precio_unitario_cents: cents } });
-  });
-}
 
 describe('CompanyServiceApiService', () => {
   let service: CompanyServiceApiService;
@@ -66,12 +54,12 @@ describe('CompanyServiceApiService', () => {
       (candidate) =>
         candidate.url === 'https://api.test/catalog/items' &&
         candidate.params.get('tipo') === 'servicio' &&
+        candidate.params.get('enriquecido') === 'true' &&
         candidate.params.get('limite') === '100' &&
         !candidate.params.has('pagina'),
     );
     expect(request.request.method).toBe('GET');
     request.flush({ items: [SERVICE_RAW], total: 1, pagina: 1, limite: 100, paginas: 1 });
-    await flushPrice(httpMock, 'srv-1', 150000);
 
     expect(result).toMatchObject([
       { id: 'srv-1', code: 'SRV-001', price: 1500, cost: 500, durationMinutes: 90 },
@@ -90,7 +78,6 @@ describe('CompanyServiceApiService', () => {
           candidate.params.get('limite') === '100',
       )
       .flush([SERVICE_RAW, { item_id: 'sin-datos' }]);
-    await flushPrice(httpMock, 'srv-1', 150000);
 
     expect(result).toHaveLength(1);
   });
@@ -118,8 +105,6 @@ describe('CompanyServiceApiService', () => {
       pagina: 2,
       paginas: 2,
     });
-    await flushPrice(httpMock, 'srv-1', 150000);
-    await flushPrice(httpMock, 'srv-2', 25000);
 
     expect(result).toHaveLength(2);
   });

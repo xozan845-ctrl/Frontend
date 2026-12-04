@@ -4,6 +4,9 @@ export type OrderStatus = 'pendiente' | 'en_proceso' | 'completado' | 'cancelado
 /** Método de entrega elegido al registrar el pedido (panel "Información del pedido"). */
 export type DeliveryMethod = 'retiro_tienda' | 'envio_domicilio';
 
+/** Forma de cumplimiento por línea; viaja como `fulfillment` al backend. */
+export type Fulfillment = 'delivery' | 'pickup' | 'onsite' | 'digital' | 'none';
+
 /**
  * Cliente del POS: vista mínima para buscar/seleccionar en el punto de venta.
  * No confundir con `domains/clients.Client`, que es la cartera CRM completa.
@@ -57,6 +60,7 @@ export interface VendorOrder {
 export interface OrderDraftLine {
   product: VendorProduct;
   quantity: number;
+  fulfillment: Fulfillment;
 }
 
 /** Información general del pedido en el borrador. */
@@ -87,7 +91,7 @@ export interface CreateOrderPayload {
   deliveryMethod: DeliveryMethod;
   discountPercent: number;
   observations: string;
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; quantity: number; fulfillment: Fulfillment }[];
 }
 
 /** Payload de alta de cliente (`POST /vendedores/clientes`). */

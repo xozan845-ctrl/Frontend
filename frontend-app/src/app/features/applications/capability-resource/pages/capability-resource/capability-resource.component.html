@@ -52,6 +52,24 @@
       </div>
     }
 
+    @if (editingRow(); as row) {
+      <div class="card p-6">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h2 class="font-heading text-sm font-black uppercase tracking-widest">Editar registro</h2>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="editingRow.set(null)">
+            Cancelar
+          </button>
+        </div>
+        <app-resource-form
+          [fields]="config.fields"
+          [options]="store.options()"
+          [initial]="row"
+          [saving]="store.saving()"
+          (submitted)="submitEdit($event)"
+        />
+      </div>
+    }
+
     <div class="card overflow-hidden">
       @if (store.loading()) {
         <div class="p-8 text-center text-sm font-bold text-slate-500">Cargando…</div>
@@ -87,6 +105,16 @@
                   @if (config.actions?.length) {
                     <td class="px-4 py-3 text-right">
                       <div class="flex justify-end gap-2">
+                        @if (config.editable) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            [disabled]="store.saving()"
+                            (click)="startEdit(row)"
+                          >
+                            Editar
+                          </button>
+                        }
                         @for (action of config.actions; track action.key) {
                           <button
                             type="button"

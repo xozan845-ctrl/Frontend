@@ -185,6 +185,7 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
     description: 'Acuerdos con depósito, garantía y retención.',
     feature: 'ordenes.contratos',
     endpoint: '/contratos',
+    editable: true,
     createLabel: 'Nuevo contrato',
     emptyMessage: 'Aún no hay contratos.',
     columns: [
@@ -277,6 +278,7 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
     description: 'Salón, mesas y comandas por estación.',
     feature: 'ordenes.mesas',
     endpoint: '/mesas',
+    editable: true,
     createLabel: 'Nueva mesa',
     emptyMessage: 'Aún no hay mesas.',
     columns: [
@@ -311,6 +313,7 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
     description: 'Preparación por estación: cocina, bar u otras.',
     feature: 'ordenes.comandas',
     endpoint: '/comandas',
+    editable: true,
     createLabel: 'Nueva comanda',
     emptyMessage: 'Aún no hay comandas.',
     columns: [
@@ -379,6 +382,7 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
     description: 'Catálogo de recompensas canjeables por puntos.',
     feature: 'fidelizacion.programas',
     endpoint: '/fidelizacion/recompensas',
+    editable: true,
     createLabel: 'Nueva recompensa',
     emptyMessage: 'Aún no hay recompensas.',
     columns: [
@@ -403,6 +407,7 @@ export const CAPABILITY_RESOURCES: readonly CapabilityResourceConfig[] = [
     description: 'Flota propia: placas, capacidad, documentos y estado.',
     feature: 'logistica.vehiculos',
     endpoint: '/field/vehiculos',
+    editable: true,
     createLabel: 'Nuevo vehículo',
     emptyMessage: 'Aún no hay vehículos registrados.',
     columns: [
