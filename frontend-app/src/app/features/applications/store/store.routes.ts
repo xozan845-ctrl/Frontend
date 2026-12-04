@@ -39,6 +39,25 @@ import { MediaBackgroundUploadService } from '../../domains/media-background/pub
  */
 
 /** Carga perezosa de una pantalla por capacidad: el servicio/store no entra al bundle inicial. */
+
+/** Carga perezosa de registros clínicos/genéricos. */
+/** Carga perezosa del programa de fidelización. */
+const loyaltyProgramRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.loyaltyProgramRoutes(moduleId),
+    ),
+});
+
+const clinicalRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.clinicalRecordsRoutes(moduleId),
+    ),
+});
+
 const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
   path,
   loadChildren: () =>
@@ -114,6 +133,13 @@ export const STORE_ROUTES: Routes = [
           import('../../modules/shared/sales/pages/order-detail/order-detail.component'),
       },
       ...commercialScopeRoutes('store'),
+      capabilityRoute('cotizaciones', 'cotizaciones', 'store.quotes'),
+      clinicalRoute('registros', 'store.records'),
+
+      capabilityRoute('tarjetas', 'fidelizacion-tarjetas', 'store.loyalty-cards'),
+      capabilityRoute('recompensas', 'fidelizacion-recompensas', 'store.loyalty-rewards'),
+      loyaltyProgramRoute('fidelizacion', 'store.loyalty-program'),
+      capabilityRoute('vehiculos', 'flota-vehiculos', 'store.vehicles'),
       capabilityRoute('agenda', 'agenda-citas', 'store.agenda'),
       capabilityRoute('lotes', 'lotes', 'store.lots'),
       capabilityRoute('contratos', 'contratos', 'store.contracts'),

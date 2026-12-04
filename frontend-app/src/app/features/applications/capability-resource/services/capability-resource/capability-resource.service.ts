@@ -70,7 +70,7 @@ export class CapabilityResourceService implements CapabilityResourceRepository {
   }
 
   action(
-    method: 'POST' | 'PATCH' | 'DELETE',
+    method: 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     path: string,
     payload: Record<string, unknown> = {},
   ): Observable<unknown> {
@@ -82,7 +82,9 @@ export class CapabilityResourceService implements CapabilityResourceRepository {
         ? this.http.delete<unknown>(url)
         : method === 'PATCH'
           ? this.http.patch<unknown>(url, payload)
-          : this.http.post<unknown>(url, payload);
+          : method === 'PUT'
+            ? this.http.put<unknown>(url, payload)
+            : this.http.post<unknown>(url, payload);
 
     return request.pipe(
       catchError((error) =>

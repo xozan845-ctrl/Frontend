@@ -142,6 +142,22 @@ export function adaptVendorProductsFromBackend(response: unknown): VendorProduct
     .filter((product): product is VendorProduct => product !== null);
 }
 
+/**
+ * El POS del vendedor opera sobre sus ofertas (`GET /vendedores/me/ofertas`):
+ * la oferta es la unidad vendible y su id es el `oferta_id` del checkout.
+ */
+export function adaptVendorOffersAsProducts(response: unknown): VendorProduct[] {
+  return adaptVendorOfferPageFromBackend(response).items.map((offer) => ({
+    id: offer.id,
+    name: offer.productName,
+    sku: offer.sku,
+    category: 'General',
+    price: offer.salePrice,
+    imageUrl: '',
+    inStock: offer.stock > 0 && offer.status !== 'inactiva',
+  }));
+}
+
 /** Entero no negativo; inválido → `fallback`. */
 function toCount(value: unknown, fallback = 0): number {
   const n = typeof value === 'string' ? Number(value) : value;

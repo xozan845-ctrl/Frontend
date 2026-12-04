@@ -19,6 +19,15 @@ import { PersonalStore } from './state/personal/personal.store';
 import { RutasStore } from './state/rutas/rutas.store';
 
 /** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
+/** Carga perezosa de una pantalla por capacidad. */
+const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.capabilityResourceRoutes(configId, moduleId),
+    ),
+});
+
 const comingSoonRoute = (
   path: string,
   title: string,
@@ -74,6 +83,7 @@ export const LOGISTICA_ROUTES: Routes = [
         'La geolocalización de tus clientes y sus rutas asignadas.',
         'fa-solid fa-map',
       ),
+      capabilityRoute('vehiculos', 'flota-vehiculos', 'logistics.vehicles'),
       {
         path: 'rutas',
         canActivate: [fieldGuard],

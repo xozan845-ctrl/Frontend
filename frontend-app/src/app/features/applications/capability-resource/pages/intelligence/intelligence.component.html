@@ -1,0 +1,51 @@
+<section class="flex flex-col gap-6">
+  <header>
+    <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+      Capacidad · inteligencia.demanda
+    </p>
+    <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">Inteligencia</h1>
+    <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+      Demanda, tendencias, anomalías, mapas de calor y score del vendedor.
+    </p>
+  </header>
+
+  @if (store.error()) {
+    <div class="alert alert-danger p-4 text-xs font-bold">{{ store.error() }}</div>
+  }
+
+  @if (store.loading()) {
+    <div class="card p-8 text-center text-sm font-bold text-slate-500">Cargando…</div>
+  } @else {
+    <div class="grid gap-6 lg:grid-cols-2">
+      @for (panel of store.panels(); track panel.key) {
+        <article class="card p-6">
+          <h2
+            class="font-heading text-sm font-black uppercase tracking-widest text-slate-600 dark:text-slate-300"
+          >
+            {{ panel.label }}
+          </h2>
+          @if (panel.rows.length === 0) {
+            <p class="mt-3 text-sm text-slate-500">Sin datos para este periodo.</p>
+          } @else {
+            @for (row of panel.rows; track $index) {
+              <dl class="mt-3 grid gap-2 text-sm">
+                @for (item of row | keyvalue; track item.key) {
+                  <div
+                    class="flex items-start justify-between gap-4 border-b border-slate-100 py-1 dark:border-surface-700"
+                  >
+                    <dt class="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                      {{ item.key }}
+                    </dt>
+                    <dd class="text-right text-slate-700 dark:text-slate-200">
+                      {{ item.value | resourceValue }}
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
