@@ -20,6 +20,15 @@ import { RutasStore } from './state/rutas/rutas.store';
 
 /** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
 /** Carga perezosa de una pantalla por capacidad. */
+/** Carga perezosa de la prueba de entrega. */
+const podRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.podRoutes(moduleId),
+    ),
+});
+
 const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
   path,
   loadChildren: () =>
@@ -84,6 +93,7 @@ export const LOGISTICA_ROUTES: Routes = [
         'fa-solid fa-map',
       ),
       capabilityRoute('vehiculos', 'flota-vehiculos', 'logistics.vehicles'),
+      podRoute('prueba-entrega', 'logistics.pod'),
       {
         path: 'rutas',
         canActivate: [fieldGuard],

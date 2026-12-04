@@ -49,8 +49,14 @@ segundo filtro.
   acciones. No hay `belleza-service` ni `farmacia-service`.
 - **Fail-closed**: si el manifiesto no carga o no trae una feature, el módulo
   feature-gated no se pinta y el guard redirige al workspace del usuario.
-- **Catálogo v2**: productos y servicios usan `/catalog/items?tipo=...`; precio y
-  stock se enriquecen best-effort desde pricing/inventory.
+- **Catálogo v2**: productos y servicios usan `/catalog/items?tipo=...&enriquecido=true`;
+  el backend compone precio y stock desde pricing/inventory.
+- **Fulfillment**: selección por línea (pickup/delivery/onsite/digital), accesos
+  digitales por orden y prueba de entrega con evidencia fotográfica/firma.
+- **Fidelización**: programa, tarjetas, recompensas y canjes.
+- **Registros**: administración de esquemas JSON y registros por parte.
+- **Edición genérica**: vehículos, recompensas, contratos, mesas y comandas se
+  editan con PATCH desde la misma pantalla declarativa.
 
 ## 🛠️ Tecnologías
 

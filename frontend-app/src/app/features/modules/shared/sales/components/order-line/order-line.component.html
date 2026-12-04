@@ -14,6 +14,19 @@
     (valueChange)="quantityChange.emit($event)"
   />
 
+  <select
+    class="input h-9 w-28 shrink-0 text-xs"
+    [attr.aria-label]="'Cumplimiento de ' + line().product.name"
+    [value]="line().fulfillment"
+    (change)="onFulfillment($event)"
+  >
+    <option value="pickup">Retiro</option>
+    <option value="delivery">Delivery</option>
+    <option value="onsite">Onsite</option>
+    <option value="digital">Digital</option>
+    <option value="none">Sin entrega</option>
+  </select>
+
   <span
     class="w-20 shrink-0 text-right text-sm font-black tabular-nums text-slate-900 dark:text-white"
     data-testid="line-total"

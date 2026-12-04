@@ -63,6 +63,7 @@ export class VendorOrderService implements VendorOrderRepository {
         items: payload.items.map((item) => ({
           oferta_id: item.productId,
           cantidad: item.quantity,
+          fulfillment: item.fulfillment,
         })),
       })
       .pipe(

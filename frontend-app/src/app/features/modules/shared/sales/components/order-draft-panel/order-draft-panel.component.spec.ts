@@ -14,6 +14,7 @@ const line = (id: string, quantity: number): OrderDraftLine => ({
     inStock: true,
   },
   quantity,
+  fulfillment: 'pickup',
 });
 
 describe('OrderDraftPanelComponent', () => {

@@ -20,6 +20,7 @@ import {
   OrderDraft,
   OrderDraftInfo,
   OrderDraftLine,
+  Fulfillment,
   VendorProduct,
 } from '../../models/vendor-order.model';
 import { VENDOR_ORDER_REPOSITORY } from '../../repositories/vendor-order.repository';
@@ -129,6 +130,16 @@ function sanitizeInfo(value: unknown): OrderDraftInfo {
 }
 
 /** Líneas saneadas: descarta sin producto o duplicadas y acota cantidades. */
+function sanitizeFulfillment(value: unknown): Fulfillment {
+  return value === 'delivery' ||
+    value === 'pickup' ||
+    value === 'onsite' ||
+    value === 'digital' ||
+    value === 'none'
+    ? value
+    : 'pickup';
+}
+
 function sanitizeLines(value: unknown): OrderDraftLine[] {
   if (!Array.isArray(value)) return [];
   const lines: OrderDraftLine[] = [];
@@ -136,7 +147,11 @@ function sanitizeLines(value: unknown): OrderDraftLine[] {
     if (!isRecord(raw)) continue;
     const product = sanitizeProduct(raw['product']);
     if (!product || lines.some((line) => line.product.id === product.id)) continue;
-    lines.push({ product, quantity: clampQuantity(raw['quantity']) });
+    lines.push({
+      product,
+      quantity: clampQuantity(raw['quantity']),
+      fulfillment: sanitizeFulfillment(raw['fulfillment']),
+    });
   }
   return lines;
 }
@@ -231,6 +246,7 @@ export const OrderDraftStore = signalStore(
         items: store.lines().map((line) => ({
           productId: line.product.id,
           quantity: line.quantity,
+          fulfillment: line.fulfillment,
         })),
       });
 
@@ -261,7 +277,17 @@ export const OrderDraftStore = signalStore(
                     ? { ...line, quantity: Math.min(MAX_QUANTITY, line.quantity + 1) }
                     : line,
                 )
-              : [...lines, { product, quantity: 1 }];
+              : [
+                  ...lines,
+                  {
+                    product,
+                    quantity: 1,
+                    fulfillment:
+                      store.info().deliveryMethod === 'envio_domicilio'
+                        ? ('delivery' as const)
+                        : ('pickup' as const),
+                  },
+                ];
           patchState(store, { lines: next });
         },
 
@@ -273,6 +299,15 @@ export const OrderDraftStore = signalStore(
             lines: lines.map((line) =>
               line.product.id === productId ? { ...line, quantity: clampQuantity(quantity) } : line,
             ),
+          });
+        },
+
+        /** Cambia la forma de cumplimiento de una línea. */
+        setLineFulfillment(productId: string, fulfillment: Fulfillment): void {
+          patchState(store, {
+            lines: store
+              .lines()
+              .map((line) => (line.product.id === productId ? { ...line, fulfillment } : line)),
           });
         },
 

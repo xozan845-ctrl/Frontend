@@ -32,6 +32,24 @@ const loyaltyProgramRoute = (path: string, moduleId: string): Route => ({
     ),
 });
 
+/** Carga perezosa del canje de recompensas. */
+const loyaltyRedemptionRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.loyaltyRedemptionRoutes(moduleId),
+    ),
+});
+
+/** Carga perezosa de accesos digitales. */
+const digitalDeliveriesRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.digitalDeliveriesRoutes(moduleId),
+    ),
+});
+
 const capabilityRoute = (path: string, configId: string, moduleId: string): Route => ({
   path,
   loadChildren: () =>
@@ -94,6 +112,8 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
     capabilityRoute('tarjetas', 'fidelizacion-tarjetas', 'company.loyalty-cards'),
     capabilityRoute('recompensas', 'fidelizacion-recompensas', 'company.loyalty-rewards'),
     loyaltyProgramRoute('fidelizacion', 'company.loyalty-program'),
+    loyaltyRedemptionRoute('canjes', 'company.loyalty-redemptions'),
+    digitalDeliveriesRoute('entregas-digitales', 'company.digital-deliveries'),
     capabilityRoute('vehiculos', 'flota-vehiculos', 'company.vehicles'),
     capabilityRoute('agenda', 'agenda-citas', 'company.agenda'),
     capabilityRoute('recursos', 'agenda-recursos', 'company.agenda-recursos'),

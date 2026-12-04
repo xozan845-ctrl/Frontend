@@ -2280,4 +2280,9 @@ contexto y consecuencias.
   añadieron cotizaciones, fidelización, inteligencia, registros clínicos,
   vehículos y las rutas backend `POST /orders/cotizaciones`,
   `POST /orders/vendedor` y `PATCH /orders/:id/estado`; el POS del vendedor usa
-  sus ofertas (`/vendedores/me/ofertas`) como unidad vendible.
+  sus ofertas (`/vendedores/me/ofertas`) como unidad vendible. La tercera fase
+  incorpora fulfillment por línea (pickup/delivery/onsite/digital/sin entrega),
+  accesos digitales por orden, prueba de entrega con evidencia en storage,
+  canjes de fidelización, administración de esquemas de registro, edición
+  genérica por PATCH y el endpoint backend
+  `GET /catalog/items?enriquecido=true` que compone precio/stock sin N+1.

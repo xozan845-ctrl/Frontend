@@ -77,6 +77,33 @@ export const ClinicalRecordsStore = signalStore(
           await load(parteId);
         },
 
+        /** Crea o reemplaza el JSON Schema de un tipo de registro. */
+        async saveSchema(tipo: string, esquema: Record<string, unknown>): Promise<boolean> {
+          const empresa = empresaId();
+          if (!empresa || !tipo.trim()) {
+            patchState(store, { error: 'Indica la empresa y el tipo de esquema.' });
+            return false;
+          }
+          patchState(store, { saving: true, error: null });
+          try {
+            await firstValueFrom(
+              repository.action(
+                'PUT',
+                `/empresas/${empresa}/registros/esquemas/${encodeURIComponent(tipo.trim())}`,
+                { esquema },
+              ),
+            );
+            patchState(store, { saving: false });
+            await load();
+            return true;
+          } catch (error) {
+            const message =
+              error instanceof Error ? error.message : 'No se pudo guardar el esquema.';
+            patchState(store, { saving: false, error: message });
+            return false;
+          }
+        },
+
         async createRecord(payload: Record<string, unknown>): Promise<boolean> {
           const empresa = empresaId();
           const parteId = store.selectedParteId();

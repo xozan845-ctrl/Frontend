@@ -50,6 +50,24 @@ const loyaltyProgramRoute = (path: string, moduleId: string): Route => ({
     ),
 });
 
+/** Carga perezosa del canje de recompensas. */
+const loyaltyRedemptionRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.loyaltyRedemptionRoutes(moduleId),
+    ),
+});
+
+/** Carga perezosa de accesos digitales. */
+const digitalDeliveriesRoute = (path: string, moduleId: string): Route => ({
+  path,
+  loadChildren: () =>
+    import('../capability-resource/capability-resource.routes').then((module) =>
+      module.digitalDeliveriesRoutes(moduleId),
+    ),
+});
+
 const clinicalRoute = (path: string, moduleId: string): Route => ({
   path,
   loadChildren: () =>
@@ -139,6 +157,8 @@ export const STORE_ROUTES: Routes = [
       capabilityRoute('tarjetas', 'fidelizacion-tarjetas', 'store.loyalty-cards'),
       capabilityRoute('recompensas', 'fidelizacion-recompensas', 'store.loyalty-rewards'),
       loyaltyProgramRoute('fidelizacion', 'store.loyalty-program'),
+      loyaltyRedemptionRoute('canjes', 'store.loyalty-redemptions'),
+      digitalDeliveriesRoute('entregas-digitales', 'store.digital-deliveries'),
       capabilityRoute('vehiculos', 'flota-vehiculos', 'store.vehicles'),
       capabilityRoute('agenda', 'agenda-citas', 'store.agenda'),
       capabilityRoute('lotes', 'lotes', 'store.lots'),

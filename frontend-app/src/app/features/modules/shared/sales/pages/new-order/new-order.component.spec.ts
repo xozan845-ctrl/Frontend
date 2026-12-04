@@ -248,7 +248,7 @@ describe('NewOrderComponent (POS)', () => {
       expect.objectContaining({
         clientId: null,
         deliveryMethod: 'retiro_tienda',
-        items: [{ productId: 'vp-1', quantity: 1 }],
+        items: [{ productId: 'vp-1', quantity: 1, fulfillment: 'pickup' }],
       }),
     );
     expect(notification.showSuccess).toHaveBeenCalledWith('Pedido PED-000126 registrado.');

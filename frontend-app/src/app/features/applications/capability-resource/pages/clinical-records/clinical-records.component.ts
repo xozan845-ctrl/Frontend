@@ -14,10 +14,15 @@ import type { ResourceField } from '../../models/resource-config.model';
 export default class ClinicalRecordsComponent {
   readonly store = inject(ClinicalRecordsStore);
   readonly showForm = signal(false);
+  readonly showSchemaForm = signal(false);
   readonly fields: readonly ResourceField[] = [
     { key: 'tipo', label: 'Tipo de registro', type: 'text', required: true },
     { key: 'titulo', label: 'Título', type: 'text' },
     { key: 'datos', label: 'Datos (JSON)', type: 'json' },
+  ];
+  readonly schemaFields: readonly ResourceField[] = [
+    { key: 'tipo', label: 'Tipo de esquema', type: 'text', required: true },
+    { key: 'esquema', label: 'JSON Schema', type: 'json', required: true },
   ];
 
   private readonly loadRecords = effect(() => {
@@ -34,7 +39,19 @@ export default class ClinicalRecordsComponent {
     if (saved) this.showForm.set(false);
   }
 
+  async submitSchema(payload: Record<string, unknown>): Promise<void> {
+    const tipo = String(payload['tipo'] ?? '');
+    const esquema = payload['esquema'];
+    if (!esquema || typeof esquema !== 'object') return;
+    const saved = await this.store.saveSchema(tipo, esquema as Record<string, unknown>);
+    if (saved) this.showSchemaForm.set(false);
+  }
+
   toggleForm(): void {
     this.showForm.update((open) => !open);
+  }
+
+  toggleSchemaForm(): void {
+    this.showSchemaForm.update((open) => !open);
   }
 }

@@ -97,6 +97,28 @@ export const CapabilityResourceStore = signalStore(
         }
       },
 
+      /** Edición de un registro existente (`PATCH endpoint/:id`). */
+      async update(
+        config: CapabilityResourceConfig,
+        id: string,
+        payload: Record<string, unknown>,
+      ): Promise<boolean> {
+        patchState(store, { saving: true, error: null });
+        try {
+          await firstValueFrom(
+            repository.action('PATCH', `${config.endpoint}/${encodeURIComponent(id)}`, payload),
+          );
+          patchState(store, { saving: false });
+          await load(config, true);
+          return true;
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : 'No se pudo actualizar el registro.';
+          patchState(store, { saving: false, error: message });
+          return false;
+        }
+      },
+
       /** Acción por fila (cancelar, finalizar, pausar, etc.). */
       async runAction(
         config: CapabilityResourceConfig,

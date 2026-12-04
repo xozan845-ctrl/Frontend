@@ -28,6 +28,7 @@ export default class CapabilityResourceComponent {
   );
   readonly showForm = signal(false);
   readonly pendingAction = signal<{ action: ResourceRowAction; row: ResourceRow } | null>(null);
+  readonly editingRow = signal<ResourceRow | null>(null);
 
   private readonly loadResource = effect(() => {
     if (this.config) void this.store.load(this.config);
@@ -59,6 +60,19 @@ export default class CapabilityResourceComponent {
       pending.row,
     );
     this.pendingAction.set(null);
+  }
+
+  startEdit(row: ResourceRow): void {
+    this.editingRow.set(row);
+  }
+
+  async submitEdit(payload: Record<string, unknown>): Promise<void> {
+    const row = this.editingRow();
+    if (!row || !this.config) return;
+    const id = row['id'];
+    if (id === undefined || id === null) return;
+    const saved = await this.store.update(this.config, String(id), payload);
+    if (saved) this.editingRow.set(null);
   }
 
   async run(action: ResourceRowAction, row: ResourceRow): Promise<void> {
