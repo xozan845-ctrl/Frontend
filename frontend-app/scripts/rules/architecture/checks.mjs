@@ -563,3 +563,94 @@ export function findLifecycleViolations() {
 
   return findings;
 }
+
+const LEGACY_BOUNDARY_SYMBOLS = [
+  'WorkspaceModule',
+  'WORKSPACE_MODULES',
+  'WorkspaceNavigationStore',
+  'workspace-navigation',
+];
+
+const AUTH_ROLE_HELPER =
+  /\b(?:isCompanyOwnerRole|isSellerRole|isPlatformRole|isStoreWorkspaceRole)\b/;
+
+/**
+ * R-AR-22: fronteras workspace / vertical / dominio / rol.
+ *
+ * - No se reintroducen los nombres legacy del registro de navegación.
+ * - Las páginas no ramifican autorización con `user()?.role` ni helpers de rol;
+ *   usan permisos/capacidades.
+ * - El guard y la navegación siguen compuestos por `CapabilitiesStore.canView`.
+ * - El registro declara `CapabilityModule` (no `WorkspaceModule`).
+ */
+export function findWorkspaceBoundaryViolations() {
+  const findings = [];
+  const add = (rel, line, detail, key) =>
+    findings.push({
+      rule: 'R-AR-22',
+      file: rel,
+      line,
+      detail,
+      key: `${rel}|R-AR-22|${key}`,
+    });
+
+  for (const file of [...listTs(), ...listHtml()]) {
+    const rel = toRel(file);
+    if (isSpec(rel)) continue;
+    const source = readText(file);
+    for (const symbol of LEGACY_BOUNDARY_SYMBOLS) {
+      const index = source.indexOf(symbol);
+      if (index >= 0) {
+        add(rel, lineAt(source, index), `símbolo legado ${symbol}`, `legacy:${symbol}`);
+      }
+    }
+  }
+
+  for (const file of walkFiles(resolveInApp('src/app/features'), (name) =>
+    name.endsWith('.component.ts'),
+  )) {
+    const rel = toRel(file);
+    if (isSpec(rel) || !/\/pages\//.test(rel)) continue;
+    if (/\/applications\/(?:auth|onboarding)\//.test(rel)) continue;
+    const source = maskSource(readText(file));
+    const checks = [
+      { pattern: /\buser\(\)\?\.role\b/g, detail: 'rol en página; usa permiso/capacidad' },
+      {
+        pattern: /\buser\(\)\.role\b/g,
+        detail: 'rol en página; usa permiso/capacidad',
+      },
+      { pattern: AUTH_ROLE_HELPER, detail: 'helper de rol en página; usa permiso/capacidad' },
+    ];
+    for (const { pattern, detail } of checks) {
+      pattern.lastIndex = 0;
+      const match = pattern.exec(source);
+      if (match) add(rel, lineAt(source, match.index), detail, detail);
+    }
+  }
+
+  const required = [
+    {
+      file: 'src/app/features/applications/auth/guards/module/module.guard.ts',
+      patterns: [/CapabilitiesStore/, /canView\s*\(/],
+      detail: 'moduleGuard debe exigir feature con CapabilitiesStore.canView',
+    },
+    {
+      file: 'src/app/features/domains/navigation/state/navigation/navigation.store.ts',
+      patterns: [/capabilityModuleGroups/, /canView\s*\(/],
+      detail: 'NavigationStore debe componer con capabilityModuleGroups + canView',
+    },
+    {
+      file: 'src/app/core/workspace/constants/capability-modules.constants.ts',
+      patterns: [/CapabilityModule/],
+      detail: 'el registro debe declarar CapabilityModule',
+    },
+  ];
+  for (const { file, patterns, detail } of required) {
+    const source = readText(resolveInApp(file));
+    if (!patterns.every((pattern) => pattern.test(source))) {
+      add(file, 1, detail, detail);
+    }
+  }
+
+  return findings;
+}

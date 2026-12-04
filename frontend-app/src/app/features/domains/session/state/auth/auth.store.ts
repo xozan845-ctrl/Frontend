@@ -53,6 +53,10 @@ export const AuthStore = signalStore(
       hasPermission(user(), 'store:manage-products'),
     /** Permiso efectivo para administrar la configuración de la empresa. */
     canManageCompanySettings: () => hasPermission(user(), 'company:settings:manage'),
+    /** Permiso efectivo para operar la superficie de plataforma. */
+    canManagePlatform: () => hasPermission(user(), 'platform:read'),
+    /** Permiso efectivo para operar la superficie de empresa. */
+    canManageCompany: () => hasPermission(user(), 'company:read'),
   })),
   withMethods(
     (

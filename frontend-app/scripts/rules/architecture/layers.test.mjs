@@ -1,5 +1,10 @@
 import { defineSuite } from '../../engine/suite.mjs';
-import { classify, findFeatureCycles, findLayerViolations } from './checks.mjs';
+import {
+  classify,
+  findFeatureCycles,
+  findLayerViolations,
+  findWorkspaceBoundaryViolations,
+} from './checks.mjs';
 import { assertNoFresh } from './assertions.mjs';
 
 /**
@@ -23,6 +28,7 @@ export default defineSuite({
     'R-AR-8',
     'R-AR-20',
     'R-AR-21',
+    'R-AR-22',
     'R-CX-1',
     'R-CX-4',
     'R-CX-6',
@@ -93,6 +99,17 @@ export default defineSuite({
           'Extrae la lógica compartida a `domains/` o `core/`:' +
           `\n${domainToApplication.map((finding) => `  - ${finding.file}:${finding.line} ${finding.detail}`).join('\n')}`,
       );
+    });
+
+    test('R-AR-22: fronteras workspace/vertical/dominio/rol', () => {
+      assertNoFresh({
+        assert,
+        suiteId: 'architecture-layers',
+        findings: findWorkspaceBoundaryViolations(),
+        message:
+          'Se rompió la frontera R-AR-22. Workspace es scope, vertical es configuración, ' +
+          'dominio se comparte y la autorización de páginas usa permiso/capacidad, no rol:',
+      });
     });
 
     test('R-AR-21: no hay ciclos de dependencia entre features', () => {
