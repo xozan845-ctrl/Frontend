@@ -85,6 +85,83 @@ describe('order.adapter', () => {
       ).toBe(30);
       expect(adaptOrderResponse({ id: 'o-1' }, 0).items).toBeUndefined();
     });
+
+    it('debe tolerar items nulos, centavos y campos opcionales completos', () => {
+      const order = adaptOrderResponse(
+        {
+          id: 'o-2',
+          data: null,
+          items: [
+            null,
+            {},
+            {
+              precio_unitario_cents: 0,
+              cantidad: '2',
+              sku: 'SKU-1',
+              producto_nombre: 'Producto',
+              oferta_id: 'of-1',
+              tienda_id: 't-1',
+            },
+          ],
+          compradorId: 'b-1',
+          vendedorId: 'v-1',
+          currency: 'USD',
+          shippingAddress: { calle: 'x' },
+          actualizado_en: '2026-01-01',
+          pagada_en: '2026-01-02',
+          enviada_en: '2026-01-03',
+          entregada_en: '2026-01-04',
+          cancelada_en: '2026-01-05',
+          devuelta_en: '2026-01-06',
+        },
+        0,
+      );
+
+      expect(order.items?.[0]).toMatchObject({
+        ofertaId: '',
+        sku: '',
+        name: 'Producto',
+        quantity: 1,
+        unitPrice: 0,
+        storeId: '',
+      });
+      expect(order.items?.[2]).toMatchObject({
+        ofertaId: 'of-1',
+        quantity: 2,
+        unitPrice: 0,
+        storeId: 't-1',
+      });
+      expect(order).toMatchObject({
+        buyerId: 'b-1',
+        sellerId: 'v-1',
+        currency: 'USD',
+        shippingAddress: { calle: 'x' },
+        updatedAt: '2026-01-01',
+        paidAt: '2026-01-02',
+        shippedAt: '2026-01-03',
+        deliveredAt: '2026-01-04',
+        cancelledAt: '2026-01-05',
+        returnedAt: '2026-01-06',
+      });
+    });
+
+    it('debe priorizar centavos y comisión cuando vienen en el DTO', () => {
+      const order = adaptOrderResponse(
+        { id: 'o-3', total_cents: 1234, comision_cents: 100, moneda: 'NIO' },
+        0,
+      );
+
+      expect(order.total).toBe(12.34);
+      expect(order.commission).toBe(1);
+      expect(order.currency).toBe('NIO');
+    });
+
+    it('debe tolerar comisión vacía y data nula', () => {
+      const order = adaptOrderResponse({ data: null, comision: '' }, 7);
+
+      expect(order.total).toBe(7);
+      expect(order.commission).toBe(0);
+    });
   });
 
   describe('generateMockOrderResponse', () => {
