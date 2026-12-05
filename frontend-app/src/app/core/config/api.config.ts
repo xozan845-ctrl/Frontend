@@ -16,6 +16,7 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     catalogPromotions: '/catalog/promociones',
     catalogPriceLists: '/catalog/listas-precio',
     catalogCoupons: '/catalog/cupones',
+    catalogSeries: '/catalog/series',
     catalogMovements: '/catalog/inventario/movimientos',
     storefront: '/tiendas',
     auth: '/auth',

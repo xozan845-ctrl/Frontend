@@ -14,6 +14,8 @@ export interface BackendCatalogProductDTO {
   precio_base?: number | string | null;
   precioBase?: number | string | null;
   track_inventory?: boolean | null;
+  track_serial?: boolean | null;
+  trackSerial?: boolean | null;
   duration_minutes?: number | string | null;
   atributos?: Record<string, unknown> | null;
   imagenes?: unknown[] | null;

@@ -577,6 +577,20 @@
     (saveValues)="saveAttributes()"
   />
 
+  <app-company-serial-section
+    [products]="products.products()"
+    [selectedProductId]="serials.selectedProductId()"
+    [unitRows]="serials.unitRows()"
+    [serializationEnabled]="serials.serializationEnabled()"
+    [loading]="serials.loading()"
+    [savingSerialization]="serials.savingSerialization()"
+    [error]="serials.error()"
+    (selectProduct)="selectSerialProduct($event)"
+    (toggleSerialization)="toggleSerialization($event)"
+    (create)="openNewSerial()"
+    (edit)="openEditSerial($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -796,6 +810,16 @@
   [error]="attributes.error()"
   (save)="onAttributeSchemaSubmit($event)"
   (dismiss)="attributeSchemaOpen.set(false)"
+/>
+
+<app-company-serial-modal
+  [open]="serialOpen()"
+  [mode]="serialMode()"
+  [item]="editingSerial()"
+  [saving]="serials.saving()"
+  [error]="serials.error()"
+  (save)="onSerialSubmit($event)"
+  (dismiss)="serialOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs
