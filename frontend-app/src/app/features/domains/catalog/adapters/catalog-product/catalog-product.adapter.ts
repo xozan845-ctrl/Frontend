@@ -97,6 +97,7 @@ export function adaptCatalogProductFromBackend(raw: unknown): CatalogProduct | n
         ? 'agotado'
         : 'disponible',
     attributes: toAttributes(producto.atributos),
+    trackSerial: toBoolean(producto.track_serial ?? producto.trackSerial),
     operationalStatus: toOperationalStatus(producto.estado_operativo ?? producto.estadoOperativo),
     cost: toOptionalAmount(producto.costo),
     brand: toText(producto.marca, ''),

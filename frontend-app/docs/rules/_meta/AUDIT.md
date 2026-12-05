@@ -10,7 +10,7 @@
 - **Versión de trabajo:** `1.27.0` (pendiente de tag/release cuando CI tenga
   runners disponibles).
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **406 archivos / 2.119 tests**, typecheck, lint, formato, build de
+  con **412 archivos / 2.136 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -42,13 +42,13 @@
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
 - `R-AR-23` fija la persistencia real de Retail. La deuda inicial son **9 hallazgos** en el baseline: `localStorage` en `finance`, `purchases`, `expenses`, `banks` y `company-sales`; fixtures en `billing`; y un mock en `logistica`. Cada fase del [`plan Retail 100%`](../../plan-retail-100.md) elimina sus entradas.
-- Evidencia: **406 archivos / 2.119 tests**, 24 suites de reglas (55/262 IDs),
+- Evidencia: **412 archivos / 2.136 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
   `1.27.0`.
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Build (G-3)         | `npm run build`                              | ✅ initial **560.83 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
+| Build (G-3)         | `npm run build`                              | ✅ initial **560.93 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
 | Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **327 archivos / 1.785 tests**                                                    |
 | Cobertura (G-2)     | idem                                         | ✅ 95.31 / 89.55 / 94.84 / 96.11 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **27 flujos Playwright** (incluye axe en desktop y Pixel 5, `R-E-25`)             |
@@ -100,7 +100,7 @@
 | R-SH-1..6                   | ✅     | `shared/` sin dependencias a features; ≥2 consumidores                                                                                        |
 | R-LZ-1..6                   | ✅     | Rutas lazy + `@defer (on idle)`; mocks fuera del bundle inicial; sin preloading                                                               |
 | R-ST-1..7                   | ✅     | Stores con `withState/Computed/Methods/Hooks` + `rxMethod`; KPIs y filtros en `withComputed`; `store-guards` + `presentation-guards` (R-ST-3) |
-| R-PF-1/3/5                  | ✅     | Build **560.83 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
+| R-PF-1/3/5                  | ✅     | Build **560.93 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
 | R-PF-2 imágenes             | ✅     | `aspect-square`, `priority` estático para LCP y preconnect; **0** `NG0295x`                                                                   |
 | R-PF-4/6/7                  | ✅     | Derivados en `computed`/pipes; **sin** métodos del componente en plantilla; **sin** `setTimeout`/`setInterval`; zoneless                      |
 | R-HI-\*                     | N/A    | Sin SSR (diferido, ADR-09)                                                                                                                    |

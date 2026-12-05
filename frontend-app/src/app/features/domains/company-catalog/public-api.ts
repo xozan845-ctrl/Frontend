@@ -80,6 +80,13 @@ export {
   attributeSchemaFromFields,
   validateCompanyAttributeSchema,
 } from './models/company-attribute.model';
+export type {
+  CompanySerialStatus,
+  CompanySerialUnit,
+  CompanySerialUnitFormValue,
+  CompanySerialUnitView,
+} from './models/company-serial.model';
+export { validateCompanySerialUnit } from './models/company-serial.model';
 export {
   centsToPriceInput,
   priceToCents,
@@ -102,11 +109,13 @@ export { CompanyCatalogOperationsStore } from './state/company-catalog-operation
 export { CompanyPricingStore } from './state/company-pricing/company-pricing.store';
 export { CompanyCouponStore } from './state/company-coupon/company-coupon.store';
 export { CompanyAttributeStore } from './state/company-attribute/company-attribute.store';
+export { CompanySerialStore } from './state/company-serial/company-serial.store';
 export { CompanyServiceApiService } from './services/company-service/company-service-api.service';
 export { CompanyCatalogOperationsService } from './services/company-catalog-operations/company-catalog-operations.service';
 export { CompanyPricingService } from './services/company-pricing/company-pricing.service';
 export { CompanyCouponService } from './services/company-coupon/company-coupon.service';
 export { CompanyAttributeService } from './services/company-attribute/company-attribute.service';
+export { CompanySerialService } from './services/company-serial/company-serial.service';
 export {
   COMPANY_SERVICE_REPOSITORY,
   type CompanyServiceRepository,
@@ -127,3 +136,7 @@ export {
   COMPANY_ATTRIBUTE_REPOSITORY,
   type CompanyAttributeRepository,
 } from './repositories/company-attribute.repository';
+export {
+  COMPANY_SERIAL_REPOSITORY,
+  type CompanySerialRepository,
+} from './repositories/company-serial.repository';

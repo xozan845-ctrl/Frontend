@@ -1,0 +1,122 @@
+<section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="serial-title">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2
+        id="serial-title"
+        class="flex items-center gap-2 font-heading text-lg font-black text-slate-900 dark:text-white"
+      >
+        <span aria-hidden="true">🔢</span>
+        Series y serialización
+        <span class="badge badge-success rounded-full px-2 py-0.5 text-[9px] font-bold uppercase">
+          {{ unitRows().length }} unidades
+        </span>
+      </h2>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        Controla equipos por número de serie o IMEI y su estado (disponible, vendido, baja).
+      </p>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger mt-3 rounded-xl p-3 text-xs font-bold" role="alert">
+      {{ message }}
+    </div>
+  }
+
+  <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+    <div class="flex flex-1 flex-col gap-1">
+      <label for="serial-product" class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+        >Producto</label
+      >
+      <select
+        id="serial-product"
+        class="input"
+        data-testid="serial-product"
+        [value]="selectedProductId() ?? ''"
+        (change)="selectProduct.emit($any($event.target).value)"
+      >
+        <option value="">Selecciona un producto</option>
+        @for (product of products(); track product.id) {
+          <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+        }
+      </select>
+    </div>
+
+    @if (selectedProduct()) {
+      <label class="flex items-center gap-2 pb-2 text-xs font-semibold">
+        <input
+          type="checkbox"
+          [checked]="serializationEnabled()"
+          [disabled]="savingSerialization()"
+          data-testid="serial-enabled"
+          (change)="toggleSerialization.emit($any($event.target).checked)"
+        />
+        Serialización activa
+      </label>
+      <button
+        type="button"
+        class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+        data-testid="new-serial-unit"
+        (click)="create.emit()"
+      >
+        + Registrar serie
+      </button>
+    }
+  </div>
+
+  @if (selectedProduct()) {
+    <div class="mt-4 overflow-x-auto">
+      @if (loading()) {
+        <p class="py-6 text-center text-xs text-slate-400" role="status">Cargando series…</p>
+      } @else {
+        <table class="w-full min-w-[620px] text-left text-xs">
+          <thead>
+            <tr
+              class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+            >
+              <th class="py-2 pr-3 font-bold">Serial</th>
+              <th class="py-2 pr-3 font-bold">IMEI</th>
+              <th class="py-2 pr-3 font-bold">Estado</th>
+              <th class="py-2 pr-3 font-bold">Ubicación</th>
+              <th class="py-2 pr-3 font-bold">Registrada</th>
+              <th class="py-2 text-right font-bold">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (unit of unitRows(); track unit.id) {
+              <tr data-testid="serial-row">
+                <td class="py-2 pr-3 font-mono text-[11px] font-bold">{{ unit.serial }}</td>
+                <td class="py-2 pr-3">{{ unit.imei || '—' }}</td>
+                <td class="py-2 pr-3">
+                  <span
+                    class="badge rounded-full px-2 py-1 text-[9px] font-black uppercase"
+                    [class]="unit.status === 'disponible' ? 'badge-success' : 'badge-neutral'"
+                  >
+                    {{ unit.statusLabel }}
+                  </span>
+                </td>
+                <td class="py-2 pr-3">{{ unit.locationId || '—' }}</td>
+                <td class="py-2 pr-3">{{ unit.createdAt | appDate }}</td>
+                <td class="py-2 text-right">
+                  <button
+                    type="button"
+                    class="text-[10px] font-bold text-slate-600 hover:underline dark:text-slate-300"
+                    data-testid="edit-serial"
+                    (click)="edit.emit(unit)"
+                  >
+                    Editar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (unitRows().length === 0) {
+          <p class="py-6 text-center text-xs text-slate-400" data-testid="serial-empty">
+            Este producto aún no tiene series registradas.
+          </p>
+        }
+      }
+    </div>
+  }
+</section>

@@ -22,6 +22,8 @@ catálogo maestro de `features/domains/catalog`.
 - `components/company-attributes-section`: esquemas por categoría y valores
   dinámicos del producto.
 - `components/company-attribute-schema-modal`: alta/edición de esquemas.
+- `components/company-serial-section`: series y estado de serialización.
+- `components/company-serial-modal`: alta/edición de unidades serializadas.
 - `catalog.routes.ts`: ruta lazy y providers de stores y puertos de catálogo.
 
 La empresa carga este módulo desde `COMPANY_ROUTES`. Los modelos, constantes,

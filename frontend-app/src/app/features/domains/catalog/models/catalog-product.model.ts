@@ -43,6 +43,8 @@ export interface CatalogProduct extends Required<Omit<CatalogProductMetadataData
   status: CatalogProductStatus;
   /** Atributos dinámicos definidos por el esquema de la categoría. */
   attributes?: Record<string, unknown>;
+  /** Indica si el producto se controla por números de serie. */
+  trackSerial?: boolean;
   /**
    * Costo en córdobas. `null` cuando el API no lo informa: no se sustituye
    * silenciosamente por 0 para no distorsionar márgenes ni KPIs.
