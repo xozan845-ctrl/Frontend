@@ -1,0 +1,197 @@
+<section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="price-lists-title">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2
+        id="price-lists-title"
+        class="flex items-center gap-2 font-heading text-lg font-black text-slate-900 dark:text-white"
+      >
+        <span aria-hidden="true">🏷️</span>
+        Listas de precio
+        <span class="badge badge-success rounded-full px-2 py-0.5 text-[9px] font-bold uppercase">
+          {{ lists().length }} listas
+        </span>
+      </h2>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        Precios por segmento y rangos de cantidad. La lista predeterminada se usa cuando el POS no
+        recibe una lista explícita.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+      data-testid="new-price-list"
+      (click)="createList.emit()"
+    >
+      + Nueva lista
+    </button>
+  </header>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger mt-3 rounded-xl p-3 text-xs font-bold" role="alert">
+      {{ message }}
+    </div>
+  }
+
+  <div class="mt-3 overflow-x-auto">
+    @if (loading()) {
+      <p class="py-6 text-center text-xs text-slate-400" role="status">Cargando listas…</p>
+    } @else {
+      <table class="w-full min-w-[720px] text-left text-xs">
+        <thead>
+          <tr
+            class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+          >
+            <th class="py-2 pr-3 font-bold">Lista</th>
+            <th class="py-2 pr-3 font-bold">Código</th>
+            <th class="py-2 pr-3 font-bold">Moneda</th>
+            <th class="py-2 pr-3 font-bold">Segmento</th>
+            <th class="py-2 pr-3 font-bold">Estado</th>
+            <th class="py-2 text-right font-bold">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+          @for (list of lists(); track list.id) {
+            <tr
+              data-testid="price-list-row"
+              [attr.data-price-list-id]="list.id"
+              [class.bg-emerald-50]="list.id === selectedListId()"
+              [class.dark:bg-emerald-950]="list.id === selectedListId()"
+            >
+              <td class="py-3 pr-3">
+                <p class="font-bold text-slate-900 dark:text-white">
+                  {{ list.name }}
+                  @if (list.isDefault) {
+                    <span class="badge badge-info ml-1 rounded-full px-2 py-0.5 text-[9px]">
+                      Predeterminada
+                    </span>
+                  }
+                </p>
+                <p class="text-[10px] text-slate-400">{{ list.description || '—' }}</p>
+              </td>
+              <td class="py-3 pr-3 font-mono text-[10px] text-slate-500">{{ list.code }}</td>
+              <td class="py-3 pr-3">{{ list.currency }}</td>
+              <td class="py-3 pr-3 text-slate-600 dark:text-slate-300">
+                {{ list.segmentCode || '—' }}
+              </td>
+              <td class="py-3 pr-3">
+                <span
+                  class="badge rounded-full px-2 py-1 text-[9px] font-black uppercase"
+                  [class]="list.active ? 'badge-success' : 'badge-neutral'"
+                >
+                  {{ list.active ? 'activa' : 'inactiva' }}
+                </span>
+              </td>
+              <td class="py-3 text-right">
+                <button
+                  type="button"
+                  class="text-[10px] font-bold text-sky-600 hover:underline"
+                  data-testid="select-price-list"
+                  (click)="selectList.emit(list)"
+                >
+                  Precios
+                </button>
+                <button
+                  type="button"
+                  class="ml-3 text-[10px] font-bold text-slate-600 hover:underline dark:text-slate-300"
+                  data-testid="edit-price-list"
+                  (click)="editList.emit(list)"
+                >
+                  Editar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (lists().length === 0) {
+        <p class="py-6 text-center text-xs text-slate-400" data-testid="price-lists-empty">
+          Aún no hay listas de precio.
+        </p>
+      }
+    }
+  </div>
+
+  @if (selectedList(); as list) {
+    <div class="mt-5 border-t border-slate-100 pt-4 dark:border-surface-700">
+      <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 class="font-heading text-sm font-black text-slate-900 dark:text-white">
+            Precios de «{{ list.name }}»
+          </h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            {{ priceRows().length }} precios configurados.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="rounded-xl bg-slate-900 px-3 py-2 text-[11px] font-bold text-white hover:bg-slate-700 dark:bg-surface-700"
+          data-testid="new-price-item"
+          (click)="createPrice.emit()"
+        >
+          + Agregar precio
+        </button>
+      </header>
+
+      @if (pricesError(); as message) {
+        <div class="alert alert-danger mt-3 rounded-xl p-3 text-xs font-bold" role="alert">
+          {{ message }}
+        </div>
+      }
+
+      <div class="mt-3 overflow-x-auto">
+        @if (pricesLoading()) {
+          <p class="py-6 text-center text-xs text-slate-400" role="status">Cargando precios…</p>
+        } @else {
+          <table class="w-full min-w-[640px] text-left text-xs">
+            <thead>
+              <tr
+                class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+              >
+                <th class="py-2 pr-3 font-bold">Producto</th>
+                <th class="py-2 pr-3 font-bold">Desde</th>
+                <th class="py-2 pr-3 font-bold">Hasta</th>
+                <th class="py-2 pr-3 font-bold">Precio</th>
+                <th class="py-2 text-right font-bold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (price of priceRows(); track price.id) {
+                <tr data-testid="price-item-row" [attr.data-price-item-id]="price.id">
+                  <td class="py-3 pr-3 font-bold text-slate-900 dark:text-white">
+                    {{ price.productName }}
+                  </td>
+                  <td class="py-3 pr-3 tabular-nums">{{ price.fromQuantity }}</td>
+                  <td class="py-3 pr-3 tabular-nums">{{ price.toQuantity ?? '∞' }}</td>
+                  <td class="py-3 pr-3 tabular-nums">{{ price.price | appCurrency }}</td>
+                  <td class="py-3 text-right">
+                    <button
+                      type="button"
+                      class="text-[10px] font-bold text-slate-600 hover:underline dark:text-slate-300"
+                      data-testid="edit-price-item"
+                      (click)="editPrice.emit(price)"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="ml-3 text-[10px] font-bold text-rose-600 hover:underline"
+                      data-testid="delete-price-item"
+                      (click)="removePrice.emit(price)"
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (priceRows().length === 0) {
+            <p class="py-6 text-center text-xs text-slate-400" data-testid="price-items-empty">
+              Esta lista aún no tiene precios.
+            </p>
+          }
+        }
+      </div>
+    </div>
+  }
+</section>

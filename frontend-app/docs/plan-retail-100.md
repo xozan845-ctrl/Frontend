@@ -40,7 +40,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | Feature                      | Backend                                                      | Frontend                         | Estado | Fase |
 | ---------------------------- | ------------------------------------------------------------ | -------------------------------- | ------ | ---- |
 | `catalogo.items`             | `GET/POST/PATCH/DELETE /catalog/items`                       | Real                             | ✅     | —    |
-| `catalogo.precios`           | `GET /catalog/items/{id}/precio`                             | Parcial                          | ⚠️     | 1    |
+| `catalogo.precios`           | `GET /catalog/items/{id}/precio`                             | Real + listas                    | ✅     | —    |
 | `catalogo.atributos`         | `GET/POST /catalog/items/atributos/esquemas`                 | Sin UI                           | ❌     | 1    |
 | `catalogo.imagenes`          | `POST/DELETE /catalog/items/{id}/imagenes`                   | Sin UI                           | ❌     | 1    |
 | `catalogo.componentes`       | `GET/POST/DELETE /catalog/items/{id}/componentes`            | Real                             | ✅     | —    |
@@ -50,7 +50,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `catalogo.escalas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/escalas`          | Sin UI                           | ❌     | 1    |
 | `catalogo.importar`          | `POST /catalog/items/importar`                               | Real                             | ✅     | —    |
 | `catalogo.variantes`         | `POST/PATCH/DELETE /catalog/items/{id}/variantes`            | Sin UI                           | ❌     | 1    |
-| Listas de precio             | CRUD `/catalog/listas-precio`                                | Sin UI                           | ❌     | 1    |
+| Listas de precio             | CRUD `/catalog/listas-precio`                                | Sección + modales                | ✅     | 1A   |
 | Cupones                      | CRUD `/catalog/cupones`                                      | Sin UI                           | ❌     | 1    |
 | `inventario.stock`           | `GET /admin/inventario`                                      | Real                             | ✅     | —    |
 | `inventario.movimientos`     | `GET/POST /catalog/inventario/movimientos`                   | Real                             | ✅     | —    |
@@ -93,6 +93,13 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 
 Atributos, imágenes, variantes, series, tarifas, escalas, listas de precio y
 cupones. Endpoints disponibles para `empresario`.
+
+- [x] **1A — Listas de precio**: listas por segmento y precios por producto con
+      rangos de cantidad (`/catalog/listas-precio`).
+- [ ] **1B — Tarifas y escalas** por producto.
+- [ ] **1C — Cupones**.
+- [ ] **1D — Atributos, imágenes y variantes**.
+- [ ] **1E — Series y serialización**.
 
 ### Fase 2 — Inventario avanzado
 
@@ -138,6 +145,7 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 
 ## 5. Evidencia por fase
 
-| Fase | Rama / PR               | Fecha      | Verificación                        |
-| ---- | ----------------------- | ---------- | ----------------------------------- |
-| 0    | `docs/retail-fase-0-v2` | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos |
+| Fase | Rama / PR                    | Fecha      | Verificación                             |
+| ---- | ---------------------------- | ---------- | ---------------------------------------- |
+| 0    | `docs/retail-fase-0-v2`      | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
+| 1A   | `feat/retail-1a-price-lists` | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |

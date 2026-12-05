@@ -493,6 +493,34 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   const combos: Array<Record<string, unknown>> = [];
   const promotions: Array<Record<string, unknown>> = [];
   const movements: Array<Record<string, unknown>> = [];
+  const priceLists: Array<Record<string, unknown>> = [
+    {
+      id: 'pl-1',
+      empresa_id: 'empresa-demo',
+      codigo: 'mayorista',
+      nombre: 'Mayorista',
+      descripcion: 'Precio por volumen',
+      moneda: 'NIO',
+      segmento_codigo: 'mayorista',
+      predeterminada: true,
+      activo: true,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
+  const priceItems: Array<Record<string, unknown>> = [
+    {
+      id: 'pi-1',
+      empresa_id: 'empresa-demo',
+      lista_id: 'pl-1',
+      item_id: 'p-1',
+      desde_cantidad: 1,
+      hasta_cantidad: null,
+      precio_cents: 19999,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1234,6 +1262,108 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         tenant.disponible_bytes = Math.max(0, tenant.cuota_bytes - tenant.usado_bytes);
         tenant.actualizado_en = '2026-10-22T11:00:00.000Z';
         await route.fulfill({ json: tenant });
+        return;
+      }
+
+      if (method === 'GET' && path === '/catalog/listas-precio') {
+        await route.fulfill({ json: { data: priceLists } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/catalog/listas-precio') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const lista = {
+          id: `pl-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          codigo: String(payload?.['codigo'] ?? ''),
+          nombre: String(payload?.['nombre'] ?? 'Lista'),
+          descripcion: String(payload?.['descripcion'] ?? ''),
+          moneda: String(payload?.['moneda'] ?? 'NIO'),
+          segmento_codigo: String(payload?.['segmento_codigo'] ?? ''),
+          predeterminada: Boolean(payload?.['predeterminada']),
+          activo: true,
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        priceLists.unshift(lista);
+        await route.fulfill({ status: 201, json: { data: lista } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/listas-precio\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const lista = priceLists.find((candidate) => candidate['id'] === id);
+        if (!lista) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Lista no encontrada.' } });
+          return;
+        }
+        for (const key of ['codigo', 'nombre', 'descripcion', 'moneda', 'segmento_codigo']) {
+          if (payload?.[key] !== undefined) lista[key] = String(payload[key]);
+        }
+        if (payload?.['predeterminada'] !== undefined)
+          lista['predeterminada'] = Boolean(payload['predeterminada']);
+        if (payload?.['activo'] !== undefined) lista['activo'] = Boolean(payload['activo']);
+        lista['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: lista } });
+        return;
+      }
+
+      if (method === 'GET' && /^\/catalog\/listas-precio\/[^/]+\/precios$/.test(path)) {
+        const listId = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: { data: priceItems.filter((item) => item['lista_id'] === listId) },
+        });
+        return;
+      }
+
+      if (method === 'POST' && /^\/catalog\/listas-precio\/[^/]+\/precios$/.test(path)) {
+        const listId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const item = {
+          id: `pi-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          lista_id: listId,
+          item_id: String(payload?.['item_id'] ?? ''),
+          desde_cantidad: Number(payload?.['desde_cantidad'] ?? 1),
+          hasta_cantidad:
+            payload?.['hasta_cantidad'] === null || payload?.['hasta_cantidad'] === undefined
+              ? null
+              : Number(payload['hasta_cantidad']),
+          precio_cents: Number(payload?.['precio_cents'] ?? 0),
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        priceItems.unshift(item);
+        await route.fulfill({ status: 201, json: { data: item } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/listas-precio\/[^/]+\/precios\/[^/]+$/.test(path)) {
+        const priceId = decodeURIComponent(path.split('/')[5]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const item = priceItems.find((candidate) => candidate['id'] === priceId);
+        if (!item) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Precio no encontrado.' } });
+          return;
+        }
+        if (payload?.['desde_cantidad'] !== undefined)
+          item['desde_cantidad'] = Number(payload['desde_cantidad']);
+        if (payload?.['hasta_cantidad'] !== undefined)
+          item['hasta_cantidad'] =
+            payload['hasta_cantidad'] === null ? null : Number(payload['hasta_cantidad']);
+        if (payload?.['precio_cents'] !== undefined)
+          item['precio_cents'] = Number(payload['precio_cents']);
+        item['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: item } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/listas-precio\/[^/]+\/precios\/[^/]+$/.test(path)) {
+        const priceId = decodeURIComponent(path.split('/')[5]);
+        const index = priceItems.findIndex((candidate) => candidate['id'] === priceId);
+        if (index >= 0) priceItems.splice(index, 1);
+        await route.fulfill({ status: 204, body: '' });
         return;
       }
 
