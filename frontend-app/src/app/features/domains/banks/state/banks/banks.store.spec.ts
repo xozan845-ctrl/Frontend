@@ -192,4 +192,31 @@ describe('BanksStore', () => {
     expect(store.accounts()).toEqual([]);
     expect(store.hasAccounts()).toBe(false);
   });
+
+  it('debe ajustar el saldo solo con una cuenta y un delta válidos', () => {
+    const store = setup();
+    store.addAccount({
+      bank: 'Banco',
+      alias: 'Caja',
+      accountNumber: '1',
+      type: 'ahorro',
+      balance: 100,
+    });
+    const id = store.accounts()[0].id;
+
+    expect(store.adjustBalance('missing', 10)).toEqual({
+      ok: false,
+      message: 'La cuenta bancaria no existe.',
+    });
+    expect(store.adjustBalance(id, Number.NaN)).toEqual({
+      ok: false,
+      message: 'El ajuste no es válido.',
+    });
+    expect(store.adjustBalance(id, -150)).toEqual({
+      ok: false,
+      message: 'La cuenta no tiene saldo suficiente para la transferencia.',
+    });
+    expect(store.adjustBalance(id, 25.5)).toEqual({ ok: true });
+    expect(store.accounts()[0].balance).toBe(125.5);
+  });
 });

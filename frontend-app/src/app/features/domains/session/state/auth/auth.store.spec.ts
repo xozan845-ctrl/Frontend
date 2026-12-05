@@ -478,4 +478,28 @@ describe('AuthStore', () => {
       error.mockRestore();
     }
   });
+
+  it('debe derivar permisos de catálogo, empresa y plataforma desde la sesión', () => {
+    const store = setup();
+
+    store.setSession({ user: { ...authResponse.user, role: 'empresario', tenantId: 'e-1' } });
+    expect(store.canManageCatalog()).toBe(true);
+    expect(store.canManageCompanySettings()).toBe(true);
+    expect(store.canManageCompany()).toBe(true);
+    expect(store.canManagePlatform()).toBe(false);
+
+    store.setSession({
+      user: {
+        ...authResponse.user,
+        role: 'vendedor',
+        tenantId: 'e-1',
+        storeId: 's-1',
+        permissions: ['store:manage-products'],
+      },
+    });
+    expect(store.canManageCatalog()).toBe(true);
+
+    store.setSession({ user: { ...authResponse.user, role: 'admin' } });
+    expect(store.canManagePlatform()).toBe(true);
+  });
 });

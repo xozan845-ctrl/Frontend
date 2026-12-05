@@ -81,4 +81,41 @@ describe('adaptCapabilityManifestFromBackend', () => {
     });
     expect(manifest?.features).toEqual(['catalogo.items']);
   });
+
+  it('tolera un manifiesto mínimo sin pack, región ni relaciones', () => {
+    const manifest = adaptCapabilityManifestFromBackend({ empresa_id: 'e-3' });
+
+    expect(manifest).toMatchObject({
+      companyId: 'e-3',
+      capabilities: [],
+      models: [],
+      features: [],
+    });
+    expect(manifest?.pack).toBeUndefined();
+    expect(manifest?.region).toBeUndefined();
+    expect(manifest?.businessId).toBeUndefined();
+    expect(manifest?.verticalId).toBeUndefined();
+  });
+
+  it('descarta capacidades, modelos, pack y región inválidos', () => {
+    const manifest = adaptCapabilityManifestFromBackend({
+      data: {
+        empresa_id: 'e-4',
+        negocio_id: '',
+        vertical_id: '',
+        pack: { nombre: 'sin código' },
+        region_tributaria: { nombre: 'sin código' },
+        capacidades: [null, {}, { codigo: 'x', activo: false }],
+        modelos: [null, {}, { codigo: 'm' }],
+      },
+    });
+
+    expect(manifest?.capabilities).toHaveLength(1);
+    expect(manifest?.capabilities[0].active).toBe(false);
+    expect(manifest?.models).toHaveLength(1);
+    expect(manifest?.pack).toBeUndefined();
+    expect(manifest?.region).toBeUndefined();
+    expect(manifest?.businessId).toBeUndefined();
+    expect(manifest?.verticalId).toBeUndefined();
+  });
 });
