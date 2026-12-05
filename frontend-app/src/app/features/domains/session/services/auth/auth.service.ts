@@ -306,9 +306,12 @@ export class AuthService implements AuthRepository {
         // con rol vendedor y uno con `empresario` con rol empresario (ADR-26,
         // ADR-27) para probar el panel sin backend.
         role,
+        ...(role === 'vendedor' ||
+        (role === 'empresario' && !credentials.email.startsWith('empresario-nuevo'))
+          ? { tenantId: 'empresa-demo' }
+          : {}),
         ...(role === 'vendedor'
           ? {
-              tenantId: 'empresa-demo',
               storeId: 'tienda-demo',
               logisticsOwnership: 'store' as const,
             }

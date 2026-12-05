@@ -50,6 +50,16 @@ describe('ProductService', () => {
         },
       ],
     });
+    httpMock.expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true').flush({
+      items: [
+        {
+          id: 'p-1',
+          sku: 'SKU-TEC',
+          categoria: 'Electronics',
+          descripcion: 'Teclado mecánico',
+        },
+      ],
+    });
 
     expect(result?.store).toMatchObject({ id: 'tienda-1', name: 'Mi Tienda' });
     expect(result?.products[0]).toMatchObject({
@@ -57,6 +67,8 @@ describe('ProductService', () => {
       name: 'Teclado',
       price: 1380,
       stock: 10,
+      category: 'Electronics',
+      description: 'Teclado mecánico',
     });
   });
 
@@ -80,6 +92,9 @@ describe('ProductService', () => {
         },
       ],
     });
+    httpMock
+      .expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true')
+      .flush({ items: [] });
 
     expect(result?.products[0]).toMatchObject({
       description: 'SKU SKU-TEC',
@@ -98,6 +113,9 @@ describe('ProductService', () => {
       tienda: { id: 'tienda-1' },
       ofertas: [{ id: 'of-1', producto_nombre: 'Teclado', precio_venta: '100.00', stock: 1 }],
     });
+    httpMock
+      .expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true')
+      .flush({ mensaje: 'catálogo caído' }, { status: 500, statusText: 'Server Error' });
 
     expect(result?.products[0]).toMatchObject({ name: 'Teclado', category: 'General' });
   });

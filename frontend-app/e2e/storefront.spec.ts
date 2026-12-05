@@ -155,7 +155,9 @@ test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
   // Paso 2 · empresa y tienda
   await expect(page.getByRole('heading', { name: 'Configura tu negocio' })).toBeVisible();
   await page.locator('#company-name').fill('Mi Empresa');
-  await page.locator('#company-logistics-mode').selectOption('hibrida');
+  await page.locator('#company-vertical').selectOption('retail');
+  await page.locator('#company-pack').selectOption('pack_retail|1');
+  await page.locator('#company-region').selectOption('NI');
   await page.locator('#store-name').fill('Mi Tienda');
   await page.getByTestId('create-store-submit').click();
 
