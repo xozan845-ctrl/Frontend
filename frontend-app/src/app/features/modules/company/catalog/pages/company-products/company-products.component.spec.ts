@@ -5,6 +5,7 @@ import { NotificationService } from '@core/services/notification/notification.se
 import { SeoService } from '@core/services/seo/seo.service';
 import type { CatalogProduct } from '@domains/catalog/public-api';
 import {
+  CompanyAttributeStore,
   CompanyCatalogOperationsStore,
   CompanyCouponStore,
   CompanyPricingStore,
@@ -233,6 +234,27 @@ describe('CompanyProductsComponent', () => {
     acknowledgeRemoved: vi.fn(),
   };
 
+  const attributes = {
+    schemas: signal([]).asReadonly(),
+    selectedProductId: signal<string | null>(null).asReadonly(),
+    selectedSchema: signal(null).asReadonly(),
+    values: signal({}).asReadonly(),
+    loading: signal(false).asReadonly(),
+    savingSchema: signal(false).asReadonly(),
+    savingValues: signal(false).asReadonly(),
+    error: signal<string | null>(null).asReadonly(),
+    valuesError: signal<string | null>(null).asReadonly(),
+    valuesSaved: signal(false).asReadonly(),
+    lastSchemaSaved: signal(null).asReadonly(),
+    loadSchemas: vi.fn(),
+    saveSchema: vi.fn(),
+    selectProduct: vi.fn(),
+    setValue: vi.fn(),
+    saveValues: vi.fn(),
+    acknowledgeSchemaSaved: vi.fn(),
+    acknowledgeValuesSaved: vi.fn(),
+  };
+
   const pricing = {
     lists: signal([]).asReadonly(),
     prices: signal([]).asReadonly(),
@@ -295,6 +317,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyCatalogOperationsStore, useValue: operations },
         { provide: CompanyPricingStore, useValue: pricing },
         { provide: CompanyCouponStore, useValue: coupons },
+        { provide: CompanyAttributeStore, useValue: attributes },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -583,5 +606,24 @@ describe('CompanyProductsComponent', () => {
       active: true,
     });
     expect(coupons.create).toHaveBeenCalled();
+  });
+
+  it('debe abrir esquemas y guardar atributos', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openAttributeSchema();
+    expect(component.attributeSchemaOpen()).toBe(true);
+    component.onAttributeSchemaSubmit({
+      type: 'producto',
+      category: 'Periféricos',
+      fields: [{ key: 'color', label: 'Color', type: 'string', options: [], required: true }],
+    });
+    expect(attributes.saveSchema).toHaveBeenCalled();
+
+    component.onAttributeValueChange({ key: 'color', value: 'Negro' });
+    expect(attributes.setValue).toHaveBeenCalledWith('color', 'Negro');
+    component.saveAttributes();
+    expect(attributes.saveValues).toHaveBeenCalled();
   });
 });

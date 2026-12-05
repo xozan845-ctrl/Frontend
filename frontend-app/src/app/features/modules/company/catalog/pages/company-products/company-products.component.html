@@ -560,6 +560,23 @@
     (remove)="deleteCoupon($event)"
   />
 
+  <app-company-attributes-section
+    [schemas]="attributes.schemas()"
+    [products]="products.products()"
+    [selectedProductId]="attributes.selectedProductId()"
+    [selectedSchema]="attributes.selectedSchema()"
+    [values]="attributes.values()"
+    [loading]="attributes.loading()"
+    [savingValues]="attributes.savingValues()"
+    [error]="attributes.error()"
+    [valuesError]="attributes.valuesError()"
+    [valuesSaved]="attributes.valuesSaved()"
+    (createSchema)="openAttributeSchema()"
+    (selectProduct)="selectAttributeProduct($event)"
+    (valueChange)="onAttributeValueChange($event)"
+    (saveValues)="saveAttributes()"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -771,6 +788,14 @@
   [error]="coupons.error()"
   (save)="onCouponSubmit($event)"
   (dismiss)="couponOpen.set(false)"
+/>
+
+<app-company-attribute-schema-modal
+  [open]="attributeSchemaOpen()"
+  [saving]="attributes.savingSchema()"
+  [error]="attributes.error()"
+  (save)="onAttributeSchemaSubmit($event)"
+  (dismiss)="attributeSchemaOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs

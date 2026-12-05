@@ -212,3 +212,16 @@ test('R-PS-07: cupones de descuento', async ({ page }) => {
   await page.getByTestId('save-coupon').click();
   await expect(page.getByTestId('coupon-row')).toHaveCount(2);
 });
+
+test('R-PS-08: esquemas de atributos y valores del producto', async ({ page }) => {
+  await login(page);
+
+  await expect(page.getByTestId('attribute-schema-row')).toHaveCount(1);
+  await expect(page.getByTestId('attribute-schema-row')).toContainText('Electronics');
+
+  await page.getByTestId('attribute-product').selectOption('p-1');
+  await expect(page.getByTestId('attribute-field-color')).toBeVisible();
+  await page.getByTestId('attribute-field-color').fill('Negro');
+  await page.getByTestId('save-attributes').click();
+  await expect(page.getByTestId('attributes-saved')).toBeVisible();
+});

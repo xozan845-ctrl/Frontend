@@ -19,7 +19,9 @@ import {
 import { CatalogProductRepository } from '../../repositories/catalog-product.repository';
 
 /** Campos operativos que viajan junto al producto (R-PS-01). */
-function metadataPayload(data: CatalogProductMetadataData): Record<string, unknown> {
+function metadataPayload(
+  data: CatalogProductMetadataData & { attributes?: Record<string, unknown> },
+): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
   if (data.cost !== undefined && data.cost.trim()) payload['costo'] = data.cost.trim();
   if (data.brand !== undefined) payload['marca'] = data.brand;
@@ -38,6 +40,9 @@ function metadataPayload(data: CatalogProductMetadataData): Record<string, unkno
   if (data.location !== undefined) payload['ubicacion'] = data.location;
   if (data.operationalStatus !== undefined) {
     payload['estado'] = data.operationalStatus;
+  }
+  if (data.attributes !== undefined) {
+    payload['atributos'] = data.attributes;
   }
   return payload;
 }

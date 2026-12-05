@@ -19,6 +19,9 @@ catálogo maestro de `features/domains/catalog`.
 - `components/company-scale-modal`: alta/edición de escalas.
 - `components/company-coupons-section`: cupones y su vigencia.
 - `components/company-coupon-modal`: alta/edición de cupones.
+- `components/company-attributes-section`: esquemas por categoría y valores
+  dinámicos del producto.
+- `components/company-attribute-schema-modal`: alta/edición de esquemas.
 - `catalog.routes.ts`: ruta lazy y providers de stores y puertos de catálogo.
 
 La empresa carga este módulo desde `COMPANY_ROUTES`. Los modelos, constantes,

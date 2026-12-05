@@ -564,6 +564,24 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       actualizado_en: '2026-10-21T10:00:00.000Z',
     },
   ];
+  const attributeSchemas: Array<Record<string, unknown>> = [
+    {
+      id: 'as-1',
+      empresa_id: 'empresa-demo',
+      tipo: 'producto',
+      categoria: 'Electronics',
+      version: 1,
+      activo: true,
+      esquema: {
+        type: 'object',
+        properties: {
+          color: { type: 'string', title: 'Color' },
+          garantia: { type: 'number', title: 'Garantía (meses)' },
+        },
+        required: ['color'],
+      },
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1518,6 +1536,27 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'GET' && path === '/catalog/items/atributos/esquemas') {
+        await route.fulfill({ json: { data: attributeSchemas } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/catalog/items/atributos/esquemas') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const schema = {
+          id: `as-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          tipo: String(payload?.['tipo'] ?? 'producto'),
+          categoria: String(payload?.['categoria'] ?? ''),
+          version: 1,
+          activo: true,
+          esquema: payload?.['esquema'] ?? {},
+        };
+        attributeSchemas.unshift(schema);
+        await route.fulfill({ status: 201, json: { data: schema } });
+        return;
+      }
+
       if (method === 'GET' && path === '/catalog/cupones') {
         await route.fulfill({ json: { data: coupons } });
         return;
@@ -1758,6 +1797,8 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         if (payload?.['stock'] !== undefined) producto.stock = Number(payload['stock']);
         if (payload?.['estado_operativo'] !== undefined)
           producto.estado_operativo = String(payload['estado_operativo']);
+        if (payload?.['atributos'] !== undefined)
+          (producto as unknown as Record<string, unknown>)['atributos'] = payload['atributos'];
         producto.estado = producto.stock > 0 ? 'disponible' : 'agotado';
         producto.actualizado_en = '2026-10-21T12:30:00.000Z';
         await route.fulfill({ json: producto });

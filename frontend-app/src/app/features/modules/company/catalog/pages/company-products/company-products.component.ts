@@ -3,6 +3,7 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
+import type { CatalogProduct } from '@domains/catalog/public-api';
 import { CompanyCatalogTableComponent } from '../../components/company-catalog-table/company-catalog-table.component';
 import CompanyCatalogDeleteDialogsComponent from '../../components/company-catalog-delete-dialogs/company-catalog-delete-dialogs.component';
 import CompanyCatalogCombosSectionComponent from '../../components/company-catalog-combos-section/company-catalog-combos-section.component';
@@ -11,6 +12,8 @@ import { CompanyImportProductsModalComponent } from '../../components/company-im
 import { CompanyInventoryMovementModalComponent } from '../../components/company-inventory-movement-modal/company-inventory-movement-modal.component';
 import { CompanyInventorySettingsModalComponent } from '../../components/company-inventory-settings-modal/company-inventory-settings-modal.component';
 import { CompanyProductModalComponent } from '../../components/company-product-modal/company-product-modal.component';
+import CompanyAttributesSectionComponent from '../../components/company-attributes-section/company-attributes-section.component';
+import { CompanyAttributeSchemaModalComponent } from '../../components/company-attribute-schema-modal/company-attribute-schema-modal.component';
 import CompanyCouponsSectionComponent from '../../components/company-coupons-section/company-coupons-section.component';
 import { CompanyCouponModalComponent } from '../../components/company-coupon-modal/company-coupon-modal.component';
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
@@ -26,10 +29,12 @@ import {
   buildServiceRow,
   COMPANY_CATALOG_SORT_LABELS,
   CompanyCatalogOperationsStore,
+  CompanyAttributeStore,
   CompanyCouponStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanyServicesStore,
+  type CompanyAttributeSchemaFormValue,
   type CompanyCatalogFormValue,
   type CompanyCatalogModalMode,
   type CompanyCatalogRow,
@@ -70,6 +75,8 @@ import {
     CompanyCatalogDeleteDialogsComponent,
     CompanyCatalogCombosSectionComponent,
     CompanyProductModalComponent,
+    CompanyAttributesSectionComponent,
+    CompanyAttributeSchemaModalComponent,
     CompanyCouponsSectionComponent,
     CompanyCouponModalComponent,
     CompanyPriceListsSectionComponent,
@@ -96,6 +103,7 @@ export default class CompanyProductsComponent {
   readonly operations = inject(CompanyCatalogOperationsStore);
   readonly pricing = inject(CompanyPricingStore);
   readonly coupons = inject(CompanyCouponStore);
+  readonly attributes = inject(CompanyAttributeStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -148,6 +156,8 @@ export default class CompanyProductsComponent {
   readonly couponMode = signal<'create' | 'edit'>('create');
   readonly editingCoupon = signal<CompanyCoupon | null>(null);
 
+  readonly attributeSchemaOpen = signal(false);
+
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
     label: string;
@@ -171,6 +181,7 @@ export default class CompanyProductsComponent {
   private readonly loadMovements = this.operations.loadMovements();
   private readonly loadPriceLists = this.pricing.loadLists();
   private readonly loadCoupons = this.coupons.load();
+  private readonly loadAttributeSchemas = this.attributes.loadSchemas();
 
   /** Cierra el modal cuando el API confirma la creación/edición del producto. */
   private readonly closeOnProductSaved = effect(() => {
@@ -301,6 +312,13 @@ export default class CompanyProductsComponent {
 
   private readonly acknowledgeCouponRemoved = effect(() => {
     if (this.coupons.lastRemovedId()) this.coupons.acknowledgeRemoved();
+  });
+
+  private readonly closeOnAttributeSchemaSaved = effect(() => {
+    if (this.attributes.lastSchemaSaved()) {
+      this.attributes.acknowledgeSchemaSaved();
+      this.attributeSchemaOpen.set(false);
+    }
   });
 
   openNewPriceList(): void {
@@ -434,6 +452,27 @@ export default class CompanyProductsComponent {
 
   deleteCoupon(coupon: CompanyCoupon): void {
     this.coupons.remove(coupon.id);
+  }
+
+  openAttributeSchema(): void {
+    this.attributeSchemaOpen.set(true);
+  }
+
+  onAttributeSchemaSubmit(form: CompanyAttributeSchemaFormValue): void {
+    this.attributes.saveSchema(form);
+  }
+
+  selectAttributeProduct(productId: string): void {
+    const product = this.products.products().find((item: CatalogProduct) => item.id === productId);
+    if (product) this.attributes.selectProduct(product);
+  }
+
+  onAttributeValueChange(change: { key: string; value: string | number | boolean }): void {
+    this.attributes.setValue(change.key, change.value);
+  }
+
+  saveAttributes(): void {
+    this.attributes.saveValues();
   }
 
   setTab(tab: CompanyCatalogTab): void {

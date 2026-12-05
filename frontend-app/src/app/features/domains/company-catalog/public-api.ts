@@ -67,6 +67,19 @@ export type {
   CompanyCouponView,
 } from './models/company-coupon.model';
 export { validateCompanyCoupon } from './models/company-coupon.model';
+export type {
+  CompanyAttributeField,
+  CompanyAttributeJsonSchema,
+  CompanyAttributeSchema,
+  CompanyAttributeSchemaFormValue,
+  CompanyAttributeType,
+  CompanyAttributeValues,
+} from './models/company-attribute.model';
+export {
+  attributeFieldsFromSchema,
+  attributeSchemaFromFields,
+  validateCompanyAttributeSchema,
+} from './models/company-attribute.model';
 export {
   centsToPriceInput,
   priceToCents,
@@ -88,10 +101,12 @@ export { CompanyServicesStore } from './state/company-services/company-services.
 export { CompanyCatalogOperationsStore } from './state/company-catalog-operations/company-catalog-operations.store';
 export { CompanyPricingStore } from './state/company-pricing/company-pricing.store';
 export { CompanyCouponStore } from './state/company-coupon/company-coupon.store';
+export { CompanyAttributeStore } from './state/company-attribute/company-attribute.store';
 export { CompanyServiceApiService } from './services/company-service/company-service-api.service';
 export { CompanyCatalogOperationsService } from './services/company-catalog-operations/company-catalog-operations.service';
 export { CompanyPricingService } from './services/company-pricing/company-pricing.service';
 export { CompanyCouponService } from './services/company-coupon/company-coupon.service';
+export { CompanyAttributeService } from './services/company-attribute/company-attribute.service';
 export {
   COMPANY_SERVICE_REPOSITORY,
   type CompanyServiceRepository,
@@ -108,3 +123,7 @@ export {
   COMPANY_COUPON_REPOSITORY,
   type CompanyCouponRepository,
 } from './repositories/company-coupon.repository';
+export {
+  COMPANY_ATTRIBUTE_REPOSITORY,
+  type CompanyAttributeRepository,
+} from './repositories/company-attribute.repository';
