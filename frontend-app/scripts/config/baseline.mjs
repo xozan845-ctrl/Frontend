@@ -8,7 +8,17 @@
  */
 export const baseline = {
   'architecture-types': [],
-  'architecture-layers': [],
+  'architecture-layers': [
+    'src/app/features/applications/billing/pages/invoice-detail/invoice-detail.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
+    'src/app/features/applications/billing/pages/invoices/invoices.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
+    'src/app/features/applications/billing/pages/new-invoice/new-invoice.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
+    'src/app/features/applications/logistica/state/logistica-dashboard/logistica-dashboard.store.ts|R-AR-23|mock:../../mocks/logistica.mocks',
+    'src/app/features/domains/banks/state/banks/banks.store.ts|R-AR-23|localStorage',
+    'src/app/features/domains/company-sales/state/company-sales/company-sales.store.ts|R-AR-23|localStorage',
+    'src/app/features/domains/expenses/state/expenses/expenses.store.ts|R-AR-23|localStorage',
+    'src/app/features/domains/finance/state/finance/finance.store.ts|R-AR-23|localStorage',
+    'src/app/features/domains/purchases/state/purchases/purchases.store.ts|R-AR-23|localStorage',
+  ],
   'architecture-lifecycle': [],
   'architecture-config': [],
   'architecture-packaging': [],

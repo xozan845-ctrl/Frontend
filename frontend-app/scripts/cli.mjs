@@ -19,6 +19,7 @@ import {
   findLayerViolations,
   findLifecycleViolations,
   findPackagingViolations,
+  findRetailPersistenceViolations,
   findTypeDeclarations,
 } from './rules/architecture/checks.mjs';
 import { findPerformanceViolations } from './rules/frontend/checks.mjs';
@@ -61,7 +62,7 @@ async function rulesCommand(args) {
 async function baselineCommand() {
   const sections = {
     'architecture-types': findTypeDeclarations(),
-    'architecture-layers': findLayerViolations(),
+    'architecture-layers': [...findLayerViolations(), ...findRetailPersistenceViolations()],
     'architecture-lifecycle': findLifecycleViolations(),
     'architecture-config': findHardcodedConfig(),
     'architecture-packaging': findPackagingViolations(),

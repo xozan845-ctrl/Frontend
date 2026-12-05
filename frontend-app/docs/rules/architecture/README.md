@@ -10,7 +10,7 @@ casi todas las demás.
 
 | Archivo              | Contenido                                                                                                                                                                                        | Sufijo        |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `01-arquitectura.md` | Capas `core/shared/layout/features`, dirección de dependencias, DIP, adapters/ACL, NgRx Signals, rutas por feature, formularios, errores, ciclo de vida, configuración y fronteras automatizadas | `R-AR` (1–22) |
+| `01-arquitectura.md` | Capas `core/shared/layout/features`, dirección de dependencias, DIP, adapters/ACL, NgRx Signals, rutas por feature, formularios, errores, ciclo de vida, configuración y fronteras automatizadas | `R-AR` (1–23) |
 | `02-naming.md`       | Archivos, clases, selectores, tipos, rutas, claves de storage, idioma, commits                                                                                                                   | `R-NC` (1–13) |
 
 > Los documentos derivados de esta área (**AUDIT, CHECKLIST, historiales**) no
@@ -21,7 +21,7 @@ casi todas las demás.
 
 | Prefijo  | Rango | Archivo              | Ámbito                                                                                                 |
 | -------- | ----- | -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `R-AR-*` | 1–22  | `01-arquitectura.md` | Capas, DI, adapters, estado, rutas, ciclo de vida, empaquetado y fronteras estructurales automatizadas |
+| `R-AR-*` | 1–23  | `01-arquitectura.md` | Capas, DI, adapters, estado, rutas, ciclo de vida, empaquetado y fronteras estructurales automatizadas |
 | `R-NC-*` | 1–13  | `02-naming.md`       | Nomenclatura de código, archivos, tipos y commits                                                      |
 
 ## Estructura por capas (ADR-12)
@@ -68,5 +68,8 @@ solo se comunican por inputs/outputs. No importar archivos internos (`pages/`,
 - `R-AR-19`: `scripts/` conserva entradas mínimas en la raíz y agrupa las utilidades ejecutables en `commands/`, junto con `config/`, `engine/` y `rules/`;
   `engine` es genérico, `config` es declarativa y las suites deben mantener su
   contrato `defineSuite(...)`.
+- `R-AR-23`: las features operativas de Retail declaradas en
+  `RETAIL_OPERATIONAL_FEATURES` no usan `localStorage`/`sessionStorage` ni
+  importan fixtures o mocks; la deuda existente solo se reduce.
 
-Estas reglas se ejecutan en la suite `architecture-structure`.
+Estas reglas se ejecutan en `architecture-structure` y `architecture-layers`.

@@ -51,6 +51,7 @@ Matriz completa en [`06-estandares-cobertura.md`](../test/06-estandares-cobertur
 - [ ] **R-AR-14** — Cada unidad lógica con ≥ 2 archivos vive en su subcarpeta `<unidad>/` dentro de la capa.
 - [ ] **R-AR-15** — Componentes/directivas sin `constructor` ni `ngOnInit`/`ngOnDestroy`; DI con `inject()` y limpieza con `DestroyRef`.
 - [ ] **R-AR-16** — Cada feature cumple su contrato de capas, API pública y forma de páginas/componentes.
+- [ ] **R-AR-23** — Las features operativas de Retail no usan `localStorage`/`sessionStorage` ni importan fixtures o mocks; sus datos viven en Core Engine.
 
 ## 4. Nomenclatura ([`02-naming.md`](../architecture/02-naming.md))
 
