@@ -11,6 +11,9 @@ import { CompanyImportProductsModalComponent } from '../../components/company-im
 import { CompanyInventoryMovementModalComponent } from '../../components/company-inventory-movement-modal/company-inventory-movement-modal.component';
 import { CompanyInventorySettingsModalComponent } from '../../components/company-inventory-settings-modal/company-inventory-settings-modal.component';
 import { CompanyProductModalComponent } from '../../components/company-product-modal/company-product-modal.component';
+import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
+import { CompanyPriceListModalComponent } from '../../components/company-price-list-modal/company-price-list-modal.component';
+import { CompanyPriceModalComponent } from '../../components/company-price-modal/company-price-modal.component';
 import { CompanyPromotionModalComponent } from '../../components/company-promotion-modal/company-promotion-modal.component';
 import { CompanyScanModalComponent } from '../../components/company-scan-modal/company-scan-modal.component';
 import {
@@ -18,6 +21,7 @@ import {
   buildServiceRow,
   COMPANY_CATALOG_SORT_LABELS,
   CompanyCatalogOperationsStore,
+  CompanyPricingStore,
   CompanyProductsStore,
   CompanyServicesStore,
   type CompanyCatalogFormValue,
@@ -31,6 +35,10 @@ import {
   type CompanyInventoryMovementFormValue,
   type CompanyInventoryMovementType,
   type CompanyInventorySettingsFormValue,
+  type CompanyPriceItem,
+  type CompanyPriceItemFormValue,
+  type CompanyPriceList,
+  type CompanyPriceListFormValue,
   type CompanyProductImportRow,
   type CompanyPromotion,
   type CompanyPromotionFormValue,
@@ -50,6 +58,9 @@ import {
     CompanyCatalogDeleteDialogsComponent,
     CompanyCatalogCombosSectionComponent,
     CompanyProductModalComponent,
+    CompanyPriceListsSectionComponent,
+    CompanyPriceListModalComponent,
+    CompanyPriceModalComponent,
     CompanyComboModalComponent,
     CompanyImportProductsModalComponent,
     CompanyInventoryMovementModalComponent,
@@ -66,6 +77,7 @@ export default class CompanyProductsComponent {
   readonly products = inject(CompanyProductsStore);
   readonly services = inject(CompanyServicesStore);
   readonly operations = inject(CompanyCatalogOperationsStore);
+  readonly pricing = inject(CompanyPricingStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -98,6 +110,14 @@ export default class CompanyProductsComponent {
   readonly movementOpen = signal(false);
   readonly movementInitialType = signal<CompanyInventoryMovementType>('entrada');
 
+  readonly priceListOpen = signal(false);
+  readonly priceListMode = signal<'create' | 'edit'>('create');
+  readonly editingPriceList = signal<CompanyPriceList | null>(null);
+
+  readonly priceOpen = signal(false);
+  readonly priceMode = signal<'create' | 'edit'>('create');
+  readonly editingPrice = signal<CompanyPriceItem | null>(null);
+
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
     label: string;
@@ -119,6 +139,7 @@ export default class CompanyProductsComponent {
   private readonly loadCombos = this.operations.loadCombos();
   private readonly loadPromotions = this.operations.loadPromotions();
   private readonly loadMovements = this.operations.loadMovements();
+  private readonly loadPriceLists = this.pricing.loadLists();
 
   /** Cierra el modal cuando el API confirma la creación/edición del producto. */
   private readonly closeOnProductSaved = effect(() => {
@@ -194,6 +215,77 @@ export default class CompanyProductsComponent {
     const result = this.operations.importResult();
     if (result && result.imported > 0) this.products.load();
   });
+
+  private readonly closeOnPriceListSaved = effect(() => {
+    if (this.pricing.lastListSaved()) {
+      this.pricing.acknowledgeLastListSaved();
+      this.priceListOpen.set(false);
+      this.editingPriceList.set(null);
+    }
+  });
+
+  private readonly closeOnPriceSaved = effect(() => {
+    if (this.pricing.lastPriceSaved()) {
+      this.pricing.acknowledgeLastPriceSaved();
+      this.priceOpen.set(false);
+      this.editingPrice.set(null);
+    }
+  });
+
+  private readonly acknowledgePriceRemoved = effect(() => {
+    if (this.pricing.lastPriceRemovedId()) this.pricing.acknowledgePriceRemoved();
+  });
+
+  openNewPriceList(): void {
+    this.editingPriceList.set(null);
+    this.priceListMode.set('create');
+    this.priceListOpen.set(true);
+  }
+
+  openEditPriceList(list: CompanyPriceList): void {
+    this.editingPriceList.set(list);
+    this.priceListMode.set('edit');
+    this.priceListOpen.set(true);
+  }
+
+  onPriceListSubmit(form: CompanyPriceListFormValue): void {
+    const editing = this.editingPriceList();
+    if (editing) {
+      this.pricing.updateList({ id: editing.id, form });
+      return;
+    }
+    this.pricing.createList(form);
+  }
+
+  selectPriceList(list: CompanyPriceList): void {
+    this.pricing.selectList(list.id);
+    this.pricing.loadPrices(list.id);
+  }
+
+  openNewPrice(): void {
+    this.editingPrice.set(null);
+    this.priceMode.set('create');
+    this.priceOpen.set(true);
+  }
+
+  openEditPrice(price: CompanyPriceItem): void {
+    this.editingPrice.set(price);
+    this.priceMode.set('edit');
+    this.priceOpen.set(true);
+  }
+
+  onPriceSubmit(form: CompanyPriceItemFormValue): void {
+    const editing = this.editingPrice();
+    if (editing) {
+      this.pricing.updatePrice({ id: editing.id, form });
+      return;
+    }
+    this.pricing.createPrice(form);
+  }
+
+  deletePrice(price: CompanyPriceItem): void {
+    this.pricing.deletePrice(price.id);
+  }
 
   setTab(tab: CompanyCatalogTab): void {
     this.activeTab.set(tab);

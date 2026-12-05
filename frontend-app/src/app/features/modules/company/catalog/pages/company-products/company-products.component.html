@@ -516,6 +516,23 @@
     </div>
   </section>
 
+  <app-company-price-lists-section
+    [lists]="pricing.lists()"
+    [prices]="pricing.prices()"
+    [products]="products.rows()"
+    [selectedListId]="pricing.selectedListId()"
+    [loading]="pricing.listsLoading()"
+    [pricesLoading]="pricing.pricesLoading()"
+    [error]="pricing.listsError()"
+    [pricesError]="pricing.pricesError()"
+    (createList)="openNewPriceList()"
+    (editList)="openEditPriceList($event)"
+    (selectList)="selectPriceList($event)"
+    (createPrice)="openNewPrice()"
+    (editPrice)="openEditPrice($event)"
+    (removePrice)="deletePrice($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -676,6 +693,27 @@
   [error]="operations.movementsError()"
   (save)="onMovementSubmit($event)"
   (dismiss)="closeMovement()"
+/>
+
+<app-company-price-list-modal
+  [open]="priceListOpen()"
+  [mode]="priceListMode()"
+  [item]="editingPriceList()"
+  [saving]="pricing.savingList()"
+  [error]="pricing.listsError()"
+  (save)="onPriceListSubmit($event)"
+  (dismiss)="priceListOpen.set(false)"
+/>
+
+<app-company-price-modal
+  [open]="priceOpen()"
+  [mode]="priceMode()"
+  [item]="editingPrice()"
+  [products]="products.rows()"
+  [saving]="pricing.savingPrice()"
+  [error]="pricing.pricesError()"
+  (save)="onPriceSubmit($event)"
+  (dismiss)="priceOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs

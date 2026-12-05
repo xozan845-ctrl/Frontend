@@ -150,3 +150,22 @@ test('R-PS-04: importación CSV con vista previa', async ({ page }) => {
     page.getByTestId('catalog-row').filter({ hasText: 'Producto Importado' }),
   ).toHaveCount(1);
 });
+
+test('R-PS-05: listas de precio y precios por producto', async ({ page }) => {
+  await login(page);
+
+  await expect(page.getByTestId('price-list-row')).toHaveCount(1);
+  await expect(page.getByTestId('price-list-row')).toContainText('Mayorista');
+
+  await page.getByTestId('select-price-list').click();
+  await expect(page.getByTestId('price-item-row')).toHaveCount(1);
+  await expect(page.getByTestId('price-item-row')).toContainText('Ultra-Comfort Wireless');
+  await expect(page.getByTestId('price-item-row')).toContainText('C$199.99');
+
+  await page.getByTestId('new-price-list').click();
+  await expect(page.getByTestId('price-list-modal')).toBeVisible();
+  await page.getByTestId('price-list-code').fill('minorista');
+  await page.getByTestId('price-list-name').fill('Minorista');
+  await page.getByTestId('save-price-list').click();
+  await expect(page.getByTestId('price-list-row')).toHaveCount(2);
+});

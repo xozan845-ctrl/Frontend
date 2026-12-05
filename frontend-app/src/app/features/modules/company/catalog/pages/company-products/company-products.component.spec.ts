@@ -6,6 +6,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import type { CatalogProduct } from '@domains/catalog/public-api';
 import {
   CompanyCatalogOperationsStore,
+  CompanyPricingStore,
   CompanyProductsStore,
   CompanyServicesStore,
   type CompanyCatalogRow,
@@ -81,6 +82,7 @@ describe('CompanyProductsComponent', () => {
     }).asReadonly(),
     total: signal(2).asReadonly(),
     rawMaterialCount: signal(1).asReadonly(),
+    rows: productsRows.asReadonly(),
     pagedRows: productsRows.asReadonly(),
     filteredCount: signal(2).asReadonly(),
     currentPage: signal(1).asReadonly(),
@@ -215,6 +217,32 @@ describe('CompanyProductsComponent', () => {
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
 
+  const pricing = {
+    lists: signal([]).asReadonly(),
+    prices: signal([]).asReadonly(),
+    selectedListId: signal<string | null>(null).asReadonly(),
+    listsLoading: signal(false).asReadonly(),
+    pricesLoading: signal(false).asReadonly(),
+    savingList: signal(false).asReadonly(),
+    savingPrice: signal(false).asReadonly(),
+    listsError: signal<string | null>(null).asReadonly(),
+    pricesError: signal<string | null>(null).asReadonly(),
+    lastListSaved: signal(null).asReadonly(),
+    lastPriceSaved: signal(null).asReadonly(),
+    lastPriceRemovedId: signal<string | null>(null).asReadonly(),
+    loadLists: vi.fn(),
+    createList: vi.fn(),
+    updateList: vi.fn(),
+    selectList: vi.fn(),
+    loadPrices: vi.fn(),
+    createPrice: vi.fn(),
+    updatePrice: vi.fn(),
+    deletePrice: vi.fn(),
+    acknowledgeLastListSaved: vi.fn(),
+    acknowledgeLastPriceSaved: vi.fn(),
+    acknowledgePriceRemoved: vi.fn(),
+  };
+
   const setup = async () => {
     await TestBed.configureTestingModule({
       imports: [CompanyProductsComponent],
@@ -223,6 +251,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyProductsStore, useValue: products },
         { provide: CompanyServicesStore, useValue: services },
         { provide: CompanyCatalogOperationsStore, useValue: operations },
+        { provide: CompanyPricingStore, useValue: pricing },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -419,5 +448,48 @@ describe('CompanyProductsComponent', () => {
     servicesLastRemoved.set('s-1');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="service-delete-dialog"]')).toBeNull();
+  });
+
+  it('debe abrir, guardar y seleccionar listas de precio', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openNewPriceList();
+    expect(component.priceListOpen()).toBe(true);
+    component.onPriceListSubmit({
+      code: 'mayorista',
+      name: 'Mayorista',
+      description: '',
+      currency: 'NIO',
+      segmentCode: '',
+      isDefault: false,
+      active: true,
+    });
+    expect(pricing.createList).toHaveBeenCalledWith({
+      code: 'mayorista',
+      name: 'Mayorista',
+      description: '',
+      currency: 'NIO',
+      segmentCode: '',
+      isDefault: false,
+      active: true,
+    });
+
+    const list = {
+      id: 'l-1',
+      companyId: 'e-1',
+      code: 'mayorista',
+      name: 'Mayorista',
+      description: '',
+      currency: 'NIO',
+      segmentCode: '',
+      isDefault: false,
+      active: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    component.selectPriceList(list);
+    expect(pricing.selectList).toHaveBeenCalledWith('l-1');
+    expect(pricing.loadPrices).toHaveBeenCalledWith('l-1');
   });
 });

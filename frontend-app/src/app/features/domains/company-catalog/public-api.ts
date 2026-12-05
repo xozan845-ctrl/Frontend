@@ -41,6 +41,18 @@ export type {
   CreateCompanyServiceData,
   UpdateCompanyServiceData,
 } from './models/company-service.model';
+export type {
+  CompanyPriceItem,
+  CompanyPriceItemFormValue,
+  CompanyPriceItemView,
+  CompanyPriceList,
+  CompanyPriceListFormValue,
+} from './models/company-pricing.model';
+export { validateCompanyPriceItem, validateCompanyPriceList } from './models/company-pricing.model';
+export {
+  centsToPriceInput,
+  priceToCents,
+} from './adapters/company-pricing/company-pricing.adapter';
 export {
   COMPANY_CATALOG_SORT_LABELS,
   COMPANY_PRODUCT_CONTENT_UNITS,
@@ -56,8 +68,10 @@ export { parseProductsCsv } from './models/company-product-import.parser';
 export { CompanyProductsStore } from './state/company-products/company-products.store';
 export { CompanyServicesStore } from './state/company-services/company-services.store';
 export { CompanyCatalogOperationsStore } from './state/company-catalog-operations/company-catalog-operations.store';
+export { CompanyPricingStore } from './state/company-pricing/company-pricing.store';
 export { CompanyServiceApiService } from './services/company-service/company-service-api.service';
 export { CompanyCatalogOperationsService } from './services/company-catalog-operations/company-catalog-operations.service';
+export { CompanyPricingService } from './services/company-pricing/company-pricing.service';
 export {
   COMPANY_SERVICE_REPOSITORY,
   type CompanyServiceRepository,
@@ -66,3 +80,7 @@ export {
   COMPANY_CATALOG_OPERATIONS_REPOSITORY,
   type CompanyCatalogOperationsRepository,
 } from './repositories/company-catalog-operations.repository';
+export {
+  COMPANY_PRICING_REPOSITORY,
+  type CompanyPricingRepository,
+} from './repositories/company-pricing.repository';
