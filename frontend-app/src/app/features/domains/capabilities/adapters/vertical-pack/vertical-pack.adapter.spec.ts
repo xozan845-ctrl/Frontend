@@ -1,6 +1,7 @@
 import {
   adaptPackFromBackend,
   adaptPackListFromBackend,
+  adaptTaxRegionFromBackend,
   adaptTaxRegionListFromBackend,
   adaptVerticalListFromBackend,
 } from './vertical-pack.adapter';
@@ -85,5 +86,59 @@ describe('vertical-pack.adapter', () => {
         isDefault: false,
       },
     ]);
+  });
+
+  it('tolera entradas vacías, listas corruptas y variantes de campo', () => {
+    expect(adaptVerticalListFromBackend(null)).toEqual([]);
+    expect(adaptVerticalListFromBackend({ data: null })).toEqual([]);
+    expect(
+      adaptVerticalListFromBackend({ verticales: [null, {}, { codigo: 'retail', activo: false }] }),
+    ).toEqual([{ code: 'retail', name: 'retail', operationModel: '', active: false }]);
+
+    expect(adaptPackFromBackend(null)).toBeNull();
+    expect(adaptPackFromBackend({})).toBeNull();
+    const pack = adaptPackFromBackend({
+      data: {
+        codigo: 'pack_retail',
+        capacidades: [null, {}, { codigo: 'catalogo_items' }],
+        regiones: [null, {}, { codigo: 'NI' }],
+      },
+    });
+    expect(pack?.capabilities[0]).toMatchObject({ code: 'catalogo_items', active: true });
+    expect(pack?.regions[0].locale).toBe('es-NI');
+    expect(adaptPackListFromBackend(null)).toEqual([]);
+
+    const regions = adaptTaxRegionListFromBackend({
+      regiones: [null, {}, { codigo: 'NI' }],
+    });
+    expect(regions).toHaveLength(1);
+    expect(regions[0].code).toBe('NI');
+  });
+
+  it('normaliza la región fiscal con vigencia y variantes camelCase', () => {
+    const region = adaptTaxRegionFromBackend({
+      code: 'NI',
+      name: 'Nicaragua',
+      countryIso: 'NI',
+      currencyIso: 'NIO',
+      currencySymbol: 'C$',
+      symbolic: 'ignorado',
+      tasa_iva: '0.15',
+      valid_from: '2026-01-01',
+      is_default: true,
+      documento_fiscal: { serie: 'A' },
+    });
+
+    expect(region).toMatchObject({
+      code: 'NI',
+      name: 'Nicaragua',
+      countryIso: 'NI',
+      currencyIso: 'NIO',
+      symbol: 'C$',
+      vatRate: 0.15,
+      validFrom: '2026-01-01',
+      isDefault: true,
+      document: { serie: 'A' },
+    });
   });
 });

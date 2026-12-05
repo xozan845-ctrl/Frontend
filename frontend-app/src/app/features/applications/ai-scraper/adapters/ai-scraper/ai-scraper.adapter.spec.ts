@@ -12,6 +12,7 @@ import {
   adaptSessionDetailFromBackend,
   adaptSessionFromBackend,
   adaptSessionListFromBackend,
+  adaptSessionMessageFromBackend,
   adaptSessionProfileFromBackend,
   adaptSessionStatusFromBackend,
   adaptSessionStatusResponseFromBackend,
@@ -305,5 +306,73 @@ describe('adaptación tolerante a variantes y datos corruptos (R-RB-1)', () => {
     const sent = adaptSendMessageFromBackend({ job_id: 'j', message: { role: 'assistant' } });
     expect(sent?.jobId).toBe('j');
     expect(sent?.jobStatus).toBe('QUEUED');
+  });
+});
+
+describe('tolerancia a respuestas vacías', () => {
+  it('debe normalizar jobs, listas y límites vacíos', () => {
+    expect(adaptJobFromBackend({})).toBeNull();
+    expect(adaptJobListFromBackend({})).toEqual({ items: [], nextCursor: null });
+    expect(adaptJobListFromBackend({ items: [null, {}, 'x'] }).items).toEqual([]);
+    expect(adaptLimitsFromBackend({})).toBeNull();
+    expect(adaptLimitsFromBackend(null)).toBeNull();
+  });
+
+  it('debe normalizar resultados, ejecución e interacciones vacías', () => {
+    expect(adaptJobResultsFromBackend({})).toMatchObject({
+      jobId: '',
+      status: 'CREATED',
+      count: 0,
+      items: [],
+    });
+    expect(adaptJobResultsFromBackend(null).items).toEqual([]);
+
+    const execution = adaptJobExecutionFromBackend({
+      commands: [null, {}],
+      pages: [null, {}],
+      errors: [null, {}],
+    });
+    expect(execution.jobId).toBe('');
+    expect(execution.commands[0]).toEqual({ id: '', type: '', status: '' });
+    expect(execution.pages[0]).toEqual({ id: '', url: '' });
+    expect(execution.errors[0].message).toBe('Error desconocido');
+
+    expect(adaptJobInteractionsFromBackend({})).toMatchObject({
+      jobId: '',
+      provider: '',
+      model: null,
+      count: 0,
+      calls: [],
+    });
+  });
+
+  it('debe normalizar sesiones y mensajes vacíos', () => {
+    expect(adaptSessionFromBackend({})).toBeNull();
+    expect(adaptSessionListFromBackend(null)).toEqual([]);
+    expect(adaptSessionDetailFromBackend({})).toBeNull();
+    expect(adaptSessionProfileFromBackend({})).toEqual({});
+    expect(adaptSessionStatusResponseFromBackend({})).toBeNull();
+    expect(adaptSendMessageFromBackend({})).toBeNull();
+
+    const message = adaptSessionMessageFromBackend({});
+    expect(message).toMatchObject({
+      id: '',
+      role: 'user',
+      content: '',
+      jobId: null,
+      jobStatus: null,
+      results: null,
+    });
+    expect(adaptSendMessageFromBackend({ job_id: 'j', message: {} })?.message.role).toBe('user');
+  });
+
+  it('debe tolerar fuentes y resultados sin url', () => {
+    expect(adaptResultItemFromBackend(null)).toEqual({ value: null });
+    expect(adaptResultItemFromBackend({ _source: {} })).toEqual({});
+    expect(
+      adaptResultItemFromBackend({
+        _source: { url: 'https://x', selector: 's', scraped_at: 't', confidence: '0.5' },
+      })._source,
+    ).toMatchObject({ url: 'https://x', selector: 's', scrapedAt: 't', confidence: 0.5 });
   });
 });
