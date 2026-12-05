@@ -18,6 +18,28 @@ export const RULES_DIR = 'docs/rules';
 export const APP_SRC_DIR = 'src/app';
 
 /**
+ * Features operativas de Retail (R-AR-23): sus datos viven en Core Engine.
+ * La lista es deliberadamente por prefijo para cubrir dominios, aplicaciones y
+ * módulos de composición del mismo flujo. Al cerrar una fase se elimina la
+ * deuda correspondiente del baseline; añadir una feature aquí es una decisión
+ * de producto, no una excepción.
+ */
+export const RETAIL_OPERATIONAL_FEATURES = [
+  'src/app/features/domains/finance/',
+  'src/app/features/domains/purchases/',
+  'src/app/features/domains/expenses/',
+  'src/app/features/domains/banks/',
+  'src/app/features/domains/company-sales/',
+  'src/app/features/domains/company-catalog/',
+  'src/app/features/applications/billing/',
+  'src/app/features/applications/logistica/',
+  'src/app/features/modules/company/finance/',
+  'src/app/features/modules/company/purchases/',
+  'src/app/features/modules/shared/banks/',
+  'src/app/features/modules/shared/sales/',
+];
+
+/**
  * Archivos que SÍ pueden declarar `interface`/`type`/`enum`.
  * El resto son archivos de implementación: los tipos deben vivir aparte.
  */

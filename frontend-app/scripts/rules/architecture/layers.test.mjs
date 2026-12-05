@@ -3,6 +3,7 @@ import {
   classify,
   findFeatureCycles,
   findLayerViolations,
+  findRetailPersistenceViolations,
   findWorkspaceBoundaryViolations,
 } from './checks.mjs';
 import { assertNoFresh } from './assertions.mjs';
@@ -29,6 +30,7 @@ export default defineSuite({
     'R-AR-20',
     'R-AR-21',
     'R-AR-22',
+    'R-AR-23',
     'R-CX-1',
     'R-CX-4',
     'R-CX-6',
@@ -109,6 +111,17 @@ export default defineSuite({
         message:
           'Se rompió la frontera R-AR-22. Workspace es scope, vertical es configuración, ' +
           'dominio se comparte y la autorización de páginas usa permiso/capacidad, no rol:',
+      });
+    });
+
+    test('R-AR-23: las features operativas de Retail no persisten en local', () => {
+      assertNoFresh({
+        assert,
+        suiteId: 'architecture-layers',
+        findings: findRetailPersistenceViolations(),
+        message:
+          'Una feature operativa de Retail volvió a usar persistencia local o fixtures/mocks. ' +
+          'Conecta el store/servicio con Core Engine (R-AR-23):',
       });
     });
 

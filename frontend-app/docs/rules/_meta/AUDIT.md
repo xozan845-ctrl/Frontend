@@ -4,14 +4,14 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-11-06 — **cierre del workspace unificado**
-  (`R-AR-12`/`R-AR-16`): shell y registro compartidos, rutas comerciales
-  company/store y entrada canónica `/app` por rol.
+- **Última auditoría:** 2026-12-05 — **Fase 0 Retail** (`R-AR-23`): matriz del
+  [`plan Retail 100%`](../../plan-retail-100.md) y guardrail contra persistencia
+  local/fixtures en features operativas.
 - **Versión de trabajo:** `1.27.0` (pendiente de tag/release cuando CI tenga
   runners disponibles).
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **357 archivos / 1.968 tests**, typecheck, lint, formato, build de
-  producción y E2E en verde. El motor verifica **51/257** IDs de regla con check
+  con **384 archivos / 2.022 tests**, typecheck, lint, formato, build de
+  producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
 
@@ -41,7 +41,8 @@
   los pedidos de tienda en `domains/store-sales`; productos, carrito, wishlist y
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
-- Evidencia: **349 archivos / 1.930 tests**, 24 suites de reglas (53/259 IDs),
+- `R-AR-23` fija la persistencia real de Retail. La deuda inicial son **9 hallazgos** en el baseline: `localStorage` en `finance`, `purchases`, `expenses`, `banks` y `company-sales`; fixtures en `billing`; y un mock en `logistica`. Cada fase del [`plan Retail 100%`](../../plan-retail-100.md) elimina sus entradas.
+- Evidencia: **384 archivos / 2.022 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
   `1.27.0`.
 
@@ -62,7 +63,7 @@
 
 ### Cobertura del motor de reglas (`R-DO-9`)
 
-- **49/255** IDs con check real; sin hallazgos nuevos en las suites ejecutadas.
+- **55/262** IDs con check real; sin hallazgos nuevos en las suites ejecutadas.
 - Suites nuevas de esta fase: `store-guards` (R-ST-1/2/4/7), `naming-guards`
   (R-NC-1/2/11), `coverage-guards` (R-COV-2, R-CP-1), `presentation-guards`
   (R-SO-8 y R-ST-3), R-PF-4 en `performance-guards`, R-NC-9 en
