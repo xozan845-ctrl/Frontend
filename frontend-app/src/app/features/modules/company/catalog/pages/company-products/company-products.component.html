@@ -551,6 +551,15 @@
     (removeScale)="deleteScale($event)"
   />
 
+  <app-company-coupons-section
+    [coupons]="coupons.couponRows()"
+    [loading]="coupons.loading()"
+    [error]="coupons.error()"
+    (create)="openNewCoupon()"
+    (edit)="openEditCoupon($event)"
+    (remove)="deleteCoupon($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -752,6 +761,16 @@
   [error]="pricing.scalesError()"
   (save)="onScaleSubmit($event)"
   (dismiss)="scaleOpen.set(false)"
+/>
+
+<app-company-coupon-modal
+  [open]="couponOpen()"
+  [mode]="couponMode()"
+  [item]="editingCoupon()"
+  [saving]="coupons.saving()"
+  [error]="coupons.error()"
+  (save)="onCouponSubmit($event)"
+  (dismiss)="couponOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs

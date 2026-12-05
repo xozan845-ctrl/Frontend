@@ -195,3 +195,20 @@ test('R-PS-06: tarifas por fecha y escalas por cantidad', async ({ page }) => {
   await page.getByTestId('save-scale').click();
   await expect(page.getByTestId('scale-row')).toHaveCount(2);
 });
+
+test('R-PS-07: cupones de descuento', async ({ page }) => {
+  await login(page);
+
+  await expect(page.getByTestId('coupon-row')).toHaveCount(1);
+  await expect(page.getByTestId('coupon-row')).toContainText('VERANO-25');
+  await expect(page.getByTestId('coupon-row')).toContainText('10%');
+
+  await page.getByTestId('new-coupon').click();
+  await expect(page.getByTestId('coupon-modal')).toBeVisible();
+  await page.getByTestId('coupon-code').fill('FIJO-5');
+  await page.getByTestId('coupon-name').fill('Descuento fijo');
+  await page.getByTestId('coupon-type').selectOption('monto_fijo');
+  await page.getByTestId('coupon-value').fill('5.00');
+  await page.getByTestId('save-coupon').click();
+  await expect(page.getByTestId('coupon-row')).toHaveCount(2);
+});

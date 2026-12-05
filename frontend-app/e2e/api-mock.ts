@@ -545,6 +545,25 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       actualizado_en: '2026-10-21T10:00:00.000Z',
     },
   ];
+  const coupons: Array<Record<string, unknown>> = [
+    {
+      id: 'co-1',
+      empresa_id: 'empresa-demo',
+      codigo: 'VERANO-25',
+      nombre: 'Verano',
+      tipo: 'porcentaje',
+      valor: 10,
+      minimo_compra_cents: 50000,
+      maximo_descuento_cents: null,
+      usos_maximos: 100,
+      usos_actuales: 3,
+      fecha_desde: '2026-12-01',
+      fecha_hasta: '2026-12-31',
+      activo: true,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1495,6 +1514,76 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const scaleId = decodeURIComponent(path.split('/')[5]);
         const index = scales.findIndex((candidate) => candidate['id'] === scaleId);
         if (index >= 0) scales.splice(index, 1);
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/catalog/cupones') {
+        await route.fulfill({ json: { data: coupons } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/catalog/cupones') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const cupon = {
+          id: `co-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          codigo: String(payload?.['codigo'] ?? ''),
+          nombre: String(payload?.['nombre'] ?? 'Cupón'),
+          tipo: String(payload?.['tipo'] ?? 'porcentaje'),
+          valor: Number(payload?.['valor'] ?? 0),
+          minimo_compra_cents: Number(payload?.['minimo_compra_cents'] ?? 0),
+          maximo_descuento_cents:
+            payload?.['maximo_descuento_cents'] === null ||
+            payload?.['maximo_descuento_cents'] === undefined
+              ? null
+              : Number(payload['maximo_descuento_cents']),
+          usos_maximos:
+            payload?.['usos_maximos'] === null || payload?.['usos_maximos'] === undefined
+              ? null
+              : Number(payload['usos_maximos']),
+          usos_actuales: 0,
+          fecha_desde: String(payload?.['fecha_desde'] ?? ''),
+          fecha_hasta: String(payload?.['fecha_hasta'] ?? ''),
+          activo: payload?.['activo'] !== false,
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        coupons.unshift(cupon);
+        await route.fulfill({ status: 201, json: { data: cupon } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/cupones\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const cupon = coupons.find((candidate) => candidate['id'] === id);
+        if (!cupon) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Cupón no encontrado.' } });
+          return;
+        }
+        for (const key of ['codigo', 'nombre', 'tipo', 'fecha_desde', 'fecha_hasta']) {
+          if (payload?.[key] !== undefined) cupon[key] = String(payload[key]);
+        }
+        for (const key of [
+          'valor',
+          'minimo_compra_cents',
+          'maximo_descuento_cents',
+          'usos_maximos',
+        ]) {
+          if (payload?.[key] !== undefined)
+            cupon[key] = payload[key] === null ? null : Number(payload[key]);
+        }
+        if (payload?.['activo'] !== undefined) cupon['activo'] = Boolean(payload['activo']);
+        cupon['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: cupon } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/cupones\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = coupons.findIndex((candidate) => candidate['id'] === id);
+        if (index >= 0) coupons.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
         return;
       }

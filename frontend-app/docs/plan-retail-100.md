@@ -51,7 +51,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `catalogo.importar`          | `POST /catalog/items/importar`                               | Real                             | ✅     | —    |
 | `catalogo.variantes`         | `POST/PATCH/DELETE /catalog/items/{id}/variantes`            | Sin UI                           | ❌     | 1    |
 | Listas de precio             | CRUD `/catalog/listas-precio`                                | Sección + modales                | ✅     | 1A   |
-| Cupones                      | CRUD `/catalog/cupones`                                      | Sin UI                           | ❌     | 1    |
+| Cupones                      | CRUD `/catalog/cupones`                                      | Sección + modal                  | ✅     | 1C   |
 | `inventario.stock`           | `GET /admin/inventario`                                      | Real                             | ✅     | —    |
 | `inventario.movimientos`     | `GET/POST /catalog/inventario/movimientos`                   | Real                             | ✅     | —    |
 | `inventario.ubicaciones`     | CRUD `/admin/ubicaciones` + stock                            | Sin UI                           | ❌     | 2    |
@@ -97,7 +97,7 @@ cupones. Endpoints disponibles para `empresario`.
 - [x] **1A — Listas de precio**: listas por segmento y precios por producto con
       rangos de cantidad (`/catalog/listas-precio`).
 - [x] **1B — Tarifas por fecha y escalas por cantidad** por producto.
-- [ ] **1C — Cupones**.
+- [x] **1C — Cupones** con porcentaje/monto fijo, compra mínima y usos.
 - [ ] **1D — Atributos, imágenes y variantes**.
 - [ ] **1E — Series y serialización**.
 
@@ -150,3 +150,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 0    | `docs/retail-fase-0-v2`          | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
 | 1A   | `feat/company-1a-price-lists`    | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
 | 1B   | `feat/company-1b-tariffs-scales` | 2026-12-05 | Tarifas + escalas, 2.087 tests           |
+| 1C   | `feat/company-1c-coupons`        | 2026-12-05 | Cupones + E2E                            |
