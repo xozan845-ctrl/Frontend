@@ -14,6 +14,9 @@ import { CompanyProductModalComponent } from '../../components/company-product-m
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
 import { CompanyPriceListModalComponent } from '../../components/company-price-list-modal/company-price-list-modal.component';
 import { CompanyPriceModalComponent } from '../../components/company-price-modal/company-price-modal.component';
+import CompanyProductPricingSectionComponent from '../../components/company-product-pricing-section/company-product-pricing-section.component';
+import { CompanyScaleModalComponent } from '../../components/company-scale-modal/company-scale-modal.component';
+import { CompanyTariffModalComponent } from '../../components/company-tariff-modal/company-tariff-modal.component';
 import { CompanyPromotionModalComponent } from '../../components/company-promotion-modal/company-promotion-modal.component';
 import { CompanyScanModalComponent } from '../../components/company-scan-modal/company-scan-modal.component';
 import {
@@ -42,7 +45,11 @@ import {
   type CompanyProductImportRow,
   type CompanyPromotion,
   type CompanyPromotionFormValue,
+  type CompanyScale,
+  type CompanyScaleFormValue,
   type CompanyScanResult,
+  type CompanyTariff,
+  type CompanyTariffFormValue,
 } from '@domains/company-catalog/public-api';
 
 /**
@@ -61,6 +68,9 @@ import {
     CompanyPriceListsSectionComponent,
     CompanyPriceListModalComponent,
     CompanyPriceModalComponent,
+    CompanyProductPricingSectionComponent,
+    CompanyTariffModalComponent,
+    CompanyScaleModalComponent,
     CompanyComboModalComponent,
     CompanyImportProductsModalComponent,
     CompanyInventoryMovementModalComponent,
@@ -117,6 +127,14 @@ export default class CompanyProductsComponent {
   readonly priceOpen = signal(false);
   readonly priceMode = signal<'create' | 'edit'>('create');
   readonly editingPrice = signal<CompanyPriceItem | null>(null);
+
+  readonly tariffOpen = signal(false);
+  readonly tariffMode = signal<'create' | 'edit'>('create');
+  readonly editingTariff = signal<CompanyTariff | null>(null);
+
+  readonly scaleOpen = signal(false);
+  readonly scaleMode = signal<'create' | 'edit'>('create');
+  readonly editingScale = signal<CompanyScale | null>(null);
 
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
@@ -236,6 +254,30 @@ export default class CompanyProductsComponent {
     if (this.pricing.lastPriceRemovedId()) this.pricing.acknowledgePriceRemoved();
   });
 
+  private readonly closeOnTariffSaved = effect(() => {
+    if (this.pricing.lastTariffSaved()) {
+      this.pricing.acknowledgeLastTariffSaved();
+      this.tariffOpen.set(false);
+      this.editingTariff.set(null);
+    }
+  });
+
+  private readonly acknowledgeTariffRemoved = effect(() => {
+    if (this.pricing.lastTariffRemovedId()) this.pricing.acknowledgeTariffRemoved();
+  });
+
+  private readonly closeOnScaleSaved = effect(() => {
+    if (this.pricing.lastScaleSaved()) {
+      this.pricing.acknowledgeLastScaleSaved();
+      this.scaleOpen.set(false);
+      this.editingScale.set(null);
+    }
+  });
+
+  private readonly acknowledgeScaleRemoved = effect(() => {
+    if (this.pricing.lastScaleRemovedId()) this.pricing.acknowledgeScaleRemoved();
+  });
+
   openNewPriceList(): void {
     this.editingPriceList.set(null);
     this.priceListMode.set('create');
@@ -285,6 +327,63 @@ export default class CompanyProductsComponent {
 
   deletePrice(price: CompanyPriceItem): void {
     this.pricing.deletePrice(price.id);
+  }
+
+  selectPricingItem(itemId: string): void {
+    this.pricing.selectItem(itemId);
+    if (!itemId) return;
+    this.pricing.loadTariffs(itemId);
+    this.pricing.loadScales(itemId);
+  }
+
+  openNewTariff(): void {
+    this.editingTariff.set(null);
+    this.tariffMode.set('create');
+    this.tariffOpen.set(true);
+  }
+
+  openEditTariff(tariff: CompanyTariff): void {
+    this.editingTariff.set(tariff);
+    this.tariffMode.set('edit');
+    this.tariffOpen.set(true);
+  }
+
+  onTariffSubmit(form: CompanyTariffFormValue): void {
+    const editing = this.editingTariff();
+    if (editing) {
+      this.pricing.updateTariff({ id: editing.id, form });
+      return;
+    }
+    this.pricing.createTariff(form);
+  }
+
+  deleteTariff(tariff: CompanyTariff): void {
+    this.pricing.deleteTariff(tariff.id);
+  }
+
+  openNewScale(): void {
+    this.editingScale.set(null);
+    this.scaleMode.set('create');
+    this.scaleOpen.set(true);
+  }
+
+  openEditScale(scale: CompanyScale): void {
+    this.editingScale.set(scale);
+    this.scaleMode.set('edit');
+    this.scaleOpen.set(true);
+  }
+
+  onScaleSubmit(form: CompanyScaleFormValue): void {
+    const editing = this.editingScale();
+    if (editing) {
+      this.pricing.updateScale({ id: editing.id, form });
+      return;
+    }
+    this.pricing.createScale(form);
+  }
+
+  deleteScale(scale: CompanyScale): void {
+    this.pricing.deleteScale(scale.id);
   }
 
   setTab(tab: CompanyCatalogTab): void {

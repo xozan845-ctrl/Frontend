@@ -521,6 +521,30 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       actualizado_en: '2026-10-21T10:00:00.000Z',
     },
   ];
+  const tariffs: Array<Record<string, unknown>> = [
+    {
+      id: 't-1',
+      empresa_id: 'empresa-demo',
+      item_id: 'p-1',
+      desde: '2026-12-20',
+      hasta: '2026-12-31',
+      precio_cents: 25000,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
+  const scales: Array<Record<string, unknown>> = [
+    {
+      id: 's-1',
+      empresa_id: 'empresa-demo',
+      item_id: 'p-1',
+      desde_cantidad: 10,
+      hasta_cantidad: 20,
+      precio_cents: 150000,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1363,6 +1387,114 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const priceId = decodeURIComponent(path.split('/')[5]);
         const index = priceItems.findIndex((candidate) => candidate['id'] === priceId);
         if (index >= 0) priceItems.splice(index, 1);
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && /^\/catalog\/items\/[^/]+\/tarifas$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: { data: tariffs.filter((tariff) => tariff['item_id'] === itemId) },
+        });
+        return;
+      }
+
+      if (method === 'POST' && /^\/catalog\/items\/[^/]+\/tarifas$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const tarifa = {
+          id: `t-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          item_id: itemId,
+          desde: String(payload?.['desde'] ?? ''),
+          hasta: String(payload?.['hasta'] ?? ''),
+          precio_cents: Number(payload?.['precio_cents'] ?? 0),
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        tariffs.unshift(tarifa);
+        await route.fulfill({ status: 201, json: { data: tarifa } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/items\/[^/]+\/tarifas\/[^/]+$/.test(path)) {
+        const tariffId = decodeURIComponent(path.split('/')[5]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const tarifa = tariffs.find((candidate) => candidate['id'] === tariffId);
+        if (!tarifa) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Tarifa no encontrada.' } });
+          return;
+        }
+        if (payload?.['desde'] !== undefined) tarifa['desde'] = String(payload['desde']);
+        if (payload?.['hasta'] !== undefined) tarifa['hasta'] = String(payload['hasta']);
+        if (payload?.['precio_cents'] !== undefined)
+          tarifa['precio_cents'] = Number(payload['precio_cents']);
+        tarifa['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: tarifa } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/items\/[^/]+\/tarifas\/[^/]+$/.test(path)) {
+        const tariffId = decodeURIComponent(path.split('/')[5]);
+        const index = tariffs.findIndex((candidate) => candidate['id'] === tariffId);
+        if (index >= 0) tariffs.splice(index, 1);
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && /^\/catalog\/items\/[^/]+\/escalas$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: { data: scales.filter((scale) => scale['item_id'] === itemId) },
+        });
+        return;
+      }
+
+      if (method === 'POST' && /^\/catalog\/items\/[^/]+\/escalas$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const escala = {
+          id: `s-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          item_id: itemId,
+          desde_cantidad: Number(payload?.['desde_cantidad'] ?? 1),
+          hasta_cantidad:
+            payload?.['hasta_cantidad'] === null || payload?.['hasta_cantidad'] === undefined
+              ? null
+              : Number(payload['hasta_cantidad']),
+          precio_cents: Number(payload?.['precio_cents'] ?? 0),
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        scales.unshift(escala);
+        await route.fulfill({ status: 201, json: { data: escala } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/items\/[^/]+\/escalas\/[^/]+$/.test(path)) {
+        const scaleId = decodeURIComponent(path.split('/')[5]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const escala = scales.find((candidate) => candidate['id'] === scaleId);
+        if (!escala) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Escala no encontrada.' } });
+          return;
+        }
+        if (payload?.['desde_cantidad'] !== undefined)
+          escala['desde_cantidad'] = Number(payload['desde_cantidad']);
+        if (payload?.['hasta_cantidad'] !== undefined)
+          escala['hasta_cantidad'] =
+            payload['hasta_cantidad'] === null ? null : Number(payload['hasta_cantidad']);
+        if (payload?.['precio_cents'] !== undefined)
+          escala['precio_cents'] = Number(payload['precio_cents']);
+        escala['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: escala } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/items\/[^/]+\/escalas\/[^/]+$/.test(path)) {
+        const scaleId = decodeURIComponent(path.split('/')[5]);
+        const index = scales.findIndex((candidate) => candidate['id'] === scaleId);
+        if (index >= 0) scales.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
         return;
       }

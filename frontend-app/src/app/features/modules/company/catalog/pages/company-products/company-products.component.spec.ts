@@ -230,6 +230,19 @@ describe('CompanyProductsComponent', () => {
     lastListSaved: signal(null).asReadonly(),
     lastPriceSaved: signal(null).asReadonly(),
     lastPriceRemovedId: signal<string | null>(null).asReadonly(),
+    selectedItemId: signal<string | null>(null).asReadonly(),
+    tariffs: signal([]).asReadonly(),
+    scales: signal([]).asReadonly(),
+    tariffsLoading: signal(false).asReadonly(),
+    scalesLoading: signal(false).asReadonly(),
+    tariffsError: signal<string | null>(null).asReadonly(),
+    scalesError: signal<string | null>(null).asReadonly(),
+    savingTariff: signal(false).asReadonly(),
+    savingScale: signal(false).asReadonly(),
+    lastTariffSaved: signal(null).asReadonly(),
+    lastTariffRemovedId: signal<string | null>(null).asReadonly(),
+    lastScaleSaved: signal(null).asReadonly(),
+    lastScaleRemovedId: signal<string | null>(null).asReadonly(),
     loadLists: vi.fn(),
     createList: vi.fn(),
     updateList: vi.fn(),
@@ -238,9 +251,22 @@ describe('CompanyProductsComponent', () => {
     createPrice: vi.fn(),
     updatePrice: vi.fn(),
     deletePrice: vi.fn(),
+    selectItem: vi.fn(),
+    loadTariffs: vi.fn(),
+    loadScales: vi.fn(),
+    createTariff: vi.fn(),
+    updateTariff: vi.fn(),
+    deleteTariff: vi.fn(),
+    createScale: vi.fn(),
+    updateScale: vi.fn(),
+    deleteScale: vi.fn(),
     acknowledgeLastListSaved: vi.fn(),
     acknowledgeLastPriceSaved: vi.fn(),
     acknowledgePriceRemoved: vi.fn(),
+    acknowledgeLastTariffSaved: vi.fn(),
+    acknowledgeTariffRemoved: vi.fn(),
+    acknowledgeLastScaleSaved: vi.fn(),
+    acknowledgeScaleRemoved: vi.fn(),
   };
 
   const setup = async () => {
@@ -491,5 +517,33 @@ describe('CompanyProductsComponent', () => {
     component.selectPriceList(list);
     expect(pricing.selectList).toHaveBeenCalledWith('l-1');
     expect(pricing.loadPrices).toHaveBeenCalledWith('l-1');
+  });
+
+  it('debe seleccionar producto y guardar tarifas y escalas', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.selectPricingItem('p-1');
+    expect(pricing.selectItem).toHaveBeenCalledWith('p-1');
+    expect(pricing.loadTariffs).toHaveBeenCalledWith('p-1');
+    expect(pricing.loadScales).toHaveBeenCalledWith('p-1');
+
+    component.openNewTariff();
+    expect(component.tariffOpen()).toBe(true);
+    component.onTariffSubmit({ from: '2026-12-01', to: '2026-12-31', price: '100' });
+    expect(pricing.createTariff).toHaveBeenCalledWith({
+      from: '2026-12-01',
+      to: '2026-12-31',
+      price: '100',
+    });
+
+    component.openNewScale();
+    expect(component.scaleOpen()).toBe(true);
+    component.onScaleSubmit({ fromQuantity: 1, toQuantity: null, price: '10' });
+    expect(pricing.createScale).toHaveBeenCalledWith({
+      fromQuantity: 1,
+      toQuantity: null,
+      price: '10',
+    });
   });
 });

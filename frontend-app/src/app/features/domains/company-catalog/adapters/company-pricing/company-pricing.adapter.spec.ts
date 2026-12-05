@@ -3,12 +3,18 @@ import {
   adaptPriceItemsFromBackend,
   adaptPriceListFromBackend,
   adaptPriceListsFromBackend,
+  adaptScaleFromBackend,
+  adaptScalesFromBackend,
+  adaptTariffFromBackend,
+  adaptTariffsFromBackend,
   centsToPriceInput,
   priceItemToCreatePayload,
   priceItemToUpdatePayload,
   priceListToCreatePayload,
   priceListToUpdatePayload,
   priceToCents,
+  scaleToPayload,
+  tariffToPayload,
 } from './company-pricing.adapter';
 import type {
   CompanyPriceItemFormValue,
@@ -142,5 +148,56 @@ describe('company-pricing.adapter', () => {
     expect(priceToCents('abc')).toBe(0);
     expect(centsToPriceInput(150050)).toBe('1500.50');
     expect(centsToPriceInput(-1)).toBe('0.00');
+  });
+
+  it('normaliza tarifas y descarta inválidas', () => {
+    const tariff = adaptTariffFromBackend({
+      data: {
+        id: 't-1',
+        empresa_id: 'e-1',
+        item_id: 'item-1',
+        desde: '2026-12-20',
+        hasta: '2026-12-31',
+        precio_cents: 25000,
+      },
+    });
+    expect(tariff).toMatchObject({
+      id: 't-1',
+      itemId: 'item-1',
+      from: '2026-12-20',
+      to: '2026-12-31',
+      priceCents: 25000,
+    });
+    expect(adaptTariffFromBackend({ id: 't-2' })).toBeNull();
+    expect(adaptTariffsFromBackend({ data: [null, { id: 't-3' }] })).toEqual([]);
+  });
+
+  it('normaliza escalas y descarta inválidas', () => {
+    const scale = adaptScaleFromBackend({
+      data: {
+        id: 's-1',
+        empresa_id: 'e-1',
+        item_id: 'item-1',
+        desde_cantidad: 10,
+        hasta_cantidad: 20,
+        precio_cents: 150000,
+      },
+    });
+    expect(scale).toMatchObject({ id: 's-1', itemId: 'item-1', fromQuantity: 10, toQuantity: 20 });
+    expect(adaptScaleFromBackend({ id: 's-2' })).toBeNull();
+    expect(adaptScalesFromBackend([null, { id: 's-3' }])).toEqual([]);
+  });
+
+  it('construye payloads de tarifas y escalas', () => {
+    expect(tariffToPayload({ from: '2026-12-20', to: '2026-12-31', price: '250.00' })).toEqual({
+      desde: '2026-12-20',
+      hasta: '2026-12-31',
+      precio_cents: 25000,
+    });
+    expect(scaleToPayload({ fromQuantity: 10, toQuantity: 20, price: '1500' })).toEqual({
+      desde_cantidad: 10,
+      hasta_cantidad: 20,
+      precio_cents: 150000,
+    });
   });
 });

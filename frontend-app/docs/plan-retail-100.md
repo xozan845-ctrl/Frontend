@@ -46,8 +46,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `catalogo.componentes`       | `GET/POST/DELETE /catalog/items/{id}/componentes`            | Real                             | ✅     | —    |
 | `catalogo.series`            | `GET/POST /catalog/items/{id}/series`, `PATCH serializacion` | Sin UI                           | ❌     | 1    |
 | `catalogo.combos`            | `GET/POST/PATCH/DELETE /catalog/combos`                      | Real                             | ✅     | —    |
-| `catalogo.tarifas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/tarifas`          | Sin UI                           | ❌     | 1    |
-| `catalogo.escalas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/escalas`          | Sin UI                           | ❌     | 1    |
+| `catalogo.tarifas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/tarifas`          | Sección + modales                | ✅     | 1B   |
+| `catalogo.escalas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/escalas`          | Sección + modales                | ✅     | 1B   |
 | `catalogo.importar`          | `POST /catalog/items/importar`                               | Real                             | ✅     | —    |
 | `catalogo.variantes`         | `POST/PATCH/DELETE /catalog/items/{id}/variantes`            | Sin UI                           | ❌     | 1    |
 | Listas de precio             | CRUD `/catalog/listas-precio`                                | Sección + modales                | ✅     | 1A   |
@@ -96,7 +96,7 @@ cupones. Endpoints disponibles para `empresario`.
 
 - [x] **1A — Listas de precio**: listas por segmento y precios por producto con
       rangos de cantidad (`/catalog/listas-precio`).
-- [ ] **1B — Tarifas y escalas** por producto.
+- [x] **1B — Tarifas por fecha y escalas por cantidad** por producto.
 - [ ] **1C — Cupones**.
 - [ ] **1D — Atributos, imágenes y variantes**.
 - [ ] **1E — Series y serialización**.
@@ -145,7 +145,8 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 
 ## 5. Evidencia por fase
 
-| Fase | Rama / PR                    | Fecha      | Verificación                             |
-| ---- | ---------------------------- | ---------- | ---------------------------------------- |
-| 0    | `docs/retail-fase-0-v2`      | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
-| 1A   | `feat/retail-1a-price-lists` | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
+| Fase | Rama / PR                        | Fecha      | Verificación                             |
+| ---- | -------------------------------- | ---------- | ---------------------------------------- |
+| 0    | `docs/retail-fase-0-v2`          | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
+| 1A   | `feat/company-1a-price-lists`    | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
+| 1B   | `feat/company-1b-tariffs-scales` | 2026-12-05 | Tarifas + escalas, 2.087 tests           |

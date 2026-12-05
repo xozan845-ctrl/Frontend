@@ -13,6 +13,10 @@ catálogo maestro de `features/domains/catalog`.
   producto (segmentos y rangos de cantidad).
 - `components/company-price-list-modal`: alta/edición de listas.
 - `components/company-price-modal`: alta/edición de precios de una lista.
+- `components/company-product-pricing-section`: tarifas por fecha y escalas por
+  cantidad de un producto.
+- `components/company-tariff-modal`: alta/edición de tarifas.
+- `components/company-scale-modal`: alta/edición de escalas.
 - `catalog.routes.ts`: ruta lazy y providers de stores y puertos de catálogo.
 
 La empresa carga este módulo desde `COMPANY_ROUTES`. Los modelos, constantes,

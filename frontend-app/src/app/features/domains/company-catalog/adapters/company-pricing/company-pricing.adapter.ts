@@ -1,10 +1,18 @@
 import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
-import type { BackendPriceItemDTO, BackendPriceListDTO } from '../../models/company-pricing.dto';
+import type {
+  BackendPriceItemDTO,
+  BackendPriceListDTO,
+  BackendTariffDTO,
+} from '../../models/company-pricing.dto';
 import type {
   CompanyPriceItem,
   CompanyPriceItemFormValue,
   CompanyPriceList,
   CompanyPriceListFormValue,
+  CompanyScale,
+  CompanyScaleFormValue,
+  CompanyTariff,
+  CompanyTariffFormValue,
 } from '../../models/company-pricing.model';
 
 function toText(value: unknown, fallback = ''): string {
@@ -130,4 +138,78 @@ export function priceItemToUpdatePayload(form: CompanyPriceItemFormValue): Recor
 /** Importe en centavos a texto decimal para el formulario. */
 export function centsToPriceInput(cents: number): string {
   return (Math.max(0, cents) / 100).toFixed(2);
+}
+
+/** Normaliza `TarifaItemResponseDto`; `null` sin id o item. */
+export function adaptTariffFromBackend(raw: unknown): CompanyTariff | null {
+  const dto = unwrapApiSingleResponse<BackendTariffDTO>(raw);
+  if (!dto || typeof dto !== 'object') return null;
+  const id = toText(dto.id);
+  const itemId = toText(dto.item_id ?? dto.itemId);
+  const from = toText(dto.desde ?? dto.from);
+  const to = toText(dto.hasta ?? dto.to);
+  if (!id || !itemId || !from || !to) return null;
+  const createdAt = toText(dto.creado_en ?? dto.creadoEn);
+  return {
+    id,
+    companyId: toText(dto.empresa_id ?? dto.empresaId),
+    itemId,
+    from,
+    to,
+    priceCents: toCount(dto.precio_cents ?? dto.precioCents ?? dto.priceCents),
+    createdAt,
+    updatedAt: toText(dto.actualizado_en ?? dto.actualizadoEn, createdAt),
+  };
+}
+
+/** Normaliza una lista de tarifas. */
+export function adaptTariffsFromBackend(response: unknown): CompanyTariff[] {
+  return unwrapApiListResponse<unknown>(response)
+    .map((raw) => adaptTariffFromBackend(raw))
+    .filter((tariff): tariff is CompanyTariff => tariff !== null);
+}
+
+/** Normaliza una escala (mismo contrato que `PrecioItemResponseDto`). */
+export function adaptScaleFromBackend(raw: unknown): CompanyScale | null {
+  const dto = unwrapApiSingleResponse<BackendPriceItemDTO>(raw);
+  if (!dto || typeof dto !== 'object') return null;
+  const id = toText(dto.id);
+  const itemId = toText(dto.item_id ?? dto.itemId);
+  if (!id || !itemId) return null;
+  const createdAt = toText(dto.creado_en ?? dto.creadoEn);
+  return {
+    id,
+    companyId: toText(dto.empresa_id ?? dto.empresaId),
+    itemId,
+    fromQuantity: toCount(dto.desde_cantidad ?? dto.desdeCantidad ?? dto.fromQuantity, 1),
+    toQuantity: toOptionalCount(dto.hasta_cantidad ?? dto.hastaCantidad ?? dto.toQuantity),
+    priceCents: toCount(dto.precio_cents ?? dto.precioCents ?? dto.priceCents),
+    createdAt,
+    updatedAt: toText(dto.actualizado_en ?? dto.actualizadoEn, createdAt),
+  };
+}
+
+/** Normaliza una lista de escalas. */
+export function adaptScalesFromBackend(response: unknown): CompanyScale[] {
+  return unwrapApiListResponse<unknown>(response)
+    .map((raw) => adaptScaleFromBackend(raw))
+    .filter((scale): scale is CompanyScale => scale !== null);
+}
+
+/** Payload de creación/edición de tarifa. */
+export function tariffToPayload(form: CompanyTariffFormValue): Record<string, unknown> {
+  return {
+    desde: form.from,
+    hasta: form.to,
+    precio_cents: priceToCents(form.price),
+  };
+}
+
+/** Payload de creación/edición de escala. */
+export function scaleToPayload(form: CompanyScaleFormValue): Record<string, unknown> {
+  return {
+    desde_cantidad: form.fromQuantity,
+    hasta_cantidad: form.toQuantity,
+    precio_cents: priceToCents(form.price),
+  };
 }

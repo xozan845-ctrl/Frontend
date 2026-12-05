@@ -62,3 +62,30 @@ export interface BackendPriceItemPageDTO {
   items?: BackendPriceItemDTO[] | null;
   results?: BackendPriceItemDTO[] | null;
 }
+
+/** `TarifaItemResponseDto` de pricing-service. */
+export interface BackendTariffDTO {
+  id?: string | null;
+  empresa_id?: string | null;
+  empresaId?: string | null;
+  item_id?: string | null;
+  itemId?: string | null;
+  desde?: string | null;
+  from?: string | null;
+  hasta?: string | null;
+  to?: string | null;
+  precio_cents?: number | string | null;
+  precioCents?: number | string | null;
+  priceCents?: number | string | null;
+  creado_en?: string | null;
+  creadoEn?: string | null;
+  actualizado_en?: string | null;
+  actualizadoEn?: string | null;
+}
+
+/** Envoltura de listado de tarifas. */
+export interface BackendTariffPageDTO {
+  data?: BackendTariffDTO[] | null;
+  items?: BackendTariffDTO[] | null;
+  results?: BackendTariffDTO[] | null;
+}

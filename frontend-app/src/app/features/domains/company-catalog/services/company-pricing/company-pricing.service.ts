@@ -9,16 +9,26 @@ import {
   adaptPriceItemsFromBackend,
   adaptPriceListFromBackend,
   adaptPriceListsFromBackend,
+  adaptScaleFromBackend,
+  adaptScalesFromBackend,
+  adaptTariffFromBackend,
+  adaptTariffsFromBackend,
   priceItemToCreatePayload,
   priceItemToUpdatePayload,
   priceListToCreatePayload,
   priceListToUpdatePayload,
+  scaleToPayload,
+  tariffToPayload,
 } from '../../adapters/company-pricing/company-pricing.adapter';
 import type {
   CompanyPriceItem,
   CompanyPriceItemFormValue,
   CompanyPriceList,
   CompanyPriceListFormValue,
+  CompanyScale,
+  CompanyScaleFormValue,
+  CompanyTariff,
+  CompanyTariffFormValue,
 } from '../../models/company-pricing.model';
 import type { CompanyPricingRepository } from '../../repositories/company-pricing.repository';
 
@@ -101,6 +111,86 @@ export class CompanyPricingService implements CompanyPricingRepository {
       .pipe(catchError((error) => this.fail(error, 'No se pudo eliminar el precio.')));
   }
 
+  listTariffs(itemId: string): Observable<CompanyTariff[]> {
+    return this.http.get<unknown>(`${this.itemEndpoint(itemId)}/tarifas`).pipe(
+      map((response) => adaptTariffsFromBackend(response)),
+      catchError((error) => this.fail(error, 'No se pudieron cargar las tarifas.')),
+    );
+  }
+
+  createTariff(itemId: string, form: CompanyTariffFormValue): Observable<CompanyTariff> {
+    return this.http
+      .post<unknown>(`${this.itemEndpoint(itemId)}/tarifas`, tariffToPayload(form))
+      .pipe(
+        map((response) => this.requireTariff(response)),
+        catchError((error) => this.fail(error, 'No se pudo crear la tarifa.')),
+      );
+  }
+
+  updateTariff(
+    itemId: string,
+    tariffId: string,
+    form: CompanyTariffFormValue,
+  ): Observable<CompanyTariff> {
+    return this.http
+      .patch<unknown>(
+        `${this.itemEndpoint(itemId)}/tarifas/${encodeURIComponent(tariffId)}`,
+        tariffToPayload(form),
+      )
+      .pipe(
+        map((response) => this.requireTariff(response)),
+        catchError((error) => this.fail(error, 'No se pudo actualizar la tarifa.')),
+      );
+  }
+
+  deleteTariff(itemId: string, tariffId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.itemEndpoint(itemId)}/tarifas/${encodeURIComponent(tariffId)}`)
+      .pipe(catchError((error) => this.fail(error, 'No se pudo eliminar la tarifa.')));
+  }
+
+  listScales(itemId: string): Observable<CompanyScale[]> {
+    return this.http.get<unknown>(`${this.itemEndpoint(itemId)}/escalas`).pipe(
+      map((response) => adaptScalesFromBackend(response)),
+      catchError((error) => this.fail(error, 'No se pudieron cargar las escalas.')),
+    );
+  }
+
+  createScale(itemId: string, form: CompanyScaleFormValue): Observable<CompanyScale> {
+    return this.http
+      .post<unknown>(`${this.itemEndpoint(itemId)}/escalas`, scaleToPayload(form))
+      .pipe(
+        map((response) => this.requireScale(response)),
+        catchError((error) => this.fail(error, 'No se pudo crear la escala.')),
+      );
+  }
+
+  updateScale(
+    itemId: string,
+    scaleId: string,
+    form: CompanyScaleFormValue,
+  ): Observable<CompanyScale> {
+    return this.http
+      .patch<unknown>(
+        `${this.itemEndpoint(itemId)}/escalas/${encodeURIComponent(scaleId)}`,
+        scaleToPayload(form),
+      )
+      .pipe(
+        map((response) => this.requireScale(response)),
+        catchError((error) => this.fail(error, 'No se pudo actualizar la escala.')),
+      );
+  }
+
+  deleteScale(itemId: string, scaleId: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.itemEndpoint(itemId)}/escalas/${encodeURIComponent(scaleId)}`)
+      .pipe(catchError((error) => this.fail(error, 'No se pudo eliminar la escala.')));
+  }
+
+  private itemEndpoint(itemId: string): string {
+    return `${environment.apiUrl}${environment.apiConfig.endpoints.products}/${encodeURIComponent(itemId)}`;
+  }
+
   private requireList(response: unknown): CompanyPriceList {
     const list = adaptPriceListFromBackend(response);
     if (!list) throw new Error('No se pudo interpretar la lista de precio.');
@@ -111,6 +201,18 @@ export class CompanyPricingService implements CompanyPricingRepository {
     const price = adaptPriceItemFromBackend(response);
     if (!price) throw new Error('No se pudo interpretar el precio.');
     return price;
+  }
+
+  private requireTariff(response: unknown): CompanyTariff {
+    const tariff = adaptTariffFromBackend(response);
+    if (!tariff) throw new Error('No se pudo interpretar la tarifa.');
+    return tariff;
+  }
+
+  private requireScale(response: unknown): CompanyScale {
+    const scale = adaptScaleFromBackend(response);
+    if (!scale) throw new Error('No se pudo interpretar la escala.');
+    return scale;
   }
 
   private fail(error: unknown, fallback: string): Observable<never> {

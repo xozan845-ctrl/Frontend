@@ -59,7 +59,9 @@ export class CompanyPriceModalComponent {
       return;
     }
     const raw = this.form.getRawValue();
-    const toQuantity = raw.toQuantity.trim() ? Number(raw.toQuantity) : null;
+    const rawTo: unknown = raw.toQuantity;
+    const toQuantity =
+      typeof rawTo === 'number' ? rawTo : String(rawTo ?? '').trim() ? Number(rawTo) : null;
     this.save.emit({
       itemId: raw.itemId.trim(),
       fromQuantity: Number(raw.fromQuantity),
