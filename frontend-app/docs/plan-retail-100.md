@@ -44,7 +44,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `catalogo.atributos`         | `GET/POST /catalog/items/atributos/esquemas`                 | Sección + modal                  | ✅     | 1D   |
 | `catalogo.imagenes`          | `POST/DELETE /catalog/items/{id}/imagenes`                   | Sin UI                           | ❌     | 1    |
 | `catalogo.componentes`       | `GET/POST/DELETE /catalog/items/{id}/componentes`            | Real                             | ✅     | —    |
-| `catalogo.series`            | `GET/POST /catalog/items/{id}/series`, `PATCH serializacion` | Sin UI                           | ❌     | 1    |
+| `catalogo.series`            | `GET/POST /catalog/items/{id}/series`, `PATCH serializacion` | Sección + modal                  | ✅     | 1E   |
 | `catalogo.combos`            | `GET/POST/PATCH/DELETE /catalog/combos`                      | Real                             | ✅     | —    |
 | `catalogo.tarifas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/tarifas`          | Sección + modales                | ✅     | 1B   |
 | `catalogo.escalas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/escalas`          | Sección + modales                | ✅     | 1B   |
@@ -99,9 +99,9 @@ cupones. Endpoints disponibles para `empresario`.
 - [x] **1B — Tarifas por fecha y escalas por cantidad** por producto.
 - [x] **1C — Cupones** con porcentaje/monto fijo, compra mínima y usos.
 - [x] **1D — Atributos**: esquemas por categoría y valores del producto.
-- [ ] **1E — Imágenes** del producto.
-- [ ] **1F — Variantes** por producto.
-- [ ] **1G — Series y serialización**.
+- [x] **1E — Series y serialización** por producto.
+- [ ] **1F — Imágenes** del producto.
+- [ ] **1G — Variantes** por producto (bloqueado: falta `GET` de variantes en backend).
 
 ### Fase 2 — Inventario avanzado
 

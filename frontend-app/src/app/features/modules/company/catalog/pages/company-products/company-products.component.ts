@@ -14,6 +14,8 @@ import { CompanyInventorySettingsModalComponent } from '../../components/company
 import { CompanyProductModalComponent } from '../../components/company-product-modal/company-product-modal.component';
 import CompanyAttributesSectionComponent from '../../components/company-attributes-section/company-attributes-section.component';
 import { CompanyAttributeSchemaModalComponent } from '../../components/company-attribute-schema-modal/company-attribute-schema-modal.component';
+import CompanySerialSectionComponent from '../../components/company-serial-section/company-serial-section.component';
+import { CompanySerialModalComponent } from '../../components/company-serial-modal/company-serial-modal.component';
 import CompanyCouponsSectionComponent from '../../components/company-coupons-section/company-coupons-section.component';
 import { CompanyCouponModalComponent } from '../../components/company-coupon-modal/company-coupon-modal.component';
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
@@ -33,6 +35,7 @@ import {
   CompanyCouponStore,
   CompanyPricingStore,
   CompanyProductsStore,
+  CompanySerialStore,
   CompanyServicesStore,
   type CompanyAttributeSchemaFormValue,
   type CompanyCatalogFormValue,
@@ -58,6 +61,8 @@ import {
   type CompanyScale,
   type CompanyScaleFormValue,
   type CompanyScanResult,
+  type CompanySerialUnit,
+  type CompanySerialUnitFormValue,
   type CompanyTariff,
   type CompanyTariffFormValue,
 } from '@domains/company-catalog/public-api';
@@ -77,6 +82,8 @@ import {
     CompanyProductModalComponent,
     CompanyAttributesSectionComponent,
     CompanyAttributeSchemaModalComponent,
+    CompanySerialSectionComponent,
+    CompanySerialModalComponent,
     CompanyCouponsSectionComponent,
     CompanyCouponModalComponent,
     CompanyPriceListsSectionComponent,
@@ -104,6 +111,7 @@ export default class CompanyProductsComponent {
   readonly pricing = inject(CompanyPricingStore);
   readonly coupons = inject(CompanyCouponStore);
   readonly attributes = inject(CompanyAttributeStore);
+  readonly serials = inject(CompanySerialStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -157,6 +165,10 @@ export default class CompanyProductsComponent {
   readonly editingCoupon = signal<CompanyCoupon | null>(null);
 
   readonly attributeSchemaOpen = signal(false);
+
+  readonly serialOpen = signal(false);
+  readonly serialMode = signal<'create' | 'edit'>('create');
+  readonly editingSerial = signal<CompanySerialUnit | null>(null);
 
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
@@ -321,6 +333,14 @@ export default class CompanyProductsComponent {
     }
   });
 
+  private readonly closeOnSerialSaved = effect(() => {
+    if (this.serials.lastSaved()) {
+      this.serials.acknowledgeSaved();
+      this.serialOpen.set(false);
+      this.editingSerial.set(null);
+    }
+  });
+
   openNewPriceList(): void {
     this.editingPriceList.set(null);
     this.priceListMode.set('create');
@@ -473,6 +493,38 @@ export default class CompanyProductsComponent {
 
   saveAttributes(): void {
     this.attributes.saveValues();
+  }
+
+  selectSerialProduct(productId: string): void {
+    const product = this.products.products().find((item: CatalogProduct) => item.id === productId);
+    if (!product) return;
+    this.serials.selectProduct(product);
+    this.serials.load(product.id);
+  }
+
+  toggleSerialization(active: boolean): void {
+    this.serials.toggleSerialization(active);
+  }
+
+  openNewSerial(): void {
+    this.editingSerial.set(null);
+    this.serialMode.set('create');
+    this.serialOpen.set(true);
+  }
+
+  openEditSerial(unit: CompanySerialUnit): void {
+    this.editingSerial.set(unit);
+    this.serialMode.set('edit');
+    this.serialOpen.set(true);
+  }
+
+  onSerialSubmit(form: CompanySerialUnitFormValue): void {
+    const editing = this.editingSerial();
+    if (editing) {
+      this.serials.update({ id: editing.id, form });
+      return;
+    }
+    this.serials.create(form);
   }
 
   setTab(tab: CompanyCatalogTab): void {

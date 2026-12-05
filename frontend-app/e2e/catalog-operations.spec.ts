@@ -225,3 +225,20 @@ test('R-PS-08: esquemas de atributos y valores del producto', async ({ page }) =
   await page.getByTestId('save-attributes').click();
   await expect(page.getByTestId('attributes-saved')).toBeVisible();
 });
+
+test('R-PS-09: series y serialización', async ({ page }) => {
+  await login(page);
+
+  await page.getByTestId('serial-product').selectOption('p-1');
+  await expect(page.getByTestId('serial-row')).toHaveCount(1);
+  await expect(page.getByTestId('serial-row')).toContainText('SN-2026-0001');
+
+  await page.getByTestId('serial-enabled').check();
+  await expect(page.getByTestId('serial-enabled')).toBeChecked();
+
+  await page.getByTestId('new-serial-unit').click();
+  await expect(page.getByTestId('serial-modal')).toBeVisible();
+  await page.getByTestId('serial-number').fill('SN-2026-0002');
+  await page.getByTestId('save-serial').click();
+  await expect(page.getByTestId('serial-row')).toHaveCount(2);
+});

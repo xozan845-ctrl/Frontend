@@ -10,6 +10,7 @@ import {
   CompanyCouponStore,
   CompanyPricingStore,
   CompanyProductsStore,
+  CompanySerialStore,
   CompanyServicesStore,
   type CompanyCatalogRow,
   type CompanyCatalogSort,
@@ -255,6 +256,23 @@ describe('CompanyProductsComponent', () => {
     acknowledgeValuesSaved: vi.fn(),
   };
 
+  const serials = {
+    selectedProductId: signal<string | null>(null).asReadonly(),
+    unitRows: signal([]).asReadonly(),
+    serializationEnabled: signal(false).asReadonly(),
+    loading: signal(false).asReadonly(),
+    saving: signal(false).asReadonly(),
+    savingSerialization: signal(false).asReadonly(),
+    error: signal<string | null>(null).asReadonly(),
+    lastSaved: signal(null).asReadonly(),
+    selectProduct: vi.fn(),
+    load: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    toggleSerialization: vi.fn(),
+    acknowledgeSaved: vi.fn(),
+  };
+
   const pricing = {
     lists: signal([]).asReadonly(),
     prices: signal([]).asReadonly(),
@@ -318,6 +336,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyPricingStore, useValue: pricing },
         { provide: CompanyCouponStore, useValue: coupons },
         { provide: CompanyAttributeStore, useValue: attributes },
+        { provide: CompanySerialStore, useValue: serials },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -625,5 +644,20 @@ describe('CompanyProductsComponent', () => {
     expect(attributes.setValue).toHaveBeenCalledWith('color', 'Negro');
     component.saveAttributes();
     expect(attributes.saveValues).toHaveBeenCalled();
+  });
+
+  it('debe abrir y guardar series', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openNewSerial();
+    expect(component.serialOpen()).toBe(true);
+    component.onSerialSubmit({
+      serial: 'SN-1',
+      imei: '',
+      locationId: '',
+      status: 'disponible',
+    });
+    expect(serials.create).toHaveBeenCalled();
   });
 });

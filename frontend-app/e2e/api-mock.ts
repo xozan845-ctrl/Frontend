@@ -582,6 +582,20 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       },
     },
   ];
+  const serials: Array<Record<string, unknown>> = [
+    {
+      id: 'su-1',
+      empresa_id: 'empresa-demo',
+      item_id: 'p-1',
+      ubicacion_id: null,
+      serial: 'SN-2026-0001',
+      imei: '356789012345678',
+      estado: 'disponible',
+      metadata: {},
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1554,6 +1568,59 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         };
         attributeSchemas.unshift(schema);
         await route.fulfill({ status: 201, json: { data: schema } });
+        return;
+      }
+
+      if (method === 'GET' && /^\/catalog\/items\/[^/]+\/series$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: { data: serials.filter((unit) => unit['item_id'] === itemId) },
+        });
+        return;
+      }
+
+      if (method === 'POST' && /^\/catalog\/items\/[^/]+\/series$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const unit = {
+          id: `su-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          item_id: itemId,
+          ubicacion_id: payload?.['ubicacion_id'] ?? null,
+          serial: String(payload?.['serial'] ?? ''),
+          imei: String(payload?.['imei'] ?? ''),
+          estado: 'disponible',
+          metadata: payload?.['metadata'] ?? {},
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        serials.unshift(unit);
+        await route.fulfill({ status: 201, json: { data: unit } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/series\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const unit = serials.find((candidate) => candidate['id'] === id);
+        if (!unit) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Serie no encontrada.' } });
+          return;
+        }
+        for (const key of ['serial', 'imei', 'ubicacion_id', 'estado']) {
+          if (payload?.[key] !== undefined) unit[key] = payload[key];
+        }
+        unit['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: { data: unit } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/items\/[^/]+\/serializacion$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        await route.fulfill({
+          json: { data: { item_id: itemId, track_serial: payload?.['activo'] === true } },
+        });
         return;
       }
 
