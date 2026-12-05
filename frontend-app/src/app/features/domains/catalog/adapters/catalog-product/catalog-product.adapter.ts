@@ -14,6 +14,10 @@ function toObject<T>(raw: unknown): T | null {
   return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as T) : null;
 }
 
+function toAttributes(raw: unknown): Record<string, unknown> {
+  return toObject<Record<string, unknown>>(raw) ?? {};
+}
+
 function hasId(value: unknown): boolean {
   return value !== null && value !== undefined && value !== '';
 }
@@ -92,6 +96,7 @@ export function adaptCatalogProductFromBackend(raw: unknown): CatalogProduct | n
       (producto.stock !== null && producto.stock !== undefined && stock <= 0)
         ? 'agotado'
         : 'disponible',
+    attributes: toAttributes(producto.atributos),
     operationalStatus: toOperationalStatus(producto.estado_operativo ?? producto.estadoOperativo),
     cost: toOptionalAmount(producto.costo),
     brand: toText(producto.marca, ''),

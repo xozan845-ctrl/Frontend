@@ -41,6 +41,8 @@ export interface CatalogProduct extends Required<Omit<CatalogProductMetadataData
   stock: number;
   /** Disponibilidad de stock; no confundir con `operationalStatus`. */
   status: CatalogProductStatus;
+  /** Atributos dinámicos definidos por el esquema de la categoría. */
+  attributes?: Record<string, unknown>;
   /**
    * Costo en córdobas. `null` cuando el API no lo informa: no se sustituye
    * silenciosamente por 0 para no distorsionar márgenes ni KPIs.
@@ -90,4 +92,6 @@ export interface UpdateCatalogProductData extends CatalogProductMetadataData {
   stock?: number;
   /** Motivo del cambio (RN-08 histórico). */
   reason?: string;
+  /** Atributos dinámicos del producto (se envían como `atributos`). */
+  attributes?: Record<string, unknown>;
 }
