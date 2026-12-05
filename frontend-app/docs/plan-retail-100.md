@@ -1,0 +1,143 @@
+# Plan Retail 100%
+
+> Documento vivo de la fase de cierre del vertical **Retail**. Cada fase se
+> entrega en una rama corta, con PR, CI en verde y despliegue según
+> [`rules/git`](./rules/git/README.md) y [`rules/cd`](./rules/cd/README.md).
+> El estado se actualiza al cerrar cada fase; no se marca una casilla sin
+> evidencia ejecutada.
+
+## 1. Definición de “100%”
+
+Retail está al 100% cuando **cada feature del pack `pack_retail`** cumple:
+
+1. Tiene pantalla real en el workspace correcto.
+2. Lee y escribe contra Core Engine; sin fixtures, mocks ni `localStorage`.
+3. Respeta capacidad, permiso, tenant y negocio.
+4. Tiene estados de carga, vacío, error y éxito.
+5. Tiene pruebas de adaptador, store y componente.
+6. Está en el manifiesto, la navegación y la documentación.
+
+### Capacidades del pack
+
+`pack_retail` activa:
+
+- `catalogo_items`
+- `inventario_stock`
+- `codigo_barras`
+- `fulfillment_delivery`
+- `fulfillment_pickup`
+- `facturacion`
+- `liquidaciones`
+
+`facturacion` expande a: `finanzas.ledger`, `finanzas.facturacion`,
+`finanzas.impuestos`, `finanzas.comprobantes`, `finanzas.compras`,
+`finanzas.gastos`, `finanzas.bancos`, `finanzas.proyecciones`.
+
+## 2. Matriz de estado
+
+Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por backend.
+
+| Feature                      | Backend                                                      | Frontend                         | Estado | Fase |
+| ---------------------------- | ------------------------------------------------------------ | -------------------------------- | ------ | ---- |
+| `catalogo.items`             | `GET/POST/PATCH/DELETE /catalog/items`                       | Real                             | ✅     | —    |
+| `catalogo.precios`           | `GET /catalog/items/{id}/precio`                             | Parcial                          | ⚠️     | 1    |
+| `catalogo.atributos`         | `GET/POST /catalog/items/atributos/esquemas`                 | Sin UI                           | ❌     | 1    |
+| `catalogo.imagenes`          | `POST/DELETE /catalog/items/{id}/imagenes`                   | Sin UI                           | ❌     | 1    |
+| `catalogo.componentes`       | `GET/POST/DELETE /catalog/items/{id}/componentes`            | Real                             | ✅     | —    |
+| `catalogo.series`            | `GET/POST /catalog/items/{id}/series`, `PATCH serializacion` | Sin UI                           | ❌     | 1    |
+| `catalogo.combos`            | `GET/POST/PATCH/DELETE /catalog/combos`                      | Real                             | ✅     | —    |
+| `catalogo.tarifas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/tarifas`          | Sin UI                           | ❌     | 1    |
+| `catalogo.escalas`           | `GET/POST/PATCH/DELETE /catalog/items/{id}/escalas`          | Sin UI                           | ❌     | 1    |
+| `catalogo.importar`          | `POST /catalog/items/importar`                               | Real                             | ✅     | —    |
+| `catalogo.variantes`         | `POST/PATCH/DELETE /catalog/items/{id}/variantes`            | Sin UI                           | ❌     | 1    |
+| Listas de precio             | CRUD `/catalog/listas-precio`                                | Sin UI                           | ❌     | 1    |
+| Cupones                      | CRUD `/catalog/cupones`                                      | Sin UI                           | ❌     | 1    |
+| `inventario.stock`           | `GET /admin/inventario`                                      | Real                             | ✅     | —    |
+| `inventario.movimientos`     | `GET/POST /catalog/inventario/movimientos`                   | Real                             | ✅     | —    |
+| `inventario.ubicaciones`     | CRUD `/admin/ubicaciones` + stock                            | Sin UI                           | ❌     | 2    |
+| `inventario.transferencias`  | `POST /admin/ubicaciones/transferencias`                     | Sin UI                           | ❌     | 2    |
+| `inventario.proveedores`     | `GET/POST/DELETE /comercio/proveedores`                      | Local                            | ❌     | 3A   |
+| `inventario.lotes` / `fefo`  | Listo                                                        | Real                             | ✅     | —    |
+| `codigo_barras` / `escanear` | Listo                                                        | Real                             | ✅     | —    |
+| `fulfillment.delivery`       | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
+| `fulfillment.pickup`         | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
+| `finanzas.compras`           | CRUD `/comercio/compras`                                     | **Local**                        | ❌     | 3A   |
+| `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | **Local**                        | ❌     | 3B   |
+| `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | **Local**                        | ❌     | 3B   |
+| Caja                         | `/comercio/caja/*`                                           | **Local**                        | ❌     | 3C   |
+| Clientes                     | CRUD `/comercio/clientes`                                    | Parcial/local                    | ⚠️     | 3D   |
+| `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | Fixtures                         | 🔒     | 5A   |
+| `finanzas.facturacion`       | Series y configuración                                       | Fixtures                         | 🔒     | 5A   |
+| `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | `coming-soon`                    | 🔒     | 5B   |
+| `finanzas.ledger`            | Asientos, cuentas y libros                                   | Sin UI                           | 🔒     | 5C   |
+| `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | Sin UI                           | 🔒     | 5C   |
+| `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | Genérica read-only               | ⚠️     | 6    |
+| `comisiones.reportes`        | `/empresarios/me/reportes/negocios`                          | Sin UI                           | ❌     | 6    |
+| Reportes / analítica         | `/analytics/*`                                               | Sobre órdenes                    | ⚠️     | 6    |
+| `store.inventory`            | Inventario + ofertas                                         | `coming-soon`                    | ❌     | 7    |
+| `store.settings`             | Identidad y tienda                                           | `coming-soon`                    | ❌     | 7    |
+
+## 3. Fases
+
+### Fase 0 — Línea base y guardrails
+
+- [x] Matriz de features vs backend vs UI.
+- [x] Regla `R-AR-23`: prohibir `localStorage`, `sessionStorage`, fixtures y
+      mocks en las features operativas de Retail.
+- [x] Deuda actual registrada en el baseline del motor.
+- [x] Revisar presupuesto de bundle antes de añadir módulos: **559.94 kB** vs
+      error **575 kB**; se mantiene el límite y se vigila en cada fase.
+- [ ] Cobertura del pack como regla (`R-AR-24`) al cerrar la Fase 7.
+
+### Fase 1 — Catálogo avanzado
+
+Atributos, imágenes, variantes, series, tarifas, escalas, listas de precio y
+cupones. Endpoints disponibles para `empresario`.
+
+### Fase 2 — Inventario avanzado
+
+Ubicaciones, stock por ubicación, transferencias y proveedores reales.
+
+### Fase 3 — Núcleo financiero real
+
+Compras, gastos, bancos, caja, clientes y códigos de barras contra
+`/api/v2/comercio/*`. Sin `localStorage`.
+
+### Fase 4 — Ventas de empresa reales
+
+Venta de empresa contra backend. Camino A: `POST /orders/empresa` (requiere
+backend). Camino B: tienda + ofertas + `POST /orders/vendedor`.
+
+### Fase 5 — Facturación, impuestos y contabilidad
+
+Comprobantes, series, impuestos, ledger y proyecciones. Requiere que backend
+abra `/finanzas/*` a `empresario` o exponga el espejo en `/comercio/*`.
+
+### Fase 6 — Reportes, analítica y liquidaciones
+
+Analítica real, comisiones y reportes por negocio.
+
+### Fase 7 — Workspace tienda y fulfillment
+
+`store.inventory`, `store.settings`, delivery y pickup de punta a punta.
+
+### Fase 8 — Endurecimiento y release
+
+E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
+
+## 4. Dependencias de backend
+
+1. **Facturación para tenants**: permitir `empresario` en `/finanzas/*`
+   (comprobantes, series, impuestos, ledger, proyecciones) con validación de
+   tenant/negocio y capacidad, o exponer `/comercio/comprobantes`.
+2. **Venta directa de empresa**: `POST /orders/empresa` con líneas
+   `{ item_id, cantidad }`.
+3. **PDF de comprobante**: desacoplar `facturacion_electronica` si Retail debe
+   incluir PDF sin activar e-factura.
+4. **Menores**: `PATCH /comercio/proveedores/{id}` y detalle de compra.
+
+## 5. Evidencia por fase
+
+| Fase | Rama / PR               | Fecha      | Verificación                        |
+| ---- | ----------------------- | ---------- | ----------------------------------- |
+| 0    | `docs/retail-fase-0-v2` | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos |

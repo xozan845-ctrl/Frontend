@@ -28,6 +28,7 @@ import {
   HARDCODED_URL_ALLOWLIST,
   HTTP_CLIENT_ALLOWED,
   MIN_UNIT_FILES,
+  RETAIL_OPERATIONAL_FEATURES,
   ROUTES_FILE,
   TYPE_DECLARATION_FILE_PATTERNS,
   UNIT_LAYERS,
@@ -649,6 +650,58 @@ export function findWorkspaceBoundaryViolations() {
     const source = readText(resolveInApp(file));
     if (!patterns.every((pattern) => pattern.test(source))) {
       add(file, 1, detail, detail);
+    }
+  }
+
+  return findings;
+}
+
+const FIXTURE_SPECIFIER = /(?:^|\/)fixtures?\/|\.fixtures?(?:\.ts)?$/;
+const MOCK_SPECIFIER = /(?:^|\/)mocks?\/|\.mocks?(?:\.ts)?$/;
+
+/**
+ * R-AR-23: las features operativas de Retail no persisten en el navegador ni
+ * consumen fixtures/mocks. La deuda existente vive en el baseline y debe
+ * reducirse fase por fase.
+ */
+export function findRetailPersistenceViolations() {
+  const findings = [];
+  const isOperational = (rel) =>
+    RETAIL_OPERATIONAL_FEATURES.some((prefix) => rel.startsWith(prefix));
+
+  for (const file of listTs()) {
+    const rel = toRel(file);
+    if (isSpec(rel) || !isOperational(rel)) continue;
+
+    const source = readText(file);
+    const masked = maskSource(source);
+    for (const storage of ['localStorage', 'sessionStorage']) {
+      const index = masked.indexOf(storage);
+      if (index >= 0) {
+        findings.push({
+          rule: 'R-AR-23',
+          file: rel,
+          line: lineAt(masked, index),
+          detail: `${storage} en feature operativa; persiste contra Core Engine`,
+          key: `${rel}|R-AR-23|${storage}`,
+        });
+      }
+    }
+
+    for (const { specifier, line } of extractImports(source)) {
+      const kind = FIXTURE_SPECIFIER.test(specifier)
+        ? 'fixture'
+        : MOCK_SPECIFIER.test(specifier)
+          ? 'mock'
+          : null;
+      if (!kind) continue;
+      findings.push({
+        rule: 'R-AR-23',
+        file: rel,
+        line,
+        detail: `importa ${kind} "${specifier}"; usa el backend o un adaptador real`,
+        key: `${rel}|R-AR-23|${kind}:${specifier}`,
+      });
     }
   }
 
