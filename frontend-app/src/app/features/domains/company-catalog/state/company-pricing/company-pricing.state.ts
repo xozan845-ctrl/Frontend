@@ -1,6 +1,11 @@
-import type { CompanyPriceItem, CompanyPriceList } from '../../models/company-pricing.model';
+import type {
+  CompanyPriceItem,
+  CompanyPriceList,
+  CompanyScale,
+  CompanyTariff,
+} from '../../models/company-pricing.model';
 
-/** Estado de listas de precio y sus precios por producto. */
+/** Estado de listas de precio, tarifas y escalas. */
 export interface CompanyPricingState {
   lists: CompanyPriceList[];
   listsLoading: boolean;
@@ -14,4 +19,17 @@ export interface CompanyPricingState {
   savingPrice: boolean;
   lastPriceSaved: CompanyPriceItem | null;
   lastPriceRemovedId: string | null;
+  selectedItemId: string | null;
+  tariffs: CompanyTariff[];
+  tariffsLoading: boolean;
+  tariffsError: string | null;
+  savingTariff: boolean;
+  lastTariffSaved: CompanyTariff | null;
+  lastTariffRemovedId: string | null;
+  scales: CompanyScale[];
+  scalesLoading: boolean;
+  scalesError: string | null;
+  savingScale: boolean;
+  lastScaleSaved: CompanyScale | null;
+  lastScaleRemovedId: string | null;
 }

@@ -7,8 +7,12 @@ import { NotificationService } from '@core/services/notification/notification.se
 import {
   validateCompanyPriceItem,
   validateCompanyPriceList,
+  validateCompanyScale,
+  validateCompanyTariff,
   type CompanyPriceItemFormValue,
   type CompanyPriceListFormValue,
+  type CompanyScaleFormValue,
+  type CompanyTariffFormValue,
 } from '../../models/company-pricing.model';
 import { COMPANY_PRICING_REPOSITORY } from '../../repositories/company-pricing.repository';
 import type { CompanyPricingState } from './company-pricing.state';
@@ -26,6 +30,19 @@ const initialState: CompanyPricingState = {
   savingPrice: false,
   lastPriceSaved: null,
   lastPriceRemovedId: null,
+  selectedItemId: null,
+  tariffs: [],
+  tariffsLoading: false,
+  tariffsError: null,
+  savingTariff: false,
+  lastTariffSaved: null,
+  lastTariffRemovedId: null,
+  scales: [],
+  scalesLoading: false,
+  scalesError: null,
+  savingScale: false,
+  lastScaleSaved: null,
+  lastScaleRemovedId: null,
 };
 
 /**
@@ -35,13 +52,17 @@ const initialState: CompanyPricingState = {
  */
 export const CompanyPricingStore = signalStore(
   withState(initialState),
-  withComputed(({ lists, prices, selectedListId }) => ({
+  withComputed(({ lists, prices, selectedListId, tariffs, scales }) => ({
     listCount: computed(() => lists().length),
     activeListCount: computed(() => lists().filter((list) => list.active).length),
     hasLists: computed(() => lists().length > 0),
     selectedList: computed(() => lists().find((list) => list.id === selectedListId()) ?? null),
     priceCount: computed(() => prices().length),
     hasPrices: computed(() => prices().length > 0),
+    tariffCount: computed(() => tariffs().length),
+    hasTariffs: computed(() => tariffs().length > 0),
+    scaleCount: computed(() => scales().length),
+    hasScales: computed(() => scales().length > 0),
   })),
   withMethods(
     (
@@ -56,6 +77,16 @@ export const CompanyPricingStore = signalStore(
 
       const failPrices = (message: string) => {
         patchState(store, { pricesLoading: false, savingPrice: false, pricesError: message });
+        notificationService.showError(message);
+      };
+
+      const failTariffs = (message: string) => {
+        patchState(store, { tariffsLoading: false, savingTariff: false, tariffsError: message });
+        notificationService.showError(message);
+      };
+
+      const failScales = (message: string) => {
+        patchState(store, { scalesLoading: false, savingScale: false, scalesError: message });
         notificationService.showError(message);
       };
 
@@ -259,10 +290,269 @@ export const CompanyPricingStore = signalStore(
           ),
         ),
 
+        selectItem(itemId: string): void {
+          patchState(store, {
+            selectedItemId: itemId,
+            tariffs: [],
+            scales: [],
+            tariffsError: null,
+            scalesError: null,
+          });
+        },
+
+        clearItemSelection(): void {
+          patchState(store, {
+            selectedItemId: null,
+            tariffs: [],
+            scales: [],
+            tariffsError: null,
+            scalesError: null,
+          });
+        },
+
+        loadTariffs: rxMethod<string>(
+          pipe(
+            tap(() => patchState(store, { tariffsLoading: true, tariffsError: null })),
+            switchMap((itemId) =>
+              repo.listTariffs(itemId).pipe(
+                tap((tariffs) =>
+                  patchState(store, { tariffs, tariffsLoading: false, tariffsError: null }),
+                ),
+                catchError((error: Error) => {
+                  failTariffs(error.message || 'No se pudieron cargar las tarifas.');
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        createTariff: rxMethod<CompanyTariffFormValue>(
+          pipe(
+            tap(() => patchState(store, { savingTariff: true, tariffsError: null })),
+            switchMap((form) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failTariffs('Selecciona un producto.');
+                return EMPTY;
+              }
+              const validationError = validateCompanyTariff(form);
+              if (validationError) {
+                failTariffs(validationError);
+                return EMPTY;
+              }
+              return repo.createTariff(itemId, form).pipe(
+                tap((tariff) => {
+                  patchState(store, {
+                    tariffs: [tariff, ...store.tariffs()],
+                    savingTariff: false,
+                    tariffsError: null,
+                    lastTariffSaved: tariff,
+                  });
+                  notificationService.showSuccess('Tarifa agregada.');
+                }),
+                catchError((error: Error) => {
+                  failTariffs(error.message || 'No se pudo crear la tarifa.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        updateTariff: rxMethod<{ id: string; form: CompanyTariffFormValue }>(
+          pipe(
+            tap(() => patchState(store, { savingTariff: true, tariffsError: null })),
+            switchMap(({ id, form }) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failTariffs('Selecciona un producto.');
+                return EMPTY;
+              }
+              const validationError = validateCompanyTariff(form);
+              if (validationError) {
+                failTariffs(validationError);
+                return EMPTY;
+              }
+              return repo.updateTariff(itemId, id, form).pipe(
+                tap((tariff) => {
+                  patchState(store, {
+                    tariffs: store
+                      .tariffs()
+                      .map((current) => (current.id === id ? tariff : current)),
+                    savingTariff: false,
+                    tariffsError: null,
+                    lastTariffSaved: tariff,
+                  });
+                  notificationService.showSuccess('Tarifa actualizada.');
+                }),
+                catchError((error: Error) => {
+                  failTariffs(error.message || 'No se pudo actualizar la tarifa.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        deleteTariff: rxMethod<string>(
+          pipe(
+            tap(() => patchState(store, { savingTariff: true, tariffsError: null })),
+            switchMap((tariffId) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failTariffs('Selecciona un producto.');
+                return EMPTY;
+              }
+              return repo.deleteTariff(itemId, tariffId).pipe(
+                tap(() => {
+                  patchState(store, {
+                    tariffs: store.tariffs().filter((tariff) => tariff.id !== tariffId),
+                    savingTariff: false,
+                    tariffsError: null,
+                    lastTariffRemovedId: tariffId,
+                  });
+                  notificationService.showSuccess('Tarifa eliminada.');
+                }),
+                catchError((error: Error) => {
+                  failTariffs(error.message || 'No se pudo eliminar la tarifa.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        loadScales: rxMethod<string>(
+          pipe(
+            tap(() => patchState(store, { scalesLoading: true, scalesError: null })),
+            switchMap((itemId) =>
+              repo.listScales(itemId).pipe(
+                tap((scales) =>
+                  patchState(store, { scales, scalesLoading: false, scalesError: null }),
+                ),
+                catchError((error: Error) => {
+                  failScales(error.message || 'No se pudieron cargar las escalas.');
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        createScale: rxMethod<CompanyScaleFormValue>(
+          pipe(
+            tap(() => patchState(store, { savingScale: true, scalesError: null })),
+            switchMap((form) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failScales('Selecciona un producto.');
+                return EMPTY;
+              }
+              const validationError = validateCompanyScale(form);
+              if (validationError) {
+                failScales(validationError);
+                return EMPTY;
+              }
+              return repo.createScale(itemId, form).pipe(
+                tap((scale) => {
+                  patchState(store, {
+                    scales: [scale, ...store.scales()],
+                    savingScale: false,
+                    scalesError: null,
+                    lastScaleSaved: scale,
+                  });
+                  notificationService.showSuccess('Escala agregada.');
+                }),
+                catchError((error: Error) => {
+                  failScales(error.message || 'No se pudo crear la escala.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        updateScale: rxMethod<{ id: string; form: CompanyScaleFormValue }>(
+          pipe(
+            tap(() => patchState(store, { savingScale: true, scalesError: null })),
+            switchMap(({ id, form }) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failScales('Selecciona un producto.');
+                return EMPTY;
+              }
+              const validationError = validateCompanyScale(form);
+              if (validationError) {
+                failScales(validationError);
+                return EMPTY;
+              }
+              return repo.updateScale(itemId, id, form).pipe(
+                tap((scale) => {
+                  patchState(store, {
+                    scales: store.scales().map((current) => (current.id === id ? scale : current)),
+                    savingScale: false,
+                    scalesError: null,
+                    lastScaleSaved: scale,
+                  });
+                  notificationService.showSuccess('Escala actualizada.');
+                }),
+                catchError((error: Error) => {
+                  failScales(error.message || 'No se pudo actualizar la escala.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        deleteScale: rxMethod<string>(
+          pipe(
+            tap(() => patchState(store, { savingScale: true, scalesError: null })),
+            switchMap((scaleId) => {
+              const itemId = store.selectedItemId();
+              if (!itemId) {
+                failScales('Selecciona un producto.');
+                return EMPTY;
+              }
+              return repo.deleteScale(itemId, scaleId).pipe(
+                tap(() => {
+                  patchState(store, {
+                    scales: store.scales().filter((scale) => scale.id !== scaleId),
+                    savingScale: false,
+                    scalesError: null,
+                    lastScaleRemovedId: scaleId,
+                  });
+                  notificationService.showSuccess('Escala eliminada.');
+                }),
+                catchError((error: Error) => {
+                  failScales(error.message || 'No se pudo eliminar la escala.');
+                  return EMPTY;
+                }),
+              );
+            }),
+          ),
+        ),
+
+        acknowledgeLastTariffSaved(): void {
+          patchState(store, { lastTariffSaved: null });
+        },
+
+        acknowledgeTariffRemoved(): void {
+          patchState(store, { lastTariffRemovedId: null });
+        },
+
+        acknowledgeLastScaleSaved(): void {
+          patchState(store, { lastScaleSaved: null });
+        },
+
+        acknowledgeScaleRemoved(): void {
+          patchState(store, { lastScaleRemovedId: null });
+        },
+
         acknowledgeLastListSaved(): void {
           patchState(store, { lastListSaved: null });
         },
-
         acknowledgeLastPriceSaved(): void {
           patchState(store, { lastPriceSaved: null });
         },

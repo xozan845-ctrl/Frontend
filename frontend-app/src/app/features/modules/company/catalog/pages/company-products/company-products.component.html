@@ -533,6 +533,24 @@
     (removePrice)="deletePrice($event)"
   />
 
+  <app-company-product-pricing-section
+    [products]="products.rows()"
+    [selectedItemId]="pricing.selectedItemId()"
+    [tariffs]="pricing.tariffs()"
+    [scales]="pricing.scales()"
+    [tariffsLoading]="pricing.tariffsLoading()"
+    [scalesLoading]="pricing.scalesLoading()"
+    [tariffsError]="pricing.tariffsError()"
+    [scalesError]="pricing.scalesError()"
+    (selectItem)="selectPricingItem($event)"
+    (createTariff)="openNewTariff()"
+    (editTariff)="openEditTariff($event)"
+    (removeTariff)="deleteTariff($event)"
+    (createScale)="openNewScale()"
+    (editScale)="openEditScale($event)"
+    (removeScale)="deleteScale($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -714,6 +732,26 @@
   [error]="pricing.pricesError()"
   (save)="onPriceSubmit($event)"
   (dismiss)="priceOpen.set(false)"
+/>
+
+<app-company-tariff-modal
+  [open]="tariffOpen()"
+  [mode]="tariffMode()"
+  [item]="editingTariff()"
+  [saving]="pricing.savingTariff()"
+  [error]="pricing.tariffsError()"
+  (save)="onTariffSubmit($event)"
+  (dismiss)="tariffOpen.set(false)"
+/>
+
+<app-company-scale-modal
+  [open]="scaleOpen()"
+  [mode]="scaleMode()"
+  [item]="editingScale()"
+  [saving]="pricing.savingScale()"
+  [error]="pricing.scalesError()"
+  (save)="onScaleSubmit($event)"
+  (dismiss)="scaleOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs

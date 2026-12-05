@@ -169,3 +169,29 @@ test('R-PS-05: listas de precio y precios por producto', async ({ page }) => {
   await page.getByTestId('save-price-list').click();
   await expect(page.getByTestId('price-list-row')).toHaveCount(2);
 });
+
+test('R-PS-06: tarifas por fecha y escalas por cantidad', async ({ page }) => {
+  await login(page);
+
+  await page.getByTestId('product-pricing-item').selectOption('p-1');
+  await expect(page.getByTestId('tariff-row')).toHaveCount(1);
+  await expect(page.getByTestId('scale-row')).toHaveCount(1);
+  await expect(page.getByTestId('tariff-row')).toContainText('C$250.00');
+  await expect(page.getByTestId('scale-row')).toContainText('C$1,500.00');
+
+  await page.getByTestId('new-tariff').click();
+  await expect(page.getByTestId('tariff-modal')).toBeVisible();
+  await page.getByTestId('tariff-from').fill('2026-12-01');
+  await page.getByTestId('tariff-to').fill('2026-12-15');
+  await page.getByTestId('tariff-price').fill('300.00');
+  await page.getByTestId('save-tariff').click();
+  await expect(page.getByTestId('tariff-row')).toHaveCount(2);
+
+  await page.getByTestId('new-scale').click();
+  await expect(page.getByTestId('scale-modal')).toBeVisible();
+  await page.getByTestId('scale-from').fill('1');
+  await page.getByTestId('scale-to').fill('9');
+  await page.getByTestId('scale-price').fill('1800.00');
+  await page.getByTestId('save-scale').click();
+  await expect(page.getByTestId('scale-row')).toHaveCount(2);
+});

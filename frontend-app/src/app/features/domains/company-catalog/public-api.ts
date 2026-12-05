@@ -47,8 +47,19 @@ export type {
   CompanyPriceItemView,
   CompanyPriceList,
   CompanyPriceListFormValue,
+  CompanyScale,
+  CompanyScaleFormValue,
+  CompanyScaleView,
+  CompanyTariff,
+  CompanyTariffFormValue,
+  CompanyTariffView,
 } from './models/company-pricing.model';
-export { validateCompanyPriceItem, validateCompanyPriceList } from './models/company-pricing.model';
+export {
+  validateCompanyPriceItem,
+  validateCompanyPriceList,
+  validateCompanyScale,
+  validateCompanyTariff,
+} from './models/company-pricing.model';
 export {
   centsToPriceInput,
   priceToCents,
