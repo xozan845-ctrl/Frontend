@@ -8,6 +8,7 @@ export interface ApiEndpointsConfig {
   catalogCombos: string;
   catalogPromotions: string;
   catalogPriceLists: string;
+  catalogCoupons: string;
   catalogMovements: string;
   storefront: string;
   auth: string;

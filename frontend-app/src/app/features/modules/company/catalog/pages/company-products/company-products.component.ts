@@ -11,6 +11,8 @@ import { CompanyImportProductsModalComponent } from '../../components/company-im
 import { CompanyInventoryMovementModalComponent } from '../../components/company-inventory-movement-modal/company-inventory-movement-modal.component';
 import { CompanyInventorySettingsModalComponent } from '../../components/company-inventory-settings-modal/company-inventory-settings-modal.component';
 import { CompanyProductModalComponent } from '../../components/company-product-modal/company-product-modal.component';
+import CompanyCouponsSectionComponent from '../../components/company-coupons-section/company-coupons-section.component';
+import { CompanyCouponModalComponent } from '../../components/company-coupon-modal/company-coupon-modal.component';
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
 import { CompanyPriceListModalComponent } from '../../components/company-price-list-modal/company-price-list-modal.component';
 import { CompanyPriceModalComponent } from '../../components/company-price-modal/company-price-modal.component';
@@ -24,6 +26,7 @@ import {
   buildServiceRow,
   COMPANY_CATALOG_SORT_LABELS,
   CompanyCatalogOperationsStore,
+  CompanyCouponStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanyServicesStore,
@@ -35,6 +38,8 @@ import {
   type CompanyCatalogTab,
   type CompanyCombo,
   type CompanyComboFormValue,
+  type CompanyCoupon,
+  type CompanyCouponFormValue,
   type CompanyInventoryMovementFormValue,
   type CompanyInventoryMovementType,
   type CompanyInventorySettingsFormValue,
@@ -65,6 +70,8 @@ import {
     CompanyCatalogDeleteDialogsComponent,
     CompanyCatalogCombosSectionComponent,
     CompanyProductModalComponent,
+    CompanyCouponsSectionComponent,
+    CompanyCouponModalComponent,
     CompanyPriceListsSectionComponent,
     CompanyPriceListModalComponent,
     CompanyPriceModalComponent,
@@ -88,6 +95,7 @@ export default class CompanyProductsComponent {
   readonly services = inject(CompanyServicesStore);
   readonly operations = inject(CompanyCatalogOperationsStore);
   readonly pricing = inject(CompanyPricingStore);
+  readonly coupons = inject(CompanyCouponStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -136,6 +144,10 @@ export default class CompanyProductsComponent {
   readonly scaleMode = signal<'create' | 'edit'>('create');
   readonly editingScale = signal<CompanyScale | null>(null);
 
+  readonly couponOpen = signal(false);
+  readonly couponMode = signal<'create' | 'edit'>('create');
+  readonly editingCoupon = signal<CompanyCoupon | null>(null);
+
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
     label: string;
@@ -158,6 +170,7 @@ export default class CompanyProductsComponent {
   private readonly loadPromotions = this.operations.loadPromotions();
   private readonly loadMovements = this.operations.loadMovements();
   private readonly loadPriceLists = this.pricing.loadLists();
+  private readonly loadCoupons = this.coupons.load();
 
   /** Cierra el modal cuando el API confirma la creación/edición del producto. */
   private readonly closeOnProductSaved = effect(() => {
@@ -278,6 +291,18 @@ export default class CompanyProductsComponent {
     if (this.pricing.lastScaleRemovedId()) this.pricing.acknowledgeScaleRemoved();
   });
 
+  private readonly closeOnCouponSaved = effect(() => {
+    if (this.coupons.lastSaved()) {
+      this.coupons.acknowledgeSaved();
+      this.couponOpen.set(false);
+      this.editingCoupon.set(null);
+    }
+  });
+
+  private readonly acknowledgeCouponRemoved = effect(() => {
+    if (this.coupons.lastRemovedId()) this.coupons.acknowledgeRemoved();
+  });
+
   openNewPriceList(): void {
     this.editingPriceList.set(null);
     this.priceListMode.set('create');
@@ -384,6 +409,31 @@ export default class CompanyProductsComponent {
 
   deleteScale(scale: CompanyScale): void {
     this.pricing.deleteScale(scale.id);
+  }
+
+  openNewCoupon(): void {
+    this.editingCoupon.set(null);
+    this.couponMode.set('create');
+    this.couponOpen.set(true);
+  }
+
+  openEditCoupon(coupon: CompanyCoupon): void {
+    this.editingCoupon.set(coupon);
+    this.couponMode.set('edit');
+    this.couponOpen.set(true);
+  }
+
+  onCouponSubmit(form: CompanyCouponFormValue): void {
+    const editing = this.editingCoupon();
+    if (editing) {
+      this.coupons.update({ id: editing.id, form });
+      return;
+    }
+    this.coupons.create(form);
+  }
+
+  deleteCoupon(coupon: CompanyCoupon): void {
+    this.coupons.remove(coupon.id);
   }
 
   setTab(tab: CompanyCatalogTab): void {

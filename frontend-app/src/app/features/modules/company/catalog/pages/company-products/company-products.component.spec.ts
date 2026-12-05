@@ -6,6 +6,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import type { CatalogProduct } from '@domains/catalog/public-api';
 import {
   CompanyCatalogOperationsStore,
+  CompanyCouponStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanyServicesStore,
@@ -217,6 +218,21 @@ describe('CompanyProductsComponent', () => {
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
 
+  const coupons = {
+    couponRows: signal([]).asReadonly(),
+    loading: signal(false).asReadonly(),
+    saving: signal(false).asReadonly(),
+    error: signal<string | null>(null).asReadonly(),
+    lastSaved: signal(null).asReadonly(),
+    lastRemovedId: signal<string | null>(null).asReadonly(),
+    load: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    acknowledgeSaved: vi.fn(),
+    acknowledgeRemoved: vi.fn(),
+  };
+
   const pricing = {
     lists: signal([]).asReadonly(),
     prices: signal([]).asReadonly(),
@@ -278,6 +294,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyServicesStore, useValue: services },
         { provide: CompanyCatalogOperationsStore, useValue: operations },
         { provide: CompanyPricingStore, useValue: pricing },
+        { provide: CompanyCouponStore, useValue: coupons },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -545,5 +562,26 @@ describe('CompanyProductsComponent', () => {
       toQuantity: null,
       price: '10',
     });
+  });
+
+  it('debe abrir y guardar cupones', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openNewCoupon();
+    expect(component.couponOpen()).toBe(true);
+    component.onCouponSubmit({
+      code: 'VERANO-25',
+      name: 'Verano',
+      type: 'porcentaje',
+      value: '10',
+      minPurchase: '',
+      maxDiscount: '',
+      maxUses: null,
+      from: '2026-12-01',
+      to: '2026-12-31',
+      active: true,
+    });
+    expect(coupons.create).toHaveBeenCalled();
   });
 });
