@@ -56,7 +56,7 @@ test('R-E-18: el vendedor crea un pedido y lo ve en recientes', async ({ page })
   await expect(page.getByTestId('selected-client')).toContainText('Carla López');
 
   // Dos productos en stock (el sexto producto del fixture está agotado).
-  const addButtons = page.locator('[data-testid="add-product"]:not([disabled])');
+  const addButtons = page.locator('[data-testid="add-product"]');
   await addButtons.nth(0).click();
   await addButtons.nth(1).click();
   await expect(page.locator('[data-testid^="draft-line-"]')).toHaveCount(2);
@@ -115,7 +115,7 @@ test('R-E-21: la portada separa el onboarding de los módulos internos', async (
 // R-E-22: un empresario sin empresa la crea desde el panel y ve su ficha
 // (ADR-27). El mock de auth distingue `empresario@…` (R-E-12).
 test('R-E-22: el empresario crea su empresa desde el workspace', async ({ page }) => {
-  await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
+  await login(page, '/app/empresa/inicio', 'empresario-nuevo@tienda.test');
 
   await expect(page.getByTestId('create-company-form')).toBeVisible();
   await page.getByTestId('company-name').fill('Mi Empresa');

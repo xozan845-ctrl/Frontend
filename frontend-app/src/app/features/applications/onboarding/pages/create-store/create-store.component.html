@@ -230,7 +230,6 @@
                     formControlName="packKey"
                     class="input"
                     (change)="onPackChange()"
-                    [disabled]="!storeForm.controls.verticalId.value"
                     data-testid="company-pack"
                   >
                     <option value="">Selecciona un pack</option>
@@ -254,7 +253,6 @@
                     id="company-region"
                     formControlName="region"
                     class="input"
-                    [disabled]="!storeForm.controls.packKey.value"
                     data-testid="company-region"
                   >
                     <option value="">Selecciona la jurisdicción fiscal</option>

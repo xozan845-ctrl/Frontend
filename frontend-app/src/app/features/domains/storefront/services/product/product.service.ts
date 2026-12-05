@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
 import { adaptStorefrontFromBackend } from '../../adapters/product/product.adapter';
@@ -18,9 +18,9 @@ export class ProductService implements ProductRepository {
    * Storefront de una tienda: `GET /tiendas/:storeId` → `{ tienda, ofertas }`.
    * La tienda llega por URL (multi-tienda); no se fija en configuración.
    *
-   * Las ofertas ya traen nombre, precio, stock y SKU; el catálogo V2
-   * (`/catalog/items`) no expone precio, así que no se consulta aquí. La
-   * descripción/categoría quedan como best-effort del propio contrato de oferta.
+   * Las ofertas traen nombre, precio, stock y SKU. La descripción/categoría se
+   * enriquecen best-effort desde `/catalog/items`; si el catálogo falla, la
+   * tienda sigue cargando con categoría `General`.
    */
   getStorefront(storeId: string): Observable<Storefront> {
     if (!environment.apiUrl) {
@@ -33,7 +33,16 @@ export class ProductService implements ProductRepository {
     return this.http
       .get<unknown>(`${environment.apiUrl}${this.storefrontEndpoint}/${storeId}`)
       .pipe(
-        map((storefront) => adaptStorefrontFromBackend(storefront)),
+        switchMap((storefront) =>
+          this.http
+            .get<unknown>(`${environment.apiUrl}${environment.apiConfig.endpoints.products}`, {
+              params: { tipo: 'producto', enriquecido: 'true' },
+            })
+            .pipe(
+              catchError(() => of(null)),
+              map((catalog) => adaptStorefrontFromBackend(storefront, catalog)),
+            ),
+        ),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo cargar la tienda.'))),
         ),

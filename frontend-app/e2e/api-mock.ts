@@ -155,7 +155,7 @@ interface OfertaVendedorFixture {
   creado_en: string;
 }
 
-/** Ofertas del panel de productos (R-E-23): una activa y una agotada. */
+/** Ofertas del panel de productos (R-E-23): dos activas para operar el POS. */
 const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
   {
     id: 'of-1',
@@ -179,8 +179,8 @@ const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
     margen: 20,
     precio_base: 220,
     precio_venta: 264,
-    stock: 0,
-    estado: 'agotada',
+    stock: 5,
+    estado: 'activa',
     creado_en: '2026-10-20T10:00:00.000Z',
   },
 ];
@@ -476,7 +476,7 @@ function filtrarClientes(query: string): ClienteFixture[] {
  * (fixture `auto` de cada suite) y responde todo `/api/v2/**` con los datos
  * controlados de este módulo.
  */
-export async function mockApi(page: Page): Promise<void> {
+export async function mockApi(page: Page, options: { stubImages?: boolean } = {}): Promise<void> {
   const pedidos = pedidosIniciales(new Date());
   const ofertas = OFERTAS_VENDEDOR.map((oferta) => ({ ...oferta }));
   const catalogo = CATALOGO_INICIAL.map((producto) => ({ ...producto }));
@@ -822,6 +822,20 @@ export async function mockApi(page: Page): Promise<void> {
     },
   ];
 
+  // R-E-12: suite hermética. Las tarjetas usan imágenes externas de Unsplash;
+  // se sirve un pixel local para no depender de DNS/red ni ensuciar R-E-9.
+  // Las pruebas visuales desactivan este stub para conservar el placeholder.
+  if (options.stubImages !== false) {
+    const pixelPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      'base64',
+    );
+    await page.route(
+      (url) => url.hostname === 'images.unsplash.com',
+      (route) => route.fulfill({ status: 200, contentType: 'image/png', body: pixelPng }),
+    );
+  }
+
   await page.route(
     (url) => url.pathname.startsWith('/api/v2/'),
     async (route) => {
@@ -902,6 +916,11 @@ export async function mockApi(page: Page): Promise<void> {
         const orden = ordenes.find((candidate) => candidate.id === id);
         if (orden) {
           await route.fulfill({ json: orden });
+          return;
+        }
+        const pedido = pedidos.find((candidate) => candidate.id === id);
+        if (pedido) {
+          await route.fulfill({ json: { data: pedido } });
           return;
         }
         await route.fulfill({ status: 404, json: { mensaje: 'Orden no encontrada.' } });
@@ -1215,6 +1234,195 @@ export async function mockApi(page: Page): Promise<void> {
         tenant.disponible_bytes = Math.max(0, tenant.cuota_bytes - tenant.usado_bytes);
         tenant.actualizado_en = '2026-10-22T11:00:00.000Z';
         await route.fulfill({ json: tenant });
+        return;
+      }
+
+      if (method === 'GET' && path === '/catalog/items') {
+        const tipo = url.searchParams.get('tipo');
+        const q = (url.searchParams.get('q') ?? '').toLowerCase();
+        const categoria = url.searchParams.get('categoria');
+        const base = tipo === 'servicio' ? servicios : catalogo;
+        const items = base.filter(
+          (item) =>
+            (!q ||
+              item.nombre.toLowerCase().includes(q) ||
+              ('sku' in item ? item.sku : item.codigo).toLowerCase().includes(q)) &&
+            (!categoria || item.categoria === categoria),
+        );
+        await route.fulfill({
+          json: { items, total: items.length, pagina: 1, limite: items.length, paginas: 1 },
+        });
+        return;
+      }
+
+      if (method === 'GET' && /^\/catalog\/items\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const item = [...catalogo, ...servicios].find((candidate) => candidate.id === id);
+        await route.fulfill(
+          item ? { json: item } : { status: 404, json: { mensaje: 'Producto no encontrado.' } },
+        );
+        return;
+      }
+
+      if (method === 'POST' && path === '/catalog/items/importar') {
+        const payload = request.postDataJSON() as { filas?: Array<Record<string, unknown>> } | null;
+        const filas = Array.isArray(payload?.filas) ? payload.filas : [];
+        for (const fila of filas) {
+          const stock = Number(fila?.['stock'] ?? 0);
+          catalogo.unshift({
+            id: `p-imp-${Date.now()}-${catalogo.length}`,
+            empresa_id: 'empresa-demo',
+            sku: String(fila?.['sku'] ?? ''),
+            nombre: String(fila?.['nombre'] ?? 'Producto'),
+            descripcion: String(fila?.['descripcion'] ?? ''),
+            categoria: String(fila?.['categoria'] ?? ''),
+            precio_base: Number(fila?.['precio_base'] ?? 0),
+            stock,
+            estado: stock > 0 ? 'disponible' : 'agotado',
+            estado_operativo: 'activo',
+            costo: String(fila?.['costo'] ?? '0.00'),
+            marca: String(fila?.['marca'] ?? ''),
+            codigo_barras: String(fila?.['codigo_barras'] ?? ''),
+            unidad: String(fila?.['unidad'] ?? 'Unidad (u)'),
+            permite_fracciones: false,
+            unidad_compra: 'Igual que la de venta',
+            contenido_cantidad: 0,
+            contenido_unidad: 'Sin contenido',
+            tipo_precio: 'fijo',
+            tipo_costo: 'fijo',
+            stock_minimo: Number(fila?.['stock_minimo'] ?? 0),
+            stock_maximo: null,
+            garantia_meses: null,
+            es_materia_prima: Boolean(fila?.['es_materia_prima']),
+            ubicacion: String(fila?.['ubicacion'] ?? ''),
+            creado_en: '2026-10-21T12:00:00.000Z',
+            actualizado_en: '2026-10-21T12:00:00.000Z',
+          });
+        }
+        await route.fulfill({
+          json: { importados: filas.length, omitidos: 0, errores: [] },
+        });
+        return;
+      }
+
+      if (method === 'POST' && path === '/catalog/items') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        if (String(payload?.['tipo'] ?? 'producto') === 'servicio') {
+          const servicio: ServicioFixture = {
+            id: `s-${Date.now()}`,
+            empresa_id: 'empresa-demo',
+            codigo: String(payload?.['codigo'] ?? ''),
+            nombre: String(payload?.['nombre'] ?? 'Servicio'),
+            descripcion: String(payload?.['descripcion'] ?? ''),
+            categoria: String(payload?.['categoria'] ?? ''),
+            marca: String(payload?.['marca'] ?? ''),
+            codigo_barras: String(payload?.['codigo_barras'] ?? ''),
+            precio: String(payload?.['precio'] ?? '0'),
+            costo: String(payload?.['costo'] ?? '0'),
+            unidad: String(payload?.['unidad'] ?? 'Hora (h)'),
+            duracion_minutos: Number(payload?.['duration_minutes'] ?? 1),
+            estado: String(payload?.['estado'] ?? 'activo'),
+            creado_en: '2026-10-21T12:00:00.000Z',
+            actualizado_en: '2026-10-21T12:00:00.000Z',
+          };
+          servicios.unshift(servicio);
+          await route.fulfill({ status: 201, json: servicio });
+          return;
+        }
+        const precio = Number(payload?.['precio'] ?? payload?.['precio_base'] ?? 0);
+        const stock = Number(payload?.['stock'] ?? 0);
+        const producto: CatalogoProductoFixture = {
+          id: `p-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          sku: String(payload?.['codigo'] ?? payload?.['sku'] ?? ''),
+          nombre: String(payload?.['nombre'] ?? 'Producto'),
+          descripcion: String(payload?.['descripcion'] ?? ''),
+          categoria: String(payload?.['categoria'] ?? ''),
+          precio_base: precio,
+          stock,
+          estado: stock > 0 ? 'disponible' : 'agotado',
+          estado_operativo: String(payload?.['estado_operativo'] ?? 'activo'),
+          costo: String(payload?.['costo'] ?? '0.00'),
+          marca: String(payload?.['marca'] ?? ''),
+          codigo_barras: String(payload?.['codigo_barras'] ?? ''),
+          unidad: String(payload?.['unidad'] ?? 'Unidad (u)'),
+          permite_fracciones: Boolean(payload?.['permite_fracciones']),
+          unidad_compra: String(payload?.['unidad_compra'] ?? 'Igual que la de venta'),
+          contenido_cantidad: Number(payload?.['contenido_cantidad'] ?? 0),
+          contenido_unidad: String(payload?.['contenido_unidad'] ?? 'Sin contenido'),
+          tipo_precio: String(payload?.['tipo_precio'] ?? 'fijo'),
+          tipo_costo: String(payload?.['tipo_costo'] ?? 'fijo'),
+          stock_minimo: Number(payload?.['stock_minimo'] ?? 0),
+          stock_maximo:
+            payload?.['stock_maximo'] === null || payload?.['stock_maximo'] === undefined
+              ? null
+              : Number(payload['stock_maximo']),
+          garantia_meses:
+            payload?.['garantia_meses'] === null || payload?.['garantia_meses'] === undefined
+              ? null
+              : Number(payload['garantia_meses']),
+          es_materia_prima: Boolean(payload?.['es_materia_prima']),
+          ubicacion: String(payload?.['ubicacion'] ?? ''),
+          creado_en: '2026-10-21T12:00:00.000Z',
+          actualizado_en: '2026-10-21T12:00:00.000Z',
+        };
+        catalogo.unshift(producto);
+        await route.fulfill({ status: 201, json: producto });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/catalog\/items\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const servicio = servicios.find((candidate) => candidate.id === id);
+        if (servicio) {
+          if (payload?.['nombre'] !== undefined) servicio.nombre = String(payload['nombre']);
+          if (payload?.['descripcion'] !== undefined)
+            servicio.descripcion = String(payload['descripcion']);
+          if (payload?.['categoria'] !== undefined)
+            servicio.categoria = String(payload['categoria']);
+          if (payload?.['precio'] !== undefined) servicio.precio = String(payload['precio']);
+          if (payload?.['costo'] !== undefined) servicio.costo = String(payload['costo']);
+          if (payload?.['unidad'] !== undefined) servicio.unidad = String(payload['unidad']);
+          if (payload?.['duration_minutes'] !== undefined)
+            servicio.duracion_minutos = Number(payload['duration_minutes']);
+          if (payload?.['estado'] !== undefined) servicio.estado = String(payload['estado']);
+          servicio.actualizado_en = '2026-10-21T12:30:00.000Z';
+          await route.fulfill({ json: servicio });
+          return;
+        }
+
+        const producto = catalogo.find((candidate) => candidate.id === id);
+        if (!producto) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Producto no encontrado.' } });
+          return;
+        }
+        if (payload?.['nombre'] !== undefined) producto.nombre = String(payload['nombre']);
+        if (payload?.['descripcion'] !== undefined)
+          producto.descripcion = String(payload['descripcion']);
+        if (payload?.['categoria'] !== undefined) producto.categoria = String(payload['categoria']);
+        if (payload?.['precio'] !== undefined) producto.precio_base = Number(payload['precio']);
+        if (payload?.['precio_base'] !== undefined)
+          producto.precio_base = Number(payload['precio_base']);
+        if (payload?.['stock'] !== undefined) producto.stock = Number(payload['stock']);
+        if (payload?.['estado_operativo'] !== undefined)
+          producto.estado_operativo = String(payload['estado_operativo']);
+        producto.estado = producto.stock > 0 ? 'disponible' : 'agotado';
+        producto.actualizado_en = '2026-10-21T12:30:00.000Z';
+        await route.fulfill({ json: producto });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/items\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const serviceIndex = servicios.findIndex((candidate) => candidate.id === id);
+        if (serviceIndex >= 0) {
+          servicios.splice(serviceIndex, 1);
+        } else {
+          const productIndex = catalogo.findIndex((candidate) => candidate.id === id);
+          if (productIndex >= 0) catalogo.splice(productIndex, 1);
+        }
+        await route.fulfill({ status: 204, body: '' });
         return;
       }
 
@@ -1708,6 +1916,32 @@ export async function mockApi(page: Page): Promise<void> {
 
       if (method === 'GET' && path === '/vendedores/clientes') {
         await route.fulfill({ json: { items: filtrarClientes(url.searchParams.get('q') ?? '') } });
+        return;
+      }
+
+      if (method === 'GET' && path === '/orders/vendedor/mis-ventas') {
+        await route.fulfill({ json: { data: pedidos } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/orders/vendedor') {
+        const payload = request.postDataJSON() as {
+          cliente_parte_id?: string;
+          items?: { oferta_id?: string; cantidad?: number }[];
+        } | null;
+        const creado = crearPedido(
+          {
+            cliente_id: payload?.cliente_parte_id ?? null,
+            items: (payload?.items ?? []).map((linea) => ({
+              producto_id: OFERTAS_VENDEDOR.find((oferta) => oferta.id === linea.oferta_id)
+                ?.producto_id,
+              cantidad: linea.cantidad,
+            })),
+          },
+          pedidos,
+        );
+        pedidos.unshift(creado);
+        await route.fulfill({ status: 201, json: { data: creado } });
         return;
       }
 

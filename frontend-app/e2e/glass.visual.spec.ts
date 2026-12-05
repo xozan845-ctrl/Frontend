@@ -17,7 +17,7 @@ const test = base.extend<{ apiMock: void }>({
   apiMock: [
     async ({ page }, use) => {
       await stabilizeNetwork(page);
-      await mockApi(page);
+      await mockApi(page, { stubImages: false });
       await use();
     },
     { auto: true },
