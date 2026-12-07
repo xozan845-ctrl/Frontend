@@ -9,6 +9,7 @@ export type { BackendCatalogProductDTO } from './models/catalog-product.dto';
 export type {
   CatalogProduct,
   CatalogProductFilters,
+  CatalogProductImage,
   CatalogProductPage,
   CatalogProductStatus,
   CreateCatalogProductData,

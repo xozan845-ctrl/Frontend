@@ -28,6 +28,7 @@ describe('catalog-product.adapter', () => {
       operationalStatus: 'activo',
       attributes: {},
       trackSerial: false,
+      images: [],
       cost: 600,
       brand: 'Logitech',
       barcode: '7501234567890',
@@ -62,6 +63,7 @@ describe('catalog-product.adapter', () => {
       operationalStatus: 'activo',
       attributes: {},
       trackSerial: false,
+      images: [],
       cost: null,
       brand: '',
       barcode: '',
@@ -80,6 +82,35 @@ describe('catalog-product.adapter', () => {
       createdAt: '',
       updatedAt: '',
     });
+  });
+
+  it('debe normalizar imágenes y descartar inválidas', () => {
+    const product = adaptCatalogProductFromBackend({
+      id: 'p-1',
+      imagenes: [
+        { id: 'i-1', objeto_id: 'o-1', orden: '2', es_principal: true },
+        { id: 'i-2' },
+        null,
+        { id: 'i-3', objeto_id: 'o-3' },
+      ],
+    });
+
+    expect(product?.images).toEqual([
+      {
+        id: 'i-1',
+        objectId: 'o-1',
+        order: 2,
+        isMain: true,
+        url: '/storage/public/objetos/o-1',
+      },
+      {
+        id: 'i-3',
+        objectId: 'o-3',
+        order: 0,
+        isMain: false,
+        url: '/storage/public/objetos/o-3',
+      },
+    ]);
   });
 
   it('debe normalizar la página con metadatos en texto', () => {

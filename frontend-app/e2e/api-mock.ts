@@ -1,5 +1,10 @@
 import { type Page } from '@playwright/test';
 
+const PIXEL_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  'base64',
+);
+
 /**
  * Fixtures del backend Core Engine para la suite E2E (`R-E-12`, suite
  * hermética): `page.route` intercepta `/api/v2/**` y responde con datos
@@ -929,10 +934,7 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   // se sirve un pixel local para no depender de DNS/red ni ensuciar R-E-9.
   // Las pruebas visuales desactivan este stub para conservar el placeholder.
   if (options.stubImages !== false) {
-    const pixelPng = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-      'base64',
-    );
+    const pixelPng = PIXEL_PNG;
     await page.route(
       (url) => url.hostname === 'images.unsplash.com',
       (route) => route.fulfill({ status: 200, contentType: 'image/png', body: pixelPng }),
@@ -1188,6 +1190,34 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         ruta.estado = payload.estado;
         ruta.actualizado_en = '2026-10-23T10:00:00.000Z';
         await route.fulfill({ json: sinParadas(ruta) });
+        return;
+      }
+
+      if (method === 'GET' && /^\/storage\/public\/objetos\/[^/]+$/.test(path)) {
+        await route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL_PNG });
+        return;
+      }
+
+      if (method === 'POST' && /^\/catalog\/items\/[^/]+\/imagenes$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        await route.fulfill({
+          status: 201,
+          json: {
+            data: {
+              id: `img-${Date.now()}`,
+              item_id: itemId,
+              objeto_id: String(payload?.['objeto_id'] ?? ''),
+              orden: Number(payload?.['orden'] ?? 0),
+              es_principal: payload?.['es_principal'] === true,
+            },
+          },
+        });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/catalog\/items\/[^/]+\/imagenes\/[^/]+$/.test(path)) {
+        await route.fulfill({ status: 204, body: '' });
         return;
       }
 

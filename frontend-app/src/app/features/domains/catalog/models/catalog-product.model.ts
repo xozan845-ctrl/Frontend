@@ -28,6 +28,15 @@ export interface CatalogProductMetadataData {
   operationalStatus?: CatalogProductOperationalStatus;
 }
 
+/** Imagen asociada a un producto. */
+export interface CatalogProductImage {
+  id: string;
+  objectId: string;
+  order: number;
+  isMain: boolean;
+  url: string;
+}
+
 /** Producto maestro del catálogo (`ProductoResponseDto`). */
 export interface CatalogProduct extends Required<Omit<CatalogProductMetadataData, 'cost'>> {
   id: string;
@@ -45,6 +54,8 @@ export interface CatalogProduct extends Required<Omit<CatalogProductMetadataData
   attributes?: Record<string, unknown>;
   /** Indica si el producto se controla por números de serie. */
   trackSerial?: boolean;
+  /** Imágenes asociadas (máximo 3). */
+  images?: CatalogProductImage[];
   /**
    * Costo en córdobas. `null` cuando el API no lo informa: no se sustituye
    * silenciosamente por 0 para no distorsionar márgenes ni KPIs.

@@ -16,6 +16,7 @@ import CompanyAttributesSectionComponent from '../../components/company-attribut
 import { CompanyAttributeSchemaModalComponent } from '../../components/company-attribute-schema-modal/company-attribute-schema-modal.component';
 import CompanySerialSectionComponent from '../../components/company-serial-section/company-serial-section.component';
 import { CompanySerialModalComponent } from '../../components/company-serial-modal/company-serial-modal.component';
+import CompanyImagesSectionComponent from '../../components/company-images-section/company-images-section.component';
 import CompanyCouponsSectionComponent from '../../components/company-coupons-section/company-coupons-section.component';
 import { CompanyCouponModalComponent } from '../../components/company-coupon-modal/company-coupon-modal.component';
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
@@ -33,6 +34,7 @@ import {
   CompanyCatalogOperationsStore,
   CompanyAttributeStore,
   CompanyCouponStore,
+  CompanyImageStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanySerialStore,
@@ -84,6 +86,7 @@ import {
     CompanyAttributeSchemaModalComponent,
     CompanySerialSectionComponent,
     CompanySerialModalComponent,
+    CompanyImagesSectionComponent,
     CompanyCouponsSectionComponent,
     CompanyCouponModalComponent,
     CompanyPriceListsSectionComponent,
@@ -112,6 +115,7 @@ export default class CompanyProductsComponent {
   readonly coupons = inject(CompanyCouponStore);
   readonly attributes = inject(CompanyAttributeStore);
   readonly serials = inject(CompanySerialStore);
+  readonly images = inject(CompanyImageStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -525,6 +529,19 @@ export default class CompanyProductsComponent {
       return;
     }
     this.serials.create(form);
+  }
+
+  selectImageProduct(productId: string): void {
+    const product = this.products.products().find((item: CatalogProduct) => item.id === productId);
+    if (product) this.images.selectProduct(product);
+  }
+
+  uploadImage(file: File): void {
+    this.images.upload(file);
+  }
+
+  deleteImage(image: { id: string }): void {
+    this.images.remove(image.id);
   }
 
   setTab(tab: CompanyCatalogTab): void {

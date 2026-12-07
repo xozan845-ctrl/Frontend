@@ -8,6 +8,7 @@ import {
   CompanyAttributeStore,
   CompanyCatalogOperationsStore,
   CompanyCouponStore,
+  CompanyImageStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanySerialStore,
@@ -273,6 +274,18 @@ describe('CompanyProductsComponent', () => {
     acknowledgeSaved: vi.fn(),
   };
 
+  const images = {
+    selectedProductId: signal<string | null>(null).asReadonly(),
+    images: signal([]).asReadonly(),
+    uploading: signal(false).asReadonly(),
+    saving: signal(false).asReadonly(),
+    error: signal<string | null>(null).asReadonly(),
+    canUpload: signal(true).asReadonly(),
+    selectProduct: vi.fn(),
+    upload: vi.fn(),
+    remove: vi.fn(),
+  };
+
   const pricing = {
     lists: signal([]).asReadonly(),
     prices: signal([]).asReadonly(),
@@ -337,6 +350,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyCouponStore, useValue: coupons },
         { provide: CompanyAttributeStore, useValue: attributes },
         { provide: CompanySerialStore, useValue: serials },
+        { provide: CompanyImageStore, useValue: images },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -659,5 +673,16 @@ describe('CompanyProductsComponent', () => {
       status: 'disponible',
     });
     expect(serials.create).toHaveBeenCalled();
+  });
+
+  it('debe subir y eliminar imágenes', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    const file = new File(['x'], 'foto.png', { type: 'image/png' });
+
+    component.uploadImage(file);
+    expect(images.upload).toHaveBeenCalledWith(file);
+    component.deleteImage({ id: 'img-1' });
+    expect(images.remove).toHaveBeenCalledWith('img-1');
   });
 });
