@@ -87,6 +87,14 @@ export type {
   CompanySerialUnitView,
 } from './models/company-serial.model';
 export { validateCompanySerialUnit } from './models/company-serial.model';
+export type {
+  CompanyLocation,
+  CompanyLocationFormValue,
+  CompanyLocationStock,
+  CompanyLocationType,
+  CompanyTransferFormValue,
+} from './models/company-location.model';
+export { validateCompanyLocation, validateCompanyTransfer } from './models/company-location.model';
 export {
   centsToPriceInput,
   priceToCents,
@@ -111,6 +119,7 @@ export { CompanyCouponStore } from './state/company-coupon/company-coupon.store'
 export { CompanyAttributeStore } from './state/company-attribute/company-attribute.store';
 export { CompanySerialStore } from './state/company-serial/company-serial.store';
 export { CompanyImageStore, COMPANY_IMAGE_MAX } from './state/company-image/company-image.store';
+export { CompanyLocationStore } from './state/company-location/company-location.store';
 export { CompanyServiceApiService } from './services/company-service/company-service-api.service';
 export { CompanyCatalogOperationsService } from './services/company-catalog-operations/company-catalog-operations.service';
 export { CompanyPricingService } from './services/company-pricing/company-pricing.service';
@@ -118,6 +127,7 @@ export { CompanyCouponService } from './services/company-coupon/company-coupon.s
 export { CompanyAttributeService } from './services/company-attribute/company-attribute.service';
 export { CompanySerialService } from './services/company-serial/company-serial.service';
 export { CompanyImageService } from './services/company-image/company-image.service';
+export { CompanyLocationService } from './services/company-location/company-location.service';
 export {
   COMPANY_SERVICE_REPOSITORY,
   type CompanyServiceRepository,
@@ -146,3 +156,7 @@ export {
   COMPANY_IMAGE_REPOSITORY,
   type CompanyImageRepository,
 } from './repositories/company-image.repository';
+export {
+  COMPANY_LOCATION_REPOSITORY,
+  type CompanyLocationRepository,
+} from './repositories/company-location.repository';

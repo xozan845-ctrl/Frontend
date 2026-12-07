@@ -604,6 +604,27 @@
     (remove)="deleteImage($event)"
   />
 
+  <app-company-locations-section
+    [locations]="locations.locations()"
+    [selectedLocationId]="locations.selectedLocationId()"
+    [stock]="locations.stock()"
+    [products]="products.products()"
+    [loading]="locations.loading()"
+    [stockLoading]="locations.stockLoading()"
+    [savingLocation]="locations.savingLocation()"
+    [savingStock]="locations.savingStock()"
+    [transferring]="locations.transferring()"
+    [error]="locations.error()"
+    [stockError]="locations.stockError()"
+    [transferError]="locations.transferError()"
+    [transferSaved]="locations.transferSaved()"
+    (createLocation)="openNewLocation()"
+    (editLocation)="openEditLocation($event)"
+    (selectLocation)="selectLocation($event)"
+    (setStock)="setLocationStock($event)"
+    (transfer)="transferStock($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>
@@ -833,6 +854,16 @@
   [error]="serials.error()"
   (save)="onSerialSubmit($event)"
   (dismiss)="serialOpen.set(false)"
+/>
+
+<app-company-location-modal
+  [open]="locationOpen()"
+  [mode]="locationMode()"
+  [item]="editingLocation()"
+  [saving]="locations.savingLocation()"
+  [error]="locations.error()"
+  (save)="onLocationSubmit($event)"
+  (dismiss)="locationOpen.set(false)"
 />
 
 <app-company-catalog-delete-dialogs

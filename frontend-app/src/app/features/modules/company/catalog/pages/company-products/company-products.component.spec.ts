@@ -9,6 +9,7 @@ import {
   CompanyCatalogOperationsStore,
   CompanyCouponStore,
   CompanyImageStore,
+  CompanyLocationStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanySerialStore,
@@ -286,6 +287,30 @@ describe('CompanyProductsComponent', () => {
     remove: vi.fn(),
   };
 
+  const locations = {
+    locations: signal([]).asReadonly(),
+    selectedLocationId: signal<string | null>(null).asReadonly(),
+    stock: signal([]).asReadonly(),
+    loading: signal(false).asReadonly(),
+    stockLoading: signal(false).asReadonly(),
+    savingLocation: signal(false).asReadonly(),
+    savingStock: signal(false).asReadonly(),
+    transferring: signal(false).asReadonly(),
+    error: signal<string | null>(null).asReadonly(),
+    stockError: signal<string | null>(null).asReadonly(),
+    transferError: signal<string | null>(null).asReadonly(),
+    transferSaved: signal(false).asReadonly(),
+    lastLocationSaved: signal(null).asReadonly(),
+    load: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    selectLocation: vi.fn(),
+    loadStock: vi.fn(),
+    setStock: vi.fn(),
+    transfer: vi.fn(),
+    acknowledgeLocationSaved: vi.fn(),
+  };
+
   const pricing = {
     lists: signal([]).asReadonly(),
     prices: signal([]).asReadonly(),
@@ -351,6 +376,7 @@ describe('CompanyProductsComponent', () => {
         { provide: CompanyAttributeStore, useValue: attributes },
         { provide: CompanySerialStore, useValue: serials },
         { provide: CompanyImageStore, useValue: images },
+        { provide: CompanyLocationStore, useValue: locations },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
       ],
@@ -684,5 +710,48 @@ describe('CompanyProductsComponent', () => {
     expect(images.upload).toHaveBeenCalledWith(file);
     component.deleteImage({ id: 'img-1' });
     expect(images.remove).toHaveBeenCalledWith('img-1');
+  });
+
+  it('debe abrir y guardar ubicaciones, stock y transferencias', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openNewLocation();
+    expect(component.locationOpen()).toBe(true);
+    component.onLocationSubmit({
+      code: 'BOD-01',
+      name: 'Bodega',
+      type: 'bodega',
+      address: '',
+      isDefault: true,
+      active: true,
+    });
+    expect(locations.create).toHaveBeenCalled();
+
+    component.selectLocation({
+      id: 'loc-1',
+      companyId: 'e-1',
+      businessId: null,
+      code: 'BOD-01',
+      name: 'Bodega',
+      type: 'bodega',
+      address: '',
+      isDefault: true,
+      active: true,
+      createdAt: '',
+      updatedAt: '',
+    });
+    expect(locations.selectLocation).toHaveBeenCalledWith('loc-1');
+    expect(locations.loadStock).toHaveBeenCalledWith('loc-1');
+
+    component.setLocationStock({ itemId: 'p-1', stock: 5 });
+    expect(locations.setStock).toHaveBeenCalledWith({ itemId: 'p-1', stock: 5 });
+    component.transferStock({
+      itemId: 'p-1',
+      originId: 'loc-1',
+      destinationId: 'loc-2',
+      quantity: 2,
+    });
+    expect(locations.transfer).toHaveBeenCalled();
   });
 });

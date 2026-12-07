@@ -8,6 +8,7 @@ import {
   COMPANY_CATALOG_OPERATIONS_REPOSITORY,
   COMPANY_COUPON_REPOSITORY,
   COMPANY_IMAGE_REPOSITORY,
+  COMPANY_LOCATION_REPOSITORY,
   COMPANY_PRICING_REPOSITORY,
   COMPANY_SERIAL_REPOSITORY,
   COMPANY_SERVICE_REPOSITORY,
@@ -19,6 +20,8 @@ import {
   CompanyCouponStore,
   CompanyImageService,
   CompanyImageStore,
+  CompanyLocationService,
+  CompanyLocationStore,
   CompanyPricingService,
   CompanyPricingStore,
   CompanyProductsStore,
@@ -47,6 +50,7 @@ export const CATALOG_ROUTES: Routes = [
       CompanyAttributeStore,
       CompanySerialStore,
       CompanyImageStore,
+      CompanyLocationStore,
       { provide: CATALOG_PRODUCT_REPOSITORY, useClass: CatalogProductService },
       { provide: COMPANY_SERVICE_REPOSITORY, useClass: CompanyServiceApiService },
       {
@@ -59,6 +63,7 @@ export const CATALOG_ROUTES: Routes = [
       { provide: COMPANY_SERIAL_REPOSITORY, useClass: CompanySerialService },
       { provide: COMPANY_IMAGE_REPOSITORY, useClass: CompanyImageService },
       { provide: STORAGE_REPOSITORY, useClass: StorageService },
+      { provide: COMPANY_LOCATION_REPOSITORY, useClass: CompanyLocationService },
     ],
   },
 ];

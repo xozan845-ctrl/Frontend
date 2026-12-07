@@ -260,3 +260,26 @@ test('R-PS-10: imágenes del producto', async ({ page }) => {
   await page.getByTestId('delete-product-image').click();
   await expect(page.getByTestId('product-image-card')).toHaveCount(0);
 });
+
+test('R-PS-11: ubicaciones, stock y transferencias', async ({ page }) => {
+  await login(page);
+
+  await expect(page.getByTestId('location-row')).toHaveCount(2);
+  await expect(page.getByTestId('location-row').first()).toContainText('Bodega central');
+
+  await page.getByTestId('select-location').first().click();
+  await expect(page.getByTestId('location-stock-row')).toHaveCount(1);
+  await expect(page.getByTestId('location-stock-row')).toContainText('5');
+
+  const stockInput = page.getByTestId('stock-input-p-1');
+  await stockInput.fill('8');
+  await page.getByTestId('save-stock-p-1').click();
+  await expect(page.getByTestId('location-stock-row')).toContainText('8');
+
+  await page.getByTestId('transfer-item').selectOption('p-1');
+  await page.getByTestId('transfer-origin').selectOption('loc-1');
+  await page.getByTestId('transfer-destination').selectOption('loc-2');
+  await page.getByTestId('transfer-quantity').fill('2');
+  await page.getByTestId('submit-transfer').click();
+  await expect(page.getByTestId('transfer-saved')).toBeVisible();
+});
