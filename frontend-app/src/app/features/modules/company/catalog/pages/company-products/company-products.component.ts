@@ -17,6 +17,8 @@ import { CompanyAttributeSchemaModalComponent } from '../../components/company-a
 import CompanySerialSectionComponent from '../../components/company-serial-section/company-serial-section.component';
 import { CompanySerialModalComponent } from '../../components/company-serial-modal/company-serial-modal.component';
 import CompanyImagesSectionComponent from '../../components/company-images-section/company-images-section.component';
+import CompanyLocationsSectionComponent from '../../components/company-locations-section/company-locations-section.component';
+import { CompanyLocationModalComponent } from '../../components/company-location-modal/company-location-modal.component';
 import CompanyCouponsSectionComponent from '../../components/company-coupons-section/company-coupons-section.component';
 import { CompanyCouponModalComponent } from '../../components/company-coupon-modal/company-coupon-modal.component';
 import CompanyPriceListsSectionComponent from '../../components/company-price-lists-section/company-price-lists-section.component';
@@ -35,6 +37,7 @@ import {
   CompanyAttributeStore,
   CompanyCouponStore,
   CompanyImageStore,
+  CompanyLocationStore,
   CompanyPricingStore,
   CompanyProductsStore,
   CompanySerialStore,
@@ -53,6 +56,8 @@ import {
   type CompanyInventoryMovementFormValue,
   type CompanyInventoryMovementType,
   type CompanyInventorySettingsFormValue,
+  type CompanyLocation,
+  type CompanyLocationFormValue,
   type CompanyPriceItem,
   type CompanyPriceItemFormValue,
   type CompanyPriceList,
@@ -65,6 +70,7 @@ import {
   type CompanyScanResult,
   type CompanySerialUnit,
   type CompanySerialUnitFormValue,
+  type CompanyTransferFormValue,
   type CompanyTariff,
   type CompanyTariffFormValue,
 } from '@domains/company-catalog/public-api';
@@ -87,6 +93,8 @@ import {
     CompanySerialSectionComponent,
     CompanySerialModalComponent,
     CompanyImagesSectionComponent,
+    CompanyLocationsSectionComponent,
+    CompanyLocationModalComponent,
     CompanyCouponsSectionComponent,
     CompanyCouponModalComponent,
     CompanyPriceListsSectionComponent,
@@ -116,6 +124,7 @@ export default class CompanyProductsComponent {
   readonly attributes = inject(CompanyAttributeStore);
   readonly serials = inject(CompanySerialStore);
   readonly images = inject(CompanyImageStore);
+  readonly locations = inject(CompanyLocationStore);
   private readonly seoService = injectSeoPage(
     'Productos y servicios — Empresa',
     'Administra tu catálogo, precios, costos y stock.',
@@ -174,6 +183,10 @@ export default class CompanyProductsComponent {
   readonly serialMode = signal<'create' | 'edit'>('create');
   readonly editingSerial = signal<CompanySerialUnit | null>(null);
 
+  readonly locationOpen = signal(false);
+  readonly locationMode = signal<'create' | 'edit'>('create');
+  readonly editingLocation = signal<CompanyLocation | null>(null);
+
   readonly statusFilters: readonly {
     value: CompanyCatalogStatusFilter;
     label: string;
@@ -198,6 +211,7 @@ export default class CompanyProductsComponent {
   private readonly loadPriceLists = this.pricing.loadLists();
   private readonly loadCoupons = this.coupons.load();
   private readonly loadAttributeSchemas = this.attributes.loadSchemas();
+  private readonly loadLocations = this.locations.load();
 
   /** Cierra el modal cuando el API confirma la creación/edición del producto. */
   private readonly closeOnProductSaved = effect(() => {
@@ -343,6 +357,20 @@ export default class CompanyProductsComponent {
       this.serialOpen.set(false);
       this.editingSerial.set(null);
     }
+  });
+
+  private readonly closeOnLocationSaved = effect(() => {
+    if (this.locations.lastLocationSaved()) {
+      this.locations.acknowledgeLocationSaved();
+      this.locationOpen.set(false);
+      this.editingLocation.set(null);
+    }
+  });
+
+  private readonly reloadStockOnTransfer = effect(() => {
+    if (!this.locations.transferSaved()) return;
+    const locationId = this.locations.selectedLocationId();
+    if (locationId) this.locations.loadStock(locationId);
   });
 
   openNewPriceList(): void {
@@ -542,6 +570,40 @@ export default class CompanyProductsComponent {
 
   deleteImage(image: { id: string }): void {
     this.images.remove(image.id);
+  }
+
+  openNewLocation(): void {
+    this.editingLocation.set(null);
+    this.locationMode.set('create');
+    this.locationOpen.set(true);
+  }
+
+  openEditLocation(location: CompanyLocation): void {
+    this.editingLocation.set(location);
+    this.locationMode.set('edit');
+    this.locationOpen.set(true);
+  }
+
+  onLocationSubmit(form: CompanyLocationFormValue): void {
+    const editing = this.editingLocation();
+    if (editing) {
+      this.locations.update({ id: editing.id, form });
+      return;
+    }
+    this.locations.create(form);
+  }
+
+  selectLocation(location: CompanyLocation): void {
+    this.locations.selectLocation(location.id);
+    this.locations.loadStock(location.id);
+  }
+
+  setLocationStock(event: { itemId: string; stock: number }): void {
+    this.locations.setStock(event);
+  }
+
+  transferStock(form: CompanyTransferFormValue): void {
+    this.locations.transfer(form);
   }
 
   setTab(tab: CompanyCatalogTab): void {

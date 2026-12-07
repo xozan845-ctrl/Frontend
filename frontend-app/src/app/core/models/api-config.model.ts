@@ -19,6 +19,7 @@ export interface ApiEndpointsConfig {
   companies: string;
   logisticsCompanies: string;
   inventory: string;
+  inventoryLocations: string;
   shipments: string;
   adminShipments: string;
   companyShipments: string;

@@ -601,6 +601,56 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       actualizado_en: '2026-10-21T10:00:00.000Z',
     },
   ];
+  const locations: Array<Record<string, unknown>> = [
+    {
+      id: 'loc-1',
+      empresa_id: 'empresa-demo',
+      negocio_id: null,
+      codigo: 'BOD-01',
+      nombre: 'Bodega central',
+      tipo: 'bodega',
+      direccion: 'Managua',
+      predeterminada: true,
+      activo: true,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+    {
+      id: 'loc-2',
+      empresa_id: 'empresa-demo',
+      negocio_id: null,
+      codigo: 'SUC-01',
+      nombre: 'Sucursal',
+      tipo: 'sucursal',
+      direccion: 'León',
+      predeterminada: false,
+      activo: true,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-21T10:00:00.000Z',
+    },
+  ];
+  const locationStock: Array<Record<string, unknown>> = [
+    {
+      ubicacion_id: 'loc-1',
+      ubicacion_codigo: 'BOD-01',
+      ubicacion_nombre: 'Bodega central',
+      item_id: 'p-1',
+      sku: 'SKU-AUD-01',
+      nombre: 'Ultra-Comfort Wireless Headphones',
+      stock: 5,
+      stock_total: 15,
+    },
+    {
+      ubicacion_id: 'loc-2',
+      ubicacion_codigo: 'SUC-01',
+      ubicacion_nombre: 'Sucursal',
+      item_id: 'p-1',
+      sku: 'SKU-AUD-01',
+      nombre: 'Ultra-Comfort Wireless Headphones',
+      stock: 10,
+      stock_total: 15,
+    },
+  ];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1218,6 +1268,108 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'DELETE' && /^\/catalog\/items\/[^/]+\/imagenes\/[^/]+$/.test(path)) {
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/admin/ubicaciones') {
+        await route.fulfill({ json: locations });
+        return;
+      }
+
+      if (method === 'POST' && path === '/admin/ubicaciones') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const location = {
+          id: `loc-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          negocio_id: null,
+          codigo: String(payload?.['codigo'] ?? ''),
+          nombre: String(payload?.['nombre'] ?? 'Ubicación'),
+          tipo: String(payload?.['tipo'] ?? 'bodega'),
+          direccion: String(payload?.['direccion'] ?? ''),
+          predeterminada: Boolean(payload?.['predeterminada']),
+          activo: true,
+          creado_en: '2026-10-21T10:00:00.000Z',
+          actualizado_en: '2026-10-21T10:00:00.000Z',
+        };
+        locations.unshift(location);
+        await route.fulfill({ status: 201, json: location });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/admin\/ubicaciones\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const location = locations.find((candidate) => candidate['id'] === id);
+        if (!location) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Ubicación no encontrada.' } });
+          return;
+        }
+        for (const key of ['codigo', 'nombre', 'tipo', 'direccion']) {
+          if (payload?.[key] !== undefined) location[key] = String(payload[key]);
+        }
+        if (payload?.['predeterminada'] !== undefined)
+          location['predeterminada'] = Boolean(payload['predeterminada']);
+        if (payload?.['activo'] !== undefined) location['activo'] = Boolean(payload['activo']);
+        location['actualizado_en'] = '2026-10-21T10:30:00.000Z';
+        await route.fulfill({ json: location });
+        return;
+      }
+
+      if (method === 'GET' && /^\/admin\/ubicaciones\/[^/]+\/stock$/.test(path)) {
+        const locationId = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: locationStock.filter((row) => row['ubicacion_id'] === locationId),
+        });
+        return;
+      }
+
+      if (method === 'GET' && /^\/admin\/ubicaciones\/items\/[^/]+\/stock$/.test(path)) {
+        const itemId = decodeURIComponent(path.split('/')[4]);
+        await route.fulfill({
+          json: locationStock.filter((row) => row['item_id'] === itemId),
+        });
+        return;
+      }
+
+      if (method === 'PUT' && /^\/admin\/ubicaciones\/[^/]+\/stock\/[^/]+$/.test(path)) {
+        const locationId = decodeURIComponent(path.split('/')[3]);
+        const itemId = decodeURIComponent(path.split('/')[5]);
+        const payload = request.postDataJSON() as { stock?: number } | null;
+        const row = locationStock.find(
+          (candidate) =>
+            candidate['ubicacion_id'] === locationId && candidate['item_id'] === itemId,
+        );
+        if (!row) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Stock no encontrado.' } });
+          return;
+        }
+        row['stock'] = Number(payload?.stock ?? 0);
+        row['stock_total'] = locationStock
+          .filter((candidate) => candidate['item_id'] === itemId)
+          .reduce((sum, candidate) => sum + Number(candidate['stock'] ?? 0), 0);
+        await route.fulfill({ json: row });
+        return;
+      }
+
+      if (method === 'POST' && path === '/admin/ubicaciones/transferencias') {
+        const payload = request.postDataJSON() as {
+          item_id?: string;
+          origen_id?: string;
+          destino_id?: string;
+          cantidad?: number;
+        } | null;
+        const quantity = Number(payload?.cantidad ?? 0);
+        const origin = locationStock.find(
+          (row) =>
+            row['ubicacion_id'] === payload?.origen_id && row['item_id'] === payload?.item_id,
+        );
+        const destination = locationStock.find(
+          (row) =>
+            row['ubicacion_id'] === payload?.destino_id && row['item_id'] === payload?.item_id,
+        );
+        if (origin) origin['stock'] = Number(origin['stock'] ?? 0) - quantity;
+        if (destination) destination['stock'] = Number(destination['stock'] ?? 0) + quantity;
+        await route.fulfill({ status: 201, json: { id: `tr-${Date.now()}`, cantidad: quantity } });
         return;
       }
 

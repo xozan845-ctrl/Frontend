@@ -25,6 +25,9 @@ catálogo maestro de `features/domains/catalog`.
 - `components/company-serial-section`: series y estado de serialización.
 - `components/company-serial-modal`: alta/edición de unidades serializadas.
 - `components/company-images-section`: imágenes del producto con storage-service.
+- `components/company-locations-section`: ubicaciones, stock por ubicación y
+  transferencias.
+- `components/company-location-modal`: alta/edición de ubicaciones.
 - `catalog.routes.ts`: ruta lazy y providers de stores y puertos de catálogo.
 
 La empresa carga este módulo desde `COMPANY_ROUTES`. Los modelos, constantes,

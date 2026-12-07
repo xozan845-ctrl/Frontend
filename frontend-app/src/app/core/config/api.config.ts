@@ -26,6 +26,7 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     companies: '/empresas',
     logisticsCompanies: '/logistics/companies',
     inventory: '/admin/inventario',
+    inventoryLocations: '/admin/ubicaciones',
     shipments: '/envios',
     adminShipments: '/admin/envios',
     companyShipments: '/empresarios/me/envios',

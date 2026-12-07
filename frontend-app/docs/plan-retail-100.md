@@ -54,8 +54,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | Cupones                      | CRUD `/catalog/cupones`                                      | Sección + modal                  | ✅     | 1C   |
 | `inventario.stock`           | `GET /admin/inventario`                                      | Real                             | ✅     | —    |
 | `inventario.movimientos`     | `GET/POST /catalog/inventario/movimientos`                   | Real                             | ✅     | —    |
-| `inventario.ubicaciones`     | CRUD `/admin/ubicaciones` + stock                            | Sin UI                           | ❌     | 2    |
-| `inventario.transferencias`  | `POST /admin/ubicaciones/transferencias`                     | Sin UI                           | ❌     | 2    |
+| `inventario.ubicaciones`     | CRUD `/admin/ubicaciones` + stock                            | Sección + modal                  | ✅     | 2A   |
+| `inventario.transferencias`  | `POST /admin/ubicaciones/transferencias`                     | Formulario                       | ✅     | 2A   |
 | `inventario.proveedores`     | `GET/POST/DELETE /comercio/proveedores`                      | Local                            | ❌     | 3A   |
 | `inventario.lotes` / `fefo`  | Listo                                                        | Real                             | ✅     | —    |
 | `codigo_barras` / `escanear` | Listo                                                        | Real                             | ✅     | —    |
@@ -106,6 +106,9 @@ cupones. Endpoints disponibles para `empresario`.
 ### Fase 2 — Inventario avanzado
 
 Ubicaciones, stock por ubicación, transferencias y proveedores reales.
+
+- [x] **2A — Ubicaciones, stock y transferencias**.
+- [ ] **2B — Proveedores reales** contra `/comercio/proveedores`.
 
 ### Fase 3 — Núcleo financiero real
 
