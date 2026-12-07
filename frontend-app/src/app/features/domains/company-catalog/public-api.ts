@@ -110,12 +110,14 @@ export { CompanyPricingStore } from './state/company-pricing/company-pricing.sto
 export { CompanyCouponStore } from './state/company-coupon/company-coupon.store';
 export { CompanyAttributeStore } from './state/company-attribute/company-attribute.store';
 export { CompanySerialStore } from './state/company-serial/company-serial.store';
+export { CompanyImageStore, COMPANY_IMAGE_MAX } from './state/company-image/company-image.store';
 export { CompanyServiceApiService } from './services/company-service/company-service-api.service';
 export { CompanyCatalogOperationsService } from './services/company-catalog-operations/company-catalog-operations.service';
 export { CompanyPricingService } from './services/company-pricing/company-pricing.service';
 export { CompanyCouponService } from './services/company-coupon/company-coupon.service';
 export { CompanyAttributeService } from './services/company-attribute/company-attribute.service';
 export { CompanySerialService } from './services/company-serial/company-serial.service';
+export { CompanyImageService } from './services/company-image/company-image.service';
 export {
   COMPANY_SERVICE_REPOSITORY,
   type CompanyServiceRepository,
@@ -140,3 +142,7 @@ export {
   COMPANY_SERIAL_REPOSITORY,
   type CompanySerialRepository,
 } from './repositories/company-serial.repository';
+export {
+  COMPANY_IMAGE_REPOSITORY,
+  type CompanyImageRepository,
+} from './repositories/company-image.repository';

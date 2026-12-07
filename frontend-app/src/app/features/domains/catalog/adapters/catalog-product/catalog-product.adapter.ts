@@ -5,6 +5,7 @@ import {
 } from '../../models/catalog-product.dto';
 import {
   CatalogProduct,
+  CatalogProductImage,
   CatalogProductOperationalStatus,
   CatalogProductPage,
   CatalogProductPriceType,
@@ -16,6 +17,26 @@ function toObject<T>(raw: unknown): T | null {
 
 function toAttributes(raw: unknown): Record<string, unknown> {
   return toObject<Record<string, unknown>>(raw) ?? {};
+}
+
+function toImages(raw: unknown): CatalogProductImage[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      const image = toObject<Record<string, unknown>>(item);
+      if (!image) return null;
+      const id = String(image['id'] ?? '');
+      const objectId = String(image['objeto_id'] ?? image['objectId'] ?? '');
+      if (!id || !objectId) return null;
+      return {
+        id,
+        objectId,
+        order: toCount(image['orden'] ?? image['order']),
+        isMain: toBoolean(image['es_principal'] ?? image['isMain']),
+        url: toText(image['url'], `/storage/public/objetos/${objectId}`),
+      };
+    })
+    .filter((image): image is CatalogProductImage => image !== null);
 }
 
 function hasId(value: unknown): boolean {
@@ -98,6 +119,7 @@ export function adaptCatalogProductFromBackend(raw: unknown): CatalogProduct | n
         : 'disponible',
     attributes: toAttributes(producto.atributos),
     trackSerial: toBoolean(producto.track_serial ?? producto.trackSerial),
+    images: toImages(producto.imagenes),
     operationalStatus: toOperationalStatus(producto.estado_operativo ?? producto.estadoOperativo),
     cost: toOptionalAmount(producto.costo),
     brand: toText(producto.marca, ''),

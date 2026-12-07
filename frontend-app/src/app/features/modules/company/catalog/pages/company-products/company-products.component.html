@@ -591,6 +591,19 @@
     (edit)="openEditSerial($event)"
   />
 
+  <app-company-images-section
+    [products]="products.products()"
+    [selectedProductId]="images.selectedProductId()"
+    [images]="images.images()"
+    [uploading]="images.uploading()"
+    [saving]="images.saving()"
+    [error]="images.error()"
+    [canUpload]="images.canUpload()"
+    (selectProduct)="selectImageProduct($event)"
+    (upload)="uploadImage($event)"
+    (remove)="deleteImage($event)"
+  />
+
   <section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="movements-title">
     <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
       <div>

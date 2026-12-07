@@ -242,3 +242,21 @@ test('R-PS-09: series y serialización', async ({ page }) => {
   await page.getByTestId('save-serial').click();
   await expect(page.getByTestId('serial-row')).toHaveCount(2);
 });
+
+test('R-PS-10: imágenes del producto', async ({ page }) => {
+  await login(page);
+
+  await page.getByTestId('image-product').selectOption('p-1');
+  await expect(page.getByTestId('images-empty')).toBeVisible();
+
+  await page.getByTestId('image-file').setInputFiles({
+    name: 'producto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('fake-image'),
+  });
+  await page.getByTestId('upload-image').click();
+
+  await expect(page.getByTestId('product-image-card')).toHaveCount(1);
+  await page.getByTestId('delete-product-image').click();
+  await expect(page.getByTestId('product-image-card')).toHaveCount(0);
+});

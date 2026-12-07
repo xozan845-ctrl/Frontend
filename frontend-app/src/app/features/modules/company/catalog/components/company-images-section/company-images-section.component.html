@@ -1,0 +1,111 @@
+<section class="glass-subtle rounded-2xl p-4 shadow-sm" aria-labelledby="images-title">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2
+        id="images-title"
+        class="flex items-center gap-2 font-heading text-lg font-black text-slate-900 dark:text-white"
+      >
+        <span aria-hidden="true">🖼️</span>
+        Imágenes
+        <span class="badge badge-success rounded-full px-2 py-0.5 text-[9px] font-bold uppercase">
+          {{ images().length }} / 3
+        </span>
+      </h2>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        Hasta tres imágenes por producto. La primera se usa como principal en el storefront.
+      </p>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger mt-3 rounded-xl p-3 text-xs font-bold" role="alert">
+      {{ message }}
+    </div>
+  }
+
+  <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+    <div class="flex flex-1 flex-col gap-1">
+      <label for="image-product" class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+        >Producto</label
+      >
+      <select
+        id="image-product"
+        class="input"
+        data-testid="image-product"
+        [value]="selectedProductId() ?? ''"
+        (change)="selectProduct.emit($any($event.target).value)"
+      >
+        <option value="">Selecciona un producto</option>
+        @for (product of products(); track product.id) {
+          <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+        }
+      </select>
+    </div>
+
+    @if (selectedProduct()) {
+      <div class="flex flex-col gap-1">
+        <label for="image-file" class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+          >Archivo</label
+        >
+        <input
+          id="image-file"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          class="input"
+          data-testid="image-file"
+          (change)="onFileChange($event)"
+        />
+      </div>
+      <button
+        type="button"
+        class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+        [disabled]="!hasSelectedFile() || uploading() || !canUpload()"
+        data-testid="upload-image"
+        (click)="uploadSelected()"
+      >
+        {{ uploading() ? 'Subiendo…' : 'Subir imagen' }}
+      </button>
+    }
+  </div>
+
+  @if (selectedProduct()) {
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      @for (image of images(); track image.id) {
+        <figure
+          class="relative overflow-hidden rounded-xl border border-slate-100 dark:border-surface-700"
+          data-testid="product-image-card"
+        >
+          <img
+            [src]="image.url"
+            [alt]="selectedProduct()?.name ?? 'Imagen del producto'"
+            class="h-40 w-full object-cover"
+          />
+          @if (image.isMain) {
+            <span
+              class="badge badge-info absolute top-2 left-2 rounded-full px-2 py-1 text-[9px] font-black uppercase"
+            >
+              Principal
+            </span>
+          }
+          <figcaption class="flex items-center justify-between gap-2 p-2">
+            <span class="text-[10px] text-slate-500">Orden {{ image.order }}</span>
+            <button
+              type="button"
+              class="text-[10px] font-bold text-rose-600 hover:underline"
+              [disabled]="saving()"
+              data-testid="delete-product-image"
+              (click)="remove.emit(image)"
+            >
+              Eliminar
+            </button>
+          </figcaption>
+        </figure>
+      }
+    </div>
+    @if (images().length === 0) {
+      <p class="py-6 text-center text-xs text-slate-400" data-testid="images-empty">
+        Este producto aún no tiene imágenes.
+      </p>
+    }
+  }
+</section>

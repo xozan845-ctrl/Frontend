@@ -42,7 +42,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `catalogo.items`             | `GET/POST/PATCH/DELETE /catalog/items`                       | Real                             | ✅     | —    |
 | `catalogo.precios`           | `GET /catalog/items/{id}/precio`                             | Real + listas                    | ✅     | —    |
 | `catalogo.atributos`         | `GET/POST /catalog/items/atributos/esquemas`                 | Sección + modal                  | ✅     | 1D   |
-| `catalogo.imagenes`          | `POST/DELETE /catalog/items/{id}/imagenes`                   | Sin UI                           | ❌     | 1    |
+| `catalogo.imagenes`          | `POST/DELETE /catalog/items/{id}/imagenes`                   | Sección + upload                 | ✅     | 1F   |
 | `catalogo.componentes`       | `GET/POST/DELETE /catalog/items/{id}/componentes`            | Real                             | ✅     | —    |
 | `catalogo.series`            | `GET/POST /catalog/items/{id}/series`, `PATCH serializacion` | Sección + modal                  | ✅     | 1E   |
 | `catalogo.combos`            | `GET/POST/PATCH/DELETE /catalog/combos`                      | Real                             | ✅     | —    |
@@ -100,7 +100,7 @@ cupones. Endpoints disponibles para `empresario`.
 - [x] **1C — Cupones** con porcentaje/monto fijo, compra mínima y usos.
 - [x] **1D — Atributos**: esquemas por categoría y valores del producto.
 - [x] **1E — Series y serialización** por producto.
-- [ ] **1F — Imágenes** del producto.
+- [x] **1F — Imágenes** del producto con storage-service.
 - [ ] **1G — Variantes** por producto (bloqueado: falta `GET` de variantes en backend).
 
 ### Fase 2 — Inventario avanzado
