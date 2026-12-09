@@ -32,6 +32,7 @@ describe('VendorOffersStore', () => {
         of({ items: [offer], total: 1, page, limit, pages: 1 }),
       ),
       updateMargin: vi.fn(() => of({ ...offer, margin: 25, salePrice: 1250 })),
+      publishOffer: vi.fn(() => of(offer)),
     };
     TestBed.configureTestingModule({
       providers: [

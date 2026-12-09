@@ -70,6 +70,28 @@ describe('VendorOfferService', () => {
     expect(result).toMatchObject({ id: 'of-1', margin: 25, salePrice: 1250 });
   });
 
+  it('debe publicar una oferta desde el catálogo', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+
+    service.publishOffer({ itemId: 'p-1', margin: 15, currency: 'nio' }).subscribe();
+    const request = httpMock.expectOne('https://api.test/vendedores/productos');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ item_id: 'p-1', margen: 15, moneda: 'NIO' });
+    request.flush({
+      id: 'of-2',
+      tienda_id: 't-1',
+      producto_id: 'p-1',
+      sku: 'SKU-1',
+      producto_nombre: 'Café',
+      margen: 15,
+      precio_base: 100,
+      precio_venta: 115,
+      stock: 5,
+      estado: 'activa',
+    });
+  });
+
   it('debe traducir el error al listar ofertas', () => {
     environment.apiUrl = 'https://api.test';
     build();
@@ -117,8 +139,11 @@ describe('VendorOfferService', () => {
 
     service.listOffers(1, 20).subscribe({ error: (e: Error) => errors.push(e) });
     service.updateMargin('of-1', 10).subscribe({ error: (e: Error) => errors.push(e) });
+    service
+      .publishOffer({ itemId: 'p-1', margin: 10, currency: 'NIO' })
+      .subscribe({ error: (e: Error) => errors.push(e) });
 
-    expect(errors).toHaveLength(2);
+    expect(errors).toHaveLength(3);
     expect(errors.every((error) => error.message.includes('apiUrl no configurado'))).toBe(true);
   });
 });

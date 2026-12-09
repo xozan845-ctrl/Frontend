@@ -3590,6 +3590,40 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+\/slug$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        await route.fulfill({
+          json: {
+            id: 'tienda-demo',
+            empresa_id: 'empresa-demo',
+            vendedor_id: 'vendedor-demo',
+            nombre: 'Tienda Demo',
+            descripcion: 'Storefront de demostración para pruebas E2E.',
+            slug: String(payload['slug'] ?? ''),
+          },
+        });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+\/contenido$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        await route.fulfill({
+          json: {
+            id: 'tienda-demo',
+            empresa_id: 'empresa-demo',
+            vendedor_id: 'vendedor-demo',
+            nombre: 'Tienda Demo',
+            descripcion: 'Storefront de demostración para pruebas E2E.',
+            slug: 'tienda-demo',
+            sobre_nosotros: String(payload['sobre_nosotros'] ?? ''),
+            anuncio_texto: String(payload['anuncio_texto'] ?? ''),
+            anuncio_enlace: String(payload['anuncio_enlace'] ?? ''),
+            anuncio_activo: payload['anuncio_activo'] === true,
+          },
+        });
+        return;
+      }
+
       if (method === 'GET' && path === '/vendedores/me/tienda') {
         await route.fulfill({
           json: {
@@ -3624,6 +3658,34 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
             paginas: Math.max(1, Math.ceil(ofertas.length / limite)),
           },
         });
+        return;
+      }
+
+      if (method === 'POST' && path === '/vendedores/productos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const itemId = String(payload?.['item_id'] ?? '');
+        const margen = Number(payload?.['margen'] ?? 0);
+        const producto = [...catalogo, ...PRODUCTOS].find((candidate) => candidate.id === itemId);
+        if (!producto) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Producto no encontrado.' } });
+          return;
+        }
+        const base = 'precio' in producto ? Number(producto.precio) : 0;
+        const oferta = {
+          id: `of-${Date.now()}`,
+          tienda_id: 'tienda-demo',
+          producto_id: itemId,
+          sku: 'sku' in producto ? producto.sku : '',
+          producto_nombre: 'nombre' in producto ? producto.nombre : 'Producto',
+          margen,
+          precio_base: base,
+          precio_venta: redondear2(base * (1 + margen / 100)),
+          stock: 'stock' in producto ? producto.stock : 0,
+          estado: 'activa',
+          creado_en: new Date().toISOString(),
+        };
+        ofertas.unshift(oferta);
+        await route.fulfill({ status: 201, json: oferta });
         return;
       }
 

@@ -1,6 +1,10 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { VendorOffer, VendorOfferPage } from '../models/vendor-offer.model';
+import type {
+  PublishVendorOfferInput,
+  VendorOffer,
+  VendorOfferPage,
+} from '../models/vendor-offer.model';
 
 /** Puerto de ofertas del vendedor (Core Engine, `/vendedores`). */
 export interface VendorOfferRepository {
@@ -8,6 +12,8 @@ export interface VendorOfferRepository {
   listOffers(page: number, limit: number): Observable<VendorOfferPage>;
   /** Cambia el margen de una oferta (`PATCH /vendedores/productos/:id`). */
   updateMargin(offerId: string, margin: number): Observable<VendorOffer>;
+  /** Publica un item del catálogo como oferta (`POST /vendedores/productos`). */
+  publishOffer(input: PublishVendorOfferInput): Observable<VendorOffer>;
 }
 
 export const VENDOR_OFFER_REPOSITORY = new InjectionToken<VendorOfferRepository>(
