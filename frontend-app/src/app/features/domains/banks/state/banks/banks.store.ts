@@ -1,6 +1,6 @@
-import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
-import { computed, effect, inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   patchState,
   signalStore,
@@ -10,15 +10,12 @@ import {
   withState,
 } from '@ngrx/signals';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { AuthStore } from '../../../session/public-api';
-import { BANKS_SCOPE_CONFIG } from '@shared/banks/constants/banks-config.tokens';
 import {
   computeBanksSummary,
   createBankAccount,
-  sanitizeBankAccounts,
   updateBankAccount,
 } from '../../adapters/banks/banks.adapter';
-import { BANKS_MAX_RECORDS, banksStorageKey } from '../../constants/banks.constants';
+import { BANKS_REPOSITORY } from '../../repositories/banks.repository';
 import type {
   BankAccount,
   BanksMutationResult,
@@ -30,28 +27,24 @@ const initialState: BanksState = {
   accounts: [],
 };
 
-function readStored(storageKey: string): BankAccount[] {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    return sanitizeBankAccounts(JSON.parse(raw) as unknown);
-  } catch {
-    return [];
-  }
+function toPayload(account: BankAccount): CreateBankAccountPayload {
+  return {
+    bank: account.bank,
+    alias: account.alias,
+    accountNumber: account.accountNumber,
+    type: account.type,
+    balance: account.balance,
+  };
 }
 
-function persist(storageKey: string, accounts: readonly BankAccount[]): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(accounts));
-  } catch {
-    // Storage no disponible: las cuentas viven solo en memoria.
-  }
+function describeError(error: unknown, fallback: string): string {
+  return (error as Error)?.message || fallback;
 }
 
 /**
- * Cuentas bancarias del workspace activo (ADR-68). El scope decide si los
- * datos son de la empresa o de la tienda del vendedor; el saldo total vive en
- * `withComputed` y la persistencia se aísla por tenant/tienda.
+ * Cuentas bancarias del workspace activo (ADR-68) contra
+ * `/comercio/bancos-cuentas`. El backend decide el ámbito (empresa o vendedor)
+ * según el rol; el saldo total vive en `withComputed`.
  */
 export const BanksStore = signalStore(
   withState(initialState),
@@ -60,71 +53,115 @@ export const BanksStore = signalStore(
     summary: computed(() => computeBanksSummary(store.accounts())),
     hasAccounts: computed(() => store.accounts().length > 0),
   })),
-  withMethods((store, notificationService = inject(NotificationService)) => ({
-    addAccount(payload: CreateBankAccountPayload): BanksMutationResult {
-      if (store.accounts().length >= BANKS_MAX_RECORDS) {
-        return { ok: false, message: 'Alcanzaste el límite de cuentas bancarias.' };
-      }
-      const account = createBankAccount(payload);
-      if (!account) {
-        return { ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' };
-      }
-      patchState(store, { accounts: [account, ...store.accounts()] });
-      notificationService.showSuccess('Cuenta bancaria registrada.');
-      return { ok: true };
-    },
+  withMethods(
+    (
+      store,
+      repo = inject(BANKS_REPOSITORY),
+      notificationService = inject(NotificationService),
+    ) => ({
+      async loadAccounts(): Promise<void> {
+        try {
+          const accounts = await firstValueFrom(repo.listAccounts());
+          patchState(store, { accounts });
+        } catch (error) {
+          notificationService.showError(
+            describeError(error, 'No se pudieron cargar las cuentas bancarias.'),
+          );
+        }
+      },
 
-    updateAccount(id: string, payload: CreateBankAccountPayload): BanksMutationResult {
-      const current = store.accounts().find((account) => account.id === id);
-      if (!current) return { ok: false, message: 'La cuenta bancaria no existe.' };
-      const account = updateBankAccount(current, payload);
-      if (!account) {
-        return { ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' };
-      }
-      patchState(store, {
-        accounts: store.accounts().map((item) => (item.id === id ? account : item)),
-      });
-      notificationService.showSuccess('Cuenta bancaria actualizada.');
-      return { ok: true };
-    },
+      async addAccount(payload: CreateBankAccountPayload): Promise<BanksMutationResult> {
+        const normalized = createBankAccount(payload);
+        if (!normalized) {
+          return { ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' };
+        }
+        try {
+          const account = await firstValueFrom(repo.createAccount(toPayload(normalized)));
+          patchState(store, { accounts: [account, ...store.accounts()] });
+          notificationService.showSuccess('Cuenta bancaria registrada.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo registrar la cuenta bancaria.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    removeAccount(id: string): void {
-      patchState(store, {
-        accounts: store.accounts().filter((account) => account.id !== id),
-      });
-      notificationService.showSuccess('Cuenta bancaria eliminada.');
-    },
+      async updateAccount(
+        id: string,
+        payload: CreateBankAccountPayload,
+      ): Promise<BanksMutationResult> {
+        const current = store.accounts().find((account) => account.id === id);
+        if (!current) return { ok: false, message: 'La cuenta bancaria no existe.' };
+        const normalized = updateBankAccount(current, payload);
+        if (!normalized) {
+          return { ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' };
+        }
+        try {
+          const account = await firstValueFrom(repo.updateAccount(id, toPayload(normalized)));
+          patchState(store, {
+            accounts: store.accounts().map((item) => (item.id === id ? account : item)),
+          });
+          notificationService.showSuccess('Cuenta bancaria actualizada.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo actualizar la cuenta bancaria.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    /**
-     * Ajusta el saldo de una cuenta por una transferencia interna. No emite
-     * toast: la operación que lo origina ya notifica al usuario.
-     */
-    adjustBalance(id: string, delta: number): BanksMutationResult {
-      const account = store.accounts().find((item) => item.id === id);
-      if (!account) return { ok: false, message: 'La cuenta bancaria no existe.' };
-      if (!Number.isFinite(delta)) return { ok: false, message: 'El ajuste no es válido.' };
-      const balance = Math.round((account.balance + delta) * 100) / 100;
-      if (balance < 0) {
-        return { ok: false, message: 'La cuenta no tiene saldo suficiente para la transferencia.' };
-      }
-      patchState(store, {
-        accounts: store.accounts().map((item) => (item.id === id ? { ...item, balance } : item)),
-      });
-      return { ok: true };
-    },
-  })),
+      async removeAccount(id: string): Promise<BanksMutationResult> {
+        try {
+          await firstValueFrom(repo.removeAccount(id));
+          patchState(store, {
+            accounts: store.accounts().filter((account) => account.id !== id),
+          });
+          notificationService.showSuccess('Cuenta bancaria eliminada.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo eliminar la cuenta bancaria.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
+
+      /**
+       * Ajusta el saldo de una cuenta por una transferencia interna. Actualiza
+       * la UI de inmediato y persiste el nuevo saldo. No emite toast de éxito:
+       * la operación que lo origina ya notifica al usuario.
+       */
+      async adjustBalance(id: string, delta: number): Promise<BanksMutationResult> {
+        const account = store.accounts().find((item) => item.id === id);
+        if (!account) return { ok: false, message: 'La cuenta bancaria no existe.' };
+        if (!Number.isFinite(delta)) return { ok: false, message: 'El ajuste no es válido.' };
+        const balance = Math.round((account.balance + delta) * 100) / 100;
+        if (balance < 0) {
+          return {
+            ok: false,
+            message: 'La cuenta no tiene saldo suficiente para la transferencia.',
+          };
+        }
+        const optimistic: BankAccount = { ...account, balance };
+        const replace = (value: BankAccount): BankAccount[] =>
+          store.accounts().map((item) => (item.id === id ? value : item));
+        patchState(store, { accounts: replace(optimistic) });
+        try {
+          const saved = await firstValueFrom(repo.updateAccount(id, toPayload(optimistic)));
+          patchState(store, { accounts: replace(saved) });
+          return { ok: true };
+        } catch (error) {
+          patchState(store, { accounts: replace(account) });
+          const message = describeError(error, 'No se pudo actualizar el saldo de la cuenta.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
+    }),
+  ),
   withHooks({
     onInit(store) {
-      const isolation = inject(ContextIsolationService);
-      const config = inject(BANKS_SCOPE_CONFIG);
-      const authStore = inject(AuthStore);
-      const scopeId =
-        config.storageScope === 'company' ? authStore.user()?.tenantId : authStore.user()?.storeId;
-      const storageKey = isolation.storageKey(banksStorageKey(config.storageScope, scopeId));
-      const stored = readStored(storageKey);
-      if (stored.length > 0) patchState(store, { accounts: stored });
-
-      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.accounts())));
+      void store.loadAccounts();
     },
   }),
 );

@@ -1,15 +1,16 @@
 # expenses/ — Dominio de gastos
 
-Ledger local de gastos del workspace de empresa, separado del store de finanzas
-para que Compras y Caja sigan evolucionando sin mezclar contratos.
+Gastos del workspace de empresa contra `/comercio/gastos` (ADR-72).
 
-| Capa         | Responsabilidad                                                 |
-| ------------ | --------------------------------------------------------------- |
-| `models/`    | Gasto, filtros, payload, tipos/estados y resumen.               |
-| `constants/` | Categorías, tipos, estados, formas de pago y claves de storage. |
-| `adapters/`  | Saneamiento/migración, alta, edición, filtros y totales.        |
-| `state/`     | `ExpensesStore` con CRUD, filtros, paginación y persistencia.   |
+| Capa            | Responsabilidad                                                |
+| --------------- | -------------------------------------------------------------- |
+| `models/`       | Gasto, filtros, payload, tipos/estados y resumen.              |
+| `constants/`    | Categorías, tipos, estados, formas de pago y tamaño de página. |
+| `adapters/`     | Normalización del API, alta, edición, filtros y totales.       |
+| `repositories/` | Contrato HTTP de gastos.                                       |
+| `services/`     | `ExpensesService` contra `/comercio/gastos`.                   |
+| `state/`        | `ExpensesStore` con CRUD, filtros y paginación.                |
 
-Migra los gastos del store anterior (`ecom_company_expenses_*`) a
-`ecom_company_expenses_ledger_*` la primera vez. La composición vive en
-`features/modules/company/expenses` (ADR-72).
+Los gastos inmediatos se registran y se marcan como pagados en el backend. El
+store no usa `localStorage` (`R-AR-23`). La composición vive en
+`features/modules/company/expenses`.

@@ -1,15 +1,17 @@
 # payables/ — Cuentas por pagar compartidas
 
-Dominio de cuentas por pagar para empresa y tienda del vendedor.
+Cuentas por pagar para empresa y tienda del vendedor contra
+`/comercio/cuentas-por-pagar` (ADR-67).
 
-| Capa         | Responsabilidad                                                     |
-| ------------ | ------------------------------------------------------------------- |
-| `models/`    | Cuenta, payload, fila con vencimiento y resumen.                    |
-| `constants/` | Estados, límite, clave de storage y configuración de scope.         |
-| `adapters/`  | Saneamiento, creación, vencimiento y totales.                       |
-| `state/`     | `PayablesStore` con altas, pago, borrado y persistencia por ámbito. |
+| Capa            | Responsabilidad                                         |
+| --------------- | ------------------------------------------------------- |
+| `models/`       | Cuenta, payload, fila con vencimiento y resumen.        |
+| `constants/`    | Estados y configuración de ámbito.                      |
+| `adapters/`     | Normalización del API (centavos), alta y vencimiento.   |
+| `repositories/` | Contrato HTTP de cuentas por pagar.                     |
+| `services/`     | `PayablesService` contra `/comercio/cuentas-por-pagar`. |
+| `state/`        | `PayablesStore` con altas, pago, borrado y totales.     |
 
-El store recibe `PAYABLES_SCOPE_CONFIG` del workspace: empresa usa el tenant y
-la tienda usa el `storeId` del vendedor. Cada ámbito guarda en
-`ecom_company_payables_*` o `ecom_store_payables_*` (ADR-67). La composición
-vive en `features/modules/shared/payables`.
+El backend decide el ámbito según el rol (empresa o vendedor). El store no usa
+`localStorage` (`R-AR-23`). La composición vive en
+`features/modules/shared/payables`.

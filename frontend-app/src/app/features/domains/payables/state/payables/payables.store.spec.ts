@@ -1,10 +1,7 @@
-import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { AuthStore } from '../../../session/public-api';
-import { PAYABLES_SCOPE_CONFIG } from '@shared/payables/constants/payables-config.tokens';
-import type { PayablesScopeConfig } from '@shared/payables/models/payables-config.model';
-import { payablesStorageKey } from '../../public-api';
+import { PAYABLES_REPOSITORY } from '../../repositories/payables.repository';
 import { PayablesStore } from './payables.store';
 import type { PayableRecord } from '../../models/payables.model';
 
@@ -29,158 +26,122 @@ function payable(overrides: Partial<PayableRecord> = {}): PayableRecord {
   };
 }
 
-const COMPANY_CONFIG: PayablesScopeConfig = {
-  scope: 'company',
-  storageScope: 'company',
-  title: 'Cuentas por pagar',
-  subtitle: 'Empresa',
-};
-
-const VENDOR_CONFIG: PayablesScopeConfig = {
-  scope: 'vendor',
-  storageScope: 'store',
-  title: 'Cuentas por pagar',
-  subtitle: 'Tienda',
-};
-
 describe('PayablesStore', () => {
-  const tenantId = signal<string | null>('tenant-1');
-  const storeId = signal<string | null>('store-1');
-  const authStore = {
-    user: computed(() => ({ id: 'u-1', tenantId: tenantId(), storeId: storeId() })),
-  };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const repo = {
+    listPayables: vi.fn(() => of([] as PayableRecord[])),
+    createPayable: vi.fn((payload: Partial<PayableRecord>) =>
+      of(payable({ ...payload, status: 'pendiente' as const })),
+    ),
+    payPayable: vi.fn((id: string) =>
+      of(payable({ id, status: 'pagada' as const, paidAt: localDate() })),
+    ),
+    removePayable: vi.fn(() => of(undefined)),
+  };
 
-  const setup = (config: PayablesScopeConfig = COMPANY_CONFIG) => {
+  const setup = async () => {
     TestBed.configureTestingModule({
       providers: [
         PayablesStore,
-        { provide: AuthStore, useValue: authStore },
-        { provide: PAYABLES_SCOPE_CONFIG, useValue: config },
         { provide: NotificationService, useValue: notification },
+        { provide: PAYABLES_REPOSITORY, useValue: repo },
       ],
     });
-    return TestBed.inject(PayablesStore);
+    const store = TestBed.inject(PayablesStore);
+    await Promise.resolve();
+    await Promise.resolve();
+    return store;
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    tenantId.set('tenant-1');
-    storeId.set('store-1');
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => localStorage.clear());
+  it('debe cargar las cuentas por pagar del API', async () => {
+    repo.listPayables.mockReturnValueOnce(of([payable({ id: 'saved' })]));
+    const store = await setup();
 
-  it('debe cargar las cuentas de empresa del tenant activo', () => {
-    localStorage.setItem(
-      payablesStorageKey('company', 'tenant-1'),
-      JSON.stringify([payable({ id: 'company-record' })]),
-    );
-    localStorage.setItem(
-      payablesStorageKey('company', 'tenant-2'),
-      JSON.stringify([payable({ id: 'other-tenant' })]),
-    );
-
-    const store = setup(COMPANY_CONFIG);
-
-    expect(store.records().map((record) => record.id)).toEqual(['company-record']);
-  });
-
-  it('debe aislar las cuentas de la tienda de las de empresa', () => {
-    localStorage.setItem(
-      payablesStorageKey('company', 'tenant-1'),
-      JSON.stringify([payable({ id: 'company-record' })]),
-    );
-    localStorage.setItem(
-      payablesStorageKey('store', 'store-1'),
-      JSON.stringify([payable({ id: 'store-record' })]),
-    );
-
-    const store = setup(VENDOR_CONFIG);
-
-    expect(store.records().map((record) => record.id)).toEqual(['store-record']);
+    expect(store.records().map((record) => record.id)).toEqual(['saved']);
+    expect(store.hasRecords()).toBe(true);
   });
 
   it('debe registrar, pagar y eliminar cuentas con sus avisos', async () => {
-    const store = setup();
+    const store = await setup();
 
     expect(
-      store.addPayable({
-        supplier: '  Proveedor  ',
-        concept: '  Factura  ',
-        dueDate: localDate(5),
-        amount: 250,
-      }).ok,
+      (
+        await store.addPayable({
+          supplier: '  Proveedor  ',
+          concept: '  Factura  ',
+          dueDate: localDate(5),
+          amount: 250,
+        })
+      ).ok,
     ).toBe(true);
     expect(store.records()).toHaveLength(1);
     expect(store.summary()).toMatchObject({ pendingTotal: 250, pendingCount: 1 });
     expect(notification.showSuccess).toHaveBeenCalledWith('Cuenta por pagar registrada.');
 
     const id = store.records()[0].id;
-    store.markPaid(id);
+    expect((await store.markPaid(id)).ok).toBe(true);
     expect(store.rows()[0]).toMatchObject({ status: 'pagada' });
     expect(store.rows()[0].paidAt).not.toBe('');
     expect(notification.showSuccess).toHaveBeenCalledWith('Cuenta marcada como pagada.');
 
-    store.removePayable(id);
+    expect((await store.removePayable(id)).ok).toBe(true);
     expect(store.records()).toEqual([]);
     expect(notification.showSuccess).toHaveBeenCalledWith('Cuenta por pagar eliminada.');
-
-    await vi.waitFor(() =>
-      expect(
-        JSON.parse(localStorage.getItem(payablesStorageKey('company', 'tenant-1')) ?? '[]'),
-      ).toEqual([]),
-    );
   });
 
-  it('debe marcar como vencidas las cuentas pendientes con fecha pasada', () => {
-    localStorage.setItem(
-      payablesStorageKey('company', 'tenant-1'),
-      JSON.stringify([
+  it('debe marcar como vencidas las cuentas pendientes con fecha pasada', async () => {
+    repo.listPayables.mockReturnValueOnce(
+      of([
         payable({ id: 'overdue', dueDate: localDate(-1) }),
         payable({ id: 'today', dueDate: localDate(0) }),
       ]),
     );
-    const store = setup();
+    const store = await setup();
 
     expect(store.rows().find((row) => row.id === 'overdue')?.overdue).toBe(true);
     expect(store.rows().find((row) => row.id === 'today')?.overdue).toBe(false);
     expect(store.summary()).toMatchObject({ overdueTotal: 100 });
   });
 
-  it('debe rechazar payloads inválidos y respetar el límite', () => {
-    const store = setup();
+  it('debe rechazar payloads inválidos', async () => {
+    const store = await setup();
 
-    expect(store.addPayable({ supplier: '', concept: '', dueDate: '', amount: 0 })).toEqual({
+    expect(await store.addPayable({ supplier: '', concept: '', dueDate: '', amount: 0 })).toEqual({
       ok: false,
       message: 'Revisa proveedor, concepto, vencimiento e importe.',
     });
     expect(notification.showSuccess).not.toHaveBeenCalled();
-
-    localStorage.setItem(
-      payablesStorageKey('company', 'tenant-1'),
-      JSON.stringify(Array.from({ length: 500 }, (_, index) => payable({ id: `p-${index}` }))),
-    );
-    TestBed.resetTestingModule();
-    const fullStore = setup();
-
-    expect(
-      fullStore.addPayable({
-        supplier: 'Proveedor',
-        concept: 'Factura',
-        dueDate: localDate(1),
-        amount: 1,
-      }),
-    ).toEqual({ ok: false, message: 'Alcanzaste el límite de cuentas por pagar.' });
+    expect(repo.createPayable).not.toHaveBeenCalled();
   });
 
-  it('debe ignorar storage corrupto', () => {
-    localStorage.setItem(payablesStorageKey('company', 'tenant-1'), '{');
-    const store = setup();
+  it('debe reportar errores del API', async () => {
+    const store = await setup();
 
-    expect(store.records()).toEqual([]);
-    expect(store.hasRecords()).toBe(false);
+    repo.listPayables.mockReturnValueOnce(throwError(() => new Error('sin cuentas')));
+    await store.loadPayables();
+    expect(notification.showError).toHaveBeenCalledWith('sin cuentas');
+
+    repo.createPayable.mockReturnValueOnce(throwError(() => new Error('falló crear')));
+    expect(
+      (
+        await store.addPayable({
+          supplier: 'Proveedor',
+          concept: 'Factura',
+          dueDate: localDate(1),
+          amount: 1,
+        })
+      ).ok,
+    ).toBe(false);
+
+    repo.payPayable.mockReturnValueOnce(throwError(() => new Error('falló pagar')));
+    expect((await store.markPaid('payable-1')).ok).toBe(false);
+
+    repo.removePayable.mockReturnValueOnce(throwError(() => new Error('falló eliminar')));
+    expect((await store.removePayable('payable-1')).ok).toBe(false);
   });
 });

@@ -34,10 +34,10 @@ export default class BanksComponent {
     this.config.subtitle,
   );
 
-  save(payload: CreateBankAccountPayload): void {
+  async save(payload: CreateBankAccountPayload): Promise<void> {
     const current = this.editing();
-    if (current) this.banks.updateAccount(current.id, payload);
-    else this.banks.addAccount(payload);
+    if (current) await this.banks.updateAccount(current.id, payload);
+    else await this.banks.addAccount(payload);
     this.editing.set(null);
   }
 

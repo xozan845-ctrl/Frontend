@@ -1,11 +1,8 @@
-import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { AuthStore } from '../../../session/public-api';
-import { BANKS_SCOPE_CONFIG } from '@shared/banks/constants/banks-config.tokens';
-import type { BanksScopeConfig } from '@shared/banks/models/banks-config.model';
+import { BANKS_REPOSITORY } from '../../repositories/banks.repository';
 import { BanksStore } from './banks.store';
-import { banksStorageKey } from '../../public-api';
 import type { BankAccount } from '../../models/bank.model';
 
 function account(overrides: Partial<BankAccount> = {}): BankAccount {
@@ -20,92 +17,58 @@ function account(overrides: Partial<BankAccount> = {}): BankAccount {
   };
 }
 
-const COMPANY_CONFIG: BanksScopeConfig = {
-  scope: 'company',
-  storageScope: 'company',
-  title: 'Bancos',
-  subtitle: 'Empresa',
-};
-
-const VENDOR_CONFIG: BanksScopeConfig = {
-  scope: 'vendor',
-  storageScope: 'store',
-  title: 'Bancos',
-  subtitle: 'Tienda',
-};
-
 describe('BanksStore', () => {
-  const tenantId = signal<string | null>('tenant-1');
-  const storeId = signal<string | null>('store-1');
-  const authStore = {
-    user: computed(() => ({ id: 'u-1', tenantId: tenantId(), storeId: storeId() })),
-  };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const repo = {
+    listAccounts: vi.fn(() => of([] as BankAccount[])),
+    createAccount: vi.fn((payload: Partial<BankAccount>) => of(account(payload))),
+    updateAccount: vi.fn((id: string, payload: Partial<BankAccount>) =>
+      of(account({ ...payload, id })),
+    ),
+    removeAccount: vi.fn(() => of(undefined)),
+  };
 
-  const setup = (config: BanksScopeConfig = COMPANY_CONFIG) => {
+  const setup = async () => {
     TestBed.configureTestingModule({
       providers: [
         BanksStore,
-        { provide: AuthStore, useValue: authStore },
-        { provide: BANKS_SCOPE_CONFIG, useValue: config },
         { provide: NotificationService, useValue: notification },
+        { provide: BANKS_REPOSITORY, useValue: repo },
       ],
     });
-    return TestBed.inject(BanksStore);
+    const store = TestBed.inject(BanksStore);
+    await Promise.resolve();
+    await Promise.resolve();
+    return store;
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    tenantId.set('tenant-1');
-    storeId.set('store-1');
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => localStorage.clear());
+  it('debe cargar las cuentas del API y calcular el resumen', async () => {
+    repo.listAccounts.mockReturnValueOnce(of([account({ id: 'saved' })]));
+    const store = await setup();
 
-  it('debe cargar las cuentas de empresa del tenant activo', () => {
-    localStorage.setItem(
-      banksStorageKey('company', 'tenant-1'),
-      JSON.stringify([account({ id: 'company-record' })]),
-    );
-    localStorage.setItem(
-      banksStorageKey('company', 'tenant-2'),
-      JSON.stringify([account({ id: 'other-tenant' })]),
-    );
-
-    const store = setup();
-
-    expect(store.accounts().map((item) => item.id)).toEqual(['company-record']);
+    expect(store.accounts().map((item) => item.id)).toEqual(['saved']);
     expect(store.summary()).toEqual({ totalBalance: 1000, accountsCount: 1 });
-  });
-
-  it('debe aislar las cuentas de la tienda de las de empresa', () => {
-    localStorage.setItem(
-      banksStorageKey('company', 'tenant-1'),
-      JSON.stringify([account({ id: 'company-record' })]),
-    );
-    localStorage.setItem(
-      banksStorageKey('store', 'store-1'),
-      JSON.stringify([account({ id: 'store-record' })]),
-    );
-
-    const store = setup(VENDOR_CONFIG);
-
-    expect(store.accounts().map((item) => item.id)).toEqual(['store-record']);
+    expect(store.hasAccounts()).toBe(true);
   });
 
   it('debe registrar, actualizar y eliminar cuentas', async () => {
-    const store = setup();
+    const store = await setup();
 
     expect(
-      store.addAccount({
-        bank: '  Banco  ',
-        alias: '  Caja  ',
-        accountNumber: ' 1 ',
-        type: 'ahorro',
-        balance: 100,
-      }).ok,
+      (
+        await store.addAccount({
+          bank: '  Banco  ',
+          alias: '  Caja  ',
+          accountNumber: ' 1 ',
+          type: 'ahorro',
+          balance: 100,
+        })
+      ).ok,
     ).toBe(true);
     expect(store.accounts()).toHaveLength(1);
     expect(store.summary().totalBalance).toBe(100);
@@ -113,35 +76,38 @@ describe('BanksStore', () => {
 
     const id = store.accounts()[0].id;
     expect(
-      store.updateAccount(id, {
-        bank: 'Banco',
-        alias: 'Caja',
-        accountNumber: '1',
-        type: 'corriente',
-        balance: 250,
-      }).ok,
+      (
+        await store.updateAccount(id, {
+          bank: 'Banco',
+          alias: 'Caja',
+          accountNumber: '1',
+          type: 'corriente',
+          balance: 250,
+        })
+      ).ok,
     ).toBe(true);
     expect(store.accounts()[0]).toMatchObject({ type: 'corriente', balance: 250 });
     expect(notification.showSuccess).toHaveBeenCalledWith('Cuenta bancaria actualizada.');
 
-    store.removeAccount(id);
+    expect((await store.removeAccount(id)).ok).toBe(true);
     expect(store.accounts()).toEqual([]);
     expect(notification.showSuccess).toHaveBeenCalledWith('Cuenta bancaria eliminada.');
-
-    await vi.waitFor(() =>
-      expect(
-        JSON.parse(localStorage.getItem(banksStorageKey('company', 'tenant-1')) ?? '[]'),
-      ).toEqual([]),
-    );
   });
 
-  it('debe rechazar cuentas inválidas, inexistentes y el límite', () => {
-    const store = setup();
+  it('debe rechazar cuentas inválidas e inexistentes', async () => {
+    const store = await setup();
 
     expect(
-      store.addAccount({ bank: '', alias: '', accountNumber: '', type: 'ahorro', balance: 0 }),
+      await store.addAccount({
+        bank: '',
+        alias: '',
+        accountNumber: '',
+        type: 'ahorro',
+        balance: 0,
+      }),
     ).toEqual({ ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' });
-    store.addAccount({
+
+    await store.addAccount({
       bank: 'Banco',
       alias: 'Alias',
       accountNumber: '1',
@@ -149,7 +115,7 @@ describe('BanksStore', () => {
       balance: 0,
     });
     expect(
-      store.updateAccount(store.accounts()[0].id, {
+      await store.updateAccount(store.accounts()[0].id, {
         bank: 'Banco',
         alias: 'Alias',
         accountNumber: '1',
@@ -158,7 +124,7 @@ describe('BanksStore', () => {
       }),
     ).toEqual({ ok: false, message: 'Revisa banco, alias, número y saldo de la cuenta.' });
     expect(
-      store.updateAccount('missing', {
+      await store.updateAccount('missing', {
         bank: 'Banco',
         alias: 'Alias',
         accountNumber: '1',
@@ -166,36 +132,11 @@ describe('BanksStore', () => {
         balance: 0,
       }),
     ).toEqual({ ok: false, message: 'La cuenta bancaria no existe.' });
-
-    localStorage.setItem(
-      banksStorageKey('company', 'tenant-1'),
-      JSON.stringify(Array.from({ length: 200 }, (_, index) => account({ id: `b-${index}` }))),
-    );
-    TestBed.resetTestingModule();
-    const fullStore = setup();
-
-    expect(
-      fullStore.addAccount({
-        bank: 'Banco',
-        alias: 'Alias',
-        accountNumber: '1',
-        type: 'ahorro',
-        balance: 0,
-      }),
-    ).toEqual({ ok: false, message: 'Alcanzaste el límite de cuentas bancarias.' });
   });
 
-  it('debe ignorar storage corrupto', () => {
-    localStorage.setItem(banksStorageKey('company', 'tenant-1'), '{');
-    const store = setup();
-
-    expect(store.accounts()).toEqual([]);
-    expect(store.hasAccounts()).toBe(false);
-  });
-
-  it('debe ajustar el saldo solo con una cuenta y un delta válidos', () => {
-    const store = setup();
-    store.addAccount({
+  it('debe ajustar el saldo solo con una cuenta y un delta válidos', async () => {
+    const store = await setup();
+    await store.addAccount({
       bank: 'Banco',
       alias: 'Caja',
       accountNumber: '1',
@@ -204,19 +145,85 @@ describe('BanksStore', () => {
     });
     const id = store.accounts()[0].id;
 
-    expect(store.adjustBalance('missing', 10)).toEqual({
+    expect(await store.adjustBalance('missing', 10)).toEqual({
       ok: false,
       message: 'La cuenta bancaria no existe.',
     });
-    expect(store.adjustBalance(id, Number.NaN)).toEqual({
+    expect(await store.adjustBalance(id, Number.NaN)).toEqual({
       ok: false,
       message: 'El ajuste no es válido.',
     });
-    expect(store.adjustBalance(id, -150)).toEqual({
+    expect(await store.adjustBalance(id, -1500)).toEqual({
       ok: false,
       message: 'La cuenta no tiene saldo suficiente para la transferencia.',
     });
-    expect(store.adjustBalance(id, 25.5)).toEqual({ ok: true });
-    expect(store.accounts()[0].balance).toBe(125.5);
+    expect(await store.adjustBalance(id, 25.5)).toEqual({ ok: true });
+    expect(repo.updateAccount).toHaveBeenCalledWith(
+      id,
+      expect.objectContaining({ balance: 125.5 }),
+    );
+  });
+
+  it('debe revertir el saldo si el API falla', async () => {
+    const store = await setup();
+    await store.addAccount({
+      bank: 'Banco',
+      alias: 'Caja',
+      accountNumber: '1',
+      type: 'ahorro',
+      balance: 100,
+    });
+    const id = store.accounts()[0].id;
+    repo.updateAccount.mockReturnValueOnce(throwError(() => new Error('sin red')));
+
+    expect((await store.adjustBalance(id, 50)).ok).toBe(false);
+    expect(store.accounts()[0].balance).toBe(100);
+    expect(notification.showError).toHaveBeenCalledWith('sin red');
+  });
+
+  it('debe reportar errores del API', async () => {
+    const store = await setup();
+
+    repo.listAccounts.mockReturnValueOnce(throwError(() => new Error('sin cuentas')));
+    await store.loadAccounts();
+    expect(notification.showError).toHaveBeenCalledWith('sin cuentas');
+
+    repo.createAccount.mockReturnValueOnce(throwError(() => new Error('falló crear')));
+    expect(
+      (
+        await store.addAccount({
+          bank: 'Banco',
+          alias: 'Alias',
+          accountNumber: '1',
+          type: 'ahorro',
+          balance: 0,
+        })
+      ).ok,
+    ).toBe(false);
+
+    await store.addAccount({
+      bank: 'Banco',
+      alias: 'Alias',
+      accountNumber: '1',
+      type: 'ahorro',
+      balance: 0,
+    });
+    const id = store.accounts()[0].id;
+
+    repo.updateAccount.mockReturnValueOnce(throwError(() => new Error('falló actualizar')));
+    expect(
+      (
+        await store.updateAccount(id, {
+          bank: 'Banco',
+          alias: 'Alias',
+          accountNumber: '1',
+          type: 'ahorro',
+          balance: 0,
+        })
+      ).ok,
+    ).toBe(false);
+
+    repo.removeAccount.mockReturnValueOnce(throwError(() => new Error('falló eliminar')));
+    expect((await store.removeAccount(id)).ok).toBe(false);
   });
 });

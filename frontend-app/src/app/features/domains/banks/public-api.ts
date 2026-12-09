@@ -11,3 +11,5 @@ export {
   banksStorageKey,
 } from './constants/banks.constants';
 export { BanksStore } from './state/banks/banks.store';
+export { BanksService } from './services/banks/banks.service';
+export { BANKS_REPOSITORY, type BanksRepository } from './repositories/banks.repository';

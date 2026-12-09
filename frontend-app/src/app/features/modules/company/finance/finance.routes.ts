@@ -13,7 +13,7 @@ import {
 } from '../../../domains/company-sales/public-api';
 import { COMPANY_BANKS_SCOPE_CONFIG } from '../../../applications/company/constants/company-banks.config';
 import { BANKS_SCOPE_CONFIG } from '@shared/banks/constants/banks-config.tokens';
-import { BanksStore } from '../../../domains/banks/public-api';
+import { BANKS_REPOSITORY, BanksService, BanksStore } from '../../../domains/banks/public-api';
 import { FinanceStore, type FinanceTab } from '../../../domains/finance/public-api';
 
 /**
@@ -29,6 +29,7 @@ function financeRoute(tab: FinanceTab): Route {
       BanksStore,
       CompanySalesStore,
       { provide: BANKS_SCOPE_CONFIG, useValue: COMPANY_BANKS_SCOPE_CONFIG },
+      { provide: BANKS_REPOSITORY, useClass: BanksService },
       { provide: COMPANY_PORTAL_REPOSITORY, useClass: CompanyPortalService },
       {
         provide: COMPANY_ORDERS_SOURCE,

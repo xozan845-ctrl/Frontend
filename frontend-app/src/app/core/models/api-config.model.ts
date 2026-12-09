@@ -32,6 +32,9 @@ export interface ApiEndpointsConfig {
   commercePurchases: string;
   commerceOrders: string;
   commerceDocumentSettings: string;
+  commerceExpenses: string;
+  commerceBanks: string;
+  commercePayables: string;
   /** Configuración pública del sitio (branding y fondo de plataforma). */
   siteConfig: string;
 }

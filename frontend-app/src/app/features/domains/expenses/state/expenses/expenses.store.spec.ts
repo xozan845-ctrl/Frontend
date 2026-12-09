@@ -1,12 +1,10 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { AuthStore } from '../../../session/public-api';
-import {
-  expensesStorageKey,
-  legacyExpensesStorageKey,
-  type CreateExpensePayload,
-} from '../../public-api';
+import { EXPENSES_REPOSITORY } from '../../repositories/expenses.repository';
+import type { CreateExpensePayload, ExpenseRecord } from '../../models/expense.model';
 import { ExpensesStore } from './expenses.store';
 
 function localDate(daysFromToday = 0): string {
@@ -35,60 +33,106 @@ function payload(overrides: Partial<CreateExpensePayload> = {}): CreateExpensePa
   };
 }
 
+function expense(overrides: Partial<ExpenseRecord> = {}): ExpenseRecord {
+  return {
+    id: 'expense-1',
+    date: localDate(),
+    concept: 'Publicidad',
+    category: 'publicidad',
+    type: 'inmediato',
+    amount: 100,
+    paymentMethod: 'efectivo',
+    status: 'pagado',
+    includesVat: false,
+    irRetention: 0,
+    beneficiary: '',
+    notes: '',
+    scheduledFor: '',
+    recurrence: '',
+    createdAt: `${localDate()}T12:00:00.000Z`,
+    ...overrides,
+  };
+}
+
 describe('ExpensesStore', () => {
   const tenantId = signal<string | null>('tenant-1');
   const authStore = {
     user: computed(() => ({ id: 'u-1', name: 'Karla López', tenantId: tenantId() })),
   };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const repo = {
+    listExpenses: vi.fn(() => of([] as ExpenseRecord[])),
+    createExpense: vi.fn((value: CreateExpensePayload) =>
+      of(expense({ ...value, status: 'pendiente' as const })),
+    ),
+    updateExpense: vi.fn((id: string, value: CreateExpensePayload) =>
+      of(expense({ ...value, id })),
+    ),
+    payExpense: vi.fn((id: string) => of(expense({ id, status: 'pagado' as const }))),
+    cancelExpense: vi.fn((id: string) => of(expense({ id, status: 'cancelado' as const }))),
+    removeExpense: vi.fn(() => of(undefined)),
+  };
 
-  const setup = () => {
+  const setup = async () => {
     TestBed.configureTestingModule({
       providers: [
         ExpensesStore,
         { provide: AuthStore, useValue: authStore },
         { provide: NotificationService, useValue: notification },
+        { provide: EXPENSES_REPOSITORY, useValue: repo },
       ],
     });
-    return TestBed.inject(ExpensesStore);
+    const store = TestBed.inject(ExpensesStore);
+    await Promise.resolve();
+    await Promise.resolve();
+    return store;
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
     tenantId.set('tenant-1');
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => localStorage.clear());
-
   it('debe registrar, actualizar, pagar, cancelar y eliminar gastos', async () => {
-    const store = setup();
+    const store = await setup();
 
-    expect(store.addExpense(payload()).ok).toBe(true);
+    expect((await store.addExpense(payload())).ok).toBe(true);
     expect(store.records()).toHaveLength(1);
+    expect(repo.createExpense).toHaveBeenCalledTimes(1);
+    expect(repo.payExpense).toHaveBeenCalledTimes(1);
     expect(notification.showSuccess).toHaveBeenCalledWith('Gasto registrado.');
     const id = store.records()[0].id;
 
     expect(
-      store.updateExpense(id, payload({ concept: 'Publicidad actualizada', amount: 200 })).ok,
+      (await store.updateExpense(id, payload({ concept: 'Publicidad actualizada', amount: 200 })))
+        .ok,
     ).toBe(true);
     expect(store.records()[0]).toMatchObject({ concept: 'Publicidad actualizada', amount: 200 });
 
-    store.markPaid(id);
+    expect((await store.markPaid(id)).ok).toBe(true);
     expect(store.records()[0].status).toBe('pagado');
-    store.cancelExpense(id);
+    expect((await store.cancelExpense(id)).ok).toBe(true);
     expect(store.records()[0].status).toBe('cancelado');
-    store.removeExpense(id);
+    expect((await store.removeExpense(id)).ok).toBe(true);
     expect(store.records()).toEqual([]);
-
-    await vi.waitFor(() =>
-      expect(JSON.parse(localStorage.getItem(expensesStorageKey('tenant-1')) ?? '[]')).toEqual([]),
-    );
   });
 
-  it('debe exponer KPIs, categorías y saludo', () => {
-    const store = setup();
+  it('no paga automáticamente los gastos programados', async () => {
+    const store = await setup();
+    await store.addExpense(payload({ type: 'programado' }));
+    expect(repo.payExpense).not.toHaveBeenCalled();
+    expect(store.records()[0].status).toBe('pendiente');
+  });
+
+  it('debe cargar los gastos del API', async () => {
+    repo.listExpenses.mockReturnValueOnce(of([expense({ id: 'saved' })]));
+    const store = await setup();
+    expect(store.records().map((record) => record.id)).toEqual(['saved']);
+  });
+
+  it('debe exponer KPIs, categorías y saludo', async () => {
+    const store = await setup();
 
     expect(store.summary()).toMatchObject({ day: 0, month: 0, year: 0 });
     expect(store.categories().map((category) => category.value)).toContain('publicidad');
@@ -96,11 +140,13 @@ describe('ExpensesStore', () => {
     expect(store.greeting()).toContain('Karla');
   });
 
-  it('debe filtrar por tab, tipo, estado, categoría y búsqueda', () => {
-    const store = setup();
-    store.addExpense(payload({ concept: 'Publicidad', category: 'publicidad' }));
-    store.addExpense(payload({ concept: 'Renta', category: 'renta', type: 'programado' }));
-    store.addExpense(payload({ concept: 'Salario', category: 'salarios', type: 'recurrente' }));
+  it('debe filtrar por tab, tipo, estado, categoría y búsqueda', async () => {
+    const store = await setup();
+    await store.addExpense(payload({ concept: 'Publicidad', category: 'publicidad' }));
+    await store.addExpense(payload({ concept: 'Renta', category: 'renta', type: 'programado' }));
+    await store.addExpense(
+      payload({ concept: 'Salario', category: 'salarios', type: 'recurrente' }),
+    );
 
     store.setTab('scheduled');
     expect(store.filtered()).toHaveLength(2);
@@ -118,10 +164,10 @@ describe('ExpensesStore', () => {
     expect(store.filtered()).toHaveLength(1);
   });
 
-  it('debe paginar los gastos filtrados', () => {
-    const store = setup();
+  it('debe paginar los gastos filtrados', async () => {
+    const store = await setup();
     for (let index = 0; index < 7; index += 1) {
-      store.addExpense(payload({ concept: `Gasto ${index}` }));
+      await store.addExpense(payload({ concept: `Gasto ${index}` }));
     }
 
     expect(store.pagedRecords()).toHaveLength(5);
@@ -133,67 +179,41 @@ describe('ExpensesStore', () => {
     expect(store.currentPage()).toBe(1);
   });
 
-  it('debe migrar los gastos del store anterior', () => {
-    localStorage.setItem(
-      legacyExpensesStorageKey('tenant-1'),
-      JSON.stringify([
-        {
-          id: 'legacy-1',
-          date: localDate(),
-          category: 'servicios',
-          description: 'Luz',
-          amount: 50,
-          paymentMethod: 'transferencia',
-        },
-      ]),
-    );
-    const store = setup();
-
-    expect(store.records()).toHaveLength(1);
-    expect(store.records()[0]).toMatchObject({ concept: 'Luz', status: 'pagado' });
-  });
-
-  it('debe rechazar gastos inválidos y respetar el límite', () => {
-    const store = setup();
-    expect(store.addExpense(payload({ concept: '', amount: 0 }))).toEqual({
+  it('debe rechazar gastos inválidos y actualizaciones inexistentes', async () => {
+    const store = await setup();
+    expect(await store.addExpense(payload({ concept: '', amount: 0 }))).toEqual({
       ok: false,
       message: 'Revisa concepto, categoría, tipo e importe.',
     });
-    expect(store.updateExpense('missing', payload())).toEqual({
+    expect(await store.updateExpense('missing', payload())).toEqual({
       ok: false,
       message: 'El gasto no existe.',
     });
-
-    localStorage.setItem(
-      expensesStorageKey('tenant-1'),
-      JSON.stringify(
-        Array.from({ length: 1000 }, (_, index) => ({
-          ...payload(),
-          id: `expense-${index}`,
-          status: 'pagado',
-          createdAt: '2026-10-29T12:00:00.000Z',
-          includesVat: false,
-          irRetention: 0,
-          notes: '',
-          scheduledFor: '',
-          recurrence: '',
-          beneficiary: '',
-        })),
-      ),
-    );
-    TestBed.resetTestingModule();
-    const fullStore = setup();
-    expect(fullStore.addExpense(payload())).toEqual({
-      ok: false,
-      message: 'Alcanzaste el límite de gastos.',
-    });
+    expect(repo.createExpense).not.toHaveBeenCalled();
   });
 
-  it('debe ignorar storage corrupto', () => {
-    localStorage.setItem(expensesStorageKey('tenant-1'), '{');
-    const store = setup();
+  it('debe reportar errores del API y no dejar registros', async () => {
+    const store = await setup();
 
-    expect(store.records()).toEqual([]);
-    expect(store.hasRecords()).toBe(false);
+    repo.listExpenses.mockReturnValueOnce(throwError(() => new Error('sin gastos')));
+    await store.loadExpenses();
+    expect(notification.showError).toHaveBeenCalledWith('sin gastos');
+
+    repo.createExpense.mockReturnValueOnce(throwError(() => new Error('falló crear')));
+    expect((await store.addExpense(payload())).ok).toBe(false);
+
+    repo.payExpense.mockReturnValueOnce(throwError(() => new Error('falló pagar')));
+    expect((await store.addExpense(payload({ type: 'programado' }))).ok).toBe(true);
+    expect((await store.markPaid('expense-1')).ok).toBe(false);
+
+    repo.cancelExpense.mockReturnValueOnce(throwError(() => new Error('falló cancelar')));
+    expect((await store.cancelExpense('expense-1')).ok).toBe(false);
+
+    repo.removeExpense.mockReturnValueOnce(throwError(() => new Error('falló eliminar')));
+    expect((await store.removeExpense('expense-1')).ok).toBe(false);
+
+    repo.updateExpense.mockReturnValueOnce(throwError(() => new Error('falló actualizar')));
+    const current = store.records()[0];
+    expect((await store.updateExpense(current.id, payload())).ok).toBe(false);
   });
 });
