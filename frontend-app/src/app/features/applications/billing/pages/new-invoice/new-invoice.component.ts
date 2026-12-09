@@ -1,12 +1,7 @@
-import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatCurrency } from '@core/config/currency.config';
 import { injectSeoPage } from '@core/services/seo/seo.service';
-import {
-  BILLING_CLIENTS,
-  BILLING_INVOICES,
-  BILLING_PRODUCTS,
-} from '../../constants/billing.fixtures';
 import { CatalogPickerCardComponent } from '../../components/catalog-picker-card/catalog-picker-card.component';
 import { ClientSearchCardComponent } from '../../components/client-search-card/client-search-card.component';
 import { InvoiceDraftPanelComponent } from '../../components/invoice-draft-panel/invoice-draft-panel.component';
@@ -21,19 +16,13 @@ import {
   InvoiceLine,
   calculateInvoiceTotals,
 } from '../../models/billing.model';
+import { BillingStore } from '../../state/billing/billing.store';
 import type { BillingNotice } from './new-invoice.types';
 
 const todayISO = (): string => {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
-
-const normalize = (value: string): string =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
 
 /**
  * Página "Nueva factura" (ADR-23): contenedor visual del POS de facturación.
@@ -63,8 +52,13 @@ export default class NewInvoiceComponent {
   private readonly recentInvoicesSection =
     viewChild<ElementRef<HTMLElement>>('recentInvoicesSection');
 
-  readonly products = BILLING_PRODUCTS;
-  readonly recentInvoices = BILLING_INVOICES.slice(0, 3);
+  readonly billing = inject(BillingStore);
+
+  readonly products = this.billing.products;
+  readonly recentInvoices = this.billing.recentInvoices;
+  readonly loading = this.billing.loading;
+
+  private readonly loadBilling = this.billing.load();
 
   readonly clientQuery = signal('');
   readonly selectedClient = signal<BillingClient | null>(null);
@@ -80,29 +74,7 @@ export default class NewInvoiceComponent {
     paymentTerm: 'contado',
   });
 
-  readonly categories = computed(() => {
-    const values = new Set(this.products.map((product) => product.category));
-    return [...values].sort((a, b) => a.localeCompare(b, 'es'));
-  });
-
-  readonly filteredClients = computed(() => {
-    const term = normalize(this.clientQuery());
-    if (!term) return [...BILLING_CLIENTS];
-    return BILLING_CLIENTS.filter((client) =>
-      [client.name, client.code, client.phone].some((value) => normalize(value).includes(term)),
-    );
-  });
-
-  readonly filteredProducts = computed(() => {
-    const term = normalize(this.catalogQuery());
-    const category = this.category();
-    return this.products.filter((product) => {
-      const matchesCategory = !category || product.category === category;
-      const matchesTerm =
-        !term || normalize(product.name).includes(term) || normalize(product.sku).includes(term);
-      return matchesCategory && matchesTerm;
-    });
-  });
+  readonly categories = this.billing.categories;
 
   readonly totals = computed(() =>
     calculateInvoiceTotals(this.lines(), this.discountPercent(), BILLING_TAX_RATE),
@@ -124,7 +96,7 @@ export default class NewInvoiceComponent {
   requestNewClient(): void {
     this.notice.set({
       tone: 'info',
-      text: 'Vista de diseño: el alta rápida de clientes se habilitará con la integración.',
+      text: 'El alta rápida de clientes se habilita desde Clientes.',
     });
   }
 
@@ -187,7 +159,7 @@ export default class NewInvoiceComponent {
     this.notes.set(value);
   }
 
-  emitInvoice(): void {
+  async emitInvoice(): Promise<void> {
     const client = this.selectedClient();
     if (!client) {
       this.notice.set({ tone: 'warning', text: 'Selecciona un cliente para emitir la factura.' });
@@ -200,17 +172,31 @@ export default class NewInvoiceComponent {
       });
       return;
     }
-
+    const result = await this.billing.emitInvoice({
+      client,
+      lines: this.lines(),
+      discountPercent: this.discountPercent(),
+      paymentTerm: this.info().paymentTerm,
+    });
+    if (!result.ok) {
+      this.notice.set({
+        tone: 'warning',
+        text: result.message ?? 'No se pudo emitir la factura.',
+      });
+      return;
+    }
     this.notice.set({
       tone: 'success',
-      text: `Vista de diseño: la factura de ${client.name} por ${formatCurrency(this.totals().total)} se conectará al backend en la fase de lógica.`,
+      text: `Factura ${result.invoice?.number ?? ''} emitida por ${formatCurrency(this.totals().total)}.`,
     });
+    this.lines.set([]);
+    this.selectedClient.set(null);
   }
 
   saveDraft(): void {
     this.notice.set({
       tone: 'info',
-      text: 'Vista de diseño: el borrador se persistirá cuando se conecte el estado del módulo.',
+      text: 'El borrador se guardará cuando el backend exponga comprobantes en borrador.',
     });
   }
 

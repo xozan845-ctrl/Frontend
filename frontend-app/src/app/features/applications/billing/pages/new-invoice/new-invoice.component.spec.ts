@@ -1,15 +1,47 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SeoService } from '@core/services/seo/seo.service';
+import {
+  BILLING_CLIENTS,
+  BILLING_INVOICES,
+  BILLING_PRODUCTS,
+} from '../../constants/billing.fixtures';
+import { BillingStore } from '../../state/billing/billing.store';
 import NewInvoiceComponent from './new-invoice.component';
 
 describe('NewInvoiceComponent', () => {
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const store = {
+    products: signal(BILLING_PRODUCTS),
+    recentInvoices: signal(BILLING_INVOICES.slice(0, 3)),
+    clients: signal(BILLING_CLIENTS),
+    categories: signal(['Cremas', 'Maquillaje', 'Accesorios']),
+    loading: signal(false),
+    load: vi.fn(),
+    emitInvoice: vi.fn(() => Promise.resolve({ ok: true, invoice: BILLING_INVOICES[0] })),
+    filterClients: vi.fn((query: string) =>
+      BILLING_CLIENTS.filter((client) =>
+        `${client.name} ${client.code} ${client.phone}`.toLowerCase().includes(query.toLowerCase()),
+      ),
+    ),
+    filterProducts: vi.fn((query: string, category: string | null) =>
+      BILLING_PRODUCTS.filter(
+        (product) =>
+          (!category || product.category === category) &&
+          `${product.name} ${product.sku}`.toLowerCase().includes(query.toLowerCase()),
+      ),
+    ),
+  };
 
   const setup = async () => {
     await TestBed.configureTestingModule({
       imports: [NewInvoiceComponent],
-      providers: [provideRouter([]), { provide: SeoService, useValue: seo }],
+      providers: [
+        provideRouter([]),
+        { provide: SeoService, useValue: seo },
+        { provide: BillingStore, useValue: store },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(NewInvoiceComponent);
     fixture.detectChanges();
@@ -80,11 +112,11 @@ describe('NewInvoiceComponent', () => {
     ).click();
     fixture.detectChanges();
     (host.querySelector('[data-testid="billing-emit-invoice"]') as HTMLButtonElement).click();
+    await Promise.resolve();
     fixture.detectChanges();
 
-    expect(host.querySelector('[data-testid="billing-notice"]')?.textContent).toContain(
-      'María López',
-    );
+    expect(store.emitInvoice).toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="billing-notice"]')?.textContent).toContain('Factura');
   });
 
   it('debe filtrar clientes y productos por término', async () => {

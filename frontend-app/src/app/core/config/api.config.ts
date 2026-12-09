@@ -43,6 +43,7 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     commerceBanks: '/comercio/bancos-cuentas',
     commercePayables: '/comercio/cuentas-por-pagar',
     commerceClients: '/comercio/clientes',
+    financeInvoices: '/finanzas/comprobantes',
     commerceCashMovements: '/comercio/caja/movimientos',
     commercePaymentMethods: '/comercio/caja/metodos-pago',
     commerceCashClosures: '/comercio/caja/cierres',

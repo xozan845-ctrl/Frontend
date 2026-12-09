@@ -94,3 +94,27 @@ export function calculateInvoiceTotals(
 export function invoiceLineTotal(line: InvoiceLine): number {
   return roundMoney(line.unitPrice * line.quantity);
 }
+
+/** Payload para crear una factura desde la UI. */
+export interface CreateInvoicePayload {
+  client: BillingClient;
+  lines: readonly InvoiceLine[];
+  discountPercent: number;
+  paymentTerm: PaymentTerm;
+}
+
+/** Resultado de emitir una factura. */
+export interface BillingMutationResult {
+  ok: boolean;
+  message?: string;
+  invoice?: Invoice;
+}
+
+/** Payload para emitir un comprobante sobre una orden. */
+export interface EmitInvoicePayload {
+  tipo: string;
+  orderId: string;
+  clientPartId?: string | null;
+  businessName: string;
+  ruc: string;
+}

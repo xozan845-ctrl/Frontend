@@ -57,7 +57,7 @@
   <div class="grid gap-6 lg:grid-cols-2">
     <app-client-search-card
       [selected]="selectedClient()"
-      [results]="filteredClients()"
+      [results]="billing.filterClients(clientQuery())"
       [query]="clientQuery()"
       (queryChange)="setClientQuery($event)"
       (clientSelected)="selectClient($event)"
@@ -70,7 +70,7 @@
   <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
     <div class="flex min-w-0 flex-col gap-6">
       <app-catalog-picker-card
-        [products]="filteredProducts()"
+        [products]="billing.filterProducts(catalogQuery(), category())"
         [categories]="categories()"
         [query]="catalogQuery()"
         [category]="category()"
@@ -102,7 +102,7 @@
   <div #recentInvoicesSection id="facturas-recientes" class="scroll-mt-6">
     <app-invoice-list-table
       title="Facturas recientes"
-      [invoices]="recentInvoices"
+      [invoices]="recentInvoices()"
       [emptyTitle]="'Aún no hay facturas'"
       [emptySubtitle]="'Las facturas que emitas aparecerán aquí.'"
     />

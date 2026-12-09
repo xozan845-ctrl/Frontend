@@ -1,15 +1,28 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SeoService } from '@core/services/seo/seo.service';
+import { BILLING_INVOICES } from '../../constants/billing.fixtures';
+import { BillingStore } from '../../state/billing/billing.store';
 import InvoiceDetailComponent from './invoice-detail.component';
 
 describe('InvoiceDetailComponent', () => {
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const store = {
+    invoices: signal(BILLING_INVOICES),
+    loading: signal(false),
+    load: vi.fn(),
+    invoiceById: vi.fn((id: string) => BILLING_INVOICES.find((item) => item.id === id) ?? null),
+  };
 
   const setup = async (id = 'fac-1') => {
     await TestBed.configureTestingModule({
       imports: [InvoiceDetailComponent],
-      providers: [provideRouter([]), { provide: SeoService, useValue: seo }],
+      providers: [
+        provideRouter([]),
+        { provide: SeoService, useValue: seo },
+        { provide: BillingStore, useValue: store },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(InvoiceDetailComponent);
     fixture.componentRef.setInput('id', id);

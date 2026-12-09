@@ -1,13 +1,13 @@
-import { Component, computed, effect, input } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectSeoCleanup } from '@core/services/seo/seo.service';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
-import { BILLING_INVOICES, paymentTermLabel } from '../../constants/billing.fixtures';
 import { InvoiceLinesTableComponent } from '../../components/invoice-lines-table/invoice-lines-table.component';
 import { InvoiceStatusBadgeComponent } from '../../components/invoice-status-badge/invoice-status-badge.component';
 import { InvoiceTotalsPanelComponent } from '../../components/invoice-totals-panel/invoice-totals-panel.component';
 import { BILLING_STORE_NAME } from '../../constants/billing.constants';
+import { BillingStore } from '../../state/billing/billing.store';
 
 /**
  * Página "Detalle de factura" (`facturas/:id`, ADR-23): comprobante con datos
@@ -32,17 +32,16 @@ export default class InvoiceDetailComponent {
   readonly id = input.required<string>();
 
   private readonly seoService = injectSeoCleanup();
+  readonly billing = inject(BillingStore);
 
   readonly storeName = BILLING_STORE_NAME;
-  readonly invoice = computed(() => BILLING_INVOICES.find((item) => item.id === this.id()) ?? null);
-  readonly paymentTerm = computed(() => {
-    const invoice = this.invoice();
-    return invoice ? paymentTermLabel(invoice.paymentTerm) : '';
-  });
+  readonly loading = this.billing.loading;
+
+  private readonly loadInvoices = this.billing.load();
 
   /** SEO inicial y dinámico de la factura (`R-AR-15`, `R-UX-6`). */
   private readonly syncInvoiceSeo = effect(() => {
-    const invoice = this.invoice();
+    const invoice = this.billing.invoiceById(this.id());
     if (invoice) {
       this.seoService.setPage(
         `Factura ${invoice.number} — Facturación`,

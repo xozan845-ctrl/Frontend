@@ -9,9 +9,6 @@
 export const baseline = {
   'architecture-types': [],
   'architecture-layers': [
-    'src/app/features/applications/billing/pages/invoice-detail/invoice-detail.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
-    'src/app/features/applications/billing/pages/invoices/invoices.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
-    'src/app/features/applications/billing/pages/new-invoice/new-invoice.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
     'src/app/features/applications/logistica/state/logistica-dashboard/logistica-dashboard.store.ts|R-AR-23|mock:../../mocks/logistica.mocks',
   ],
   'architecture-lifecycle': [],

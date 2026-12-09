@@ -66,8 +66,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | API real                         | ✅     | 3B   |
 | Caja                         | `/comercio/caja/*`                                           | API real                         | ✅     | 3C   |
 | Clientes                     | CRUD `/comercio/clientes`                                    | API real                         | ✅     | 3D   |
-| `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | Fixtures                         | 🔒     | 5A   |
-| `finanzas.facturacion`       | Series y configuración                                       | Fixtures                         | 🔒     | 5A   |
+| `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | API real                         | ✅     | 5A   |
+| `finanzas.facturacion`       | Series y configuración                                       | Comprobantes real; series pend.  | ⚠️     | 5A   |
 | `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | `coming-soon`                    | 🔒     | 5B   |
 | `finanzas.ledger`            | Asientos, cuentas y libros                                   | Sin UI                           | 🔒     | 5C   |
 | `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | Sin UI                           | 🔒     | 5C   |
@@ -139,8 +139,15 @@ empresa. Camino B: tienda + ofertas + `POST /orders/vendedor`.
 
 ### Fase 5 — Facturación, impuestos y contabilidad
 
-Comprobantes, series, impuestos, ledger y proyecciones. Requiere que backend
-abra `/finanzas/*` a `empresario` o exponga el espejo en `/comercio/*`.
+Comprobantes, series, impuestos, ledger y proyecciones. El backend ya abre
+`/finanzas/*` a `empresario` con aislamiento por tenant y capacidad
+`facturacion`; facturación vive en el workspace de empresa.
+
+- [x] **5A — Comprobantes reales**: la orden se crea con `POST /orders/empresa`
+      y el comprobante se emite con `POST /finanzas/comprobantes`.
+- [ ] **5A — Series y configuración** de comprobantes en la UI.
+- [ ] **5B — Impuestos** (jurisdicciones, tasas y declaraciones).
+- [ ] **5C — Ledger y proyecciones**.
 
 ### Fase 6 — Reportes, analítica y liquidaciones
 
@@ -180,3 +187,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                       |
 | 3D   | `feat/company-3d-clients-api`         | 2026-12-09 | Clientes + importación CSV               |
 | 4    | `feat/orders-empresa-checkout`        | 2026-12-09 | `POST /orders/empresa` + ventas reales   |
+| 5A   | `feat/company-5-billing-api`          | 2026-12-09 | Comprobantes reales en empresa           |
