@@ -90,6 +90,16 @@ test('R-AR-12: contabilidad de empresa en /app/empresa/contabilidad', async ({ p
   await expect(page.getByTestId('accounting-projection-row')).toHaveCount(1);
 });
 
+test('R-AR-12: analítica de empresa en /app/empresa/estadisticas', async ({ page }) => {
+  await login(page, '/app/empresa/estadisticas', 'empresario@tienda.test');
+  await expect(page.getByTestId('company-analytics-page')).toBeVisible();
+  await expect(page.getByTestId('analytics-kpi-sales')).toContainText('C$');
+  await expect(page.getByTestId('analytics-business-row')).toHaveCount(1);
+  await expect(page.getByTestId('analytics-evolution-row')).toHaveCount(1);
+  await expect(page.getByTestId('analytics-settlement-row')).toHaveCount(1);
+  await expect(page.getByTestId('analytics-report-row')).toHaveCount(1);
+});
+
 test('R-AR-12: las rutas antiguas ya no existen', async ({ page }) => {
   await page.goto('/vendedor/pedidos', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('404 - Página no encontrada')).toBeVisible({

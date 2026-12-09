@@ -187,13 +187,14 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
       loadChildren: () =>
         import('./pages/company-taxes/company-taxes.routes').then((module) => module.TAXES_ROUTES),
     },
-    companySoonRoute(
-      'estadisticas',
-      'Estadísticas',
-      'Indicadores y tendencias del negocio.',
-      'fa-solid fa-wave-square',
-      'company.analytics',
-    ),
+    {
+      path: 'estadisticas',
+      canActivate: [moduleGuard('company.analytics')],
+      loadChildren: () =>
+        import('./pages/company-analytics/company-analytics.routes').then(
+          (module) => module.COMPANY_ANALYTICS_ROUTES,
+        ),
+    },
     companySoonRoute(
       'notificaciones',
       'Notificaciones',
