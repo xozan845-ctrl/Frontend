@@ -30,6 +30,7 @@ export const RETAIL_OPERATIONAL_FEATURES = [
   'src/app/features/domains/expenses/',
   'src/app/features/domains/banks/',
   'src/app/features/domains/payables/',
+  'src/app/features/domains/clients/',
   'src/app/features/domains/company-sales/',
   'src/app/features/domains/company-catalog/',
   'src/app/features/applications/billing/',

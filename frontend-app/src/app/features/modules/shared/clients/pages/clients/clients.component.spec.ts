@@ -238,6 +238,7 @@ describe('ClientsPageComponent', () => {
     (fixture.nativeElement.querySelector('app-client-modal form') as HTMLFormElement).dispatchEvent(
       new Event('submit'),
     );
+    await Promise.resolve();
     fixture.detectChanges();
 
     expect(store.addLocalClient).toHaveBeenCalledWith({
@@ -264,6 +265,7 @@ describe('ClientsPageComponent', () => {
     (fixture.nativeElement.querySelector('app-client-modal form') as HTMLFormElement).dispatchEvent(
       new Event('submit'),
     );
+    await Promise.resolve();
     fixture.detectChanges();
 
     expect(
@@ -291,6 +293,7 @@ describe('ClientsPageComponent', () => {
     await vi.waitFor(() =>
       expect(store.importCsv).toHaveBeenCalledWith('nombre,email\nCarla,carla@correo.com\n'),
     );
+    await Promise.resolve();
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('[data-testid="clients-import-error"]').textContent,

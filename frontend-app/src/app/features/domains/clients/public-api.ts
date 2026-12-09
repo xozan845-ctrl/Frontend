@@ -52,3 +52,5 @@ export type {
 } from './models/client.model';
 export { ClientsStore } from './state/clients/clients.store';
 export { ClientsHttpDataSource } from './services/clients-data/clients-data.service';
+export { ClientsService } from './services/clients/clients.service';
+export { CLIENTS_REPOSITORY, type ClientsRepository } from './repositories/clients.repository';

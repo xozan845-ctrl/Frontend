@@ -115,8 +115,8 @@ export default class ClientsPageComponent {
     this.isModalOpen.set(false);
   }
 
-  submitClient(payload: CreateClientPayload): void {
-    const result = this.clients.addLocalClient(payload);
+  async submitClient(payload: CreateClientPayload): Promise<void> {
+    const result = await this.clients.addLocalClient(payload);
     if (result.ok) {
       this.modalError.set(null);
       this.isModalOpen.set(false);
@@ -140,7 +140,7 @@ export default class ClientsPageComponent {
     this.importing.set(true);
     try {
       const text = await this.readFile(file);
-      const result = this.clients.importCsv(text);
+      const result = await this.clients.importCsv(text);
       if (result.imported === 0) {
         this.importError.set(
           result.errors[0] ??
