@@ -48,3 +48,20 @@ test('R-PS-12: proveedores reales en compras', async ({ page }) => {
   await expect(page.getByTestId('purchase-suppliers-row')).toHaveCount(1);
   await expect(page.getByTestId('purchase-suppliers-row')).toContainText('Distribuidora Central');
 });
+
+test('R-PS-13: compra directa contra el API', async ({ page }) => {
+  await login(page);
+  await expect(page.getByTestId('company-purchases-page')).toBeVisible();
+  await expect(page.getByTestId('purchase-history-empty')).toBeVisible();
+
+  await page.getByTestId('purchase-action-direct').click();
+  await expect(page.getByTestId('purchase-direct-dialog')).toBeVisible();
+  await page.locator('#purchase-direct-concept').fill('Mantenimiento del local');
+  await page.locator('#purchase-direct-amount').fill('50');
+  await page.getByTestId('purchase-direct-save').click();
+
+  await expect(page.getByTestId('purchase-direct-dialog')).toBeHidden();
+  await expect(page.getByTestId('purchase-history-row')).toHaveCount(1);
+  await expect(page.getByTestId('purchase-history-row')).toContainText('Mantenimiento del local');
+  await expect(page.getByTestId('purchase-history-row')).toContainText('Recibida');
+});

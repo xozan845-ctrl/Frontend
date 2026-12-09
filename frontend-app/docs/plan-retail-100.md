@@ -61,7 +61,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `codigo_barras` / `escanear` | Listo                                                        | Real                             | ✅     | —    |
 | `fulfillment.delivery`       | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
 | `fulfillment.pickup`         | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
-| `finanzas.compras`           | CRUD `/comercio/compras`                                     | **Local**                        | ❌     | 3A   |
+| `finanzas.compras`           | `/comercio/compras`, `/ordenes-compra` y documentos          | API real                         | ✅     | 3A   |
 | `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | **Local**                        | ❌     | 3B   |
 | `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | **Local**                        | ❌     | 3B   |
 | Caja                         | `/comercio/caja/*`                                           | **Local**                        | ❌     | 3C   |
@@ -115,6 +115,10 @@ Ubicaciones, stock por ubicación, transferencias y proveedores reales.
 Compras, gastos, bancos, caja, clientes y códigos de barras contra
 `/api/v2/comercio/*`. Sin `localStorage`.
 
+- [x] **3A — Compras, órdenes y documentos reales** contra
+      `/comercio/compras`, `/comercio/ordenes-compra` y
+      `/comercio/configuracion-documentos`.
+
 ### Fase 4 — Ventas de empresa reales
 
 Venta de empresa contra backend. Camino A: `POST /orders/empresa` (requiere
@@ -150,9 +154,12 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 
 ## 5. Evidencia por fase
 
-| Fase | Rama / PR                        | Fecha      | Verificación                             |
-| ---- | -------------------------------- | ---------- | ---------------------------------------- |
-| 0    | `docs/retail-fase-0-v2`          | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
-| 1A   | `feat/company-1a-price-lists`    | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
-| 1B   | `feat/company-1b-tariffs-scales` | 2026-12-05 | Tarifas + escalas, 2.087 tests           |
-| 1C   | `feat/company-1c-coupons`        | 2026-12-05 | Cupones + E2E                            |
+| Fase | Rama / PR                             | Fecha      | Verificación                             |
+| ---- | ------------------------------------- | ---------- | ---------------------------------------- |
+| 0    | `docs/retail-fase-0-v2`               | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
+| 1A   | `feat/company-1a-price-lists`         | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
+| 1B   | `feat/company-1b-tariffs-scales`      | 2026-12-05 | Tarifas + escalas, 2.087 tests           |
+| 1C   | `feat/company-1c-coupons`             | 2026-12-05 | Cupones + E2E                            |
+| 2A   | `feat/company-2a-inventory-locations` | 2026-12-07 | Ubicaciones + stock + transferencias     |
+| 2B   | `feat/company-2b-suppliers`           | 2026-12-09 | Proveedores reales + E2E                 |
+| 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales    |

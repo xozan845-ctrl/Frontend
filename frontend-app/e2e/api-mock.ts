@@ -652,6 +652,55 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     },
   ];
   const suppliers: Array<Record<string, unknown>> = [];
+  const purchases: Array<Record<string, unknown>> = [];
+  const purchaseOrders: Array<Record<string, unknown>> = [];
+  let documentSettings: Record<string, unknown> = {
+    logoSize: 'mediano',
+    headerColor: '#0055FF',
+    matchTableColor: true,
+    footerMessage: '',
+    showRuc: true,
+    showAddress: true,
+    showPhone: true,
+  };
+
+  const totalLineasCompra = (lines: unknown): number => {
+    if (!Array.isArray(lines)) return 0;
+    return lines.reduce((sum, line) => {
+      const costo = Number((line as Record<string, unknown>)?.['unitCostCents'] ?? 0);
+      const cantidad = Number((line as Record<string, unknown>)?.['quantity'] ?? 0);
+      return sum + Math.round(costo * cantidad);
+    }, 0);
+  };
+
+  const registrarCompra = (payload: Record<string, unknown> | null): Record<string, unknown> => {
+    const lines = Array.isArray(payload?.['lines']) ? (payload?.['lines'] as unknown[]) : [];
+    const subtotalCents = totalLineasCompra(lines);
+    const ahora = new Date().toISOString();
+    const compra = {
+      id: `purchase-${Date.now()}`,
+      number: String(payload?.['number'] ?? 'C-0001'),
+      date: String(payload?.['date'] ?? ahora.slice(0, 10)),
+      supplierId: payload?.['supplierId'] ?? null,
+      supplierName: String(payload?.['supplierName'] ?? ''),
+      paymentMethod: String(payload?.['paymentMethod'] ?? 'efectivo'),
+      status: String(payload?.['status'] ?? 'recibida'),
+      origin: String(payload?.['origin'] ?? 'productos'),
+      costType: String(payload?.['costType'] ?? 'inventario'),
+      lines,
+      subtotalCents,
+      retentionCents: Number(payload?.['retentionCents'] ?? 0),
+      totalCents: subtotalCents,
+      notes: String(payload?.['notes'] ?? ''),
+      userName: String(payload?.['userName'] ?? ''),
+      statusLabel: '',
+      createdAt: ahora,
+      updatedAt: ahora,
+    };
+    purchases.unshift(compra);
+    return compra;
+  };
+
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1298,6 +1347,149 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = suppliers.findIndex((supplier) => supplier['id'] === id);
         if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/compras') {
+        await route.fulfill({ json: purchases });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/compras') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        await route.fulfill({ status: 201, json: registrarCompra(payload) });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/compras/directas') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        await route.fulfill({
+          status: 201,
+          json: registrarCompra({
+            ...payload,
+            status: 'recibida',
+            origin: 'directa',
+            lines: [
+              {
+                id: `line-${Date.now()}`,
+                productId: null,
+                name: String(payload?.['concept'] ?? 'Compra directa'),
+                sku: '',
+                quantity: 1,
+                unitCostCents: Number(payload?.['amountCents'] ?? 0),
+                salePriceCents: null,
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/compras/producto-nuevo') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        await route.fulfill({
+          status: 201,
+          json: registrarCompra({
+            ...payload,
+            status: 'recibida',
+            origin: 'productos',
+            costType: 'inventario',
+            lines: [
+              {
+                id: `line-${Date.now()}`,
+                productId: null,
+                name: String(payload?.['productName'] ?? ''),
+                sku: String(payload?.['sku'] ?? ''),
+                quantity: Number(payload?.['quantity'] ?? 1),
+                unitCostCents: Number(payload?.['unitCostCents'] ?? 0),
+                salePriceCents: Number(payload?.['salePriceCents'] ?? 0),
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/compras\/[^/]+\/anular$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const compra = purchases.find((candidate) => candidate['id'] === id);
+        if (compra) {
+          compra['status'] = 'anulada';
+          compra['updatedAt'] = new Date().toISOString();
+          await route.fulfill({ json: compra });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Compra no encontrada.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/compras\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = purchases.findIndex((compra) => compra['id'] === id);
+        if (index >= 0) purchases.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/ordenes-compra') {
+        await route.fulfill({ json: purchaseOrders });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/ordenes-compra') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const lines = Array.isArray(payload?.['lines']) ? (payload?.['lines'] as unknown[]) : [];
+        const ahora = new Date().toISOString();
+        const orden = {
+          id: `order-${Date.now()}`,
+          number: String(payload?.['number'] ?? 'OC-0001'),
+          date: String(payload?.['date'] ?? ahora.slice(0, 10)),
+          supplierId: payload?.['supplierId'] ?? null,
+          supplierName: String(payload?.['supplierName'] ?? ''),
+          lines,
+          status: 'pendiente',
+          totalCents: totalLineasCompra(lines),
+          notes: String(payload?.['notes'] ?? ''),
+          createdAt: ahora,
+        };
+        purchaseOrders.unshift(orden);
+        await route.fulfill({ status: 201, json: orden });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/ordenes-compra\/[^/]+\/convertir$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const orden = purchaseOrders.find((candidate) => candidate['id'] === id);
+        if (orden) {
+          orden['status'] = 'convertida';
+          await route.fulfill({ json: orden });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Orden no encontrada.' } });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/ordenes-compra\/[^/]+\/anular$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const orden = purchaseOrders.find((candidate) => candidate['id'] === id);
+        if (orden) {
+          orden['status'] = 'anulada';
+          await route.fulfill({ json: orden });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Orden no encontrada.' } });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/configuracion-documentos') {
+        await route.fulfill({ json: documentSettings });
+        return;
+      }
+
+      if (method === 'PUT' && path === '/comercio/configuracion-documentos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        documentSettings = { ...documentSettings, ...payload };
+        await route.fulfill({ json: documentSettings });
         return;
       }
 

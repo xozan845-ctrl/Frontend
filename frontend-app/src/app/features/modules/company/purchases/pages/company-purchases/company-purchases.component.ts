@@ -114,8 +114,8 @@ export default class CompanyPurchasesComponent {
     this.customizeOpen.set(false);
   }
 
-  saveSettings(settings: PurchaseDocumentSettings): void {
-    this.purchases.updateDocumentSettings(settings);
+  async saveSettings(settings: PurchaseDocumentSettings): Promise<void> {
+    await this.purchases.updateDocumentSettings(settings);
     this.customizeOpen.set(false);
   }
 
@@ -155,8 +155,8 @@ export default class CompanyPurchasesComponent {
     this.supplierModalOpen.set(false);
   }
 
-  submitPurchase(payload: CreatePurchaseInput): void {
-    const result = this.purchases.addPurchase({
+  async submitPurchase(payload: CreatePurchaseInput): Promise<void> {
+    const result = await this.purchases.addPurchase({
       ...payload,
       userName: this.auth.user()?.name ?? '',
     });
@@ -170,8 +170,8 @@ export default class CompanyPurchasesComponent {
     this.tab.set('history');
   }
 
-  submitOrder(payload: CreateOrderInput): void {
-    const result = this.purchases.addOrder(payload);
+  async submitOrder(payload: CreateOrderInput): Promise<void> {
+    const result = await this.purchases.addOrder(payload);
     if (!result.ok) {
       this.newError.set(result.message ?? 'No se pudo crear la orden.');
       return;
@@ -181,8 +181,8 @@ export default class CompanyPurchasesComponent {
     this.view.set('orders');
   }
 
-  submitDirect(payload: CreateDirectPurchaseInput): void {
-    const result = this.purchases.addDirectPurchase({
+  async submitDirect(payload: CreateDirectPurchaseInput): Promise<void> {
+    const result = await this.purchases.addDirectPurchase({
       ...payload,
       userName: this.auth.user()?.name ?? '',
     });
@@ -196,8 +196,8 @@ export default class CompanyPurchasesComponent {
     this.tab.set('history');
   }
 
-  submitNewProduct(payload: CreateNewProductPurchaseInput): void {
-    const result = this.purchases.addNewProductPurchase({
+  async submitNewProduct(payload: CreateNewProductPurchaseInput): Promise<void> {
+    const result = await this.purchases.addNewProductPurchase({
       ...payload,
       userName: this.auth.user()?.name ?? '',
     });
@@ -264,20 +264,20 @@ export default class CompanyPurchasesComponent {
     this.supplierModalOpen.set(false);
   }
 
-  removePurchase(id: string): void {
-    this.purchases.removePurchase(id);
+  async removePurchase(id: string): Promise<void> {
+    await this.purchases.removePurchase(id);
   }
 
-  cancelPurchase(id: string): void {
-    this.purchases.cancelPurchase(id);
+  async cancelPurchase(id: string): Promise<void> {
+    await this.purchases.cancelPurchase(id);
   }
 
-  convertOrder(id: string): void {
-    this.purchases.convertOrderToPurchase(id);
+  async convertOrder(id: string): Promise<void> {
+    await this.purchases.convertOrderToPurchase(id);
   }
 
-  cancelOrder(id: string): void {
-    this.purchases.cancelOrder(id);
+  async cancelOrder(id: string): Promise<void> {
+    await this.purchases.cancelOrder(id);
   }
 }
 

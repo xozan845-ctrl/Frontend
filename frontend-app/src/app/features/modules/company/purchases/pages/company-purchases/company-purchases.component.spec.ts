@@ -39,6 +39,28 @@ describe('CompanyPurchasesComponent', () => {
       }),
     ),
     removeSupplier: vi.fn(() => of(undefined)),
+    listPurchases: vi.fn(() => of([])),
+    createPurchase: vi.fn((record: unknown) => of(record)),
+    createDirectPurchase: vi.fn((record: unknown) => of(record)),
+    createNewProductPurchase: vi.fn((record: unknown) => of(record)),
+    cancelPurchase: vi.fn(),
+    removePurchase: vi.fn(() => of(undefined)),
+    listOrders: vi.fn(() => of([])),
+    createOrder: vi.fn((order: unknown) => of(order)),
+    convertOrder: vi.fn(),
+    cancelOrder: vi.fn(),
+    getDocumentSettings: vi.fn(() =>
+      of({
+        logoSize: 'mediano',
+        headerColor: '#0055FF',
+        matchTableColor: true,
+        footerMessage: '',
+        showRuc: true,
+        showAddress: true,
+        showPhone: true,
+      }),
+    ),
+    saveDocumentSettings: vi.fn((settings: unknown) => of(settings)),
   };
 
   const setup = async () => {
