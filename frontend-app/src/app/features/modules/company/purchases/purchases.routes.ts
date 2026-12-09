@@ -4,7 +4,11 @@ import {
   CatalogProductService,
 } from '../../../domains/catalog/public-api';
 import { CompanyProductsStore } from '../../../domains/company-catalog/public-api';
-import { PurchasesStore } from '../../../domains/purchases/public-api';
+import {
+  PURCHASES_REPOSITORY,
+  PurchasesService,
+  PurchasesStore,
+} from '../../../domains/purchases/public-api';
 
 /**
  * Ruta del módulo de compras. El catálogo se reutiliza para elegir productos y
@@ -19,6 +23,7 @@ export const PURCHASES_ROUTES: Routes = [
       PurchasesStore,
       CompanyProductsStore,
       { provide: CATALOG_PRODUCT_REPOSITORY, useClass: CatalogProductService },
+      { provide: PURCHASES_REPOSITORY, useClass: PurchasesService },
     ],
   },
 ];

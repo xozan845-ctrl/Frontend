@@ -247,15 +247,15 @@ export default class CompanyPurchasesComponent {
     };
   }
 
-  addSupplier(name: string): void {
-    const result = this.purchases.addSupplier({ name });
+  async addSupplier(name: string): Promise<void> {
+    const result = await this.purchases.addSupplier({ name });
     if (!result.ok) {
       this.notification.showError(result.message ?? 'No se pudo registrar el proveedor.');
     }
   }
 
-  saveSupplier(payload: CreateSupplierInput): void {
-    const result = this.purchases.addSupplier(payload);
+  async saveSupplier(payload: CreateSupplierInput): Promise<void> {
+    const result = await this.purchases.addSupplier(payload);
     if (!result.ok) {
       this.supplierError.set(result.message ?? 'No se pudo registrar el proveedor.');
       return;

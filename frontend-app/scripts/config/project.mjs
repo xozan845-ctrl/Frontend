@@ -348,7 +348,7 @@ export const FEATURE_CONTRACTS = {
   },
   purchases: {
     kind: 'domain',
-    layers: ['adapters', 'constants', 'models', 'state'],
+    layers: ['adapters', 'constants', 'models', 'repositories', 'services', 'state'],
     publicApi: true,
     publicUi: false,
   },

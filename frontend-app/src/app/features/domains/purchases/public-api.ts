@@ -56,3 +56,8 @@ export {
   sanitizeSuppliers,
 } from './adapters/purchases/purchases-backend.adapter';
 export { PurchasesStore } from './state/purchases/purchases.store';
+export { PurchasesService } from './services/purchases/purchases.service';
+export {
+  PURCHASES_REPOSITORY,
+  type PurchasesRepository,
+} from './repositories/purchases.repository';

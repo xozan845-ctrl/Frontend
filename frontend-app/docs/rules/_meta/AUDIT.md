@@ -10,7 +10,7 @@
 - **Versión de trabajo:** `1.27.0` (pendiente de tag/release cuando CI tenga
   runners disponibles).
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **421 archivos / 2.173 tests**, typecheck, lint, formato, build de
+  con **424 archivos / 2.182 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -42,7 +42,7 @@
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
 - `R-AR-23` fija la persistencia real de Retail. La deuda inicial son **9 hallazgos** en el baseline: `localStorage` en `finance`, `purchases`, `expenses`, `banks` y `company-sales`; fixtures en `billing`; y un mock en `logistica`. Cada fase del [`plan Retail 100%`](../../plan-retail-100.md) elimina sus entradas.
-- Evidencia: **421 archivos / 2.173 tests**, 24 suites de reglas (55/262 IDs),
+- Evidencia: **424 archivos / 2.182 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
   `1.27.0`.
 

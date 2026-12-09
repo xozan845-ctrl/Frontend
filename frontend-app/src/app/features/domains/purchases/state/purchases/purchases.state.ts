@@ -11,6 +11,9 @@ export interface PurchasesState {
   records: PurchaseRecord[];
   orders: PurchaseOrder[];
   suppliers: Supplier[];
+  suppliersLoading: boolean;
+  suppliersError: string | null;
+  savingSupplier: boolean;
   documentSettings: PurchaseDocumentSettings;
   query: string;
   period: PurchasePeriod;

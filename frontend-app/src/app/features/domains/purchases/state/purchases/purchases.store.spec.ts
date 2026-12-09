@@ -1,8 +1,11 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { AuthStore } from '../../../session/public-api';
 import { legacyFinancePurchasesKey, purchaseStorageKey } from '../../constants/purchases.constants';
+import { PURCHASES_REPOSITORY } from '../../repositories/purchases.repository';
+import type { Supplier } from '../../models/purchase.model';
 import { PurchasesStore } from './purchases.store';
 
 function localDate(daysAgo = 0): string {
@@ -29,6 +32,20 @@ describe('PurchasesStore', () => {
     user: computed(() => ({ id: 'u-1', tenantId: tenantId() })),
   };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const SUPPLIER: Supplier = {
+    id: 'sup-1',
+    name: 'Proveedor Uno',
+    ruc: '',
+    phone: '',
+    email: '',
+    address: '',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+  const repo = {
+    listSuppliers: vi.fn(() => of([] as Supplier[])),
+    createSupplier: vi.fn(() => of(SUPPLIER)),
+    removeSupplier: vi.fn(() => of(undefined)),
+  };
 
   const setup = () => {
     TestBed.configureTestingModule({
@@ -36,6 +53,7 @@ describe('PurchasesStore', () => {
         PurchasesStore,
         { provide: AuthStore, useValue: authStore },
         { provide: NotificationService, useValue: notification },
+        { provide: PURCHASES_REPOSITORY, useValue: repo },
       ],
     });
     return TestBed.inject(PurchasesStore);
@@ -217,12 +235,46 @@ describe('PurchasesStore', () => {
     expect(store.records()).toHaveLength(0);
   });
 
-  it('administra proveedores y evita duplicados', () => {
+  it('administra proveedores y evita duplicados', async () => {
     const store = setup();
-    expect(store.addSupplier({ name: '  Proveedor Uno  ' }).ok).toBe(true);
+    expect((await store.addSupplier({ name: '  Proveedor Uno  ' })).ok).toBe(true);
     expect(store.suppliers()[0].name).toBe('Proveedor Uno');
-    expect(store.addSupplier({ name: 'proveedor uno' }).ok).toBe(false);
-    expect(store.addSupplier({ name: '' }).ok).toBe(false);
+    expect((await store.addSupplier({ name: 'proveedor uno' })).ok).toBe(false);
+    expect((await store.addSupplier({ name: '' })).ok).toBe(false);
+  });
+
+  it('carga proveedores desde el API y reporta errores', async () => {
+    vi.mocked(repo.listSuppliers).mockReturnValueOnce(of([SUPPLIER]));
+    const store = setup();
+    await vi.waitFor(() => expect(store.suppliers()).toEqual([SUPPLIER]));
+
+    vi.mocked(repo.listSuppliers).mockReturnValueOnce(throwError(() => new Error('sin red')));
+    await store.loadSuppliers();
+    expect(store.suppliersError()).toBe('sin red');
+    expect(notification.showError).toHaveBeenCalledWith('sin red');
+  });
+
+  it('elimina proveedores y reporta errores', async () => {
+    vi.mocked(repo.listSuppliers).mockReturnValueOnce(of([SUPPLIER]));
+    const store = setup();
+    await vi.waitFor(() => expect(store.suppliers()).toEqual([SUPPLIER]));
+
+    expect((await store.removeSupplier('sup-1')).ok).toBe(true);
+    expect(store.suppliers()).toEqual([]);
+
+    vi.mocked(repo.removeSupplier).mockReturnValueOnce(
+      throwError(() => new Error('falló eliminar')),
+    );
+    expect((await store.removeSupplier('sup-1')).ok).toBe(false);
+    expect(store.suppliersError()).toBe('falló eliminar');
+  });
+
+  it('reporta errores al crear proveedores', async () => {
+    const store = setup();
+    vi.mocked(repo.createSupplier).mockReturnValueOnce(throwError(() => new Error('falló crear')));
+    const result = await store.addSupplier({ name: 'Nuevo' });
+    expect(result.ok).toBe(false);
+    expect(store.suppliersError()).toBe('falló crear');
   });
 
   it('guarda las preferencias de documentos saneadas', () => {
@@ -318,7 +370,6 @@ describe('PurchasesStore', () => {
       status: 'recibida',
       supplierName: 'Proveedor heredado',
     });
-    expect(store.suppliers()[0].name).toBe('Proveedor heredado');
     expect(store.historyRows()[0].productsLabel).toBe('Compra vieja');
     expect(purchaseStorageKey('records', 'tenant-1')).toContain('tenant-1');
   });
