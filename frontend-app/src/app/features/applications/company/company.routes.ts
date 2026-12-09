@@ -176,7 +176,8 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
     {
       path: 'impuestos',
       canActivate: [moduleGuard('company.taxes')],
-      loadChildren: () => import('./taxes.routes').then((module) => module.TAXES_ROUTES),
+      loadChildren: () =>
+        import('./pages/company-taxes/company-taxes.routes').then((module) => module.TAXES_ROUTES),
     },
     companySoonRoute(
       'estadisticas',
