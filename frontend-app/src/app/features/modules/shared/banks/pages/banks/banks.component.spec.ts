@@ -65,7 +65,7 @@ describe('BanksComponent', () => {
   it('debe registrar una cuenta nueva', async () => {
     const fixture = await setup();
 
-    fixture.componentInstance.save({
+    await fixture.componentInstance.save({
       bank: 'Banco',
       alias: 'Caja',
       accountNumber: '1',
@@ -86,7 +86,7 @@ describe('BanksComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.editing()).toEqual(account);
 
-    fixture.componentInstance.save({
+    await fixture.componentInstance.save({
       bank: 'Banco Lafise',
       alias: 'Operativa',
       accountNumber: '123456',

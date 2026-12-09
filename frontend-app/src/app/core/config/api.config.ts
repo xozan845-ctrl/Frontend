@@ -39,6 +39,9 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     commercePurchases: '/comercio/compras',
     commerceOrders: '/comercio/ordenes-compra',
     commerceDocumentSettings: '/comercio/configuracion-documentos',
+    commerceExpenses: '/comercio/gastos',
+    commerceBanks: '/comercio/bancos-cuentas',
+    commercePayables: '/comercio/cuentas-por-pagar',
     siteConfig: '/configuracion/sitio',
   },
 };

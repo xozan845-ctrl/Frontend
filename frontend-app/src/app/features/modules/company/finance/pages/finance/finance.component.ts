@@ -263,11 +263,11 @@ export default class FinanceComponent {
     this.bankOpen.set(true);
   }
 
-  saveBank(payload: CreateBankAccountPayload): void {
+  async saveBank(payload: CreateBankAccountPayload): Promise<void> {
     const account = this.editingBank();
     const result = account
-      ? this.banks.updateAccount(account.id, payload)
-      : this.banks.addAccount(payload);
+      ? await this.banks.updateAccount(account.id, payload)
+      : await this.banks.addAccount(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo guardar la cuenta.');
       return;

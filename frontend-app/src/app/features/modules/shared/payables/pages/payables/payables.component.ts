@@ -26,7 +26,7 @@ export default class PayablesComponent {
     this.config.subtitle,
   );
 
-  create(payload: CreatePayablePayload): void {
-    this.payables.addPayable(payload);
+  async create(payload: CreatePayablePayload): Promise<void> {
+    await this.payables.addPayable(payload);
   }
 }

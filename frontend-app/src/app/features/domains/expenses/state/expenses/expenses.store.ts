@@ -1,6 +1,6 @@
-import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
-import { computed, effect, inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   patchState,
   signalStore,
@@ -15,16 +15,10 @@ import {
   computeExpensesSummary,
   createExpenseRecord,
   filterExpenses,
-  sanitizeExpenseRecords,
   updateExpenseRecord,
 } from '../../adapters/expenses/expenses.adapter';
-import {
-  EXPENSE_CATEGORIES,
-  EXPENSES_MAX_RECORDS,
-  EXPENSES_PAGE_SIZE,
-  expensesStorageKey,
-  legacyExpensesStorageKey,
-} from '../../constants/expenses.constants';
+import { EXPENSE_CATEGORIES, EXPENSES_PAGE_SIZE } from '../../constants/expenses.constants';
+import { EXPENSES_REPOSITORY } from '../../repositories/expenses.repository';
 import type {
   CreateExpensePayload,
   ExpenseRecord,
@@ -43,28 +37,31 @@ const initialState: ExpensesState = {
   page: 1,
 };
 
-function readStored(storageKey: string): ExpenseRecord[] {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    return sanitizeExpenseRecords(JSON.parse(raw) as unknown);
-  } catch {
-    return [];
-  }
+function toPayload(record: ExpenseRecord): CreateExpensePayload {
+  return {
+    date: record.date,
+    concept: record.concept,
+    category: record.category,
+    type: record.type,
+    amount: record.amount,
+    paymentMethod: record.paymentMethod,
+    includesVat: record.includesVat,
+    irRetention: record.irRetention,
+    beneficiary: record.beneficiary,
+    notes: record.notes,
+    scheduledFor: record.scheduledFor,
+    recurrence: record.recurrence,
+  };
 }
 
-function persist(storageKey: string, records: readonly ExpenseRecord[]): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(records));
-  } catch {
-    // Storage no disponible: los gastos viven solo en memoria.
-  }
+function describeError(error: unknown, fallback: string): string {
+  return (error as Error)?.message || fallback;
 }
 
 /**
- * Gastos del workspace de empresa (ADR-72). Extiende el ledger local con tipo,
- * estado, beneficiario, impuestos y recurrencia; migra los gastos del store de
- * finanzas anterior y mantiene los derivados en `withComputed`.
+ * Gastos del workspace de empresa (ADR-72) contra `/comercio/gastos`. Extiende
+ * el ledger con tipo, estado, beneficiario, impuestos y recurrencia; los
+ * derivados viven en `withComputed`.
  */
 export const ExpensesStore = signalStore(
   withState(initialState),
@@ -128,104 +125,146 @@ export const ExpensesStore = signalStore(
       filteredCount: computed(() => filtered().length),
     };
   }),
-  withMethods((store, notificationService = inject(NotificationService)) => ({
-    addExpense(payload: CreateExpensePayload): ExpensesMutationResult {
-      if (store.records().length >= EXPENSES_MAX_RECORDS) {
-        return { ok: false, message: 'Alcanzaste el límite de gastos.' };
-      }
-      const record = createExpenseRecord(payload);
-      if (!record) {
-        return { ok: false, message: 'Revisa concepto, categoría, tipo e importe.' };
-      }
-      patchState(store, { records: [record, ...store.records()], page: 1 });
-      notificationService.showSuccess('Gasto registrado.');
-      return { ok: true };
-    },
+  withMethods(
+    (
+      store,
+      repo = inject(EXPENSES_REPOSITORY),
+      notificationService = inject(NotificationService),
+    ) => ({
+      async loadExpenses(): Promise<void> {
+        try {
+          const records = await firstValueFrom(repo.listExpenses());
+          patchState(store, { records });
+        } catch (error) {
+          notificationService.showError(describeError(error, 'No se pudieron cargar los gastos.'));
+        }
+      },
 
-    updateExpense(id: string, payload: CreateExpensePayload): ExpensesMutationResult {
-      const current = store.records().find((record) => record.id === id);
-      if (!current) return { ok: false, message: 'El gasto no existe.' };
-      const record = updateExpenseRecord(current, payload);
-      if (!record) {
-        return { ok: false, message: 'Revisa concepto, categoría, tipo e importe.' };
-      }
-      patchState(store, {
-        records: store.records().map((item) => (item.id === id ? record : item)),
-      });
-      notificationService.showSuccess('Gasto actualizado.');
-      return { ok: true };
-    },
+      async addExpense(payload: CreateExpensePayload): Promise<ExpensesMutationResult> {
+        const normalized = createExpenseRecord(payload);
+        if (!normalized) {
+          return { ok: false, message: 'Revisa concepto, categoría, tipo e importe.' };
+        }
+        try {
+          let record = await firstValueFrom(repo.createExpense(toPayload(normalized)));
+          if (normalized.type === 'inmediato' && record.status === 'pendiente') {
+            record = await firstValueFrom(repo.payExpense(record.id));
+          }
+          patchState(store, { records: [record, ...store.records()], page: 1 });
+          notificationService.showSuccess('Gasto registrado.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo registrar el gasto.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    markPaid(id: string): void {
-      patchState(store, {
-        records: store
-          .records()
-          .map((record) => (record.id === id ? { ...record, status: 'pagado' } : record)),
-      });
-      notificationService.showSuccess('Gasto marcado como pagado.');
-    },
+      async updateExpense(
+        id: string,
+        payload: CreateExpensePayload,
+      ): Promise<ExpensesMutationResult> {
+        const current = store.records().find((record) => record.id === id);
+        if (!current) return { ok: false, message: 'El gasto no existe.' };
+        const normalized = updateExpenseRecord(current, payload);
+        if (!normalized) {
+          return { ok: false, message: 'Revisa concepto, categoría, tipo e importe.' };
+        }
+        try {
+          const record = await firstValueFrom(repo.updateExpense(id, toPayload(normalized)));
+          patchState(store, {
+            records: store.records().map((item) => (item.id === id ? record : item)),
+          });
+          notificationService.showSuccess('Gasto actualizado.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo actualizar el gasto.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    cancelExpense(id: string): void {
-      patchState(store, {
-        records: store
-          .records()
-          .map((record) => (record.id === id ? { ...record, status: 'cancelado' } : record)),
-      });
-      notificationService.showSuccess('Gasto cancelado.');
-    },
+      async markPaid(id: string): Promise<ExpensesMutationResult> {
+        try {
+          const record = await firstValueFrom(repo.payExpense(id));
+          patchState(store, {
+            records: store.records().map((item) => (item.id === id ? record : item)),
+          });
+          notificationService.showSuccess('Gasto marcado como pagado.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo marcar el gasto como pagado.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    removeExpense(id: string): void {
-      patchState(store, {
-        records: store.records().filter((record) => record.id !== id),
-      });
-      notificationService.showSuccess('Gasto eliminado.');
-    },
+      async cancelExpense(id: string): Promise<ExpensesMutationResult> {
+        try {
+          const record = await firstValueFrom(repo.cancelExpense(id));
+          patchState(store, {
+            records: store.records().map((item) => (item.id === id ? record : item)),
+          });
+          notificationService.showSuccess('Gasto cancelado.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo cancelar el gasto.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    setTab(tab: 'all' | 'scheduled'): void {
-      patchState(store, { tab, page: 1 });
-    },
+      async removeExpense(id: string): Promise<ExpensesMutationResult> {
+        try {
+          await firstValueFrom(repo.removeExpense(id));
+          patchState(store, {
+            records: store.records().filter((record) => record.id !== id),
+          });
+          notificationService.showSuccess('Gasto eliminado.');
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, 'No se pudo eliminar el gasto.');
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      },
 
-    setType(type: 'all' | ExpenseType): void {
-      patchState(store, { type, page: 1 });
-    },
+      setTab(tab: 'all' | 'scheduled'): void {
+        patchState(store, { tab, page: 1 });
+      },
 
-    setStatus(status: 'all' | 'pendiente' | 'pagado'): void {
-      patchState(store, { statusFilter: status, page: 1 });
-    },
+      setType(type: 'all' | ExpenseType): void {
+        patchState(store, { type, page: 1 });
+      },
 
-    setCategory(category: string): void {
-      patchState(store, { category, page: 1 });
-    },
+      setStatus(status: 'all' | 'pendiente' | 'pagado'): void {
+        patchState(store, { statusFilter: status, page: 1 });
+      },
 
-    setSearch(search: string): void {
-      patchState(store, { search, page: 1 });
-    },
+      setCategory(category: string): void {
+        patchState(store, { category, page: 1 });
+      },
 
-    nextPage(): void {
-      if (store.currentPage() < store.pageCount()) {
-        patchState(store, { page: store.currentPage() + 1 });
-      }
-    },
+      setSearch(search: string): void {
+        patchState(store, { search, page: 1 });
+      },
 
-    previousPage(): void {
-      if (store.currentPage() > 1) {
-        patchState(store, { page: store.currentPage() - 1 });
-      }
-    },
-  })),
+      nextPage(): void {
+        if (store.currentPage() < store.pageCount()) {
+          patchState(store, { page: store.currentPage() + 1 });
+        }
+      },
+
+      previousPage(): void {
+        if (store.currentPage() > 1) {
+          patchState(store, { page: store.currentPage() - 1 });
+        }
+      },
+    }),
+  ),
   withHooks({
     onInit(store) {
-      const isolation = inject(ContextIsolationService);
-      const authStore = inject(AuthStore);
-      const tenantId = authStore.user()?.tenantId;
-      const storageKey = isolation.storageKey(expensesStorageKey(tenantId));
-      const legacyKey = isolation.storageKey(legacyExpensesStorageKey(tenantId));
-      const stored = readStored(storageKey);
-      const legacy = stored.length === 0 ? readStored(legacyKey) : [];
-      const records = stored.length > 0 ? stored : legacy;
-      if (records.length > 0) patchState(store, { records });
-
-      effect(() => isolation.persistFor(storageKey, () => persist(storageKey, store.records())));
+      void store.loadExpenses();
     },
   }),
 );

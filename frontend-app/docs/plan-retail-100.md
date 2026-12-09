@@ -62,8 +62,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `fulfillment.delivery`       | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
 | `fulfillment.pickup`         | Listo                                                        | POS vendedor real; empresa local | ⚠️     | 4    |
 | `finanzas.compras`           | `/comercio/compras`, `/ordenes-compra` y documentos          | API real                         | ✅     | 3A   |
-| `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | **Local**                        | ❌     | 3B   |
-| `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | **Local**                        | ❌     | 3B   |
+| `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | API real                         | ✅     | 3B   |
+| `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | API real                         | ✅     | 3B   |
 | Caja                         | `/comercio/caja/*`                                           | **Local**                        | ❌     | 3C   |
 | Clientes                     | CRUD `/comercio/clientes`                                    | Parcial/local                    | ⚠️     | 3D   |
 | `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | Fixtures                         | 🔒     | 5A   |
@@ -118,6 +118,9 @@ Compras, gastos, bancos, caja, clientes y códigos de barras contra
 - [x] **3A — Compras, órdenes y documentos reales** contra
       `/comercio/compras`, `/comercio/ordenes-compra` y
       `/comercio/configuracion-documentos`.
+- [x] **3B — Gastos, bancos y cuentas por pagar reales** contra
+      `/comercio/gastos`, `/comercio/bancos-cuentas` y
+      `/comercio/cuentas-por-pagar`.
 
 ### Fase 4 — Ventas de empresa reales
 
@@ -163,3 +166,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 2A   | `feat/company-2a-inventory-locations` | 2026-12-07 | Ubicaciones + stock + transferencias     |
 | 2B   | `feat/company-2b-suppliers`           | 2026-12-09 | Proveedores reales + E2E                 |
 | 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales    |
+| 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar      |

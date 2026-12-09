@@ -72,11 +72,11 @@ export default class ExpensesComponent {
     this.modalError.set(null);
   }
 
-  saveExpense(payload: CreateExpensePayload): void {
+  async saveExpense(payload: CreateExpensePayload): Promise<void> {
     const current = this.editingExpense();
     const result = current
-      ? this.store.updateExpense(current.id, payload)
-      : this.store.addExpense(payload);
+      ? await this.store.updateExpense(current.id, payload)
+      : await this.store.addExpense(payload);
     if (!result.ok) {
       this.modalError.set(result.message ?? 'No se pudo guardar el gasto.');
       return;

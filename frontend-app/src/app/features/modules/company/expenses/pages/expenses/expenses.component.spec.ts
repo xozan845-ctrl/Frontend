@@ -95,7 +95,7 @@ describe('ExpensesComponent', () => {
 
     component.openNewExpense();
     expect(component.expenseModalOpen()).toBe(true);
-    component.saveExpense({
+    await component.saveExpense({
       date: '2026-10-29',
       concept: 'Renta',
       category: 'renta',
@@ -122,7 +122,7 @@ describe('ExpensesComponent', () => {
     component.openReport();
     expect(component.reportOpen()).toBe(true);
     component.openNewExpense();
-    component.saveExpense({
+    await component.saveExpense({
       date: '2026-10-29',
       concept: 'Renta',
       category: 'renta',

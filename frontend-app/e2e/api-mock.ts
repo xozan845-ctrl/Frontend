@@ -654,6 +654,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   const suppliers: Array<Record<string, unknown>> = [];
   const purchases: Array<Record<string, unknown>> = [];
   const purchaseOrders: Array<Record<string, unknown>> = [];
+  const expenses: Array<Record<string, unknown>> = [];
+  const bankAccounts: Array<Record<string, unknown>> = [];
+  const payables: Array<Record<string, unknown>> = [];
   let documentSettings: Record<string, unknown> = {
     logoSize: 'mediano',
     headerColor: '#0055FF',
@@ -1490,6 +1493,153 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const payload = request.postDataJSON() as Record<string, unknown> | null;
         documentSettings = { ...documentSettings, ...payload };
         await route.fulfill({ json: documentSettings });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/gastos') {
+        await route.fulfill({ json: expenses });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/gastos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const gasto = {
+          id: `expense-${Date.now()}`,
+          date: String(payload?.['date'] ?? ''),
+          concept: String(payload?.['concept'] ?? ''),
+          category: String(payload?.['category'] ?? 'otros'),
+          type: String(payload?.['type'] ?? 'inmediato'),
+          amountCents: Number(payload?.['amountCents'] ?? 0),
+          paymentMethod: String(payload?.['paymentMethod'] ?? 'efectivo'),
+          status: 'pendiente',
+          includesVat: payload?.['includesVat'] === true,
+          irRetentionCents: Number(payload?.['irRetentionCents'] ?? 0),
+          beneficiary: String(payload?.['beneficiary'] ?? ''),
+          notes: String(payload?.['notes'] ?? ''),
+          scheduledFor: String(payload?.['scheduledFor'] ?? ''),
+          recurrence: String(payload?.['recurrence'] ?? ''),
+          createdAt: new Date().toISOString(),
+        };
+        expenses.unshift(gasto);
+        await route.fulfill({ status: 201, json: gasto });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/comercio\/gastos\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const gasto = expenses.find((candidate) => candidate['id'] === id);
+        if (gasto) {
+          Object.assign(gasto, request.postDataJSON() ?? {});
+          await route.fulfill({ json: gasto });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Gasto no encontrado.' } });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/gastos\/[^/]+\/(pagar|cancelar)$/.test(path)) {
+        const parts = path.split('/');
+        const id = decodeURIComponent(parts[3]);
+        const action = parts[4];
+        const gasto = expenses.find((candidate) => candidate['id'] === id);
+        if (gasto) {
+          gasto['status'] = action === 'pagar' ? 'pagado' : 'cancelado';
+          await route.fulfill({ json: gasto });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Gasto no encontrado.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/gastos\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = expenses.findIndex((gasto) => gasto['id'] === id);
+        if (index >= 0) expenses.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/bancos-cuentas') {
+        await route.fulfill({ json: bankAccounts });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/bancos-cuentas') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const cuenta = {
+          id: `bank-${Date.now()}`,
+          bank: String(payload?.['bank'] ?? ''),
+          alias: String(payload?.['alias'] ?? ''),
+          accountNumber: String(payload?.['accountNumber'] ?? ''),
+          type: String(payload?.['type'] ?? 'ahorro'),
+          balanceCents: Number(payload?.['balanceCents'] ?? 0),
+          createdAt: new Date().toISOString(),
+        };
+        bankAccounts.unshift(cuenta);
+        await route.fulfill({ status: 201, json: cuenta });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/comercio\/bancos-cuentas\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const cuenta = bankAccounts.find((candidate) => candidate['id'] === id);
+        if (cuenta) {
+          Object.assign(cuenta, request.postDataJSON() ?? {});
+          await route.fulfill({ json: cuenta });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Cuenta no encontrada.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/bancos-cuentas\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = bankAccounts.findIndex((cuenta) => cuenta['id'] === id);
+        if (index >= 0) bankAccounts.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/cuentas-por-pagar') {
+        await route.fulfill({ json: payables });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/cuentas-por-pagar') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const cuenta = {
+          id: `payable-${Date.now()}`,
+          supplier: String(payload?.['supplier'] ?? ''),
+          concept: String(payload?.['concept'] ?? ''),
+          dueDate: String(payload?.['dueDate'] ?? ''),
+          amountCents: Number(payload?.['amountCents'] ?? 0),
+          status: 'pendiente',
+          paidAt: '',
+          createdAt: new Date().toISOString(),
+        };
+        payables.unshift(cuenta);
+        await route.fulfill({ status: 201, json: cuenta });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/cuentas-por-pagar\/[^/]+\/pagar$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const cuenta = payables.find((candidate) => candidate['id'] === id);
+        if (cuenta) {
+          cuenta['status'] = 'pagada';
+          cuenta['paidAt'] = new Date().toISOString().slice(0, 10);
+          await route.fulfill({ json: cuenta });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Cuenta no encontrada.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/cuentas-por-pagar\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = payables.findIndex((cuenta) => cuenta['id'] === id);
+        if (index >= 0) payables.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
         return;
       }
 

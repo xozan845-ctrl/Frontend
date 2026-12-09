@@ -31,3 +31,5 @@ export {
   updateExpenseRecord,
 } from './adapters/expenses/expenses.adapter';
 export { ExpensesStore } from './state/expenses/expenses.store';
+export { ExpensesService } from './services/expenses/expenses.service';
+export { EXPENSES_REPOSITORY, type ExpensesRepository } from './repositories/expenses.repository';
