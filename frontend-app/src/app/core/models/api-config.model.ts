@@ -37,6 +37,8 @@ export interface ApiEndpointsConfig {
   commercePayables: string;
   commerceClients: string;
   financeInvoices: string;
+  financeJurisdictions: string;
+  financeDeclarations: string;
   commerceCashMovements: string;
   commercePaymentMethods: string;
   commerceCashClosures: string;

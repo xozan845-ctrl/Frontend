@@ -1,0 +1,309 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="company-taxes-page">
+  <header class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
+      <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Impuestos</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Jurisdicciones, tasas y declaraciones fiscales de tu empresa.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm"
+      data-testid="tax-generate"
+      [disabled]="store.saving()"
+      (click)="generate()"
+    >
+      Generar declaraciones
+    </button>
+  </header>
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="tax-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  <div class="flex flex-wrap gap-2" data-testid="tax-tabs">
+    @for (
+      item of [
+        { value: 'jurisdicciones', label: 'Jurisdicciones' },
+        { value: 'tasas', label: 'Tasas' },
+        { value: 'declaraciones', label: 'Declaraciones' },
+      ];
+      track item.value
+    ) {
+      <button
+        type="button"
+        class="rounded-xl border px-4 py-2 text-xs font-bold"
+        [class.border-accent-600]="tab() === item.value"
+        [class.bg-accent-600]="tab() === item.value"
+        [class.text-white]="tab() === item.value"
+        [attr.data-testid]="'tax-tab-' + item.value"
+        (click)="setTab($any(item.value))"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+
+  @switch (tab()) {
+    @case ('jurisdicciones') {
+      <section class="card overflow-x-auto p-4" data-testid="tax-jurisdictions">
+        <table class="w-full min-w-[760px] text-left text-sm">
+          <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+            <tr>
+              <th class="py-2 pr-3">Código</th>
+              <th class="py-2 pr-3">Nombre</th>
+              <th class="py-2 pr-3">País</th>
+              <th class="py-2 pr-3 text-right">IVA %</th>
+              <th class="py-2 pr-3 text-right">IR %</th>
+              <th class="py-2 pr-3">Estado</th>
+              <th class="py-2 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (jurisdiction of store.jurisdictions(); track jurisdiction.code) {
+              <tr data-testid="tax-jurisdiction-row">
+                <td class="py-3 pr-3 font-mono text-xs font-bold">{{ jurisdiction.code }}</td>
+                <td class="py-3 pr-3">{{ jurisdiction.name }}</td>
+                <td class="py-3 pr-3">{{ jurisdiction.countryIso }}</td>
+                <td class="py-3 pr-3 text-right tabular-nums">{{ jurisdiction.vatRate }}</td>
+                <td class="py-3 pr-3 text-right tabular-nums">{{ jurisdiction.incomeTaxRate }}</td>
+                <td class="py-3 pr-3">
+                  <span class="badge" [class.badge-success]="jurisdiction.active">
+                    {{ jurisdiction.active ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+                <td class="py-3 text-right">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [attr.data-testid]="'tax-edit-' + jurisdiction.code"
+                    (click)="openEdit(jurisdiction)"
+                  >
+                    Editar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @case ('tasas') {
+      <section class="card flex flex-col gap-4 p-4" data-testid="tax-rates">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-xs font-bold text-slate-500 uppercase" for="tax-jurisdiction-select">
+            Jurisdicción
+          </label>
+          <select
+            id="tax-jurisdiction-select"
+            class="input max-w-52 py-2 text-xs"
+            data-testid="tax-jurisdiction-select"
+            [value]="store.selectedJurisdiction()"
+            (change)="selectJurisdiction($any($event.target).value)"
+          >
+            @for (jurisdiction of store.jurisdictions(); track jurisdiction.code) {
+              <option [value]="jurisdiction.code">
+                {{ jurisdiction.code }} · {{ jurisdiction.name }}
+              </option>
+            }
+          </select>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-testid="tax-save-rates"
+            [disabled]="store.saving()"
+            (click)="saveRates()"
+          >
+            Guardar tasas
+          </button>
+        </div>
+
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+            <tr>
+              <th class="py-2 pr-3">Código</th>
+              <th class="py-2 pr-3">Nombre</th>
+              <th class="py-2 pr-3 text-right">Tasa %</th>
+              <th class="py-2 pr-3">Exenta</th>
+              <th class="py-2">Activa</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (rate of ratesDraft(); track rate.code; let index = $index) {
+              <tr data-testid="tax-rate-row">
+                <td class="py-3 pr-3 font-mono text-xs font-bold">{{ rate.code }}</td>
+                <td class="py-3 pr-3">{{ rate.name }}</td>
+                <td class="py-3 pr-3 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    class="input w-24 px-2 py-1.5 text-right text-xs"
+                    [value]="rate.rate"
+                    (change)="setRate(index, $event)"
+                  />
+                </td>
+                <td class="py-3 pr-3">{{ rate.exempt ? 'Sí' : 'No' }}</td>
+                <td class="py-3">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="toggleRate(index)"
+                  >
+                    {{ rate.active ? 'Activa' : 'Inactiva' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @case ('declaraciones') {
+      <section class="flex flex-col gap-4" data-testid="tax-declarations">
+        <div class="grid gap-3 sm:grid-cols-3">
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              IVA por pagar
+            </p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-vat">
+              {{ store.totalVatPayable() | appCurrency }}
+            </p>
+          </article>
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              IR por pagar
+            </p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-ir">
+              {{ store.totalIncomeTaxPayable() | appCurrency }}
+            </p>
+          </article>
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              Pendientes
+            </p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-pending">
+              {{ store.pendingDeclarations() }}
+            </p>
+          </article>
+        </div>
+
+        <div class="card overflow-x-auto p-4">
+          <table class="w-full min-w-[860px] text-left text-sm">
+            <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Jurisdicción</th>
+                <th class="py-2 pr-3">Tipo</th>
+                <th class="py-2 pr-3">Periodo</th>
+                <th class="py-2 pr-3 text-right">IVA</th>
+                <th class="py-2 pr-3 text-right">IR</th>
+                <th class="py-2 pr-3 text-right">Total</th>
+                <th class="py-2 pr-3">Estado</th>
+                <th class="py-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (declaration of store.declarations(); track declaration.id) {
+                <tr data-testid="tax-declaration-row">
+                  <td class="py-3 pr-3 font-mono text-xs">{{ declaration.jurisdiction }}</td>
+                  <td class="py-3 pr-3">{{ declaration.type }}</td>
+                  <td class="py-3 pr-3 text-xs">
+                    {{ declaration.periodStart }} → {{ declaration.periodEnd }}
+                  </td>
+                  <td class="py-3 pr-3 text-right tabular-nums">
+                    {{ declaration.vatPayable | appCurrency }}
+                  </td>
+                  <td class="py-3 pr-3 text-right tabular-nums">
+                    {{ declaration.incomeTaxPayable | appCurrency }}
+                  </td>
+                  <td class="py-3 pr-3 text-right font-bold tabular-nums">
+                    {{ declaration.total | appCurrency }}
+                  </td>
+                  <td class="py-3 pr-3">{{ declaration.status }}</td>
+                  <td class="py-3 text-right">
+                    @if (declaration.status !== 'presentada' && declaration.status !== 'pagada') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [attr.data-testid]="'tax-present-' + declaration.id"
+                        (click)="present(declaration.id)"
+                      >
+                        Presentar
+                      </button>
+                    }
+                    @if (declaration.status !== 'pagada') {
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm ml-1"
+                        [attr.data-testid]="'tax-pay-' + declaration.id"
+                        (click)="pay(declaration.id)"
+                      >
+                        Pagar
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+
+  @if (editing(); as current) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      data-testid="tax-edit-dialog"
+    >
+      <form class="card w-full max-w-lg rounded-3xl p-5" [formGroup]="form" (ngSubmit)="saveEdit()">
+        <h2 class="font-heading text-lg font-black uppercase">Editar {{ current.code }}</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Nombre
+            <input class="input py-2 text-xs" formControlName="name" data-testid="tax-edit-name" />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            IVA %
+            <input
+              class="input py-2 text-xs"
+              type="number"
+              formControlName="vatRate"
+              data-testid="tax-edit-vat"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            IR %
+            <input
+              class="input py-2 text-xs"
+              type="number"
+              formControlName="incomeTaxRate"
+              data-testid="tax-edit-ir"
+            />
+          </label>
+          <label class="mt-5 flex items-center gap-2 text-xs font-bold text-slate-500">
+            <input type="checkbox" formControlName="active" data-testid="tax-edit-active" />
+            Activa
+          </label>
+        </div>
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="closeEdit()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm" data-testid="tax-edit-save">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>
