@@ -8,7 +8,11 @@ import {
   adaptVendorOfferFromBackend,
   adaptVendorOfferPageFromBackend,
 } from '../../adapters/vendor/vendor.adapter';
-import { VendorOffer, VendorOfferPage } from '../../models/vendor-offer.model';
+import type {
+  PublishVendorOfferInput,
+  VendorOffer,
+  VendorOfferPage,
+} from '../../models/vendor-offer.model';
 import { VendorOfferRepository } from '../../repositories/vendor-offer.repository';
 
 /**
@@ -54,6 +58,27 @@ export class VendorOfferService implements VendorOfferRepository {
         }),
         catchError((error: unknown) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el margen.'))),
+        ),
+      );
+  }
+
+  publishOffer(input: PublishVendorOfferInput): Observable<VendorOffer> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    return this.http
+      .post<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/productos`, {
+        item_id: input.itemId,
+        margen: input.margin,
+        moneda: input.currency.toUpperCase(),
+      })
+      .pipe(
+        map((response) => adaptVendorOfferFromBackend(response)),
+        map((offer) => {
+          if (!offer) throw new Error('No se pudo interpretar la oferta publicada.');
+          return offer;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo publicar la oferta.'))),
         ),
       );
   }

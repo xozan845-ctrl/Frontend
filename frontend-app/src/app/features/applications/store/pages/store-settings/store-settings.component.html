@@ -1,0 +1,98 @@
+<div class="mx-auto flex w-full max-w-5xl flex-col gap-6" data-testid="store-settings-page">
+  <header class="card flex flex-col gap-2 p-5">
+    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
+    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Ajustes</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Edita el slug y el contenido público de tu tienda.
+    </p>
+  </header>
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="store-settings-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  @if (store.profile(); as profile) {
+    <section class="card flex flex-col gap-4 p-5" data-testid="store-settings-profile">
+      <div>
+        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Tienda</p>
+        <p class="font-heading text-lg font-black">{{ profile.name }}</p>
+        <p class="text-xs text-slate-500">{{ profile.description }}</p>
+      </div>
+
+      <form
+        class="flex flex-col gap-3 sm:flex-row sm:items-end"
+        [formGroup]="slugForm"
+        (ngSubmit)="saveSlug()"
+      >
+        <label class="flex flex-1 flex-col gap-1 text-xs font-bold text-slate-500">
+          Slug público
+          <input
+            class="input py-2 text-xs"
+            formControlName="slug"
+            data-testid="store-settings-slug"
+          />
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm" data-testid="store-settings-save-slug">
+          Guardar slug
+        </button>
+      </form>
+    </section>
+
+    <form
+      class="card flex flex-col gap-4 p-5"
+      [formGroup]="contentForm"
+      (ngSubmit)="saveContent()"
+      data-testid="store-settings-content"
+    >
+      <h2 class="font-heading text-sm font-black uppercase">Contenido</h2>
+      <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+        Sobre nosotros
+        <textarea
+          class="input min-h-24 py-2 text-xs"
+          formControlName="about"
+          data-testid="store-settings-about"
+        ></textarea>
+      </label>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Anuncio
+          <input
+            class="input py-2 text-xs"
+            formControlName="announcement"
+            data-testid="store-settings-announcement"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Enlace del anuncio
+          <input
+            class="input py-2 text-xs"
+            formControlName="announcementLink"
+            data-testid="store-settings-announcement-link"
+          />
+        </label>
+      </div>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-500">
+        <input
+          type="checkbox"
+          formControlName="announcementActive"
+          data-testid="store-settings-announcement-active"
+        />
+        Mostrar anuncio
+      </label>
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          data-testid="store-settings-save-content"
+        >
+          Guardar contenido
+        </button>
+      </div>
+    </form>
+  }
+</div>

@@ -621,7 +621,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'store',
     section: 'operacion',
     permission: 'store:manage-products',
-    status: 'soon',
+    status: 'ready',
   },
   {
     id: 'store.storage',
@@ -698,7 +698,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'store',
     section: 'footer',
     permission: 'store:manage',
-    status: 'soon',
+    status: 'ready',
   },
   {
     id: 'store.help',

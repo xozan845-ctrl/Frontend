@@ -205,22 +205,20 @@ export const STORE_ROUTES: Routes = [
       },
       {
         path: 'inventario',
-        ...comingSoonRoute(
-          'Inventario',
-          'El control de existencias de tu tienda.',
-          'fa-solid fa-warehouse',
-          'store.inventory',
-        ),
+        canActivate: [moduleGuard('store.inventory')],
+        loadChildren: () =>
+          import('./pages/store-inventory/store-inventory.routes').then(
+            (module) => module.STORE_INVENTORY_ROUTES,
+          ),
       },
       ...STORAGE_ROUTES,
       {
         path: 'ajustes',
-        ...comingSoonRoute(
-          'Ajustes',
-          'La configuración de tu cuenta de vendedor.',
-          'fa-solid fa-gear',
-          'store.settings',
-        ),
+        canActivate: [moduleGuard('store.settings')],
+        loadChildren: () =>
+          import('./pages/store-settings/store-settings.routes').then(
+            (module) => module.STORE_SETTINGS_ROUTES,
+          ),
       },
       {
         path: 'roles',

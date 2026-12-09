@@ -1,0 +1,119 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="store-inventory-page">
+  <header class="card flex flex-col gap-2 p-5">
+    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
+    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Inventario y ofertas</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Publica productos del catálogo y ajusta el margen de tu tienda.
+    </p>
+  </header>
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="store-inventory-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  <section class="grid gap-3 sm:grid-cols-3">
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Ofertas</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="store-inventory-kpi-offers">
+        {{ store.offers().length }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Activas</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="store-inventory-kpi-active">
+        {{ store.activeOffers() }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Stock total</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="store-inventory-kpi-stock">
+        {{ store.totalStock() }}
+      </p>
+    </article>
+  </section>
+
+  <section class="grid gap-4 lg:grid-cols-[1fr_320px]">
+    <div class="card overflow-x-auto p-4" data-testid="store-inventory-offers">
+      <table class="w-full min-w-[820px] text-left text-sm">
+        <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+          <tr>
+            <th class="py-2 pr-3">Producto</th>
+            <th class="py-2 pr-3">SKU</th>
+            <th class="py-2 pr-3 text-right">Base</th>
+            <th class="py-2 pr-3 text-right">Margen</th>
+            <th class="py-2 pr-3 text-right">Venta</th>
+            <th class="py-2 pr-3 text-right">Stock</th>
+            <th class="py-2 pr-3">Estado</th>
+            <th class="py-2 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+          @for (offer of store.offers(); track offer.id) {
+            <tr data-testid="store-inventory-row">
+              <td class="py-3 pr-3">{{ offer.productName }}</td>
+              <td class="py-3 pr-3 font-mono text-xs">{{ offer.sku }}</td>
+              <td class="py-3 pr-3 text-right tabular-nums">{{ offer.basePrice | appCurrency }}</td>
+              <td class="py-3 pr-3 text-right">
+                <input
+                  type="number"
+                  min="0"
+                  max="90"
+                  step="1"
+                  class="input w-20 px-2 py-1.5 text-right text-xs"
+                  [value]="marginFor(offer.id, offer.margin)"
+                  (change)="setMargin(offer.id, $event)"
+                />
+              </td>
+              <td class="py-3 pr-3 text-right tabular-nums">{{ offer.salePrice | appCurrency }}</td>
+              <td class="py-3 pr-3 text-right tabular-nums">{{ offer.stock }}</td>
+              <td class="py-3 pr-3">{{ offer.status }}</td>
+              <td class="py-3 text-right">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [attr.data-testid]="'store-inventory-save-' + offer.id"
+                  (click)="saveMargin(offer.id, offer.margin)"
+                >
+                  Guardar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <form class="card flex flex-col gap-3 p-4" [formGroup]="publishForm" (ngSubmit)="publish()">
+      <h2 class="font-heading text-sm font-black uppercase">Publicar producto</h2>
+      <select
+        class="input py-2 text-xs"
+        formControlName="itemId"
+        data-testid="store-inventory-product"
+      >
+        <option value="">Selecciona un producto</option>
+        @for (product of store.products(); track product.id) {
+          <option [value]="product.id">{{ product.name }} · {{ product.sku }}</option>
+        }
+      </select>
+      <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+        Margen %
+        <input
+          class="input py-2 text-xs"
+          type="number"
+          min="0"
+          max="90"
+          formControlName="margin"
+          data-testid="store-inventory-margin"
+        />
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm" data-testid="store-inventory-publish">
+        Publicar oferta
+      </button>
+    </form>
+  </section>
+</div>

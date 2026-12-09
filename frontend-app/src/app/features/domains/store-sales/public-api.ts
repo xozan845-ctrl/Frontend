@@ -52,3 +52,10 @@ export { OrderDraftStore } from './state/order-draft/order-draft.store';
 export { VendorCatalogStore } from './state/vendor-catalog/vendor-catalog.store';
 export { VendorOffersStore } from './state/vendor-offers/vendor-offers.store';
 export { VendorOrdersStore } from './state/vendor-orders/vendor-orders.store';
+
+export type { StoreContentInput, VendorStoreProfile } from './models/vendor-store-profile.model';
+export { VendorStoreProfileService } from './services/vendor-store-profile/vendor-store-profile.service';
+export {
+  VENDOR_STORE_PROFILE_REPOSITORY,
+  type VendorStoreProfileRepository,
+} from './repositories/vendor-store-profile.repository';

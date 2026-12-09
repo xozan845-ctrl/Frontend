@@ -74,8 +74,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | API real                         | ✅     | 6    |
 | `comisiones.reportes`        | `/empresarios/me/reportes/negocios`                          | API real                         | ✅     | 6    |
 | Reportes / analítica         | `/analytics/*`                                               | API real                         | ✅     | 6    |
-| `store.inventory`            | Inventario + ofertas                                         | `coming-soon`                    | ❌     | 7    |
-| `store.settings`             | Identidad y tienda                                           | `coming-soon`                    | ❌     | 7    |
+| `store.inventory`            | Inventario + ofertas                                         | API real                         | ✅     | 7    |
+| `store.settings`             | Identidad y tienda                                           | API real                         | ✅     | 7    |
 
 ## 3. Fases
 
@@ -164,6 +164,12 @@ Analítica real, comisiones y reportes por negocio.
 ### Fase 7 — Workspace tienda y fulfillment
 
 `store.inventory`, `store.settings`, delivery y pickup de punta a punta.
+
+- [x] **7A — Inventario y ofertas**: publica productos del catálogo como
+      ofertas y ajusta su margen (`POST /vendedores/productos`,
+      `PATCH /vendedores/productos/:id`).
+- [x] **7B — Ajustes de tienda**: slug y contenido público de la tienda
+      (`PATCH /tiendas/:id/slug`, `PATCH /tiendas/:id/contenido`).
 
 ### Fase 8 — Endurecimiento y release
 

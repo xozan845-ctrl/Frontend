@@ -1,0 +1,14 @@
+import { InjectionToken } from '@angular/core';
+import type { Observable } from 'rxjs';
+import type { StoreContentInput, VendorStoreProfile } from '../models/vendor-store-profile.model';
+
+/** Puerto del perfil de la tienda del vendedor. */
+export interface VendorStoreProfileRepository {
+  getProfile(): Observable<VendorStoreProfile>;
+  updateSlug(storeId: string, slug: string): Observable<VendorStoreProfile>;
+  updateContent(storeId: string, content: StoreContentInput): Observable<VendorStoreProfile>;
+}
+
+export const VENDOR_STORE_PROFILE_REPOSITORY = new InjectionToken<VendorStoreProfileRepository>(
+  'VendorStoreProfileRepository',
+);

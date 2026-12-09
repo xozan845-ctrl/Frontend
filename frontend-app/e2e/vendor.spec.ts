@@ -317,6 +317,39 @@ test('R-PS-17: el empresario registra una venta de empresa', async ({ page }) =>
   await expect(page.locator('[data-testid="company-sales-row"]')).toHaveCount(before + 1);
 });
 
+// R-PS-18: el vendedor administra inventario y ofertas de su tienda.
+test('R-PS-18: el vendedor publica y ajusta ofertas', async ({ page }) => {
+  await login(page, '/app/tienda/inventario', 'vendedor@tienda.test');
+  await expect(page.getByTestId('store-inventory-page')).toBeVisible();
+  await expect(page.getByTestId('store-inventory-kpi-offers')).not.toHaveText('0');
+  const before = await page.getByTestId('store-inventory-row').count();
+
+  await page.getByTestId('store-inventory-product').selectOption({ index: 1 });
+  await page.getByTestId('store-inventory-publish').click();
+  await expect(page.getByTestId('store-inventory-row')).toHaveCount(before + 1);
+
+  const firstRow = page.getByTestId('store-inventory-row').first();
+  await firstRow.locator('input[type="number"]').fill('25');
+  await firstRow.locator('input[type="number"]').dispatchEvent('change');
+  await firstRow.locator('button').click();
+  await expect(page.getByTestId('store-inventory-kpi-offers')).toContainText(String(before + 1));
+});
+
+// R-PS-19: el vendedor ajusta el slug y el contenido de su tienda.
+test('R-PS-19: el vendedor ajusta el contenido de su tienda', async ({ page }) => {
+  await login(page, '/app/tienda/ajustes', 'vendedor@tienda.test');
+  await expect(page.getByTestId('store-settings-page')).toBeVisible();
+
+  await page.getByTestId('store-settings-slug').fill('tienda-renovada');
+  await page.getByTestId('store-settings-save-slug').click();
+  await expect(page.getByTestId('store-settings-slug')).toHaveValue('tienda-renovada');
+
+  await page.getByTestId('store-settings-about').fill('Nueva historia de la tienda');
+  await expect(page.getByTestId('store-settings-about')).toHaveValue('Nueva historia de la tienda');
+  await page.getByTestId('store-settings-save-content').click();
+  await expect(page.getByTestId('store-settings-about')).toHaveValue('Nueva historia de la tienda');
+});
+
 // R-E-39: el empresario consulta las tiendas de su empresa
 // (`GET /empresarios/me/tiendas`, ADR-45).
 test('R-E-39: el empresario consulta las tiendas de la empresa', async ({ page }) => {

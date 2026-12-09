@@ -31,3 +31,10 @@ export interface UpdateOfferMarginData {
   offerId: string;
   margin: number;
 }
+
+/** Alta de oferta del vendedor (`POST /vendedores/productos`). */
+export interface PublishVendorOfferInput {
+  itemId: string;
+  margin: number;
+  currency: string;
+}

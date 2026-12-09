@@ -5,7 +5,9 @@ branding y tabla de pedidos recientes. El POS, pedidos, ofertas, catálogo y
 clientes viven en `features/domains/store-sales` y se consumen por su API
 pública.
 
-- `pages/`: dashboard, productos, tienda y shell.
+- `pages/`: dashboard, productos, tienda, inventario/ofertas, ajustes y shell.
 - `guards/`: acceso por rol de vendedor.
 - `components/recent-orders-table`: UI reutilizada por el inicio.
 - `state/vendor-store` y `state/store-logo`: branding del shell.
+- `state/store-inventory`: ofertas del vendedor sobre el catálogo.
+- `state/store-settings`: slug y contenido público de la tienda.
