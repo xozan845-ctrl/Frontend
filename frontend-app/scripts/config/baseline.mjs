@@ -17,7 +17,6 @@ export const baseline = {
     'src/app/features/domains/company-sales/state/company-sales/company-sales.store.ts|R-AR-23|localStorage',
     'src/app/features/domains/expenses/state/expenses/expenses.store.ts|R-AR-23|localStorage',
     'src/app/features/domains/finance/state/finance/finance.store.ts|R-AR-23|localStorage',
-    'src/app/features/domains/purchases/state/purchases/purchases.store.ts|R-AR-23|localStorage',
   ],
   'architecture-lifecycle': [],
   'architecture-config': [],

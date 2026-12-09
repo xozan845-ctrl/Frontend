@@ -28,6 +28,10 @@ export interface ApiEndpointsConfig {
   storage: string;
   companyStores: string;
   companySales: string;
+  commerceSuppliers: string;
+  commercePurchases: string;
+  commerceOrders: string;
+  commerceDocumentSettings: string;
   /** Configuración pública del sitio (branding y fondo de plataforma). */
   siteConfig: string;
 }

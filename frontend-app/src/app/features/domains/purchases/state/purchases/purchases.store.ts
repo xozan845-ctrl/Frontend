@@ -1,6 +1,5 @@
-import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
-import { computed, effect, inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   patchState,
@@ -11,7 +10,6 @@ import {
   withState,
 } from '@ngrx/signals';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { AuthStore } from '../../../session/public-api';
 import { PURCHASES_REPOSITORY } from '../../repositories/purchases.repository';
 import {
   buildPurchaseHistoryRows,
@@ -22,26 +20,15 @@ import {
   createNewProductPurchaseRecord,
   createPurchaseOrder,
   createPurchaseRecord,
-  createSupplier,
   filterPurchaseRecords,
   nextDocumentNumber,
   normalizePurchaseText,
-  purchaseToday,
 } from '../../adapters/purchases/purchases.adapter';
-import {
-  migrateFinancePurchases,
-  sanitizePurchaseDocumentSettings,
-  sanitizePurchaseOrders,
-  sanitizePurchaseRecords,
-} from '../../adapters/purchases/purchases-backend.adapter';
+import { sanitizePurchaseDocumentSettings } from '../../adapters/purchases/purchases-backend.adapter';
 import {
   DEFAULT_PURCHASE_DOCUMENT_SETTINGS,
-  legacyFinancePurchasesKey,
   PURCHASE_HISTORY_PAGE_SIZE,
-  PURCHASE_MAX_RECORDS,
-  PURCHASE_MAX_SUPPLIERS,
   purchasePageCount,
-  purchaseStorageKey,
 } from '../../constants/purchases.constants';
 import type {
   CreateDirectPurchaseInput,
@@ -51,9 +38,10 @@ import type {
   CreateSupplierInput,
   PurchaseDocumentSettings,
   PurchaseMutationResult,
+  PurchaseOrder,
   PurchasePeriod,
+  PurchaseRecord,
   PurchaseStatusFilter,
-  Supplier,
 } from '../../models/purchase.model';
 import type { PurchasesState } from './purchases.state';
 
@@ -73,32 +61,14 @@ const initialState: PurchasesState = {
   page: 1,
 };
 
-function readStored(key: string): unknown {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as unknown) : null;
-  } catch {
-    return null;
-  }
-}
-
-function persist(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage no disponible: los documentos viven solo en memoria.
-  }
-}
-
-function toText(value: string | null | undefined): string {
-  return typeof value === 'string' ? value.trim() : '';
+function describeError(error: unknown, fallback: string): string {
+  return (error as Error)?.message || fallback;
 }
 
 /**
  * Compras de la empresa (ADR-66): historial, órdenes de compra, proveedores y
- * preferencias de documentos. La persistencia es local por tenant hasta que el
- * API exponga los endpoints de compras; los derivados viven en `withComputed`
- * (`R-ST-3`).
+ * preferencias de documentos contra `/comercio/*`. Los derivados viven en
+ * `withComputed` (`R-ST-3`) y la página solo orquesta el store (`R-AR-8`).
  */
 export const PurchasesStore = signalStore(
   withState(initialState),
@@ -149,180 +119,185 @@ export const PurchasesStore = signalStore(
       repo = inject(PURCHASES_REPOSITORY),
       notificationService = inject(NotificationService),
     ) => {
-      const ensureSupplier = (
-        supplierId?: string | null,
-        supplierName?: string | null,
-      ): Supplier | null => {
-        const id = toText(supplierId);
-        if (id) {
-          const byId = store.suppliers().find((supplier) => supplier.id === id);
-          if (byId) return byId;
+      const appendPurchase = async (
+        operation: Promise<PurchaseRecord>,
+        successMessage: string,
+        fallbackError: string,
+      ): Promise<PurchaseMutationResult> => {
+        try {
+          const record = await operation;
+          patchState(store, { records: [record, ...store.records()], page: 1 });
+          notificationService.showSuccess(successMessage);
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, fallbackError);
+          notificationService.showError(message);
+          return { ok: false, message };
         }
-        const name = toText(supplierName);
-        if (!name) return null;
-        const byName = store
-          .suppliers()
-          .find((supplier) => normalizePurchaseText(supplier.name) === normalizePurchaseText(name));
-        if (byName) return byName;
-        if (store.suppliers().length >= PURCHASE_MAX_SUPPLIERS) return null;
-        const created = createSupplier({ name });
-        if (!created) return null;
-        patchState(store, { suppliers: [created, ...store.suppliers()] });
-        return created;
       };
 
-      const canAddRecord = (): boolean => store.records().length < PURCHASE_MAX_RECORDS;
+      const appendOrder = async (
+        operation: Promise<PurchaseOrder>,
+        successMessage: string,
+        fallbackError: string,
+      ): Promise<PurchaseMutationResult> => {
+        try {
+          const order = await operation;
+          patchState(store, { orders: [order, ...store.orders()] });
+          notificationService.showSuccess(successMessage);
+          return { ok: true };
+        } catch (error) {
+          const message = describeError(error, fallbackError);
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
+      };
+
+      const replaceOrder = (id: string, order: PurchaseOrder): PurchaseOrder[] =>
+        store.orders().map((item) => (item.id === id ? order : item));
 
       return {
-        addPurchase(input: CreatePurchaseInput): PurchaseMutationResult {
-          if (!canAddRecord()) {
-            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-          }
-          const supplier = ensureSupplier(input.supplierId, input.supplierName);
-          const record = createPurchaseRecord(
-            {
-              ...input,
-              supplierId: supplier?.id ?? input.supplierId ?? null,
-              supplierName: supplier?.name ?? input.supplierName ?? '',
-            },
-            store.nextPurchaseNumber(),
-          );
+        async addPurchase(input: CreatePurchaseInput): Promise<PurchaseMutationResult> {
+          const record = createPurchaseRecord(input, store.nextPurchaseNumber());
           if (!record) {
             return {
               ok: false,
               message: 'Revisa el proveedor, las líneas y el total de la compra.',
             };
           }
-          patchState(store, { records: [record, ...store.records()], page: 1 });
-          notificationService.showSuccess(`Compra ${record.number} registrada.`);
-          return { ok: true };
+          return appendPurchase(
+            firstValueFrom(repo.createPurchase(record)),
+            `Compra ${record.number} registrada.`,
+            'No se pudo registrar la compra.',
+          );
         },
 
-        addDirectPurchase(input: CreateDirectPurchaseInput): PurchaseMutationResult {
-          if (!canAddRecord()) {
-            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-          }
-          const supplier = ensureSupplier(input.supplierId, input.supplierName);
-          const record = createDirectPurchaseRecord(
-            {
-              ...input,
-              supplierId: supplier?.id ?? input.supplierId ?? null,
-              supplierName: supplier?.name ?? input.supplierName ?? '',
-            },
-            store.nextPurchaseNumber(),
-          );
+        async addDirectPurchase(input: CreateDirectPurchaseInput): Promise<PurchaseMutationResult> {
+          const record = createDirectPurchaseRecord(input, store.nextPurchaseNumber());
           if (!record) {
             return { ok: false, message: 'Revisa el concepto, el monto y la fecha.' };
           }
-          patchState(store, { records: [record, ...store.records()], page: 1 });
-          notificationService.showSuccess('Compra directa registrada.');
-          return { ok: true };
+          return appendPurchase(
+            firstValueFrom(repo.createDirectPurchase(record)),
+            'Compra directa registrada.',
+            'No se pudo registrar la compra directa.',
+          );
         },
 
-        addNewProductPurchase(input: CreateNewProductPurchaseInput): PurchaseMutationResult {
-          if (!canAddRecord()) {
-            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-          }
-          const supplier = ensureSupplier(input.supplierId, input.supplierName);
-          const record = createNewProductPurchaseRecord(
-            {
-              ...input,
-              supplierId: supplier?.id ?? input.supplierId ?? null,
-              supplierName: supplier?.name ?? input.supplierName ?? '',
-            },
-            store.nextPurchaseNumber(),
-          );
+        async addNewProductPurchase(
+          input: CreateNewProductPurchaseInput,
+        ): Promise<PurchaseMutationResult> {
+          const record = createNewProductPurchaseRecord(input, store.nextPurchaseNumber());
           if (!record) {
-            return { ok: false, message: 'Revisa el producto, el costo, el precio y la cantidad.' };
+            return {
+              ok: false,
+              message: 'Revisa el producto, el costo, el precio y la cantidad.',
+            };
           }
-          patchState(store, { records: [record, ...store.records()], page: 1 });
-          notificationService.showSuccess('Producto comprado y agregado al inventario.');
-          return { ok: true };
+          return appendPurchase(
+            firstValueFrom(repo.createNewProductPurchase(record)),
+            'Producto comprado y agregado al inventario.',
+            'No se pudo registrar el producto comprado.',
+          );
         },
 
-        addOrder(input: CreateOrderInput): PurchaseMutationResult {
-          if (store.orders().length >= PURCHASE_MAX_RECORDS) {
-            return { ok: false, message: 'Alcanzaste el límite de órdenes guardadas.' };
-          }
-          const supplier = ensureSupplier(input.supplierId, input.supplierName);
-          const order = createPurchaseOrder(
-            {
-              ...input,
-              supplierId: supplier?.id ?? input.supplierId ?? null,
-              supplierName: supplier?.name ?? input.supplierName ?? '',
-            },
-            store.nextOrderNumber(),
-          );
+        async addOrder(input: CreateOrderInput): Promise<PurchaseMutationResult> {
+          const order = createPurchaseOrder(input, store.nextOrderNumber());
           if (!order) {
             return { ok: false, message: 'Agrega al menos un producto con costo a la orden.' };
           }
-          patchState(store, { orders: [order, ...store.orders()] });
-          notificationService.showSuccess(`Orden ${order.number} creada.`);
-          return { ok: true };
+          return appendOrder(
+            firstValueFrom(repo.createOrder(order)),
+            `Orden ${order.number} creada.`,
+            'No se pudo crear la orden.',
+          );
         },
 
-        convertOrderToPurchase(id: string): PurchaseMutationResult {
+        async convertOrderToPurchase(id: string): Promise<PurchaseMutationResult> {
           const order = store.orders().find((item) => item.id === id);
           if (!order || order.status !== 'pendiente') {
             return { ok: false, message: 'La orden ya no está pendiente.' };
           }
-          if (!canAddRecord()) {
-            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+          try {
+            const updated = await firstValueFrom(repo.convertOrder(id));
+            const records = await firstValueFrom(repo.listPurchases());
+            patchState(store, {
+              orders: replaceOrder(id, updated),
+              records,
+              page: 1,
+            });
+            notificationService.showSuccess(`Orden ${order.number} convertida en compra.`);
+            return { ok: true };
+          } catch (error) {
+            const message = describeError(error, 'No se pudo convertir la orden.');
+            notificationService.showError(message);
+            return { ok: false, message };
           }
-          const supplier = ensureSupplier(order.supplierId, order.supplierName);
-          const record = createPurchaseRecord(
-            {
-              date: purchaseToday(),
-              supplierId: supplier?.id ?? order.supplierId,
-              supplierName: supplier?.name ?? order.supplierName,
-              paymentMethod: 'efectivo',
-              status: 'pendiente',
-              origin: 'productos',
-              costType: 'inventario',
-              lines: order.lines,
-              notes: `Convertida desde la orden ${order.number}.`,
-            },
-            store.nextPurchaseNumber(),
-          );
-          if (!record) {
-            return { ok: false, message: 'No se pudo convertir la orden en compra.' };
+        },
+
+        async cancelOrder(id: string): Promise<PurchaseMutationResult> {
+          try {
+            const updated = await firstValueFrom(repo.cancelOrder(id));
+            patchState(store, { orders: replaceOrder(id, updated) });
+            notificationService.showSuccess('Orden anulada.');
+            return { ok: true };
+          } catch (error) {
+            const message = describeError(error, 'No se pudo anular la orden.');
+            notificationService.showError(message);
+            return { ok: false, message };
           }
-          patchState(store, {
-            records: [record, ...store.records()],
-            orders: store
-              .orders()
-              .map((item) => (item.id === id ? { ...item, status: 'convertida' } : item)),
-            page: 1,
-          });
-          notificationService.showSuccess(`Orden ${order.number} convertida en compra.`);
-          return { ok: true };
         },
 
-        cancelOrder(id: string): void {
-          patchState(store, {
-            orders: store
-              .orders()
-              .map((item) =>
-                item.id === id && item.status === 'pendiente'
-                  ? { ...item, status: 'anulada' }
-                  : item,
-              ),
-          });
-          notificationService.showSuccess('Orden anulada.');
+        async cancelPurchase(id: string): Promise<PurchaseMutationResult> {
+          try {
+            const updated = await firstValueFrom(repo.cancelPurchase(id));
+            patchState(store, {
+              records: store.records().map((record) => (record.id === id ? updated : record)),
+            });
+            notificationService.showSuccess('Compra anulada.');
+            return { ok: true };
+          } catch (error) {
+            const message = describeError(error, 'No se pudo anular la compra.');
+            notificationService.showError(message);
+            return { ok: false, message };
+          }
         },
 
-        cancelPurchase(id: string): void {
-          patchState(store, {
-            records: store
-              .records()
-              .map((record) => (record.id === id ? { ...record, status: 'anulada' } : record)),
-          });
-          notificationService.showSuccess('Compra anulada.');
+        async removePurchase(id: string): Promise<PurchaseMutationResult> {
+          try {
+            await firstValueFrom(repo.removePurchase(id));
+            patchState(store, {
+              records: store.records().filter((record) => record.id !== id),
+            });
+            notificationService.showSuccess('Compra eliminada.');
+            return { ok: true };
+          } catch (error) {
+            const message = describeError(error, 'No se pudo eliminar la compra.');
+            notificationService.showError(message);
+            return { ok: false, message };
+          }
         },
 
-        removePurchase(id: string): void {
-          patchState(store, { records: store.records().filter((record) => record.id !== id) });
-          notificationService.showSuccess('Compra eliminada.');
+        async loadPurchases(): Promise<void> {
+          try {
+            const records = await firstValueFrom(repo.listPurchases());
+            patchState(store, { records });
+          } catch (error) {
+            notificationService.showError(
+              describeError(error, 'No se pudieron cargar las compras.'),
+            );
+          }
+        },
+
+        async loadOrders(): Promise<void> {
+          try {
+            const orders = await firstValueFrom(repo.listOrders());
+            patchState(store, { orders });
+          } catch (error) {
+            notificationService.showError(
+              describeError(error, 'No se pudieron cargar las órdenes.'),
+            );
+          }
         },
 
         async loadSuppliers(): Promise<void> {
@@ -331,7 +306,7 @@ export const PurchasesStore = signalStore(
             const suppliers = await firstValueFrom(repo.listSuppliers());
             patchState(store, { suppliers, suppliersLoading: false, suppliersError: null });
           } catch (error) {
-            const message = (error as Error)?.message || 'No se pudieron cargar los proveedores.';
+            const message = describeError(error, 'No se pudieron cargar los proveedores.');
             patchState(store, { suppliersLoading: false, suppliersError: message });
             notificationService.showError(message);
           }
@@ -358,7 +333,7 @@ export const PurchasesStore = signalStore(
             notificationService.showSuccess(`Proveedor "${supplier.name}" registrado.`);
             return { ok: true };
           } catch (error) {
-            const message = (error as Error)?.message || 'No se pudo registrar el proveedor.';
+            const message = describeError(error, 'No se pudo registrar el proveedor.');
             patchState(store, { savingSupplier: false, suppliersError: message });
             notificationService.showError(message);
             return { ok: false, message };
@@ -377,18 +352,35 @@ export const PurchasesStore = signalStore(
             notificationService.showSuccess('Proveedor eliminado.');
             return { ok: true };
           } catch (error) {
-            const message = (error as Error)?.message || 'No se pudo eliminar el proveedor.';
+            const message = describeError(error, 'No se pudo eliminar el proveedor.');
             patchState(store, { savingSupplier: false, suppliersError: message });
             notificationService.showError(message);
             return { ok: false, message };
           }
         },
 
-        updateDocumentSettings(settings: PurchaseDocumentSettings): void {
-          patchState(store, {
-            documentSettings: sanitizePurchaseDocumentSettings(settings),
-          });
-          notificationService.showSuccess('Preferencias de documentos guardadas.');
+        async loadDocumentSettings(): Promise<void> {
+          try {
+            const documentSettings = await firstValueFrom(repo.getDocumentSettings());
+            patchState(store, { documentSettings });
+          } catch (error) {
+            notificationService.showError(
+              describeError(error, 'No se pudieron cargar las preferencias de documentos.'),
+            );
+          }
+        },
+
+        async updateDocumentSettings(settings: PurchaseDocumentSettings): Promise<void> {
+          const sanitized = sanitizePurchaseDocumentSettings(settings);
+          try {
+            const saved = await firstValueFrom(repo.saveDocumentSettings(sanitized));
+            patchState(store, { documentSettings: saved });
+            notificationService.showSuccess('Preferencias de documentos guardadas.');
+          } catch (error) {
+            notificationService.showError(
+              describeError(error, 'No se pudieron guardar las preferencias de documentos.'),
+            );
+          }
         },
 
         setQuery(query: string): void {
@@ -439,28 +431,10 @@ export const PurchasesStore = signalStore(
   ),
   withHooks({
     onInit(store) {
-      const isolation = inject(ContextIsolationService);
-      const authStore = inject(AuthStore);
-      const tenantId = authStore.user()?.tenantId;
-      const recordsKey = isolation.storageKey(purchaseStorageKey('records', tenantId));
-      const ordersKey = isolation.storageKey(purchaseStorageKey('orders', tenantId));
-      const documentKey = isolation.storageKey(purchaseStorageKey('document', tenantId));
-
-      let records = sanitizePurchaseRecords(readStored(recordsKey));
-      if (records.length === 0) {
-        records = migrateFinancePurchases(readStored(legacyFinancePurchasesKey(tenantId)));
-      }
-      const orders = sanitizePurchaseOrders(readStored(ordersKey));
-      const documentSettings = sanitizePurchaseDocumentSettings(readStored(documentKey));
-
-      patchState(store, { records, orders, documentSettings });
       void store.loadSuppliers();
-
-      effect(() => isolation.persistFor(recordsKey, () => persist(recordsKey, store.records())));
-      effect(() => isolation.persistFor(ordersKey, () => persist(ordersKey, store.orders())));
-      effect(() =>
-        isolation.persistFor(documentKey, () => persist(documentKey, store.documentSettings())),
-      );
+      void store.loadPurchases();
+      void store.loadOrders();
+      void store.loadDocumentSettings();
     },
   }),
 );

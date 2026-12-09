@@ -35,6 +35,10 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     storage: '/storage',
     companyStores: '/empresarios/me/tiendas',
     companySales: '/empresarios/me/ventas',
+    commerceSuppliers: '/comercio/proveedores',
+    commercePurchases: '/comercio/compras',
+    commerceOrders: '/comercio/ordenes-compra',
+    commerceDocumentSettings: '/comercio/configuracion-documentos',
     siteConfig: '/configuracion/sitio',
   },
 };
