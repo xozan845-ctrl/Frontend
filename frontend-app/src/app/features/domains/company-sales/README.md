@@ -8,7 +8,11 @@ Dominio de ventas de empresa, pedidos del portal y tiendas del tenant. Consume
 - `repositories/`: puerto `COMPANY_PORTAL_REPOSITORY` y fuente de pedidos.
 - `services/`: implementación HTTP y `createCompanyOrdersSource`.
 - `state/`: `CompanySalesStore` y `CompanyPortalStore`.
-- `constants/`: periodos, métodos de pago y claves de persistencia.
+- `constants/`: periodos, métodos de pago y tamaño de página.
 
-La composición visual de ventas vive en `features/modules/shared/sales`; el portal de
-tiendas y vendedores se consume desde `applications/company`.
+La venta directa se registra con `POST /orders/empresa`: el frontend envía
+`items: [{ item_id, cantidad }]`, el descuento global y el comprador cuando es
+una parte válida; el backend resuelve la oferta activa de la empresa. El store
+no usa `localStorage` (`R-AR-23`). La composición visual de ventas vive en
+`features/modules/shared/sales`; el portal de tiendas y vendedores se consume
+desde `applications/company`.

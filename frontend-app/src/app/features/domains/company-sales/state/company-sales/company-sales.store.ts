@@ -1,6 +1,6 @@
-import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
-import { computed, effect, inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   patchState,
   signalStore,
@@ -14,35 +14,26 @@ import { EMPTY, pipe } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { withOrders } from '@shared/orders/state/with-orders/with-orders.state';
-import { AuthStore } from '@domains/session/public-api';
 import type { OrderResponse } from '../../../orders/public-api';
 import { CATALOG_PRODUCT_REPOSITORY } from '../../../catalog/public-api';
 import {
   buildCompanySaleRows,
   buildRecurringClients,
   computeCompanySaleKpis,
-  createCompanySaleId,
-  createCompanySaleRecord,
   filterCompanySaleRows,
   nextCompanySaleNumber,
-  sanitizeCompanySaleRecords,
 } from '../../adapters/company-sale/company-sale.adapter';
-import {
-  buildClients,
-  clientsStorageKey,
-  sanitizeClientRecords,
-} from '../../../clients/public-api';
+import { buildClients } from '../../../clients/public-api';
+import { CLIENTS_REPOSITORY } from '../../../clients/public-api';
 import {
   COMPANY_SALE_DEFAULT_PROVIDER,
-  COMPANY_SALE_MAX_RECORDS,
   COMPANY_SALE_PAGE_SIZE,
-  companySalesStorageKey,
 } from '../../constants/company-sales.constants';
 import type {
   CompanySaleMutationResult,
   CompanySalePaymentFilter,
   CompanySalePeriod,
-  CompanySaleRecord,
+  CreateCompanyOrderPayload,
   CreateCompanySalePayload,
 } from '../../models/company-sale.model';
 import {
@@ -50,6 +41,12 @@ import {
   COMPANY_PORTAL_REPOSITORY,
 } from '../../repositories/company-portal.repository';
 import type { CompanySalesState } from './company-sales.state';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUuid(value: string | undefined | null): value is string {
+  return typeof value === 'string' && UUID_PATTERN.test(value.trim());
+}
 
 const initialState: CompanySalesState = {
   products: [],
@@ -67,38 +64,10 @@ const initialState: CompanySalesState = {
   lastCreated: null,
 };
 
-function loadStoredSales(storageKey: string): CompanySalesState['localSales'] {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    return sanitizeCompanySaleRecords(JSON.parse(raw) as unknown);
-  } catch {
-    return [];
-  }
-}
-
-function persistSales(storageKey: string, sales: readonly CompanySaleRecord[]): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(sales));
-  } catch {
-    // Storage no disponible: las ventas viven solo en memoria.
-  }
-}
-
-function loadStoredClients(storageKey: string): CompanySalesState['localClients'] {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    return sanitizeClientRecords(JSON.parse(raw) as unknown);
-  } catch {
-    return [];
-  }
-}
-
 /**
- * Ventas del workspace de empresa (ADR-53). Combina las órdenes reales de
- * `/orders/empresa` con las ventas locales registradas desde los modales de
- * POS. Los derivados (KPIs, filtros, recurrentes y paginación) viven en
+ * Ventas del workspace de empresa (ADR-53). Las órdenes vienen de
+ * `/orders/empresa` y la venta directa se registra con `POST /orders/empresa`.
+ * Los derivados (KPIs, filtros, recurrentes y paginación) viven en
  * `withComputed`; la página solo consume señales.
  */
 export const CompanySalesStore = signalStore(
@@ -176,8 +145,20 @@ export const CompanySalesStore = signalStore(
       store,
       portalRepo = inject(COMPANY_PORTAL_REPOSITORY),
       catalogRepo = inject(CATALOG_PRODUCT_REPOSITORY),
+      clientsRepo = inject(CLIENTS_REPOSITORY),
       notificationService = inject(NotificationService),
     ) => ({
+      loadClients: rxMethod<void>(
+        pipe(
+          switchMap(() =>
+            clientsRepo.listClients().pipe(
+              tap((localClients) => patchState(store, { localClients })),
+              catchError(() => EMPTY),
+            ),
+          ),
+        ),
+      ),
+
       loadProducts: rxMethod<void>(
         pipe(
           tap(() => patchState(store, { productsLoading: true, error: null })),
@@ -220,34 +201,35 @@ export const CompanySalesStore = signalStore(
         ),
       ),
 
-      createSale(payload: CreateCompanySalePayload): CompanySaleMutationResult {
-        if (store.localSales().length >= COMPANY_SALE_MAX_RECORDS) {
+      async createSale(payload: CreateCompanySalePayload): Promise<CompanySaleMutationResult> {
+        const items = payload.lines
+          .filter((line) => !!line.referenceId?.trim())
+          .map((line) => ({ itemId: line.referenceId as string, quantity: line.quantity }));
+        if (items.length === 0 || items.length !== payload.lines.length) {
           return {
             ok: false,
-            message: 'Alcanzaste el límite de ventas locales. Contacta a soporte para migrarlas.',
+            message: 'La venta requiere productos o servicios con oferta activa.',
           };
         }
-
-        const record = createCompanySaleRecord(payload, {
-          id: createCompanySaleId(),
-          number: nextCompanySaleNumber(store.localSales()),
-          now: new Date().toISOString(),
-          providerName: store.providerName(),
-        });
-        if (!record) {
-          return {
-            ok: false,
-            message: 'Revisa el cliente, las líneas y el total antes de registrar la venta.',
-          };
+        const clientPartId = isUuid(payload.client.clientId)
+          ? (payload.client.clientId as string)
+          : null;
+        const order: CreateCompanyOrderPayload = {
+          items,
+          clientPartId,
+          paymentMethod: payload.paymentMethod,
+          discountPercent: payload.discountPercent,
+        };
+        try {
+          await firstValueFrom(portalRepo.createSale(order));
+          store.refresh();
+          notificationService.showSuccess('Venta registrada.');
+          return { ok: true };
+        } catch (error) {
+          const message = (error as Error)?.message || 'No se pudo registrar la venta.';
+          notificationService.showError(message);
+          return { ok: false, message };
         }
-
-        patchState(store, {
-          localSales: [record, ...store.localSales()],
-          lastCreated: record,
-          page: 1,
-        });
-        notificationService.showSuccess(`Venta ${record.number} registrada.`);
-        return { ok: true, sale: record };
       },
 
       setPeriod(period: CompanySalePeriod): void {
@@ -294,31 +276,13 @@ export const CompanySalesStore = signalStore(
       },
 
       reset(): void {
-        patchState(store, {
-          ...initialState,
-          localSales: store.localSales(),
-          localClients: store.localClients(),
-        });
+        patchState(store, initialState);
       },
     }),
   ),
   withHooks({
     onInit(store) {
-      const isolation = inject(ContextIsolationService);
-      const authStore = inject(AuthStore);
-      const tenantId = authStore.user()?.tenantId;
-      const salesKey = isolation.storageKey(companySalesStorageKey(tenantId));
-      const clientsKey = isolation.storageKey(clientsStorageKey('company', tenantId));
-      const storedSales = loadStoredSales(salesKey);
-      const storedClients = loadStoredClients(clientsKey);
-
-      if (storedSales.length > 0) patchState(store, { localSales: storedSales });
-      if (storedClients.length > 0) patchState(store, { localClients: storedClients });
-
-      effect(() => {
-        if (!isolation.canPersist(salesKey)) return;
-        persistSales(salesKey, store.localSales());
-      });
+      void store.loadClients();
     },
   }),
 );

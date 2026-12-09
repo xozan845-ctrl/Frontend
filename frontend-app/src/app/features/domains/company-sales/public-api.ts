@@ -15,6 +15,8 @@ export type {
   CompanySaleRecord,
   CompanySaleRow,
   CompanySaleStatus,
+  CreateCompanyOrderItem,
+  CreateCompanyOrderPayload,
   CreateCompanySalePayload,
 } from './models/company-sale.model';
 export type {

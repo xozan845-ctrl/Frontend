@@ -299,6 +299,24 @@ test('R-E-38: el empresario consulta las ventas de la empresa', async ({ page })
   await expect(page.getByTestId('company-quick-sale-dialog')).toBeHidden();
 });
 
+// R-PS-17: el empresario registra una venta real con `POST /orders/empresa`.
+test('R-PS-17: el empresario registra una venta de empresa', async ({ page }) => {
+  await login(page, '/app/empresa/ventas', 'empresario@tienda.test');
+  await expect(page.getByTestId('company-sales-page')).toBeVisible();
+  await expect(page.locator('[data-testid="company-sales-row"]')).toHaveCount(1);
+  const before = await page.locator('[data-testid="company-sales-row"]').count();
+
+  await page.getByTestId('company-sales-quick').click();
+  await expect(page.getByTestId('company-quick-sale-dialog')).toBeVisible();
+  await page.getByTestId('quick-sale-scan').fill('SKU-AUD-01');
+  await page.getByTestId('quick-sale-scan').press('Enter');
+  await expect(page.getByTestId('quick-sale-line')).toHaveCount(1);
+  await page.getByTestId('quick-sale-submit').click();
+
+  await expect(page.getByTestId('company-quick-sale-dialog')).toBeHidden();
+  await expect(page.locator('[data-testid="company-sales-row"]')).toHaveCount(before + 1);
+});
+
 // R-E-39: el empresario consulta las tiendas de su empresa
 // (`GET /empresarios/me/tiendas`, ADR-45).
 test('R-E-39: el empresario consulta las tiendas de la empresa', async ({ page }) => {

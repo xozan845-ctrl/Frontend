@@ -16,6 +16,7 @@ import {
   CompanyServiceApiService,
   CompanyServicesStore,
 } from '../../../domains/company-catalog/public-api';
+import { CLIENTS_REPOSITORY, ClientsService } from '../../../domains/clients/public-api';
 
 /**
  * Rutas del módulo compartido de Ventas. La composición vive aquí; el dominio,
@@ -37,6 +38,7 @@ export const SALES_ROUTES: Routes = [
       },
       { provide: CATALOG_PRODUCT_REPOSITORY, useClass: CatalogProductService },
       { provide: COMPANY_SERVICE_REPOSITORY, useClass: CompanyServiceApiService },
+      { provide: CLIENTS_REPOSITORY, useClass: ClientsService },
     ],
   },
 ];

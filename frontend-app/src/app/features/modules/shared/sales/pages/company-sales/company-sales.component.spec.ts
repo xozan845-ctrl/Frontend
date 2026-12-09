@@ -325,7 +325,7 @@ describe('CompanySalesComponent', () => {
 
     query(fixture, 'company-sales-new')?.click();
     fixture.detectChanges();
-    fixture.componentInstance.submitNewSale(payload);
+    await fixture.componentInstance.submitNewSale(payload);
     fixture.detectChanges();
 
     expect(store.createSale).toHaveBeenCalledWith(payload);
@@ -338,7 +338,7 @@ describe('CompanySalesComponent', () => {
 
     query(fixture, 'company-sales-quick')?.click();
     fixture.detectChanges();
-    fixture.componentInstance.submitQuickSale({
+    await fixture.componentInstance.submitQuickSale({
       client: { mode: 'final', name: 'Consumidor final' },
       lines: [],
       paymentMethod: 'efectivo',
