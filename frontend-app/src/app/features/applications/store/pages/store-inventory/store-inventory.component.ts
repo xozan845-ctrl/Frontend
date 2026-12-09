@@ -36,10 +36,6 @@ export default class StoreInventoryComponent {
     this.margins.update((values) => ({ ...values, [offerId]: margin }));
   }
 
-  marginFor(offerId: string, fallback: number): number {
-    return this.margins()[offerId] ?? fallback;
-  }
-
   async publish(): Promise<void> {
     if (this.publishForm.invalid) {
       this.publishForm.markAllAsTouched();
@@ -51,6 +47,6 @@ export default class StoreInventoryComponent {
   }
 
   async saveMargin(offerId: string, fallback: number): Promise<void> {
-    await this.store.updateMargin(offerId, this.marginFor(offerId, fallback));
+    await this.store.updateMargin(offerId, this.margins()[offerId] ?? fallback);
   }
 }
