@@ -651,6 +651,7 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       stock_total: 15,
     },
   ];
+  const suppliers: Array<Record<string, unknown>> = [];
   const fechaVentaDemo = new Date().toISOString();
   const ordenes = [
     {
@@ -1267,6 +1268,35 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       }
 
       if (method === 'DELETE' && /^\/catalog\/items\/[^/]+\/imagenes\/[^/]+$/.test(path)) {
+        await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/proveedores') {
+        await route.fulfill({ json: suppliers });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/proveedores') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const supplier = {
+          id: `sup-${Date.now()}`,
+          name: String(payload?.['name'] ?? 'Proveedor'),
+          ruc: String(payload?.['ruc'] ?? ''),
+          phone: String(payload?.['phone'] ?? ''),
+          email: String(payload?.['email'] ?? ''),
+          address: String(payload?.['address'] ?? ''),
+          createdAt: '2026-10-21T10:00:00.000Z',
+        };
+        suppliers.unshift(supplier);
+        await route.fulfill({ status: 201, json: supplier });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/proveedores\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = suppliers.findIndex((supplier) => supplier['id'] === id);
+        if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
         return;
       }

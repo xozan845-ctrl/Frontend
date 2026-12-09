@@ -1,6 +1,7 @@
 import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
 import { computed, effect, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   patchState,
   signalStore,
@@ -11,6 +12,7 @@ import {
 } from '@ngrx/signals';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { AuthStore } from '../../../session/public-api';
+import { PURCHASES_REPOSITORY } from '../../repositories/purchases.repository';
 import {
   buildPurchaseHistoryRows,
   buildPurchaseOrderRows,
@@ -31,7 +33,6 @@ import {
   sanitizePurchaseDocumentSettings,
   sanitizePurchaseOrders,
   sanitizePurchaseRecords,
-  sanitizeSuppliers,
 } from '../../adapters/purchases/purchases-backend.adapter';
 import {
   DEFAULT_PURCHASE_DOCUMENT_SETTINGS,
@@ -60,6 +61,9 @@ const initialState: PurchasesState = {
   records: [],
   orders: [],
   suppliers: [],
+  suppliersLoading: false,
+  suppliersError: null,
+  savingSupplier: false,
   documentSettings: { ...DEFAULT_PURCHASE_DOCUMENT_SETTINGS },
   query: '',
   period: 'mes',
@@ -139,254 +143,300 @@ export const PurchasesStore = signalStore(
       isLastPage: computed(() => currentPage() >= pageCount()),
     };
   }),
-  withMethods((store, notificationService = inject(NotificationService)) => {
-    const ensureSupplier = (
-      supplierId?: string | null,
-      supplierName?: string | null,
-    ): Supplier | null => {
-      const id = toText(supplierId);
-      if (id) {
-        const byId = store.suppliers().find((supplier) => supplier.id === id);
-        if (byId) return byId;
-      }
-      const name = toText(supplierName);
-      if (!name) return null;
-      const byName = store
-        .suppliers()
-        .find((supplier) => normalizePurchaseText(supplier.name) === normalizePurchaseText(name));
-      if (byName) return byName;
-      if (store.suppliers().length >= PURCHASE_MAX_SUPPLIERS) return null;
-      const created = createSupplier({ name });
-      if (!created) return null;
-      patchState(store, { suppliers: [created, ...store.suppliers()] });
-      return created;
-    };
-
-    const canAddRecord = (): boolean => store.records().length < PURCHASE_MAX_RECORDS;
-
-    return {
-      addPurchase(input: CreatePurchaseInput): PurchaseMutationResult {
-        if (!canAddRecord()) {
-          return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+  withMethods(
+    (
+      store,
+      repo = inject(PURCHASES_REPOSITORY),
+      notificationService = inject(NotificationService),
+    ) => {
+      const ensureSupplier = (
+        supplierId?: string | null,
+        supplierName?: string | null,
+      ): Supplier | null => {
+        const id = toText(supplierId);
+        if (id) {
+          const byId = store.suppliers().find((supplier) => supplier.id === id);
+          if (byId) return byId;
         }
-        const supplier = ensureSupplier(input.supplierId, input.supplierName);
-        const record = createPurchaseRecord(
-          {
-            ...input,
-            supplierId: supplier?.id ?? input.supplierId ?? null,
-            supplierName: supplier?.name ?? input.supplierName ?? '',
-          },
-          store.nextPurchaseNumber(),
-        );
-        if (!record) {
-          return {
-            ok: false,
-            message: 'Revisa el proveedor, las líneas y el total de la compra.',
-          };
-        }
-        patchState(store, { records: [record, ...store.records()], page: 1 });
-        notificationService.showSuccess(`Compra ${record.number} registrada.`);
-        return { ok: true };
-      },
-
-      addDirectPurchase(input: CreateDirectPurchaseInput): PurchaseMutationResult {
-        if (!canAddRecord()) {
-          return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-        }
-        const supplier = ensureSupplier(input.supplierId, input.supplierName);
-        const record = createDirectPurchaseRecord(
-          {
-            ...input,
-            supplierId: supplier?.id ?? input.supplierId ?? null,
-            supplierName: supplier?.name ?? input.supplierName ?? '',
-          },
-          store.nextPurchaseNumber(),
-        );
-        if (!record) {
-          return { ok: false, message: 'Revisa el concepto, el monto y la fecha.' };
-        }
-        patchState(store, { records: [record, ...store.records()], page: 1 });
-        notificationService.showSuccess('Compra directa registrada.');
-        return { ok: true };
-      },
-
-      addNewProductPurchase(input: CreateNewProductPurchaseInput): PurchaseMutationResult {
-        if (!canAddRecord()) {
-          return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-        }
-        const supplier = ensureSupplier(input.supplierId, input.supplierName);
-        const record = createNewProductPurchaseRecord(
-          {
-            ...input,
-            supplierId: supplier?.id ?? input.supplierId ?? null,
-            supplierName: supplier?.name ?? input.supplierName ?? '',
-          },
-          store.nextPurchaseNumber(),
-        );
-        if (!record) {
-          return { ok: false, message: 'Revisa el producto, el costo, el precio y la cantidad.' };
-        }
-        patchState(store, { records: [record, ...store.records()], page: 1 });
-        notificationService.showSuccess('Producto comprado y agregado al inventario.');
-        return { ok: true };
-      },
-
-      addOrder(input: CreateOrderInput): PurchaseMutationResult {
-        if (store.orders().length >= PURCHASE_MAX_RECORDS) {
-          return { ok: false, message: 'Alcanzaste el límite de órdenes guardadas.' };
-        }
-        const supplier = ensureSupplier(input.supplierId, input.supplierName);
-        const order = createPurchaseOrder(
-          {
-            ...input,
-            supplierId: supplier?.id ?? input.supplierId ?? null,
-            supplierName: supplier?.name ?? input.supplierName ?? '',
-          },
-          store.nextOrderNumber(),
-        );
-        if (!order) {
-          return { ok: false, message: 'Agrega al menos un producto con costo a la orden.' };
-        }
-        patchState(store, { orders: [order, ...store.orders()] });
-        notificationService.showSuccess(`Orden ${order.number} creada.`);
-        return { ok: true };
-      },
-
-      convertOrderToPurchase(id: string): PurchaseMutationResult {
-        const order = store.orders().find((item) => item.id === id);
-        if (!order || order.status !== 'pendiente') {
-          return { ok: false, message: 'La orden ya no está pendiente.' };
-        }
-        if (!canAddRecord()) {
-          return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
-        }
-        const supplier = ensureSupplier(order.supplierId, order.supplierName);
-        const record = createPurchaseRecord(
-          {
-            date: purchaseToday(),
-            supplierId: supplier?.id ?? order.supplierId,
-            supplierName: supplier?.name ?? order.supplierName,
-            paymentMethod: 'efectivo',
-            status: 'pendiente',
-            origin: 'productos',
-            costType: 'inventario',
-            lines: order.lines,
-            notes: `Convertida desde la orden ${order.number}.`,
-          },
-          store.nextPurchaseNumber(),
-        );
-        if (!record) {
-          return { ok: false, message: 'No se pudo convertir la orden en compra.' };
-        }
-        patchState(store, {
-          records: [record, ...store.records()],
-          orders: store
-            .orders()
-            .map((item) => (item.id === id ? { ...item, status: 'convertida' } : item)),
-          page: 1,
-        });
-        notificationService.showSuccess(`Orden ${order.number} convertida en compra.`);
-        return { ok: true };
-      },
-
-      cancelOrder(id: string): void {
-        patchState(store, {
-          orders: store
-            .orders()
-            .map((item) =>
-              item.id === id && item.status === 'pendiente' ? { ...item, status: 'anulada' } : item,
-            ),
-        });
-        notificationService.showSuccess('Orden anulada.');
-      },
-
-      cancelPurchase(id: string): void {
-        patchState(store, {
-          records: store
-            .records()
-            .map((record) => (record.id === id ? { ...record, status: 'anulada' } : record)),
-        });
-        notificationService.showSuccess('Compra anulada.');
-      },
-
-      removePurchase(id: string): void {
-        patchState(store, { records: store.records().filter((record) => record.id !== id) });
-        notificationService.showSuccess('Compra eliminada.');
-      },
-
-      addSupplier(input: CreateSupplierInput): PurchaseMutationResult {
-        if (store.suppliers().length >= PURCHASE_MAX_SUPPLIERS) {
-          return { ok: false, message: 'Alcanzaste el límite de proveedores.' };
-        }
-        const supplier = createSupplier(input);
-        if (!supplier) {
-          return { ok: false, message: 'Indica el nombre del proveedor.' };
-        }
-        const exists = store
+        const name = toText(supplierName);
+        if (!name) return null;
+        const byName = store
           .suppliers()
-          .some(
-            (item) => normalizePurchaseText(item.name) === normalizePurchaseText(supplier.name),
+          .find((supplier) => normalizePurchaseText(supplier.name) === normalizePurchaseText(name));
+        if (byName) return byName;
+        if (store.suppliers().length >= PURCHASE_MAX_SUPPLIERS) return null;
+        const created = createSupplier({ name });
+        if (!created) return null;
+        patchState(store, { suppliers: [created, ...store.suppliers()] });
+        return created;
+      };
+
+      const canAddRecord = (): boolean => store.records().length < PURCHASE_MAX_RECORDS;
+
+      return {
+        addPurchase(input: CreatePurchaseInput): PurchaseMutationResult {
+          if (!canAddRecord()) {
+            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+          }
+          const supplier = ensureSupplier(input.supplierId, input.supplierName);
+          const record = createPurchaseRecord(
+            {
+              ...input,
+              supplierId: supplier?.id ?? input.supplierId ?? null,
+              supplierName: supplier?.name ?? input.supplierName ?? '',
+            },
+            store.nextPurchaseNumber(),
           );
-        if (exists) {
-          return { ok: false, message: 'Ya existe un proveedor con ese nombre.' };
-        }
-        patchState(store, { suppliers: [supplier, ...store.suppliers()] });
-        notificationService.showSuccess(`Proveedor "${supplier.name}" registrado.`);
-        return { ok: true };
-      },
+          if (!record) {
+            return {
+              ok: false,
+              message: 'Revisa el proveedor, las líneas y el total de la compra.',
+            };
+          }
+          patchState(store, { records: [record, ...store.records()], page: 1 });
+          notificationService.showSuccess(`Compra ${record.number} registrada.`);
+          return { ok: true };
+        },
 
-      updateDocumentSettings(settings: PurchaseDocumentSettings): void {
-        patchState(store, {
-          documentSettings: sanitizePurchaseDocumentSettings(settings),
-        });
-        notificationService.showSuccess('Preferencias de documentos guardadas.');
-      },
+        addDirectPurchase(input: CreateDirectPurchaseInput): PurchaseMutationResult {
+          if (!canAddRecord()) {
+            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+          }
+          const supplier = ensureSupplier(input.supplierId, input.supplierName);
+          const record = createDirectPurchaseRecord(
+            {
+              ...input,
+              supplierId: supplier?.id ?? input.supplierId ?? null,
+              supplierName: supplier?.name ?? input.supplierName ?? '',
+            },
+            store.nextPurchaseNumber(),
+          );
+          if (!record) {
+            return { ok: false, message: 'Revisa el concepto, el monto y la fecha.' };
+          }
+          patchState(store, { records: [record, ...store.records()], page: 1 });
+          notificationService.showSuccess('Compra directa registrada.');
+          return { ok: true };
+        },
 
-      setQuery(query: string): void {
-        patchState(store, { query, page: 1 });
-      },
+        addNewProductPurchase(input: CreateNewProductPurchaseInput): PurchaseMutationResult {
+          if (!canAddRecord()) {
+            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+          }
+          const supplier = ensureSupplier(input.supplierId, input.supplierName);
+          const record = createNewProductPurchaseRecord(
+            {
+              ...input,
+              supplierId: supplier?.id ?? input.supplierId ?? null,
+              supplierName: supplier?.name ?? input.supplierName ?? '',
+            },
+            store.nextPurchaseNumber(),
+          );
+          if (!record) {
+            return { ok: false, message: 'Revisa el producto, el costo, el precio y la cantidad.' };
+          }
+          patchState(store, { records: [record, ...store.records()], page: 1 });
+          notificationService.showSuccess('Producto comprado y agregado al inventario.');
+          return { ok: true };
+        },
 
-      setPeriod(period: PurchasePeriod): void {
-        patchState(store, { period, page: 1 });
-      },
+        addOrder(input: CreateOrderInput): PurchaseMutationResult {
+          if (store.orders().length >= PURCHASE_MAX_RECORDS) {
+            return { ok: false, message: 'Alcanzaste el límite de órdenes guardadas.' };
+          }
+          const supplier = ensureSupplier(input.supplierId, input.supplierName);
+          const order = createPurchaseOrder(
+            {
+              ...input,
+              supplierId: supplier?.id ?? input.supplierId ?? null,
+              supplierName: supplier?.name ?? input.supplierName ?? '',
+            },
+            store.nextOrderNumber(),
+          );
+          if (!order) {
+            return { ok: false, message: 'Agrega al menos un producto con costo a la orden.' };
+          }
+          patchState(store, { orders: [order, ...store.orders()] });
+          notificationService.showSuccess(`Orden ${order.number} creada.`);
+          return { ok: true };
+        },
 
-      setCustomFrom(customFrom: string): void {
-        patchState(store, { customFrom, period: 'personalizado', page: 1 });
-      },
+        convertOrderToPurchase(id: string): PurchaseMutationResult {
+          const order = store.orders().find((item) => item.id === id);
+          if (!order || order.status !== 'pendiente') {
+            return { ok: false, message: 'La orden ya no está pendiente.' };
+          }
+          if (!canAddRecord()) {
+            return { ok: false, message: 'Alcanzaste el límite de compras guardadas.' };
+          }
+          const supplier = ensureSupplier(order.supplierId, order.supplierName);
+          const record = createPurchaseRecord(
+            {
+              date: purchaseToday(),
+              supplierId: supplier?.id ?? order.supplierId,
+              supplierName: supplier?.name ?? order.supplierName,
+              paymentMethod: 'efectivo',
+              status: 'pendiente',
+              origin: 'productos',
+              costType: 'inventario',
+              lines: order.lines,
+              notes: `Convertida desde la orden ${order.number}.`,
+            },
+            store.nextPurchaseNumber(),
+          );
+          if (!record) {
+            return { ok: false, message: 'No se pudo convertir la orden en compra.' };
+          }
+          patchState(store, {
+            records: [record, ...store.records()],
+            orders: store
+              .orders()
+              .map((item) => (item.id === id ? { ...item, status: 'convertida' } : item)),
+            page: 1,
+          });
+          notificationService.showSuccess(`Orden ${order.number} convertida en compra.`);
+          return { ok: true };
+        },
 
-      setCustomTo(customTo: string): void {
-        patchState(store, { customTo, period: 'personalizado', page: 1 });
-      },
+        cancelOrder(id: string): void {
+          patchState(store, {
+            orders: store
+              .orders()
+              .map((item) =>
+                item.id === id && item.status === 'pendiente'
+                  ? { ...item, status: 'anulada' }
+                  : item,
+              ),
+          });
+          notificationService.showSuccess('Orden anulada.');
+        },
 
-      setStatus(status: PurchaseStatusFilter): void {
-        patchState(store, { status, page: 1 });
-      },
+        cancelPurchase(id: string): void {
+          patchState(store, {
+            records: store
+              .records()
+              .map((record) => (record.id === id ? { ...record, status: 'anulada' } : record)),
+          });
+          notificationService.showSuccess('Compra anulada.');
+        },
 
-      setPage(page: number): void {
-        patchState(store, { page: Math.max(1, Math.trunc(page)) });
-      },
+        removePurchase(id: string): void {
+          patchState(store, { records: store.records().filter((record) => record.id !== id) });
+          notificationService.showSuccess('Compra eliminada.');
+        },
 
-      nextPage(): void {
-        if (store.currentPage() < store.pageCount()) {
-          patchState(store, { page: store.currentPage() + 1 });
-        }
-      },
+        async loadSuppliers(): Promise<void> {
+          patchState(store, { suppliersLoading: true, suppliersError: null });
+          try {
+            const suppliers = await firstValueFrom(repo.listSuppliers());
+            patchState(store, { suppliers, suppliersLoading: false, suppliersError: null });
+          } catch (error) {
+            const message = (error as Error)?.message || 'No se pudieron cargar los proveedores.';
+            patchState(store, { suppliersLoading: false, suppliersError: message });
+            notificationService.showError(message);
+          }
+        },
 
-      previousPage(): void {
-        if (store.currentPage() > 1) {
-          patchState(store, { page: store.currentPage() - 1 });
-        }
-      },
+        async addSupplier(input: CreateSupplierInput): Promise<PurchaseMutationResult> {
+          if (!input.name.trim()) {
+            return { ok: false, message: 'Indica el nombre del proveedor.' };
+          }
+          const exists = store
+            .suppliers()
+            .some((item) => normalizePurchaseText(item.name) === normalizePurchaseText(input.name));
+          if (exists) {
+            return { ok: false, message: 'Ya existe un proveedor con ese nombre.' };
+          }
+          patchState(store, { savingSupplier: true, suppliersError: null });
+          try {
+            const supplier = await firstValueFrom(repo.createSupplier(input));
+            patchState(store, {
+              suppliers: [supplier, ...store.suppliers()],
+              savingSupplier: false,
+              suppliersError: null,
+            });
+            notificationService.showSuccess(`Proveedor "${supplier.name}" registrado.`);
+            return { ok: true };
+          } catch (error) {
+            const message = (error as Error)?.message || 'No se pudo registrar el proveedor.';
+            patchState(store, { savingSupplier: false, suppliersError: message });
+            notificationService.showError(message);
+            return { ok: false, message };
+          }
+        },
 
-      clearFilters(): void {
-        patchState(store, { query: '', period: 'mes', status: 'todas', page: 1 });
-      },
+        async removeSupplier(id: string): Promise<PurchaseMutationResult> {
+          patchState(store, { savingSupplier: true, suppliersError: null });
+          try {
+            await firstValueFrom(repo.removeSupplier(id));
+            patchState(store, {
+              suppliers: store.suppliers().filter((supplier) => supplier.id !== id),
+              savingSupplier: false,
+              suppliersError: null,
+            });
+            notificationService.showSuccess('Proveedor eliminado.');
+            return { ok: true };
+          } catch (error) {
+            const message = (error as Error)?.message || 'No se pudo eliminar el proveedor.';
+            patchState(store, { savingSupplier: false, suppliersError: message });
+            notificationService.showError(message);
+            return { ok: false, message };
+          }
+        },
 
-      reset(): void {
-        patchState(store, { ...initialState });
-      },
-    };
-  }),
+        updateDocumentSettings(settings: PurchaseDocumentSettings): void {
+          patchState(store, {
+            documentSettings: sanitizePurchaseDocumentSettings(settings),
+          });
+          notificationService.showSuccess('Preferencias de documentos guardadas.');
+        },
+
+        setQuery(query: string): void {
+          patchState(store, { query, page: 1 });
+        },
+
+        setPeriod(period: PurchasePeriod): void {
+          patchState(store, { period, page: 1 });
+        },
+
+        setCustomFrom(customFrom: string): void {
+          patchState(store, { customFrom, period: 'personalizado', page: 1 });
+        },
+
+        setCustomTo(customTo: string): void {
+          patchState(store, { customTo, period: 'personalizado', page: 1 });
+        },
+
+        setStatus(status: PurchaseStatusFilter): void {
+          patchState(store, { status, page: 1 });
+        },
+
+        setPage(page: number): void {
+          patchState(store, { page: Math.max(1, Math.trunc(page)) });
+        },
+
+        nextPage(): void {
+          if (store.currentPage() < store.pageCount()) {
+            patchState(store, { page: store.currentPage() + 1 });
+          }
+        },
+
+        previousPage(): void {
+          if (store.currentPage() > 1) {
+            patchState(store, { page: store.currentPage() - 1 });
+          }
+        },
+
+        clearFilters(): void {
+          patchState(store, { query: '', period: 'mes', status: 'todas', page: 1 });
+        },
+
+        reset(): void {
+          patchState(store, { ...initialState });
+        },
+      };
+    },
+  ),
   withHooks({
     onInit(store) {
       const isolation = inject(ContextIsolationService);
@@ -394,7 +444,6 @@ export const PurchasesStore = signalStore(
       const tenantId = authStore.user()?.tenantId;
       const recordsKey = isolation.storageKey(purchaseStorageKey('records', tenantId));
       const ordersKey = isolation.storageKey(purchaseStorageKey('orders', tenantId));
-      const suppliersKey = isolation.storageKey(purchaseStorageKey('suppliers', tenantId));
       const documentKey = isolation.storageKey(purchaseStorageKey('document', tenantId));
 
       let records = sanitizePurchaseRecords(readStored(recordsKey));
@@ -402,42 +451,13 @@ export const PurchasesStore = signalStore(
         records = migrateFinancePurchases(readStored(legacyFinancePurchasesKey(tenantId)));
       }
       const orders = sanitizePurchaseOrders(readStored(ordersKey));
-      let suppliers = sanitizeSuppliers(readStored(suppliersKey));
-
-      if (suppliers.length === 0 && records.length > 0) {
-        const seen = new Set<string>();
-        const derived: Supplier[] = [];
-        for (const record of records) {
-          const key = normalizePurchaseText(record.supplierName);
-          if (!key || key === 'sin proveedor' || seen.has(key)) continue;
-          const supplier = createSupplier({
-            name: record.supplierName,
-            ruc: '',
-            phone: '',
-            email: '',
-            address: '',
-          });
-          if (!supplier) continue;
-          seen.add(key);
-          derived.push(supplier);
-        }
-        suppliers = derived;
-      }
-
       const documentSettings = sanitizePurchaseDocumentSettings(readStored(documentKey));
 
-      patchState(store, {
-        records,
-        orders,
-        suppliers,
-        documentSettings,
-      });
+      patchState(store, { records, orders, documentSettings });
+      void store.loadSuppliers();
 
       effect(() => isolation.persistFor(recordsKey, () => persist(recordsKey, store.records())));
       effect(() => isolation.persistFor(ordersKey, () => persist(ordersKey, store.orders())));
-      effect(() =>
-        isolation.persistFor(suppliersKey, () => persist(suppliersKey, store.suppliers())),
-      );
       effect(() =>
         isolation.persistFor(documentKey, () => persist(documentKey, store.documentSettings())),
       );
