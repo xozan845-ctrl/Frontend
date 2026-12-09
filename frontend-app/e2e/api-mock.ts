@@ -652,6 +652,7 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     },
   ];
   const suppliers: Array<Record<string, unknown>> = [];
+  const clients: Array<Record<string, unknown>> = [];
   const purchases: Array<Record<string, unknown>> = [];
   const purchaseOrders: Array<Record<string, unknown>> = [];
   const expenses: Array<Record<string, unknown>> = [];
@@ -1360,6 +1361,54 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = suppliers.findIndex((supplier) => supplier['id'] === id);
         if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/clientes') {
+        await route.fulfill({ json: clients });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/clientes') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const client = {
+          id: `client-${Date.now()}`,
+          name: String(payload?.['name'] ?? 'Cliente'),
+          phone: String(payload?.['phone'] ?? ''),
+          email: String(payload?.['email'] ?? ''),
+          company: String(payload?.['company'] ?? ''),
+          buyerId: String(payload?.['buyerId'] ?? ''),
+          source: 'manual',
+          createdAt: new Date().toISOString(),
+        };
+        clients.unshift(client);
+        await route.fulfill({ status: 201, json: client });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/clientes/importar') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const rows = Array.isArray(payload?.['clientes'])
+          ? (payload?.['clientes'] as unknown[])
+          : [];
+        let imported = 0;
+        for (const row of rows) {
+          const item = row as Record<string, unknown>;
+          const name = String(item?.['name'] ?? '').trim();
+          if (!name) continue;
+          clients.unshift({
+            id: `client-${Date.now()}-${imported}`,
+            name,
+            phone: String(item?.['phone'] ?? ''),
+            email: String(item?.['email'] ?? ''),
+            company: String(item?.['company'] ?? ''),
+            buyerId: String(item?.['buyerId'] ?? ''),
+            source: 'import',
+            createdAt: new Date().toISOString(),
+          });
+          imported += 1;
+        }
+        await route.fulfill({ json: { imported, skipped: rows.length - imported, errors: [] } });
         return;
       }
 

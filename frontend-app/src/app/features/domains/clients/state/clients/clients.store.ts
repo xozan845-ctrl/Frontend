@@ -1,6 +1,6 @@
-import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { withContextIsolation } from '@core/services/context-isolation/context-isolation.functions';
-import { computed, effect, inject } from '@angular/core';
+import { computed, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   patchState,
   signalStore,
@@ -20,7 +20,6 @@ import {
   filterClientsByChip,
   filterClientsByTab,
   findDuplicateClient,
-  sanitizeClientRecords,
   searchClients,
 } from '../../adapters/clients/client.adapter';
 import { parseClientsCsv } from '../../adapters/clients/client-csv.adapter';
@@ -29,11 +28,11 @@ import type {
   ClientChip,
   ClientImportResult,
   ClientMutationResult,
-  ClientRecord,
   ClientsTab,
   CreateClientPayload,
 } from '../../models/client.model';
 import { CLIENTS_DATA_SOURCE } from '../../repositories/clients-data-source.repository';
+import { CLIENTS_REPOSITORY } from '../../repositories/clients.repository';
 import type { ClientsState } from './clients.state';
 
 const initialState: ClientsState = {
@@ -47,31 +46,10 @@ const initialState: ClientsState = {
   page: 1,
 };
 
-/** Lee la cartera local sin romper la página si el storage no está disponible. */
-function loadStoredClients(storageKey: string): ClientRecord[] {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    return sanitizeClientRecords(JSON.parse(raw) as unknown);
-  } catch {
-    return [];
-  }
-}
-
-/** Persiste la cartera local; un storage lleno o bloqueado no rompe la UI. */
-function persistClients(storageKey: string, records: readonly ClientRecord[]): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(records));
-  } catch {
-    // Storage no disponible: la cartera vive solo en memoria.
-  }
-}
-
 /**
  * Cartera de clientes del workspace de empresa (ADR-51). Los clientes con
  * compras se derivan de `/orders/empresa` agrupando por `buyerId`; los clientes
- * manuales/importados se guardan en `localStorage` por tenant hasta que Core
- * Engine exponga un endpoint de clientes de empresa.
+ * manuales/importados viven en `/comercio/clientes`.
  */
 export const ClientsStore = signalStore(
   withState(initialState),
@@ -122,8 +100,21 @@ export const ClientsStore = signalStore(
     (
       store,
       dataSource = inject(CLIENTS_DATA_SOURCE),
+      repo = inject(CLIENTS_REPOSITORY),
       notificationService = inject(NotificationService),
     ) => ({
+      /** Carga la cartera manual/importada desde Core Engine. */
+      async loadClients(): Promise<void> {
+        try {
+          const localClients = await firstValueFrom(repo.listClients());
+          patchState(store, { localClients });
+        } catch (error) {
+          const message = (error as Error)?.message || 'No se pudieron cargar los clientes.';
+          patchState(store, { error: message });
+          notificationService.showError(message);
+        }
+      },
+
       /** Sincroniza las compras de la empresa para recalcular la cartera. */
       loadOrders: rxMethod<void>(
         pipe(
@@ -183,7 +174,7 @@ export const ClientsStore = signalStore(
       },
 
       /** Registra un cliente manual y lo deja visible en la lista. */
-      addLocalClient(payload: CreateClientPayload): ClientMutationResult {
+      async addLocalClient(payload: CreateClientPayload): Promise<ClientMutationResult> {
         const candidate = createClientRecord(payload, 'manual');
         if (findDuplicateClient(store.localClients(), candidate)) {
           return {
@@ -191,23 +182,29 @@ export const ClientsStore = signalStore(
             message: 'Ya existe un cliente con ese comprador, correo o teléfono.',
           };
         }
-
-        patchState(store, {
-          localClients: [...store.localClients(), candidate],
-          search: '',
-          tab: 'list',
-          chip: 'all',
-          page: 1,
-        });
-        notificationService.showSuccess(`Cliente ${candidate.name} agregado.`);
-        return { ok: true, clientId: candidate.id };
+        try {
+          const record = await firstValueFrom(repo.createClient(payload));
+          patchState(store, {
+            localClients: [...store.localClients(), record],
+            search: '',
+            tab: 'list',
+            chip: 'all',
+            page: 1,
+          });
+          notificationService.showSuccess(`Cliente ${record.name} agregado.`);
+          return { ok: true, clientId: record.id };
+        } catch (error) {
+          const message = (error as Error)?.message || 'No se pudo agregar el cliente.';
+          notificationService.showError(message);
+          return { ok: false, message };
+        }
       },
 
       /**
        * Importa un CSV compatible con Excel. Las filas inválidas y los
        * duplicados se omiten; el resultado permite explicar el motivo.
        */
-      importCsv(text: string): ClientImportResult {
+      async importCsv(text: string): Promise<ClientImportResult> {
         const parsed = parseClientsCsv(text);
         if (parsed.rows.length === 0) {
           const message = parsed.errors[0] ?? 'No se encontraron clientes en el archivo.';
@@ -218,46 +215,42 @@ export const ClientsStore = signalStore(
             errors: parsed.errors.length > 0 ? parsed.errors : [message],
           };
         }
-
-        const records = [...store.localClients()];
-        let imported = 0;
-        let skipped = parsed.errors.length;
-
-        for (const row of parsed.rows) {
-          const candidate = createClientRecord(row, 'import');
-          if (findDuplicateClient(records, candidate)) {
-            skipped += 1;
-            continue;
-          }
-          records.push(candidate);
-          imported += 1;
-        }
-
-        if (imported > 0) {
+        try {
+          const result = await firstValueFrom(repo.importClients(parsed.rows));
+          const localClients = await firstValueFrom(repo.listClients());
+          const errors = [...parsed.errors, ...result.errors];
+          const skipped = result.skipped + parsed.errors.length;
           patchState(store, {
-            localClients: records,
+            localClients,
             search: '',
             tab: 'list',
             chip: 'all',
             page: 1,
           });
-          notificationService.showSuccess(
-            imported === 1 ? '1 cliente importado.' : `${imported} clientes importados.`,
-          );
-          if (skipped > 0) {
-            notificationService.showInfo(
-              skipped === 1
-                ? '1 fila se omitió por estar duplicada o incompleta.'
-                : `${skipped} filas se omitieron por estar duplicadas o incompletas.`,
+          if (result.imported > 0) {
+            notificationService.showSuccess(
+              result.imported === 1
+                ? '1 cliente importado.'
+                : `${result.imported} clientes importados.`,
+            );
+            if (skipped > 0) {
+              notificationService.showInfo(
+                skipped === 1
+                  ? '1 fila se omitió por estar duplicada o incompleta.'
+                  : `${skipped} filas se omitieron por estar duplicadas o incompletas.`,
+              );
+            }
+          } else {
+            notificationService.showError(
+              errors[0] ?? 'No se importó ningún cliente: todas las filas están duplicadas.',
             );
           }
-        } else {
-          const message =
-            parsed.errors[0] ?? 'No se importó ningún cliente: todas las filas están duplicadas.';
+          return { imported: result.imported, skipped, errors };
+        } catch (error) {
+          const message = (error as Error)?.message || 'No se pudieron importar los clientes.';
           notificationService.showError(message);
+          return { imported: 0, skipped: parsed.errors.length, errors: [message] };
         }
-
-        return { imported, skipped, errors: parsed.errors };
       },
 
       clearError(): void {
@@ -271,16 +264,7 @@ export const ClientsStore = signalStore(
   ),
   withHooks({
     onInit(store) {
-      const isolation = inject(ContextIsolationService);
-      const dataSource = inject(CLIENTS_DATA_SOURCE);
-      const storageKey = isolation.storageKey(dataSource.storageKey());
-      const stored = loadStoredClients(storageKey);
-      if (stored.length > 0) patchState(store, { localClients: stored });
-
-      effect(() => {
-        if (!isolation.canPersist(storageKey)) return;
-        persistClients(storageKey, store.localClients());
-      });
+      void store.loadClients();
     },
   }),
 );

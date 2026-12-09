@@ -65,7 +65,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | API real                         | ✅     | 3B   |
 | `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | API real                         | ✅     | 3B   |
 | Caja                         | `/comercio/caja/*`                                           | API real                         | ✅     | 3C   |
-| Clientes                     | CRUD `/comercio/clientes`                                    | Parcial/local                    | ⚠️     | 3D   |
+| Clientes                     | CRUD `/comercio/clientes`                                    | API real                         | ✅     | 3D   |
 | `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | Fixtures                         | 🔒     | 5A   |
 | `finanzas.facturacion`       | Series y configuración                                       | Fixtures                         | 🔒     | 5A   |
 | `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | `coming-soon`                    | 🔒     | 5B   |
@@ -123,6 +123,8 @@ Compras, gastos, bancos, caja, clientes y códigos de barras contra
       `/comercio/cuentas-por-pagar`.
 - [x] **3C — Caja real** contra `/comercio/caja/*`: movimientos, métodos,
       cierres, caja chica y transferencias.
+- [x] **3D — Clientes reales** contra `/comercio/clientes`, incluida la
+      importación CSV masiva.
 
 ### Fase 4 — Ventas de empresa reales
 
@@ -170,3 +172,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales    |
 | 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar      |
 | 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                       |
+| 3D   | `feat/company-3d-clients-api`         | 2026-12-09 | Clientes + importación CSV               |
