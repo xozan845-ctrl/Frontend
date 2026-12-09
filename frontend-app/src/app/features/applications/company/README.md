@@ -73,7 +73,9 @@ en `features/modules/shared/credits` (ADR-70) y Reportes en
 `features/modules/shared/reports` (ADR-71). El catálogo administrable vive en
 `features/domains/company-catalog` y el catálogo maestro en
 `features/domains/catalog` (ADR-76). Las ventas y el portal de tiendas viven en
-`features/domains/company-sales` (ADR-77). Este feature conserva empresa,
+`features/domains/company-sales` (ADR-77). Impuestos vive en
+`applications/company/pages/company-taxes` y consume
+`/finanzas/jurisdicciones` y `/finanzas/declaraciones`. Este feature conserva empresa,
 invitaciones, reportes, logística y la composición visual de su workspace.
 
 La empresa es la unidad que agrupa tiendas, vendedores y logística de empresa.

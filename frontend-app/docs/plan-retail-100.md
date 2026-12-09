@@ -68,7 +68,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | Clientes                     | CRUD `/comercio/clientes`                                    | API real                         | ✅     | 3D   |
 | `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | API real                         | ✅     | 5A   |
 | `finanzas.facturacion`       | Series y configuración                                       | Comprobantes real; series pend.  | ⚠️     | 5A   |
-| `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | `coming-soon`                    | 🔒     | 5B   |
+| `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | API real                         | ✅     | 5B   |
 | `finanzas.ledger`            | Asientos, cuentas y libros                                   | Sin UI                           | 🔒     | 5C   |
 | `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | Sin UI                           | 🔒     | 5C   |
 | `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | Genérica read-only               | ⚠️     | 6    |
@@ -146,7 +146,8 @@ Comprobantes, series, impuestos, ledger y proyecciones. El backend ya abre
 - [x] **5A — Comprobantes reales**: la orden se crea con `POST /orders/empresa`
       y el comprobante se emite con `POST /finanzas/comprobantes`.
 - [ ] **5A — Series y configuración** de comprobantes en la UI.
-- [ ] **5B — Impuestos** (jurisdicciones, tasas y declaraciones).
+- [x] **5B — Impuestos**: jurisdicciones, tasas y declaraciones reales en
+      `/app/empresa/impuestos`.
 - [ ] **5C — Ledger y proyecciones**.
 
 ### Fase 6 — Reportes, analítica y liquidaciones

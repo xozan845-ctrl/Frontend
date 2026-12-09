@@ -206,7 +206,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:taxes:manage',
-    status: 'soon',
+    status: 'ready',
   },
   {
     id: 'company.reports',

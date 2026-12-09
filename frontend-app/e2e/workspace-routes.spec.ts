@@ -59,6 +59,21 @@ test('R-AR-12: facturación de empresa en /app/empresa/facturacion', async ({ pa
   await expect(page.getByTestId('billing-invoice-row')).toContainText('María López');
 });
 
+test('R-AR-12: impuestos de empresa en /app/empresa/impuestos', async ({ page }) => {
+  await login(page, '/app/empresa/impuestos', 'empresario@tienda.test');
+  await expect(page.getByTestId('company-taxes-page')).toBeVisible();
+  await expect(page.getByTestId('tax-jurisdiction-row')).toHaveCount(1);
+  await expect(page.getByTestId('tax-jurisdiction-row')).toContainText('Nicaragua');
+
+  await page.getByTestId('tax-tab-tasas').click();
+  await expect(page.getByTestId('tax-rate-row')).toHaveCount(1);
+
+  await page.getByTestId('tax-tab-declaraciones').click();
+  await expect(page.getByTestId('tax-declaration-row')).toHaveCount(1);
+  await page.getByTestId('tax-pay-decl-1').click();
+  await expect(page.getByTestId('tax-declaration-row')).toContainText('pagada');
+});
+
 test('R-AR-12: las rutas antiguas ya no existen', async ({ page }) => {
   await page.goto('/vendedor/pedidos', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('404 - Página no encontrada')).toBeVisible({

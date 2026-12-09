@@ -2,6 +2,9 @@ import { Route, Routes } from '@angular/router';
 import { moduleGuard } from '../auth/public-api';
 import { commercialScopeRoutes } from '../workspace/constants/commercial.routes';
 import { companyGuard } from './guards/company/company.guard';
+import { TaxStore } from './state/company-tax/company-tax.store';
+import { TAX_REPOSITORY } from './repositories/company-tax.repository';
+import { TaxService } from './services/company-tax/company-tax.service';
 
 /** Carga perezosa de una pantalla por capacidad: el servicio/store no entra al bundle inicial. */
 
@@ -173,13 +176,12 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
       'fa-solid fa-file-lines',
       'company.quotes',
     ),
-    companySoonRoute(
-      'impuestos',
-      'Impuestos',
-      'Configuración y reportes fiscales.',
-      'fa-solid fa-file-invoice',
-      'company.taxes',
-    ),
+    {
+      path: 'impuestos',
+      canActivate: [moduleGuard('company.taxes')],
+      providers: [TaxStore, { provide: TAX_REPOSITORY, useClass: TaxService }],
+      loadComponent: () => import('./pages/company-taxes/company-taxes.component'),
+    },
     companySoonRoute(
       'estadisticas',
       'Estadísticas',

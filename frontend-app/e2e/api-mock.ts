@@ -653,6 +653,43 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   ];
   const suppliers: Array<Record<string, unknown>> = [];
   const clients: Array<Record<string, unknown>> = [];
+  const taxJurisdictions: Array<Record<string, unknown>> = [
+    {
+      codigo_pais: 'NI',
+      nombre: 'Nicaragua',
+      pais_iso: 'NI',
+      subdivision: '',
+      moneda: 'C$',
+      moneda_iso: 'NIO',
+      locale: 'es-NI',
+      zona_horaria: 'America/Managua',
+      tasa_iva: 15,
+      tasa_ir: 30,
+      periodicidad_declaracion: 'mensual',
+      activa: true,
+    },
+  ];
+  const taxRates: Array<Record<string, unknown>> = [
+    { codigo: 'IVA15', nombre: 'IVA 15%', tasa: 15, exenta: false, activa: true },
+  ];
+  const taxDeclarations: Array<Record<string, unknown>> = [
+    {
+      id: 'decl-1',
+      jurisdiccion: 'NI',
+      tipo: 'iva',
+      periodo_inicio: '2026-11-01',
+      periodo_fin: '2026-11-30',
+      base_gravada_cents: 100000,
+      iva_debitado_cents: 15000,
+      iva_credito_cents: 5000,
+      iva_a_pagar_cents: 10000,
+      ir_a_pagar_cents: 2000,
+      cuota_cents: 12000,
+      estado: 'generada',
+      generada_en: '2026-12-01T00:00:00.000Z',
+      presentada_en: '',
+    },
+  ];
   const billingInvoices: Array<Record<string, unknown>> = [
     {
       id: 'inv-1',
@@ -1411,6 +1448,77 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = suppliers.findIndex((supplier) => supplier['id'] === id);
         if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/jurisdicciones') {
+        await route.fulfill({ json: taxJurisdictions });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/finanzas\/jurisdicciones\/[^/]+$/.test(path)) {
+        const code = decodeURIComponent(path.split('/')[3]);
+        const found = taxJurisdictions.find((item) => item['codigo_pais'] === code);
+        if (found) {
+          const payload = request.postDataJSON() as Record<string, unknown> | null;
+          if (payload?.['nombre']) found['nombre'] = String(payload['nombre']);
+          if (payload?.['activa'] !== undefined) found['activa'] = payload['activa'];
+          if (payload?.['tasa_iva_por_mil'] !== undefined)
+            found['tasa_iva'] = Number(payload['tasa_iva_por_mil']) / 10;
+          if (payload?.['tasa_ir_por_mil'] !== undefined)
+            found['tasa_ir'] = Number(payload['tasa_ir_por_mil']) / 10;
+          await route.fulfill({ json: found });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Jurisdicción no encontrada.' } });
+        return;
+      }
+
+      if (method === 'GET' && /^\/finanzas\/jurisdicciones\/[^/]+\/tasas$/.test(path)) {
+        await route.fulfill({ json: taxRates });
+        return;
+      }
+
+      if (method === 'PUT' && /^\/finanzas\/jurisdicciones\/[^/]+\/tasas$/.test(path)) {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const rows = Array.isArray(payload?.['tasas'])
+          ? (payload?.['tasas'] as Array<Record<string, unknown>>)
+          : [];
+        taxRates.splice(
+          0,
+          taxRates.length,
+          ...rows.map((row) => ({
+            codigo: String(row['codigo'] ?? ''),
+            nombre: String(row['nombre'] ?? ''),
+            tasa: Number(row['tasa_por_mil'] ?? 0) / 10,
+            exenta: row['exenta'] === true,
+            activa: row['activa'] !== false,
+          })),
+        );
+        await route.fulfill({ json: taxRates });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/declaraciones') {
+        await route.fulfill({ json: taxDeclarations });
+        return;
+      }
+
+      if (method === 'POST' && path === '/finanzas/declaraciones/generar') {
+        await route.fulfill({ json: taxDeclarations });
+        return;
+      }
+
+      if (method === 'POST' && /^\/finanzas\/declaraciones\/[^/]+\/(presentar|pagar)$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const action = path.split('/')[4];
+        const found = taxDeclarations.find((item) => item['id'] === id);
+        if (found) {
+          found['estado'] = action === 'presentar' ? 'presentada' : 'pagada';
+          await route.fulfill({ json: found });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Declaración no encontrada.' } });
         return;
       }
 
