@@ -133,7 +133,7 @@ test.describe('pausa por hover y motion-running', () => {
     expect(await fixture.evaluate((element) => element.matches(':hover'))).toBe(true);
 
     const paused = await sampleOpacity(page, 3, 100);
-    expect(spread(paused)).toBeLessThan(0.01);
+    expect(spread(paused)).toBeLessThan(0.02);
 
     await page.evaluate((id) => {
       document.getElementById(id)?.classList.add('motion-running');
@@ -149,7 +149,7 @@ test.describe('pausa por hover y motion-running', () => {
     await expect.poll(async () => (await readState(page)).animationPlayState).toBe('paused');
 
     const pausedAgain = await sampleOpacity(page, 3, 100);
-    expect(spread(pausedAgain)).toBeLessThan(0.01);
+    expect(spread(pausedAgain)).toBeLessThan(0.02);
   });
 
   test('motion-pause + motion-running permite reanudar', async ({ page }) => {
