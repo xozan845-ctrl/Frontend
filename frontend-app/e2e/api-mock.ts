@@ -653,6 +653,21 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   ];
   const suppliers: Array<Record<string, unknown>> = [];
   const clients: Array<Record<string, unknown>> = [];
+  const billingInvoices: Array<Record<string, unknown>> = [
+    {
+      id: 'inv-1',
+      serie: 'FAC',
+      numero: '000001',
+      estado: 'emitida',
+      base_gravada_cents: 100000,
+      iva_cents: 15000,
+      total_cents: 115000,
+      emitido_en: '2026-12-09T15:00:00.000Z',
+      creado_en: '2026-12-09T15:00:00.000Z',
+      parte_id: null,
+      datos_cliente: { razon_social: 'María López', ruc: '001-010101-0001A' },
+    },
+  ];
   const purchases: Array<Record<string, unknown>> = [];
   const purchaseOrders: Array<Record<string, unknown>> = [];
   const expenses: Array<Record<string, unknown>> = [];
@@ -1396,6 +1411,34 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = suppliers.findIndex((supplier) => supplier['id'] === id);
         if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/comprobantes') {
+        await route.fulfill({ json: billingInvoices });
+        return;
+      }
+
+      if (method === 'POST' && path === '/finanzas/comprobantes') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const invoice = {
+          id: `inv-${Date.now()}`,
+          serie: 'FAC',
+          numero: String(billingInvoices.length + 1).padStart(6, '0'),
+          estado: 'emitida',
+          base_gravada_cents: 100000,
+          iva_cents: 15000,
+          total_cents: 115000,
+          emitido_en: new Date().toISOString(),
+          creado_en: new Date().toISOString(),
+          parte_id: payload?.['parte_id'] ?? null,
+          datos_cliente: {
+            razon_social: String(payload?.['razon_social'] ?? 'Cliente'),
+            ruc: String(payload?.['ruc'] ?? ''),
+          },
+        };
+        billingInvoices.unshift(invoice);
+        await route.fulfill({ status: 201, json: invoice });
         return;
       }
 

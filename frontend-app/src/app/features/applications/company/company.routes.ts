@@ -104,6 +104,12 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
       loadChildren: () =>
         import('../../modules/shared/sales/sales.routes').then((module) => module.SALES_ROUTES),
     },
+    {
+      path: 'facturacion',
+      canActivate: [moduleGuard('company.billing')],
+      loadChildren: () =>
+        import('../billing/billing.routes').then((module) => module.BILLING_PAGE_ROUTES),
+    },
     ...commercialScopeRoutes('company'),
     capabilityRoute('cotizaciones', 'cotizaciones', 'company.quotes'),
     clinicalRoute('registros', 'company.records'),

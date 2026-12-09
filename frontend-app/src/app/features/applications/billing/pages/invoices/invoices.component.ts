@@ -1,11 +1,11 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
-import { BILLING_INVOICES } from '../../constants/billing.fixtures';
 import { InvoiceFiltersChipsComponent } from '../../components/invoice-filters-chips/invoice-filters-chips.component';
 import { InvoiceListTableComponent } from '../../components/invoice-list-table/invoice-list-table.component';
 import { INVOICE_STATUSES } from '../../constants/billing.constants';
 import { InvoiceStatus } from '../../models/billing.model';
+import { BillingStore } from '../../state/billing/billing.store';
 
 /**
  * Página "Facturas" (ADR-23): listado con filtro por estado en chips y acceso
@@ -24,9 +24,15 @@ export default class InvoicesComponent {
     'Consulta todas las facturas de tu tienda, filtra por estado y abre el comprobante de cada una.',
   );
 
+  private readonly billing = inject(BillingStore);
+
   readonly statuses = INVOICE_STATUSES;
   readonly statusFilter = signal<InvoiceStatus | null>(null);
-  readonly invoices = [...BILLING_INVOICES].sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+  readonly invoices = this.billing.sortedInvoices;
+  readonly loading = this.billing.loading;
+  readonly error = this.billing.error;
+
+  private readonly loadInvoices = this.billing.load();
 
   readonly counts = computed<Record<InvoiceStatus, number>>(() => {
     const counts: Record<InvoiceStatus, number> = {
@@ -35,7 +41,7 @@ export default class InvoicesComponent {
       pagada: 0,
       anulada: 0,
     };
-    for (const invoice of this.invoices) {
+    for (const invoice of this.invoices()) {
       counts[invoice.status] += 1;
     }
     return counts;
@@ -43,17 +49,24 @@ export default class InvoicesComponent {
 
   readonly filteredInvoices = computed(() => {
     const filter = this.statusFilter();
-    return filter ? this.invoices.filter((invoice) => invoice.status === filter) : this.invoices;
+    return filter
+      ? this.invoices().filter((invoice) => invoice.status === filter)
+      : this.invoices();
   });
 
   readonly emptyTitle = computed(() =>
     this.statusFilter() ? 'Sin facturas con este estado' : 'Aún no hay facturas',
   );
 
+  readonly emptyTitleWithError = computed(() =>
+    this.error() ? 'No se pudieron cargar las facturas' : this.emptyTitle(),
+  );
   readonly emptySubtitle = computed(() =>
-    this.statusFilter()
-      ? 'Prueba con otro filtro o crea una factura nueva.'
-      : 'Las facturas que emitas aparecerán aquí.',
+    this.error()
+      ? (this.error() ?? '')
+      : this.statusFilter()
+        ? 'Prueba con otro filtro o crea una factura nueva.'
+        : 'Las facturas que emitas aparecerán aquí.',
   );
 
   setFilter(status: InvoiceStatus | null): void {

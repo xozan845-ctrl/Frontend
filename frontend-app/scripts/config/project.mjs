@@ -230,7 +230,16 @@ export const FEATURE_CONTRACTS = {
   },
   billing: {
     kind: 'application',
-    layers: ['components', 'constants', 'models', 'pages'],
+    layers: [
+      'adapters',
+      'components',
+      'constants',
+      'models',
+      'pages',
+      'repositories',
+      'services',
+      'state',
+    ],
     publicApi: true,
     publicUi: false,
   },

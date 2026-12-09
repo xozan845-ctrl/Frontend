@@ -31,7 +31,7 @@
   <app-invoice-filters-chips
     [statuses]="statuses"
     [counts]="counts()"
-    [total]="invoices.length"
+    [total]="invoices().length"
     [selected]="statusFilter()"
     (selectedChange)="setFilter($event)"
   />
@@ -40,7 +40,7 @@
     title="Facturas registradas"
     [invoices]="filteredInvoices()"
     [showViewAll]="false"
-    [emptyTitle]="emptyTitle()"
+    [emptyTitle]="emptyTitleWithError()"
     [emptySubtitle]="emptySubtitle()"
   />
 </div>

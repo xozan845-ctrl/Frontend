@@ -52,6 +52,13 @@ test('R-AR-12: facturación vive dentro de tienda', async ({ page }) => {
   await expect(page.getByTestId('billing-new-invoice-page')).toBeVisible();
 });
 
+test('R-AR-12: facturación de empresa en /app/empresa/facturacion', async ({ page }) => {
+  await login(page, '/app/empresa/facturacion/facturas', 'empresario@tienda.test');
+  await expect(page.getByTestId('billing-invoices-page')).toBeVisible();
+  await expect(page.getByTestId('billing-invoice-row')).toHaveCount(1);
+  await expect(page.getByTestId('billing-invoice-row')).toContainText('María López');
+});
+
 test('R-AR-12: las rutas antiguas ya no existen', async ({ page }) => {
   await page.goto('/vendedor/pedidos', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('404 - Página no encontrada')).toBeVisible({

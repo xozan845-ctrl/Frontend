@@ -187,6 +187,17 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     status: 'ready',
   },
   {
+    id: 'company.billing',
+    label: 'Facturación',
+    icon: 'fa-solid fa-file-invoice-dollar',
+    link: '/app/empresa/facturacion/facturas',
+    testId: 'company-nav-facturacion',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:manage-billing',
+    status: 'ready',
+  },
+  {
     id: 'company.taxes',
     label: 'Impuestos',
     icon: 'fa-solid fa-file-invoice',
@@ -588,7 +599,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'store',
     section: 'operacion',
     permission: 'store:manage-billing',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'store.inventory',
@@ -1084,6 +1095,7 @@ const FEATURES_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   'company.quotes': ['ordenes.cotizaciones'],
   'company.barcodes': ['catalogo.codigo_barras'],
   'company.credit': ['finanzas.credito'],
+  'company.billing': ['finanzas.facturacion'],
   'company.taxes': ['finanzas.impuestos'],
   'company.analytics': ['inteligencia.demanda'],
   'company.logistics': [
