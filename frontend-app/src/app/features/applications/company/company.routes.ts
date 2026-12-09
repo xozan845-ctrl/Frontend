@@ -105,6 +105,14 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
         import('../../modules/shared/sales/sales.routes').then((module) => module.SALES_ROUTES),
     },
     {
+      path: 'contabilidad',
+      canActivate: [moduleGuard('company.accounting')],
+      loadChildren: () =>
+        import('./pages/company-accounting/company-accounting.routes').then(
+          (module) => module.COMPANY_ACCOUNTING_ROUTES,
+        ),
+    },
+    {
       path: 'facturacion',
       canActivate: [moduleGuard('company.billing')],
       loadChildren: () =>

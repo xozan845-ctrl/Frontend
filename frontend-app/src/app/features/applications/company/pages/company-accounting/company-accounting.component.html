@@ -1,0 +1,316 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="company-accounting-page">
+  <header class="card flex flex-col gap-2 p-5">
+    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
+    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Contabilidad</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Plan de cuentas, asientos, libro mayor y proyecciones financieras.
+    </p>
+  </header>
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="accounting-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  <div class="flex flex-wrap gap-2">
+    @for (
+      item of [
+        { value: 'cuentas', label: 'Cuentas' },
+        { value: 'asientos', label: 'Asientos' },
+        { value: 'libro', label: 'Libro mayor' },
+        { value: 'proyecciones', label: 'Proyecciones' },
+      ];
+      track item.value
+    ) {
+      <button
+        type="button"
+        class="rounded-xl border px-4 py-2 text-xs font-bold"
+        [class.border-accent-600]="tab() === item.value"
+        [class.bg-accent-600]="tab() === item.value"
+        [class.text-white]="tab() === item.value"
+        [attr.data-testid]="'accounting-tab-' + item.value"
+        (click)="setTab($any(item.value))"
+      >
+        {{ item.label }}
+      </button>
+    }
+  </div>
+
+  @switch (tab()) {
+    @case ('cuentas') {
+      <section class="grid gap-4 lg:grid-cols-[1fr_320px]" data-testid="accounting-accounts">
+        <div class="card overflow-x-auto p-4">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Código</th>
+                <th class="py-2 pr-3">Nombre</th>
+                <th class="py-2 pr-3">Tipo</th>
+                <th class="py-2 pr-3">Naturaleza</th>
+                <th class="py-2">Estado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (account of store.accounts(); track account.code) {
+                <tr data-testid="accounting-account-row">
+                  <td class="py-3 pr-3 font-mono text-xs font-bold">{{ account.code }}</td>
+                  <td class="py-3 pr-3">{{ account.name }}</td>
+                  <td class="py-3 pr-3">{{ account.type }}</td>
+                  <td class="py-3 pr-3">{{ account.nature }}</td>
+                  <td class="py-3">{{ account.status }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <form
+          class="card flex flex-col gap-3 p-4"
+          [formGroup]="accountForm"
+          (ngSubmit)="createAccount()"
+        >
+          <h2 class="font-heading text-sm font-black uppercase">Nueva cuenta</h2>
+          <input
+            class="input py-2 text-xs"
+            placeholder="Código"
+            formControlName="code"
+            data-testid="account-code"
+          />
+          <input
+            class="input py-2 text-xs"
+            placeholder="Nombre"
+            formControlName="name"
+            data-testid="account-name"
+          />
+          <select class="input py-2 text-xs" formControlName="type" data-testid="account-type">
+            @for (
+              type of ['ACTIVO', 'PASIVO', 'CAPITAL', 'INGRESO', 'COSTO', 'GASTO'];
+              track type
+            ) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+          <select class="input py-2 text-xs" formControlName="nature" data-testid="account-nature">
+            <option value="DEUDORA">DEUDORA</option>
+            <option value="ACREEDORA">ACREEDORA</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm" data-testid="account-save">
+            Crear cuenta
+          </button>
+        </form>
+      </section>
+    }
+
+    @case ('asientos') {
+      <section class="grid gap-4 lg:grid-cols-[1fr_320px]" data-testid="accounting-journals">
+        <div class="card overflow-x-auto p-4">
+          <table class="w-full min-w-[720px] text-left text-sm">
+            <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Fecha</th>
+                <th class="py-2 pr-3">Concepto</th>
+                <th class="py-2 pr-3 text-right">Debe</th>
+                <th class="py-2 pr-3 text-right">Haber</th>
+                <th class="py-2 pr-3">Estado</th>
+                <th class="py-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (journal of store.journals(); track journal.id) {
+                <tr data-testid="accounting-journal-row">
+                  <td class="py-3 pr-3 text-xs">{{ journal.date }}</td>
+                  <td class="py-3 pr-3">{{ journal.concept }}</td>
+                  <td class="py-3 pr-3 text-right tabular-nums">
+                    {{ journal.debit | appCurrency }}
+                  </td>
+                  <td class="py-3 pr-3 text-right tabular-nums">
+                    {{ journal.credit | appCurrency }}
+                  </td>
+                  <td class="py-3 pr-3">{{ journal.status }}</td>
+                  <td class="py-3 text-right">
+                    @if (journal.status !== 'anulado') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [attr.data-testid]="'accounting-annul-' + journal.id"
+                        (click)="annul(journal.id)"
+                      >
+                        Anular
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <form
+          class="card flex flex-col gap-3 p-4"
+          [formGroup]="journalForm"
+          (ngSubmit)="createJournal()"
+        >
+          <h2 class="font-heading text-sm font-black uppercase">Nuevo asiento</h2>
+          <input
+            class="input py-2 text-xs"
+            type="date"
+            formControlName="date"
+            data-testid="journal-date"
+          />
+          <input
+            class="input py-2 text-xs"
+            placeholder="Concepto"
+            formControlName="concept"
+            data-testid="journal-concept"
+          />
+          <select
+            class="input py-2 text-xs"
+            formControlName="debitAccount"
+            data-testid="journal-debit"
+          >
+            <option value="">Cuenta debe</option>
+            @for (account of store.activeAccounts(); track account.code) {
+              <option [value]="account.code">{{ account.code }} · {{ account.name }}</option>
+            }
+          </select>
+          <select
+            class="input py-2 text-xs"
+            formControlName="creditAccount"
+            data-testid="journal-credit"
+          >
+            <option value="">Cuenta haber</option>
+            @for (account of store.activeAccounts(); track account.code) {
+              <option [value]="account.code">{{ account.code }} · {{ account.name }}</option>
+            }
+          </select>
+          <input
+            class="input py-2 text-xs"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="Monto"
+            formControlName="amount"
+            data-testid="journal-amount"
+          />
+          <button type="submit" class="btn btn-primary btn-sm" data-testid="journal-save">
+            Registrar asiento
+          </button>
+        </form>
+      </section>
+    }
+
+    @case ('libro') {
+      <section class="card flex flex-col gap-4 p-4" data-testid="accounting-ledger">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="text-xs font-bold text-slate-500 uppercase" for="ledger-account"
+            >Cuenta</label
+          >
+          <select
+            id="ledger-account"
+            class="input max-w-64 py-2 text-xs"
+            data-testid="ledger-account"
+            [value]="store.selectedAccount()"
+            (change)="selectAccount($any($event.target).value)"
+          >
+            @for (account of store.accounts(); track account.code) {
+              <option [value]="account.code">{{ account.code }} · {{ account.name }}</option>
+            }
+          </select>
+          <span class="text-xs text-slate-500">
+            Saldo inicial: {{ store.ledger().openingBalance | appCurrency }} · Saldo final:
+            {{ store.ledger().closingBalance | appCurrency }}
+          </span>
+        </div>
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+            <tr>
+              <th class="py-2 pr-3">Fecha</th>
+              <th class="py-2 pr-3">Concepto</th>
+              <th class="py-2 pr-3 text-right">Debe</th>
+              <th class="py-2 pr-3 text-right">Haber</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (movement of store.ledger().movements; track $index) {
+              <tr data-testid="ledger-movement-row">
+                <td class="py-3 pr-3 text-xs">{{ movement.date }}</td>
+                <td class="py-3 pr-3">{{ movement.concept }}</td>
+                <td class="py-3 pr-3 text-right tabular-nums">
+                  {{ movement.debit | appCurrency }}
+                </td>
+                <td class="py-3 pr-3 text-right tabular-nums">
+                  {{ movement.credit | appCurrency }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @case ('proyecciones') {
+      <section class="flex flex-col gap-4" data-testid="accounting-projections">
+        <div class="grid gap-3 sm:grid-cols-4">
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">GMV</p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-gmv">
+              {{ store.dashboard()?.kpis?.gmv ?? 0 | appCurrency }}
+            </p>
+          </article>
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              Comisiones
+            </p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-commission">
+              {{ store.dashboard()?.kpis?.commissionIncome ?? 0 | appCurrency }}
+            </p>
+          </article>
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              Punto de equilibrio
+            </p>
+            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-break-even">
+              {{ store.breakEven().cashBreakEven | appCurrency }}
+            </p>
+          </article>
+          <article class="card p-4">
+            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+              Pedidos eq.
+            </p>
+            <p
+              class="mt-1 font-heading text-xl font-black"
+              data-testid="accounting-kpi-break-even-orders"
+            >
+              {{ store.breakEven().ordersBreakEven }}
+            </p>
+          </article>
+        </div>
+
+        <div class="card overflow-x-auto p-4">
+          <table class="w-full min-w-[560px] text-left text-sm">
+            <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 pr-3">Proyección</th>
+                <th class="py-2 pr-3 text-right">Horizonte</th>
+                <th class="py-2">Creada</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+              @for (projection of store.projections(); track projection.id) {
+                <tr data-testid="accounting-projection-row">
+                  <td class="py-3 pr-3">{{ projection.name }}</td>
+                  <td class="py-3 pr-3 text-right">{{ projection.horizonMonths }} meses</td>
+                  <td class="py-3 text-xs">{{ projection.createdAt }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

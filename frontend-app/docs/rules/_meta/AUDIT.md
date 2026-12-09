@@ -10,7 +10,7 @@
 - **Versión de trabajo:** `1.27.0` (pendiente de tag/release cuando CI tenga
   runners disponibles).
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **443 archivos / 2.254 tests**, typecheck, lint, formato, build de
+  con **448 archivos / 2.270 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -42,15 +42,15 @@
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
 - `R-AR-23` fija la persistencia real de Retail. La deuda inicial es **1 hallazgo** en el baseline: un mock en `logistica`. Cada fase del [`plan Retail 100%`](../../plan-retail-100.md) elimina sus entradas.
-- Evidencia: **443 archivos / 2.254 tests**, 24 suites de reglas (55/262 IDs),
+- Evidencia: **448 archivos / 2.270 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
   `1.27.0`.
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Build (G-3)         | `npm run build`                              | ✅ initial **562.60 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
+| Build (G-3)         | `npm run build`                              | ✅ initial **563.37 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
 | Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **327 archivos / 1.785 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.25 / 88.07 / 93.68 / 95.56 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| Cobertura (G-2)     | idem                                         | ✅ 94.17 / 88.01 / 93.46 / 95.53 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **27 flujos Playwright** (incluye axe en desktop y Pixel 5, `R-E-25`)             |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |
@@ -100,7 +100,7 @@
 | R-SH-1..6                   | ✅     | `shared/` sin dependencias a features; ≥2 consumidores                                                                                        |
 | R-LZ-1..6                   | ✅     | Rutas lazy + `@defer (on idle)`; mocks fuera del bundle inicial; sin preloading                                                               |
 | R-ST-1..7                   | ✅     | Stores con `withState/Computed/Methods/Hooks` + `rxMethod`; KPIs y filtros en `withComputed`; `store-guards` + `presentation-guards` (R-ST-3) |
-| R-PF-1/3/5                  | ✅     | Build **562.60 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
+| R-PF-1/3/5                  | ✅     | Build **563.37 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
 | R-PF-2 imágenes             | ✅     | `aspect-square`, `priority` estático para LCP y preconnect; **0** `NG0295x`                                                                   |
 | R-PF-4/6/7                  | ✅     | Derivados en `computed`/pipes; **sin** métodos del componente en plantilla; **sin** `setTimeout`/`setInterval`; zoneless                      |
 | R-HI-\*                     | N/A    | Sin SSR (diferido, ADR-09)                                                                                                                    |
