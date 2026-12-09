@@ -1,15 +1,16 @@
-# finance/ — Dominio de compras, gastos y caja
+# finance/ — Dominio de caja
 
-Dominio local del workspace de empresa para el control financiero operativo.
-Los registros se persisten por tenant en `localStorage` y se normalizan con
-adaptadores tolerantes.
+Caja del workspace de empresa contra `/comercio/caja/*` (ADR-66): movimientos,
+métodos de pago, cierres diarios, caja chica y transferencias internas.
 
-| Capa         | Responsabilidad                                                                |
-| ------------ | ------------------------------------------------------------------------------ |
-| `models/`    | Compras, gastos, libro de caja, métodos, cierres, caja chica y transferencias. |
-| `constants/` | Tabs, categorías, métodos por defecto, periodos y claves de almacenamiento.    |
-| `adapters/`  | Saneamiento/altas, saldo corrido, KPIs, filtros, cierres y reportes CSV/HTML.  |
-| `state/`     | `FinanceStore`: colecciones, derivados, filtros, mutaciones y persistencia.    |
+| Capa            | Responsabilidad                                                          |
+| --------------- | ------------------------------------------------------------------------ |
+| `models/`       | Libro de caja, métodos, cierres, caja chica y transferencias.            |
+| `constants/`    | Categorías, periodos, tamaño de página y reportes.                       |
+| `adapters/`     | Normalización del API, saldo corrido, KPIs, filtros, cierres y reportes. |
+| `repositories/` | Contrato HTTP de caja.                                                   |
+| `services/`     | `FinanceService` contra `/comercio/caja/*`.                              |
+| `state/`        | `FinanceStore`: colecciones, derivados, filtros y mutaciones.            |
 
 ## Caja / Pagos
 
@@ -20,9 +21,8 @@ adaptadores tolerantes.
 - `cash-report.adapter.ts`: reporte filtrado, CSV compatible con Excel y HTML
   imprimible para PDF.
 - `FinanceStore` recibe las ventas mediante `setExternalCash`; no las persiste.
-- Cada colección se guarda con `financeStorageKey(kind, tenantId)` para aislar
-  los datos por empresa (`R-NC-11`).
-
-El feature declara `kind: 'domain'` (ADR-66): no tiene páginas ni rutas. La
-composición visual vive en `features/modules/company/finance`; el store se provee en la
-ruta de caja junto con `BanksStore` y `CompanySalesStore`.
+- Las transferencias las registra el backend: mueve bancos y crea los dos
+  movimientos ligados. El store recarga el libro después de crearlas o anularlas.
+- El store no usa `localStorage` (`R-AR-23`). La composición visual vive en
+  `features/modules/company/finance`; la ruta provee `FinanceStore`, `BanksStore`
+  y `CompanySalesStore`.

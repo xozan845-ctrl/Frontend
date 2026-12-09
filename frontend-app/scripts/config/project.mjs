@@ -355,7 +355,7 @@ export const FEATURE_CONTRACTS = {
   },
   finance: {
     kind: 'domain',
-    layers: ['adapters', 'constants', 'models', 'state'],
+    layers: ['adapters', 'constants', 'models', 'repositories', 'services', 'state'],
     publicApi: true,
     publicUi: false,
   },

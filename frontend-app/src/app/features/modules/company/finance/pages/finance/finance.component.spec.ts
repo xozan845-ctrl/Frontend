@@ -8,7 +8,7 @@ import { AuthStore } from '@domains/session/public-api';
 import { CompanySalesStore } from '@domains/company-sales/public-api';
 import { BanksStore, BANKS_REPOSITORY } from '@domains/banks/public-api';
 import { of } from 'rxjs';
-import { FinanceStore, cashToday } from '@domains/finance/public-api';
+import { FinanceStore, FINANCE_REPOSITORY, cashToday } from '@domains/finance/public-api';
 import FinanceComponent from './finance.component';
 
 describe('FinanceComponent', () => {
@@ -27,6 +27,42 @@ describe('FinanceComponent', () => {
     updateAccount: vi.fn(),
     removeAccount: vi.fn(),
   };
+  const cashMovement = (payload: Record<string, unknown>, status = 'completado') => ({
+    id: 'cash-1',
+    date: String(payload['date'] ?? cashToday()),
+    createdAt: new Date().toISOString(),
+    type: payload['type'] ?? 'ingreso',
+    concept: String(payload['concept'] ?? ''),
+    amount: Number(payload['amount'] ?? 0),
+    currency: 'NIO',
+    originalAmount: Number(payload['amount'] ?? 0),
+    exchangeRate: 1,
+    paymentMethod: String(payload['paymentMethod'] ?? 'efectivo'),
+    category: payload['category'] ?? 'otro',
+    source: 'manual',
+    status,
+    reference: '',
+    observations: '',
+  });
+  const financeRepo = {
+    listCashMovements: vi.fn(() => of([])),
+    createCashMovement: vi.fn((payload: Record<string, unknown>) => of(cashMovement(payload))),
+    annulCashMovement: vi.fn((id: string) => of(cashMovement({ id }, 'anulado'))),
+    removeCashMovement: vi.fn(() => of(undefined)),
+    listPaymentMethods: vi.fn(() => of([])),
+    createPaymentMethod: vi.fn(),
+    updatePaymentMethod: vi.fn(),
+    removePaymentMethod: vi.fn(() => of(undefined)),
+    listClosures: vi.fn(() => of([])),
+    createClosure: vi.fn(),
+    getPettyFund: vi.fn(() => of({ amount: 0, responsible: '', updatedAt: '' })),
+    savePettyFund: vi.fn(),
+    listPettyMovements: vi.fn(() => of([])),
+    createPettyMovement: vi.fn(),
+    listTransfers: vi.fn(() => of([])),
+    createTransfer: vi.fn(),
+    annulTransfer: vi.fn(),
+  };
 
   const setup = async () => {
     await TestBed.configureTestingModule({
@@ -44,6 +80,7 @@ describe('FinanceComponent', () => {
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
         { provide: BANKS_REPOSITORY, useValue: banksRepo },
+        { provide: FINANCE_REPOSITORY, useValue: financeRepo },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(FinanceComponent);
@@ -98,7 +135,7 @@ describe('FinanceComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="cash-movement-dialog"]'),
     ).not.toBeNull();
 
-    component.saveMovement({
+    await component.saveMovement({
       date: cashToday(),
       type: 'ingreso',
       category: 'aporte',
@@ -112,7 +149,7 @@ describe('FinanceComponent', () => {
     expect(component.finance.cashKpis().available).toBe(500);
     expect(notification.showError).not.toHaveBeenCalled();
 
-    component.annulMovement(component.finance.cash()[0].id);
+    await component.annulMovement(component.finance.cash()[0].id);
     expect(component.finance.cash()[0].status).toBe('anulado');
     expect(component.finance.cashKpis().available).toBe(0);
   });

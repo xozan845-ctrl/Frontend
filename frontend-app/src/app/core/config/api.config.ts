@@ -42,6 +42,12 @@ export const DEFAULT_API_CONFIG: ApiConfiguration = {
     commerceExpenses: '/comercio/gastos',
     commerceBanks: '/comercio/bancos-cuentas',
     commercePayables: '/comercio/cuentas-por-pagar',
+    commerceCashMovements: '/comercio/caja/movimientos',
+    commercePaymentMethods: '/comercio/caja/metodos-pago',
+    commerceCashClosures: '/comercio/caja/cierres',
+    commercePettyFund: '/comercio/caja/chica/fondo',
+    commercePettyMovements: '/comercio/caja/chica/movimientos',
+    commerceCashTransfers: '/comercio/caja/transferencias',
     siteConfig: '/configuracion/sitio',
   },
 };
