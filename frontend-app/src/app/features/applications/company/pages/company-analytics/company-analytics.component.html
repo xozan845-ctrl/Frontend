@@ -1,0 +1,175 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="company-analytics-page">
+  <header class="card flex flex-col gap-2 p-5">
+    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
+    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Estadísticas</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Analítica de ventas, retención, liquidaciones y reportes por negocio.
+    </p>
+  </header>
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="analytics-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Ventas</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-sales">
+        {{ store.totals().sales | appCurrency }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Comisiones</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-commissions">
+        {{ store.totals().commissions | appCurrency }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Margen estimado</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-margin">
+        {{ store.totals().margin | appCurrency }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Pedidos</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-orders">
+        {{ store.totals().orders }}
+      </p>
+    </article>
+  </section>
+
+  <section class="grid gap-3 sm:grid-cols-3">
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Clientes únicos</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-clients">
+        {{ store.totals().uniqueClients }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Ticket promedio</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-ticket">
+        {{ store.totals().averageTicket | appCurrency }}
+      </p>
+    </article>
+    <article class="card p-4">
+      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Retención mes 1</p>
+      <p class="mt-1 font-heading text-xl font-black" data-testid="analytics-kpi-retention">
+        {{ store.retention().firstMonth }}%
+      </p>
+      <p class="text-[10px] text-slate-400">{{ store.retention().cohorts }} cohortes</p>
+    </article>
+  </section>
+
+  <section class="card overflow-x-auto p-4" data-testid="analytics-businesses">
+    <h2 class="font-heading text-sm font-black uppercase">Negocios</h2>
+    <table class="mt-2 w-full min-w-[760px] text-left text-sm">
+      <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+        <tr>
+          <th class="py-2 pr-3">Negocio</th>
+          <th class="py-2 pr-3 text-right">Pedidos</th>
+          <th class="py-2 pr-3 text-right">Clientes</th>
+          <th class="py-2 pr-3 text-right">Ventas</th>
+          <th class="py-2 pr-3 text-right">Comisiones</th>
+          <th class="py-2 text-right">Margen</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+        @for (business of store.analytics().businesses; track business.id) {
+          <tr data-testid="analytics-business-row">
+            <td class="py-3 pr-3">{{ business.name }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">{{ business.orders }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">{{ business.uniqueClients }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">{{ business.sales | appCurrency }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">
+              {{ business.commissions | appCurrency }}
+            </td>
+            <td class="py-3 text-right tabular-nums">{{ business.margin | appCurrency }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="grid gap-4 lg:grid-cols-2">
+    <div class="card overflow-x-auto p-4" data-testid="analytics-evolution">
+      <h2 class="font-heading text-sm font-black uppercase">Evolución</h2>
+      <table class="mt-2 w-full min-w-[360px] text-left text-sm">
+        <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+          <tr>
+            <th class="py-2 pr-3">Periodo</th>
+            <th class="py-2 pr-3 text-right">Pedidos</th>
+            <th class="py-2 text-right">Ventas</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+          @for (item of store.analytics().evolution; track item.period) {
+            <tr data-testid="analytics-evolution-row">
+              <td class="py-3 pr-3">{{ item.period }}</td>
+              <td class="py-3 pr-3 text-right tabular-nums">{{ item.orders }}</td>
+              <td class="py-3 text-right tabular-nums">{{ item.sales | appCurrency }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card overflow-x-auto p-4" data-testid="analytics-settlements">
+      <h2 class="font-heading text-sm font-black uppercase">Liquidaciones</h2>
+      <table class="mt-2 w-full min-w-[420px] text-left text-sm">
+        <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+          <tr>
+            <th class="py-2 pr-3">Periodo</th>
+            <th class="py-2 pr-3 text-right">Monto</th>
+            <th class="py-2">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+          @for (settlement of store.settlements(); track settlement.id) {
+            <tr data-testid="analytics-settlement-row">
+              <td class="py-3 pr-3 text-xs">
+                {{ settlement.periodStart }} → {{ settlement.periodEnd }}
+              </td>
+              <td class="py-3 pr-3 text-right tabular-nums">
+                {{ settlement.amount | appCurrency }}
+              </td>
+              <td class="py-3">{{ settlement.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card overflow-x-auto p-4" data-testid="analytics-reports">
+    <h2 class="font-heading text-sm font-black uppercase">Reportes por negocio</h2>
+    <table class="mt-2 w-full min-w-[760px] text-left text-sm">
+      <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+        <tr>
+          <th class="py-2 pr-3">Negocio</th>
+          <th class="py-2 pr-3 text-right">Pedidos</th>
+          <th class="py-2 pr-3 text-right">Ventas</th>
+          <th class="py-2 pr-3 text-right">Comisiones</th>
+          <th class="py-2 text-right">Empresario</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+        @for (report of store.reports(); track report.businessId) {
+          <tr data-testid="analytics-report-row">
+            <td class="py-3 pr-3">{{ report.businessName }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">{{ report.orders }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">{{ report.sales | appCurrency }}</td>
+            <td class="py-3 pr-3 text-right tabular-nums">
+              {{ report.commissions | appCurrency }}
+            </td>
+            <td class="py-3 text-right tabular-nums">{{ report.entrepreneur | appCurrency }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

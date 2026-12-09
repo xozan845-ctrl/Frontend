@@ -239,7 +239,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:analytics:read',
-    status: 'soon',
+    status: 'ready',
   },
   {
     id: 'company.notifications',

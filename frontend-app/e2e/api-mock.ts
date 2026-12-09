@@ -1487,6 +1487,79 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'GET' && path === '/analytics/negocios') {
+        await route.fulfill({
+          json: {
+            empresa_id: 'empresa-demo',
+            totales: {
+              ordenes: 1,
+              clientes_unicos: 1,
+              ventas_cents: 230000,
+              comisiones_cents: 27600,
+              margen_estimado_cents: 202400,
+              ticket_promedio_cents: 230000,
+            },
+            negocios: [
+              {
+                negocio_id: 'n-1',
+                negocio_nombre: 'Tienda Demo',
+                ordenes: 1,
+                clientes_unicos: 1,
+                ventas_cents: 230000,
+                comisiones_cents: 27600,
+                margen_estimado_cents: 202400,
+                ticket_promedio_cents: 230000,
+              },
+            ],
+            evolucion: [
+              { negocio_id: 'n-1', periodo: '2026-12', ordenes: 1, ventas_cents: 230000 },
+            ],
+          },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/analytics/negocios/cohortes') {
+        await route.fulfill({
+          json: { retencion_mes_1: 50, cohortes: [{ periodo: '2026-12', clientes: 1, meses: [] }] },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/empresarios/me/liquidaciones') {
+        await route.fulfill({
+          json: [
+            {
+              id: 'l-1',
+              empresa_id: 'empresa-demo',
+              negocio_id: 'n-1',
+              periodo_inicio: '2026-12-01',
+              periodo_fin: '2026-12-15',
+              monto_cents: 27600,
+              estado: 'pendiente',
+              creado_en: '2026-12-15T00:00:00.000Z',
+            },
+          ],
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/empresarios/me/reportes/negocios') {
+        await route.fulfill({
+          json: [
+            {
+              negocio_id: 'n-1',
+              negocio_nombre: 'Tienda Demo',
+              ordenes: 1,
+              ventas_cents: 230000,
+              comisiones_cents: 27600,
+              empresario_cents: 202400,
+            },
+          ],
+        });
+        return;
+      }
+
       if (method === 'GET' && path === '/finanzas/cuentas') {
         await route.fulfill({ json: accountingAccounts });
         return;

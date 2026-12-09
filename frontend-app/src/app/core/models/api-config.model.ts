@@ -45,6 +45,10 @@ export interface ApiEndpointsConfig {
   financeDashboard: string;
   financeProjections: string;
   financeBreakEven: string;
+  analyticsBusiness: string;
+  analyticsCohorts: string;
+  companySettlements: string;
+  companyBusinessReports: string;
   commerceCashMovements: string;
   commercePaymentMethods: string;
   commerceCashClosures: string;

@@ -71,9 +71,9 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | API real                         | ✅     | 5B   |
 | `finanzas.ledger`            | Asientos, cuentas y libros                                   | API real                         | ✅     | 5C   |
 | `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | API real                         | ✅     | 5C   |
-| `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | Genérica read-only               | ⚠️     | 6    |
-| `comisiones.reportes`        | `/empresarios/me/reportes/negocios`                          | Sin UI                           | ❌     | 6    |
-| Reportes / analítica         | `/analytics/*`                                               | Sobre órdenes                    | ⚠️     | 6    |
+| `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | API real                         | ✅     | 6    |
+| `comisiones.reportes`        | `/empresarios/me/reportes/negocios`                          | API real                         | ✅     | 6    |
+| Reportes / analítica         | `/analytics/*`                                               | API real                         | ✅     | 6    |
 | `store.inventory`            | Inventario + ofertas                                         | `coming-soon`                    | ❌     | 7    |
 | `store.settings`             | Identidad y tienda                                           | `coming-soon`                    | ❌     | 7    |
 
@@ -155,6 +155,11 @@ Comprobantes, series, impuestos, ledger y proyecciones. El backend ya abre
 ### Fase 6 — Reportes, analítica y liquidaciones
 
 Analítica real, comisiones y reportes por negocio.
+
+- [x] **6A — Analítica de empresa**: KPIs, negocios, evolución y retención
+      desde `/analytics/*`.
+- [x] **6B — Liquidaciones y reportes por negocio** desde
+      `/empresarios/me/liquidaciones` y `/empresarios/me/reportes/negocios`.
 
 ### Fase 7 — Workspace tienda y fulfillment
 

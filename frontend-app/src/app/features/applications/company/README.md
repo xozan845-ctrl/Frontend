@@ -78,7 +78,9 @@ en `features/modules/shared/credits` (ADR-70) y Reportes en
 `/finanzas/jurisdicciones` y `/finanzas/declaraciones`. Contabilidad vive en
 `applications/company/pages/company-accounting` y consume `/finanzas/cuentas`,
 `/finanzas/asientos`, `/finanzas/libro-mayor`, `/finanzas/tablero` y
-`/finanzas/proyecciones`. Este feature conserva empresa,
+`/finanzas/proyecciones`. Analítica y liquidaciones viven en
+`applications/company/pages/company-analytics` y consumen `/analytics/*` y
+`/empresarios/me/*`. Este feature conserva empresa,
 invitaciones, reportes, logística y la composición visual de su workspace.
 
 La empresa es la unidad que agrupa tiendas, vendedores y logística de empresa.
