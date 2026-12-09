@@ -13,7 +13,6 @@ export const baseline = {
     'src/app/features/applications/billing/pages/invoices/invoices.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
     'src/app/features/applications/billing/pages/new-invoice/new-invoice.component.ts|R-AR-23|fixture:../../constants/billing.fixtures',
     'src/app/features/applications/logistica/state/logistica-dashboard/logistica-dashboard.store.ts|R-AR-23|mock:../../mocks/logistica.mocks',
-    'src/app/features/domains/company-sales/state/company-sales/company-sales.store.ts|R-AR-23|localStorage',
   ],
   'architecture-lifecycle': [],
   'architecture-config': [],

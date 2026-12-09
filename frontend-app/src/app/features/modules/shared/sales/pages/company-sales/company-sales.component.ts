@@ -131,8 +131,8 @@ export default class CompanySalesComponent {
     this.quickSaleOpen.set(false);
   }
 
-  submitNewSale(payload: CreateCompanySalePayload): void {
-    const result = this.sales.createSale(payload);
+  async submitNewSale(payload: CreateCompanySalePayload): Promise<void> {
+    const result = await this.sales.createSale(payload);
     if (!result.ok) {
       this.newSaleError.set(result.message ?? 'No se pudo registrar la venta.');
       return;
@@ -141,8 +141,8 @@ export default class CompanySalesComponent {
     this.newSaleOpen.set(false);
   }
 
-  submitQuickSale(payload: CreateCompanySalePayload): void {
-    const result = this.sales.createSale(payload);
+  async submitQuickSale(payload: CreateCompanySalePayload): Promise<void> {
+    const result = await this.sales.createSale(payload);
     if (!result.ok) {
       this.quickSaleError.set(result.message ?? 'No se pudo registrar la venta.');
       return;

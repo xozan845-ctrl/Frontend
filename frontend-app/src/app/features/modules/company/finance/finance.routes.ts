@@ -15,6 +15,7 @@ import { COMPANY_BANKS_SCOPE_CONFIG } from '../../../applications/company/consta
 import { BANKS_SCOPE_CONFIG } from '@shared/banks/constants/banks-config.tokens';
 import { BANKS_REPOSITORY, BanksService, BanksStore } from '../../../domains/banks/public-api';
 import { FinanceStore, type FinanceTab } from '../../../domains/finance/public-api';
+import { CLIENTS_REPOSITORY, ClientsService } from '../../../domains/clients/public-api';
 import { FINANCE_REPOSITORY, FinanceService } from '../../../domains/finance/public-api';
 
 /**
@@ -39,6 +40,7 @@ function financeRoute(tab: FinanceTab): Route {
         deps: [COMPANY_PORTAL_REPOSITORY],
       },
       { provide: CATALOG_PRODUCT_REPOSITORY, useClass: CatalogProductService },
+      { provide: CLIENTS_REPOSITORY, useClass: ClientsService },
     ],
     data: { tab },
     loadComponent: () => import('./pages/finance/finance.component'),

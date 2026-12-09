@@ -69,6 +69,124 @@ describe('CompanyPortalService', () => {
     expect(stores).toHaveLength(2);
   });
 
+  it('debe registrar una venta de empresa con items del catálogo', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .createSale({
+        items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 2 }],
+        clientPartId: null,
+        paymentMethod: 'efectivo',
+        discountPercent: 10,
+      })
+      .subscribe((order) => (result = order));
+
+    const request = httpMock.expectOne('https://api.test/orders/empresa');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      cliente_parte_id: null,
+      metodo_pago: 'efectivo',
+      descuento_porcentaje: 10,
+      items: [{ item_id: '11111111-1111-1111-1111-111111111111', cantidad: 2 }],
+    });
+    request.flush({
+      data: {
+        id: 'o-created',
+        estado: 'pagada',
+        total_cents: 230000,
+        creado_en: '2026-10-22T15:00:00.000Z',
+      },
+    });
+
+    expect(result).toMatchObject({ id: 'o-created', total: 2300 });
+  });
+
+  it('debe mapear separado a crédito solo con comprador', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+
+    service
+      .createSale({
+        items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 1 }],
+        clientPartId: null,
+        paymentMethod: 'separado',
+        discountPercent: 0,
+      })
+      .subscribe();
+    const withoutBuyer = httpMock.expectOne('https://api.test/orders/empresa');
+    expect(withoutBuyer.request.body.metodo_pago).toBe('otro');
+    withoutBuyer.flush({
+      data: {
+        id: 'o-1',
+        estado: 'pendiente',
+        total_cents: 100,
+        creado_en: '2026-10-22T15:00:00.000Z',
+      },
+    });
+
+    service
+      .createSale({
+        items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 1 }],
+        clientPartId: '22222222-2222-2222-2222-222222222222',
+        paymentMethod: 'separado',
+        discountPercent: 0,
+      })
+      .subscribe();
+    const withBuyer = httpMock.expectOne('https://api.test/orders/empresa');
+    expect(withBuyer.request.body.metodo_pago).toBe('credito');
+    withBuyer.flush({
+      data: {
+        id: 'o-2',
+        estado: 'pendiente',
+        total_cents: 100,
+        creado_en: '2026-10-22T15:00:00.000Z',
+      },
+    });
+  });
+
+  it('debe rechazar una respuesta de venta inválida y traducir errores', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    const errors: Error[] = [];
+
+    service
+      .createSale({
+        items: [{ itemId: 'p-1', quantity: 1 }],
+        clientPartId: null,
+        paymentMethod: 'efectivo',
+        discountPercent: 0,
+      })
+      .subscribe({ error: (error: Error) => errors.push(error) });
+    httpMock.expectOne('https://api.test/orders/empresa').flush({ data: { sin: 'id' } });
+    expect(errors[0].message).toBe('No se pudo interpretar la venta.');
+
+    service
+      .createSale({
+        items: [{ itemId: 'p-1', quantity: 1 }],
+        clientPartId: null,
+        paymentMethod: 'efectivo',
+        discountPercent: 0,
+      })
+      .subscribe({ error: (error: Error) => errors.push(error) });
+    httpMock
+      .expectOne('https://api.test/orders/empresa')
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    expect(errors[1].message).toBe('No se pudo registrar la venta.');
+
+    environment.apiUrl = '';
+    service
+      .createSale({
+        items: [{ itemId: 'p-1', quantity: 1 }],
+        clientPartId: null,
+        paymentMethod: 'efectivo',
+        discountPercent: 0,
+      })
+      .subscribe({ error: (error: Error) => errors.push(error) });
+    expect(errors[2].message).toContain('apiUrl no configurado');
+  });
+
   it('debe traducir errores y fallar sin apiUrl', () => {
     environment.apiUrl = 'https://api.test';
     build();

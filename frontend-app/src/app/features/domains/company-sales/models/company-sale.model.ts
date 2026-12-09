@@ -55,6 +55,20 @@ export interface CreateCompanySalePayload {
   notes: string;
 }
 
+/** Línea mínima para la venta real de empresa (`POST /orders/empresa`). */
+export interface CreateCompanyOrderItem {
+  itemId: string;
+  quantity: number;
+}
+
+/** Payload de la venta real de empresa. */
+export interface CreateCompanyOrderPayload {
+  items: readonly CreateCompanyOrderItem[];
+  clientPartId?: string | null;
+  paymentMethod: CompanySalePaymentMethod;
+  discountPercent: number;
+}
+
 /**
  * Venta persistida localmente mientras Core Engine no exponga un POST de
  * ventas de empresa (ADR-53).

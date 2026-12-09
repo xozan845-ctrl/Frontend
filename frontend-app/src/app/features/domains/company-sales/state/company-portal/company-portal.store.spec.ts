@@ -64,6 +64,7 @@ describe('CompanyPortalStore', () => {
       orders: vi.fn(() => of<OrderResponse[]>([order])),
       sales: vi.fn(() => of<CompanySalesAccount>(sales)),
       stores: vi.fn(() => of<CompanyStore[]>([store])),
+      createSale: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [

@@ -1,4 +1,3 @@
-import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import type { OrderResponse } from '../../../orders/public-api';
@@ -8,7 +7,6 @@ import {
   type CatalogProductRepository,
 } from '../../../catalog/public-api';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { AuthStore } from '../../../session/public-api';
 import { CompanySalesStore } from './company-sales.store';
 import {
   COMPANY_ORDERS_SOURCE,
@@ -16,9 +14,11 @@ import {
   type CompanyPortalRepository,
 } from '../../repositories/company-portal.repository';
 import { createCompanyOrdersSource } from '../../services/company-orders-source/company-orders-source.service';
-import { clientsStorageKey } from '../../../clients/public-api';
-import { companySalesStorageKey } from '../../constants/company-sales.constants';
-import type { CompanySaleRecord, CreateCompanySalePayload } from '../../models/company-sale.model';
+import { CLIENTS_REPOSITORY } from '../../../clients/public-api';
+import type { ClientRecord } from '../../../clients/public-api';
+import type { CreateCompanySalePayload } from '../../models/company-sale.model';
+
+const ITEM_ID = '11111111-1111-4111-8111-111111111111';
 
 function isoDaysAgo(days: number): string {
   const date = new Date();
@@ -49,9 +49,22 @@ function order(overrides: Partial<OrderResponse> = {}): OrderResponse {
   };
 }
 
+function client(overrides: Partial<ClientRecord> = {}): ClientRecord {
+  return {
+    id: 'client-1',
+    name: 'Cliente Uno',
+    phone: '',
+    email: '',
+    company: '',
+    source: 'manual',
+    createdAt: isoDaysAgo(30),
+    ...overrides,
+  };
+}
+
 function product(overrides: Partial<CatalogProduct> = {}): CatalogProduct {
   return {
-    id: 'p-1',
+    id: ITEM_ID,
     companyId: 'empresa-1',
     sku: 'SKU-1',
     name: 'Café',
@@ -82,40 +95,6 @@ function product(overrides: Partial<CatalogProduct> = {}): CatalogProduct {
   };
 }
 
-function saleRecord(overrides: Partial<CompanySaleRecord> = {}): CompanySaleRecord {
-  return {
-    id: 'sale-1',
-    number: 'V-000001',
-    createdAt: isoDaysAgo(1),
-    clientId: null,
-    clientName: 'Consumidor final',
-    phone: '',
-    email: '',
-    company: '',
-    paymentMethod: 'efectivo',
-    status: 'pagada',
-    lines: [
-      {
-        id: 'line-1',
-        kind: 'product',
-        referenceId: 'p-1',
-        code: 'SKU-1',
-        name: 'Café',
-        quantity: 1,
-        unitPrice: 150,
-        subtotal: 150,
-      },
-    ],
-    subtotal: 150,
-    discount: 0,
-    total: 150,
-    profit: 0,
-    notes: '',
-    providerName: 'Tienda Norte',
-    ...overrides,
-  };
-}
-
 function payload(overrides: Partial<CreateCompanySalePayload> = {}): CreateCompanySalePayload {
   return {
     client: { mode: 'final', name: 'Consumidor final' },
@@ -123,7 +102,7 @@ function payload(overrides: Partial<CreateCompanySalePayload> = {}): CreateCompa
       {
         id: 'line-1',
         kind: 'product',
-        referenceId: 'p-1',
+        referenceId: ITEM_ID,
         code: 'SKU-1',
         name: 'Café',
         quantity: 2,
@@ -139,20 +118,26 @@ function payload(overrides: Partial<CreateCompanySalePayload> = {}): CreateCompa
   };
 }
 
-const tenantId = signal<string | null>('empresa-1');
-const authStore = {
-  user: computed(() => ({
-    id: 'u-1',
-    email: 'owner@empresa.com',
-    name: 'Karla',
-    tenantId: tenantId(),
-  })),
-};
-
 describe('CompanySalesStore', () => {
   let portalRepo: CompanyPortalRepository;
   let catalogRepo: CatalogProductRepository;
+  let clientsRepo: { listClients: ReturnType<typeof vi.fn> };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+
+  const configure = () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        CompanySalesStore,
+        { provide: COMPANY_PORTAL_REPOSITORY, useValue: portalRepo },
+        { provide: COMPANY_ORDERS_SOURCE, useValue: createCompanyOrdersSource(portalRepo) },
+        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogRepo },
+        { provide: CLIENTS_REPOSITORY, useValue: clientsRepo },
+        { provide: NotificationService, useValue: notification },
+      ],
+    });
+    return TestBed.inject(CompanySalesStore);
+  };
 
   const setup = () => {
     portalRepo = {
@@ -187,6 +172,7 @@ describe('CompanySalesStore', () => {
           },
         ]),
       ),
+      createSale: vi.fn(() => of(order({ id: 'o-created', orderNumber: 'ORD-2' }))),
     };
     catalogRepo = {
       list: vi.fn(() => of({ items: [product()], total: 1, page: 1, limit: 20, pages: 1 })),
@@ -194,29 +180,18 @@ describe('CompanySalesStore', () => {
       create: vi.fn(),
       update: vi.fn(),
     };
-    TestBed.configureTestingModule({
-      providers: [
-        CompanySalesStore,
-        { provide: COMPANY_PORTAL_REPOSITORY, useValue: portalRepo },
-        { provide: COMPANY_ORDERS_SOURCE, useValue: createCompanyOrdersSource(portalRepo) },
-        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogRepo },
-        { provide: NotificationService, useValue: notification },
-        { provide: AuthStore, useValue: authStore },
-      ],
-    });
-    return TestBed.inject(CompanySalesStore);
+    clientsRepo = {
+      listClients: vi.fn(() => of([client({ buyerId: 'buyer-1', name: 'Cliente BUYER-1' })])),
+    };
+    return configure();
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
-    tenantId.set('empresa-1');
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => localStorage.clear());
-
-  it('debe cargar órdenes, productos, tiendas y estado de cuenta', async () => {
+  it('debe cargar órdenes, productos, tiendas, estado de cuenta y clientes', async () => {
     const store = setup();
 
     store.loadOrders();
@@ -225,9 +200,9 @@ describe('CompanySalesStore', () => {
     store.loadSales();
     await vi.waitFor(() => expect(store.rows()).toHaveLength(1));
 
-    expect(store.orders()).toHaveLength(1);
     expect(portalRepo.orders).toHaveBeenCalledWith({ limit: 100 });
     expect(catalogRepo.list).toHaveBeenCalledWith({ limit: 100, status: 'disponible' });
+    expect(clientsRepo.listClients).toHaveBeenCalled();
     expect(store.products()).toHaveLength(1);
     expect(store.stores()).toHaveLength(1);
     expect(store.salesAccount()?.sales).toHaveLength(1);
@@ -252,6 +227,7 @@ describe('CompanySalesStore', () => {
       ),
       sales: vi.fn(() => of({ companyId: 'empresa-1', sales: [], pendingCommissions: 0 })),
       stores: vi.fn(() => of([])),
+      createSale: vi.fn(),
     };
     catalogRepo = {
       list: vi.fn(() =>
@@ -267,18 +243,8 @@ describe('CompanySalesStore', () => {
       create: vi.fn(),
       update: vi.fn(),
     };
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        CompanySalesStore,
-        { provide: COMPANY_PORTAL_REPOSITORY, useValue: portalRepo },
-        { provide: COMPANY_ORDERS_SOURCE, useValue: createCompanyOrdersSource(portalRepo) },
-        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogRepo },
-        { provide: NotificationService, useValue: notification },
-        { provide: AuthStore, useValue: authStore },
-      ],
-    });
-    const store = TestBed.inject(CompanySalesStore);
+    clientsRepo = { listClients: vi.fn(() => of([])) };
+    const store = configure();
 
     store.loadOrders();
     store.loadProducts();
@@ -287,80 +253,100 @@ describe('CompanySalesStore', () => {
     expect(store.activeProducts()).toHaveLength(1);
     expect(store.recurringClients()).toHaveLength(1);
     expect(store.recurringClients()[0].name).toBe('Cliente BUYER-1');
+    expect(store.providerName()).toBe('Mi empresa');
   });
 
-  it('debe registrar una venta local, persistirla y actualizar el folio', async () => {
+  it('debe registrar una venta real contra el API', async () => {
     const store = setup();
-    const result = store.createSale(payload());
+
+    const result = await store.createSale(payload());
 
     expect(result.ok).toBe(true);
-    expect(store.localSales()).toHaveLength(1);
-    expect(store.lastCreated()?.number).toBe('V-000001');
-    expect(store.nextNumber()).toBe('V-000002');
-    expect(notification.showSuccess).toHaveBeenCalledWith('Venta V-000001 registrada.');
-    await vi.waitFor(() =>
-      expect(
-        JSON.parse(localStorage.getItem(companySalesStorageKey('empresa-1')) ?? '[]'),
-      ).toHaveLength(1),
+    expect(portalRepo.createSale).toHaveBeenCalledWith({
+      items: [{ itemId: ITEM_ID, quantity: 2 }],
+      clientPartId: null,
+      paymentMethod: 'efectivo',
+      discountPercent: 0,
+    });
+    expect(notification.showSuccess).toHaveBeenCalledWith('Venta registrada.');
+  });
+
+  it('debe enviar el comprador cuando el cliente es una parte válida', async () => {
+    const store = setup();
+    const result = await store.createSale(
+      payload({
+        client: {
+          mode: 'existing',
+          clientId: '22222222-2222-4222-8222-222222222222',
+          name: 'Carla',
+        },
+        paymentMethod: 'separado',
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(portalRepo.createSale).toHaveBeenCalledWith(
+      expect.objectContaining({
+        clientPartId: '22222222-2222-4222-8222-222222222222',
+        paymentMethod: 'separado',
+      }),
     );
   });
 
-  it('debe rechazar ventas inválidas sin tocar el historial', () => {
+  it('debe ignorar un cliente local sin buyerId de parte', async () => {
     const store = setup();
-    const result = store.createSale(payload({ lines: [] }));
+    await store.createSale(
+      payload({ client: { mode: 'quick', clientId: 'cc-local', name: 'Pedro' } }),
+    );
+
+    expect(portalRepo.createSale).toHaveBeenCalledWith(
+      expect.objectContaining({ clientPartId: null }),
+    );
+  });
+
+  it('debe tolerar errores al cargar la cartera de clientes', async () => {
+    clientsRepo = { listClients: vi.fn(() => throwError(() => new Error('sin clientes'))) };
+    const store = configure();
+
+    store.loadClients();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(store.localClients()).toEqual([]);
+  });
+
+  it('debe rechazar ventas sin productos con oferta activa', async () => {
+    const store = setup();
+    const result = await store.createSale(
+      payload({
+        lines: [
+          {
+            id: 'line-1',
+            kind: 'product',
+            code: 'SKU-1',
+            name: 'Café',
+            quantity: 2,
+            unitPrice: 150,
+            subtotal: 300,
+          },
+        ],
+      }),
+    );
 
     expect(result).toEqual({
       ok: false,
-      message: 'Revisa el cliente, las líneas y el total antes de registrar la venta.',
+      message: 'La venta requiere productos o servicios con oferta activa.',
     });
-    expect(store.localSales()).toHaveLength(0);
-    expect(notification.showSuccess).not.toHaveBeenCalled();
+    expect(portalRepo.createSale).not.toHaveBeenCalled();
   });
 
-  it('debe respetar el límite de ventas locales', () => {
-    const records = Array.from({ length: 500 }, (_, index) =>
-      saleRecord({ id: `sale-${index}`, number: `V-${String(index + 1).padStart(6, '0')}` }),
-    );
-    localStorage.setItem(companySalesStorageKey('empresa-1'), JSON.stringify(records));
+  it('debe reportar el error del API al registrar la venta', async () => {
     const store = setup();
+    vi.mocked(portalRepo.createSale).mockReturnValueOnce(throwError(() => new Error('sin oferta')));
 
-    const result = store.createSale(payload());
+    const result = await store.createSale(payload());
 
-    expect(result.ok).toBe(false);
-    expect(result.message).toContain('límite de ventas locales');
-  });
-
-  it('debe restaurar ventas y clientes locales aislados por tenant', () => {
-    const client = {
-      id: 'local-1',
-      name: 'Pedro Local',
-      phone: '8888',
-      email: 'pedro@correo.com',
-      company: 'Norte',
-      source: 'manual' as const,
-      createdAt: isoDaysAgo(10),
-    };
-    localStorage.setItem(companySalesStorageKey('empresa-1'), JSON.stringify([saleRecord()]));
-    localStorage.setItem(clientsStorageKey('company', 'empresa-1'), JSON.stringify([client]));
-    localStorage.setItem(
-      companySalesStorageKey('empresa-2'),
-      JSON.stringify([saleRecord({ id: 'other' })]),
-    );
-
-    const store = setup();
-
-    expect(store.localSales()).toHaveLength(1);
-    expect(store.localClients()).toHaveLength(1);
-    expect(store.clients().some((item) => item.name === 'Pedro Local')).toBe(true);
-  });
-
-  it('debe ignorar storage corrupto', () => {
-    localStorage.setItem(companySalesStorageKey('empresa-1'), '{');
-    localStorage.setItem(clientsStorageKey('company', 'empresa-1'), 'no-json');
-    const store = setup();
-
-    expect(store.localSales()).toEqual([]);
-    expect(store.localClients()).toEqual([]);
+    expect(result).toEqual({ ok: false, message: 'sin oferta' });
+    expect(notification.showError).toHaveBeenCalledWith('sin oferta');
   });
 
   it('debe notificar errores al cargar órdenes y productos', async () => {
@@ -368,6 +354,7 @@ describe('CompanySalesStore', () => {
       orders: vi.fn(() => throwError(() => new Error('falló órdenes'))),
       sales: vi.fn(),
       stores: vi.fn(),
+      createSale: vi.fn(),
     };
     catalogRepo = {
       list: vi.fn(() => throwError(() => new Error('falló catálogo'))),
@@ -375,18 +362,8 @@ describe('CompanySalesStore', () => {
       create: vi.fn(),
       update: vi.fn(),
     };
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        CompanySalesStore,
-        { provide: COMPANY_PORTAL_REPOSITORY, useValue: portalRepo },
-        { provide: COMPANY_ORDERS_SOURCE, useValue: createCompanyOrdersSource(portalRepo) },
-        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogRepo },
-        { provide: NotificationService, useValue: notification },
-        { provide: AuthStore, useValue: authStore },
-      ],
-    });
-    const store = TestBed.inject(CompanySalesStore);
+    clientsRepo = { listClients: vi.fn(() => of([])) };
+    const store = configure();
 
     store.loadOrders();
     store.loadProducts();
@@ -409,24 +386,15 @@ describe('CompanySalesStore', () => {
   });
 
   it('debe tolerar fallos de tiendas y estado de cuenta', async () => {
-    const catalog = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
     portalRepo = {
       orders: vi.fn(() => of([])),
       sales: vi.fn(() => throwError(() => new Error('sin estado'))),
       stores: vi.fn(() => throwError(() => new Error('sin tiendas'))),
+      createSale: vi.fn(),
     };
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        CompanySalesStore,
-        { provide: COMPANY_PORTAL_REPOSITORY, useValue: portalRepo },
-        { provide: COMPANY_ORDERS_SOURCE, useValue: createCompanyOrdersSource(portalRepo) },
-        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalog },
-        { provide: NotificationService, useValue: notification },
-        { provide: AuthStore, useValue: authStore },
-      ],
-    });
-    const store = TestBed.inject(CompanySalesStore);
+    catalogRepo = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
+    clientsRepo = { listClients: vi.fn(() => of([])) };
+    const store = configure();
 
     store.loadStores();
     store.loadSales();
@@ -437,20 +405,41 @@ describe('CompanySalesStore', () => {
     expect(store.error()).toBeNull();
   });
 
-  it('debe filtrar, paginar y limpiar filtros', () => {
-    const records = Array.from({ length: 12 }, (_, index) =>
-      saleRecord({
-        id: `sale-${index}`,
-        number: `V-${String(index + 1).padStart(6, '0')}`,
+  it('debe filtrar, paginar y limpiar filtros', async () => {
+    const orders = Array.from({ length: 12 }, (_, index) =>
+      order({
+        id: `o-${index}`,
+        orderNumber: `ORD-${index}`,
         createdAt: isoDaysAgo(index),
-        clientName: index === 0 ? 'Carla López' : `Cliente ${index}`,
-        paymentMethod: index === 1 ? 'separado' : 'efectivo',
+        buyerId: `buyer-${index}`,
+        status: index === 1 ? 'pendiente' : 'pagada',
       }),
     );
-    localStorage.setItem(companySalesStorageKey('empresa-1'), JSON.stringify(records));
-    const store = setup();
-    // El periodo por defecto es "mes": fija un rango amplio para que el test no
-    // dependa del día del calendario en que se ejecute.
+    portalRepo = {
+      orders: vi.fn(() => of(orders)),
+      sales: vi.fn(() => of({ companyId: 'empresa-1', sales: [], pendingCommissions: 0 })),
+      stores: vi.fn(() => of([])),
+      createSale: vi.fn(),
+    };
+    catalogRepo = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
+    clientsRepo = {
+      listClients: vi.fn(() =>
+        of(
+          orders.map((item, index) =>
+            client({
+              id: `client-${index}`,
+              buyerId: item.buyerId,
+              name: index === 0 ? 'Carla López' : `Cliente ${index}`,
+            }),
+          ),
+        ),
+      ),
+    };
+    const store = configure();
+
+    store.loadOrders();
+    await vi.waitFor(() => expect(store.rows()).toHaveLength(12));
+
     store.setCustomFrom('2000-01-01');
     store.setCustomTo('2100-12-31');
     store.setPeriod('custom');
@@ -481,17 +470,17 @@ describe('CompanySalesStore', () => {
     expect(store.payment()).toBe('all');
     expect(store.search()).toBe('');
     expect(store.currentPage()).toBe(1);
+    expect(store.hasFilters()).toBe(false);
     expect(store.filteredRows().length).toBeGreaterThan(0);
   });
 
-  it('debe reiniciar el estado y conservar el folio local', () => {
+  it('debe reiniciar los filtros del estado', async () => {
     const store = setup();
-    store.createSale(payload());
+    await store.createSale(payload());
     store.setPayment('credit');
 
     store.reset();
 
-    expect(store.localSales()).toHaveLength(1);
     expect(store.payment()).toBe('all');
     expect(store.search()).toBe('');
     expect(store.lastCreated()).toBeNull();

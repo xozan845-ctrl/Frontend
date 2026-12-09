@@ -128,8 +128,14 @@ Compras, gastos, bancos, caja, clientes y códigos de barras contra
 
 ### Fase 4 — Ventas de empresa reales
 
-Venta de empresa contra backend. Camino A: `POST /orders/empresa` (requiere
-backend). Camino B: tienda + ofertas + `POST /orders/vendedor`.
+Venta de empresa contra backend. Camino A: `POST /orders/empresa` con
+`items: [{ item_id, cantidad }]`; el backend resuelve la oferta activa de la
+empresa. Camino B: tienda + ofertas + `POST /orders/vendedor`.
+
+- [x] **4A — Backend `POST /orders/empresa`** con resolución de oferta por item
+      y descuento manual.
+- [x] **4B — Ventas de empresa reales**: la página registra contra el backend y
+      elimina la persistencia local (`R-AR-23`).
 
 ### Fase 5 — Facturación, impuestos y contabilidad
 
@@ -173,3 +179,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar      |
 | 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                       |
 | 3D   | `feat/company-3d-clients-api`         | 2026-12-09 | Clientes + importación CSV               |
+| 4    | `feat/orders-empresa-checkout`        | 2026-12-09 | `POST /orders/empresa` + ventas reales   |

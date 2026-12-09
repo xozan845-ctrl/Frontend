@@ -1105,6 +1105,41 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'POST' && path === '/orders/empresa') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const items = Array.isArray(payload?.['items'])
+          ? (payload?.['items'] as Array<Record<string, unknown>>)
+          : [];
+        const lineas = items.map((item) => {
+          const producto = PRODUCTOS.find((candidate) => candidate.id === String(item['item_id']));
+          const cantidad = Number(item['cantidad'] ?? 1);
+          return {
+            oferta_id: `of-${producto?.id ?? 'x'}`,
+            sku: producto?.sku ?? '',
+            producto_nombre: producto?.nombre ?? 'Producto',
+            cantidad,
+            precio_unitario_cents: Math.round((producto?.precio ?? 0) * 100),
+            tienda_id: 'tienda-demo',
+          };
+        });
+        const totalCents = lineas.reduce(
+          (sum, linea) => sum + linea.precio_unitario_cents * linea.cantidad,
+          0,
+        );
+        const creado = {
+          id: `o-${Date.now()}`,
+          estado: 'pagada',
+          total_cents: totalCents,
+          tienda_id: 'tienda-demo',
+          comprador_id: null,
+          creado_en: new Date().toISOString(),
+          items: lineas,
+        };
+        ordenes.unshift(creado);
+        await route.fulfill({ status: 201, json: { data: creado } });
+        return;
+      }
+
       if (method === 'GET' && path === '/empresarios/me/ventas') {
         await route.fulfill({ json: companySales });
         return;

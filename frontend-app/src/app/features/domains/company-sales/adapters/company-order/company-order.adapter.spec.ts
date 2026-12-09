@@ -1,4 +1,7 @@
-import { adaptCompanyOrdersFromBackend } from './company-order.adapter';
+import {
+  adaptCompanyOrderFromBackend,
+  adaptCompanyOrdersFromBackend,
+} from './company-order.adapter';
 
 const ORDERS_FIXTURE = [
   {
@@ -35,6 +38,13 @@ describe('company-order.adapter', () => {
       storeId: 'tienda-1',
     });
     expect(orders[0].items?.[0]).toMatchObject({ name: 'Teclado', quantity: 2 });
+  });
+
+  it('debe normalizar una orden creada', () => {
+    const order = adaptCompanyOrderFromBackend({ data: ORDERS_FIXTURE[0] });
+
+    expect(order).toMatchObject({ id: 'o-1', total: 2300 });
+    expect(order?.items?.[0]).toMatchObject({ name: 'Teclado' });
   });
 
   it('debe tolerar envelopes y listas vacías', () => {
