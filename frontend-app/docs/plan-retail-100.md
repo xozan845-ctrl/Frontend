@@ -64,7 +64,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `finanzas.compras`           | `/comercio/compras`, `/ordenes-compra` y documentos          | API real                         | ✅     | 3A   |
 | `finanzas.gastos`            | CRUD `/comercio/gastos`                                      | API real                         | ✅     | 3B   |
 | `finanzas.bancos`            | CRUD `/comercio/bancos-cuentas`                              | API real                         | ✅     | 3B   |
-| Caja                         | `/comercio/caja/*`                                           | **Local**                        | ❌     | 3C   |
+| Caja                         | `/comercio/caja/*`                                           | API real                         | ✅     | 3C   |
 | Clientes                     | CRUD `/comercio/clientes`                                    | Parcial/local                    | ⚠️     | 3D   |
 | `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | Fixtures                         | 🔒     | 5A   |
 | `finanzas.facturacion`       | Series y configuración                                       | Fixtures                         | 🔒     | 5A   |
@@ -121,6 +121,8 @@ Compras, gastos, bancos, caja, clientes y códigos de barras contra
 - [x] **3B — Gastos, bancos y cuentas por pagar reales** contra
       `/comercio/gastos`, `/comercio/bancos-cuentas` y
       `/comercio/cuentas-por-pagar`.
+- [x] **3C — Caja real** contra `/comercio/caja/*`: movimientos, métodos,
+      cierres, caja chica y transferencias.
 
 ### Fase 4 — Ventas de empresa reales
 
@@ -167,3 +169,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 2B   | `feat/company-2b-suppliers`           | 2026-12-09 | Proveedores reales + E2E                 |
 | 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales    |
 | 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar      |
+| 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                       |

@@ -124,3 +124,5 @@ export {
   sanitizePurchaseRecords,
 } from './adapters/finance/finance.adapter';
 export { FinanceStore } from './state/finance/finance.store';
+export { FinanceService } from './services/finance/finance.service';
+export { FINANCE_REPOSITORY, type FinanceRepository } from './repositories/finance.repository';

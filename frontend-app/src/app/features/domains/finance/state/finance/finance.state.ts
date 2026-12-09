@@ -4,10 +4,8 @@ import type {
   CashPaymentMethod,
   CashPeriod,
   CashTransfer,
-  ExpenseRecord,
   PettyCashFund,
   PettyCashMovement,
-  PurchaseRecord,
 } from '../../models/finance.model';
 
 /** Filtros de la tabla de movimientos que viven en el store. */
@@ -18,8 +16,6 @@ export interface CashFiltersState {
 }
 
 export interface FinanceState {
-  purchases: PurchaseRecord[];
-  expenses: ExpenseRecord[];
   cash: CashMovement[];
   /** Movimientos derivados de ventas; no se persisten. */
   externalCash: CashMovement[];

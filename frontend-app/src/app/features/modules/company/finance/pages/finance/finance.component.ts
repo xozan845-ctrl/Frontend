@@ -188,8 +188,8 @@ export default class FinanceComponent {
     this.movementOpen.set(true);
   }
 
-  saveMovement(payload: CreateCashMovementPayload): void {
-    const result = this.finance.addCashMovement(payload);
+  async saveMovement(payload: CreateCashMovementPayload): Promise<void> {
+    const result = await this.finance.addCashMovement(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo registrar el movimiento.');
       return;
@@ -197,15 +197,15 @@ export default class FinanceComponent {
     this.movementOpen.set(false);
   }
 
-  annulMovement(id: string): void {
-    const result = this.finance.annulCashMovement(id);
+  async annulMovement(id: string): Promise<void> {
+    const result = await this.finance.annulCashMovement(id);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo anular el movimiento.');
     }
   }
 
-  saveMethod(payload: CreateCashPaymentMethodPayload): void {
-    const result = this.finance.addPaymentMethod(payload);
+  async saveMethod(payload: CreateCashPaymentMethodPayload): Promise<void> {
+    const result = await this.finance.addPaymentMethod(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo crear el método.');
       return;
@@ -213,15 +213,15 @@ export default class FinanceComponent {
     this.methodOpen.set(false);
   }
 
-  removeMethod(id: string): void {
-    const result = this.finance.removePaymentMethod(id);
+  async removeMethod(id: string): Promise<void> {
+    const result = await this.finance.removePaymentMethod(id);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo eliminar el método.');
     }
   }
 
-  saveClosure(payload: CreateCashClosurePayload): void {
-    const result = this.finance.addCashClosure(payload);
+  async saveClosure(payload: CreateCashClosurePayload): Promise<void> {
+    const result = await this.finance.addCashClosure(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo cerrar la caja.');
       return;
@@ -240,8 +240,8 @@ export default class FinanceComponent {
     this.pettyOpen.set(true);
   }
 
-  savePettyMovement(payload: CreatePettyCashMovementPayload): void {
-    const result = this.finance.addPettyCashMovement(payload);
+  async savePettyMovement(payload: CreatePettyCashMovementPayload): Promise<void> {
+    const result = await this.finance.addPettyCashMovement(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo guardar el movimiento.');
       return;
@@ -249,8 +249,8 @@ export default class FinanceComponent {
     this.pettyOpen.set(false);
   }
 
-  saveFund(payload: { amount: number; responsible: string }): void {
-    const result = this.finance.updatePettyFund(payload.amount, payload.responsible);
+  async saveFund(payload: { amount: number; responsible: string }): Promise<void> {
+    const result = await this.finance.updatePettyFund(payload.amount, payload.responsible);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo actualizar el fondo.');
       return;
@@ -276,7 +276,7 @@ export default class FinanceComponent {
     this.editingBank.set(null);
   }
 
-  saveTransfer(payload: CreateCashTransferPayload): void {
+  async saveTransfer(payload: CreateCashTransferPayload): Promise<void> {
     if (payload.fromKind === 'bank') {
       const from = this.banks.accounts().find((account) => account.id === payload.fromId);
       if (!from || from.balance < payload.amount) {
@@ -285,22 +285,18 @@ export default class FinanceComponent {
       }
     }
 
-    const result = this.finance.addCashTransfer(payload);
+    const result = await this.finance.addCashTransfer(payload);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo registrar la transferencia.');
       return;
     }
 
-    if (payload.fromKind === 'bank') {
-      this.banks.adjustBalance(payload.fromId, -payload.amount);
-    }
-    if (payload.toKind === 'bank') {
-      this.banks.adjustBalance(payload.toId, payload.amount);
-    }
+    // El backend ya movió los saldos bancarios al registrar la transferencia.
+    void this.banks.loadAccounts();
     this.transferOpen.set(false);
   }
 
-  cancelTransfer(id: string): void {
+  async cancelTransfer(id: string): Promise<void> {
     const transfer = this.finance.transfers().find((item) => item.id === id);
     if (!transfer) return;
     if (
@@ -312,17 +308,13 @@ export default class FinanceComponent {
       return;
     }
 
-    const result = this.finance.annulCashTransfer(id);
+    const result = await this.finance.annulCashTransfer(id);
     if (!result.ok) {
       this.notifications.showError(result.message ?? 'No se pudo anular la transferencia.');
       return;
     }
-    if (transfer.fromKind === 'bank') {
-      this.banks.adjustBalance(transfer.fromId, transfer.amount);
-    }
-    if (transfer.toKind === 'bank') {
-      this.banks.adjustBalance(transfer.toId, -transfer.amount);
-    }
+    // El backend revierte los saldos bancarios al anular la transferencia.
+    void this.banks.loadAccounts();
   }
 
   openTransfer(): void {

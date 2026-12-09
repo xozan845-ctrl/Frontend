@@ -657,6 +657,16 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   const expenses: Array<Record<string, unknown>> = [];
   const bankAccounts: Array<Record<string, unknown>> = [];
   const payables: Array<Record<string, unknown>> = [];
+  const cashMovements: Array<Record<string, unknown>> = [];
+  const paymentMethods: Array<Record<string, unknown>> = [];
+  const cashClosures: Array<Record<string, unknown>> = [];
+  const pettyMovements: Array<Record<string, unknown>> = [];
+  const cashTransfers: Array<Record<string, unknown>> = [];
+  let pettyFund: Record<string, unknown> = {
+    amountCents: 0,
+    responsible: '',
+    updatedAt: new Date().toISOString(),
+  };
   let documentSettings: Record<string, unknown> = {
     logoSize: 'mediano',
     headerColor: '#0055FF',
@@ -1640,6 +1650,245 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = payables.findIndex((cuenta) => cuenta['id'] === id);
         if (index >= 0) payables.splice(index, 1);
         await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/metodos-pago') {
+        await route.fulfill({ json: paymentMethods });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/caja/metodos-pago') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const method = {
+          id: `method-${Date.now()}`,
+          name: String(payload?.['name'] ?? ''),
+          kind: String(payload?.['kind'] ?? 'otro'),
+          icon: String(payload?.['icon'] ?? 'payments'),
+          active: payload?.['active'] !== false,
+          createdAt: new Date().toISOString(),
+        };
+        paymentMethods.push(method);
+        await route.fulfill({ status: 201, json: method });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/comercio\/caja\/metodos-pago\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const found = paymentMethods.find((candidate) => candidate['id'] === id);
+        if (found) {
+          Object.assign(found, request.postDataJSON() ?? {});
+          await route.fulfill({ json: found });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Método no encontrado.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/caja\/metodos-pago\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = paymentMethods.findIndex((candidate) => candidate['id'] === id);
+        if (index >= 0) paymentMethods.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/movimientos') {
+        await route.fulfill({ json: cashMovements });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/caja/movimientos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const movement = {
+          id: `cash-${Date.now()}`,
+          date: String(payload?.['date'] ?? ''),
+          type: String(payload?.['type'] ?? 'ingreso'),
+          concept: String(payload?.['concept'] ?? ''),
+          amountCents: Number(payload?.['amountCents'] ?? 0),
+          paymentMethod: String(payload?.['paymentMethod'] ?? 'efectivo'),
+          category: String(payload?.['category'] ?? 'otro'),
+          currency: String(payload?.['currency'] ?? 'NIO'),
+          originalAmountCents: Number(payload?.['originalAmountCents'] ?? 0),
+          exchangeRate: Number(payload?.['exchangeRate'] ?? 1),
+          reference: String(payload?.['reference'] ?? ''),
+          observations: String(payload?.['observations'] ?? ''),
+          source: String(payload?.['source'] ?? 'manual'),
+          status: 'completado',
+          createdAt: new Date().toISOString(),
+        };
+        cashMovements.unshift(movement);
+        await route.fulfill({ status: 201, json: movement });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/caja\/movimientos\/[^/]+\/anular$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[4]);
+        const found = cashMovements.find((candidate) => candidate['id'] === id);
+        if (found) {
+          found['status'] = 'anulado';
+          await route.fulfill({ json: found });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Movimiento no encontrado.' } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/comercio\/caja\/movimientos\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[4]);
+        const index = cashMovements.findIndex((candidate) => candidate['id'] === id);
+        if (index >= 0) cashMovements.splice(index, 1);
+        await route.fulfill({ status: 200, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/cierres') {
+        await route.fulfill({ json: cashClosures });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/caja/cierres') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const date = String(payload?.['date'] ?? '');
+        const counted = Number(payload?.['countedBalanceCents'] ?? 0);
+        const completados = cashMovements.filter((item) => item['status'] === 'completado');
+        const income = completados
+          .filter((item) => item['type'] === 'ingreso')
+          .reduce((sum, item) => sum + Number(item['amountCents'] ?? 0), 0);
+        const expense = completados
+          .filter((item) => item['type'] === 'egreso')
+          .reduce((sum, item) => sum + Number(item['amountCents'] ?? 0), 0);
+        const closure = {
+          id: `closure-${Date.now()}`,
+          date,
+          openingBalanceCents: 0,
+          incomeCents: income,
+          expenseCents: expense,
+          expectedBalanceCents: income - expense,
+          countedBalanceCents: counted,
+          differenceCents: counted - (income - expense),
+          movementsCount: completados.length,
+          notes: String(payload?.['notes'] ?? ''),
+          closedAt: new Date().toISOString(),
+        };
+        cashClosures.unshift(closure);
+        await route.fulfill({ status: 201, json: closure });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/chica/fondo') {
+        await route.fulfill({ json: pettyFund });
+        return;
+      }
+
+      if (method === 'PUT' && path === '/comercio/caja/chica/fondo') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        pettyFund = {
+          amountCents: Number(payload?.['amountCents'] ?? 0),
+          responsible: String(payload?.['responsible'] ?? ''),
+          updatedAt: new Date().toISOString(),
+        };
+        await route.fulfill({ json: pettyFund });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/chica/movimientos') {
+        await route.fulfill({ json: pettyMovements });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/caja/chica/movimientos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const movement = {
+          id: `petty-${Date.now()}`,
+          date: String(payload?.['date'] ?? ''),
+          type: String(payload?.['type'] ?? 'gasto'),
+          concept: String(payload?.['concept'] ?? ''),
+          amountCents: Number(payload?.['amountCents'] ?? 0),
+          createdAt: new Date().toISOString(),
+        };
+        pettyMovements.unshift(movement);
+        await route.fulfill({ status: 201, json: movement });
+        return;
+      }
+
+      if (method === 'GET' && path === '/comercio/caja/transferencias') {
+        await route.fulfill({ json: cashTransfers });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comercio/caja/transferencias') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const amount = Number(payload?.['amountCents'] ?? 0);
+        if (payload?.['fromKind'] === 'bank') {
+          const account = bankAccounts.find((item) => item['id'] === payload?.['fromId']);
+          if (account) account['balanceCents'] = Number(account['balanceCents'] ?? 0) - amount;
+        }
+        if (payload?.['toKind'] === 'bank') {
+          const account = bankAccounts.find((item) => item['id'] === payload?.['toId']);
+          if (account) account['balanceCents'] = Number(account['balanceCents'] ?? 0) + amount;
+        }
+        const transfer = {
+          id: `transfer-${Date.now()}`,
+          date: String(payload?.['date'] ?? ''),
+          fromId: String(payload?.['fromId'] ?? ''),
+          fromLabel: String(payload?.['fromLabel'] ?? ''),
+          fromKind: String(payload?.['fromKind'] ?? 'cash'),
+          toId: String(payload?.['toId'] ?? ''),
+          toLabel: String(payload?.['toLabel'] ?? ''),
+          toKind: String(payload?.['toKind'] ?? 'bank'),
+          amountCents: amount,
+          concept: String(payload?.['concept'] ?? 'Transferencia interna'),
+          notes: String(payload?.['notes'] ?? ''),
+          status: 'completado',
+          createdAt: new Date().toISOString(),
+        };
+        cashTransfers.unshift(transfer);
+        for (const type of ['egreso', 'ingreso']) {
+          cashMovements.unshift({
+            id: `${transfer.id}-${type}`,
+            date: transfer.date,
+            type,
+            concept: transfer.concept,
+            amountCents: amount,
+            paymentMethod: 'transferencia',
+            category: 'transferencia',
+            currency: 'NIO',
+            originalAmountCents: amount,
+            exchangeRate: 1,
+            reference: transfer.id,
+            observations: transfer.notes,
+            source: 'transferencia',
+            status: 'completado',
+            transferId: transfer.id,
+            createdAt: transfer.createdAt,
+          });
+        }
+        await route.fulfill({ status: 201, json: transfer });
+        return;
+      }
+
+      if (method === 'POST' && /^\/comercio\/caja\/transferencias\/[^/]+\/anular$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[4]);
+        const found = cashTransfers.find((candidate) => candidate['id'] === id);
+        if (!found) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Transferencia no encontrada.' } });
+          return;
+        }
+        found['status'] = 'anulado';
+        const amount = Number(found['amountCents'] ?? 0);
+        if (found['fromKind'] === 'bank') {
+          const account = bankAccounts.find((item) => item['id'] === found['fromId']);
+          if (account) account['balanceCents'] = Number(account['balanceCents'] ?? 0) + amount;
+        }
+        if (found['toKind'] === 'bank') {
+          const account = bankAccounts.find((item) => item['id'] === found['toId']);
+          if (account) account['balanceCents'] = Number(account['balanceCents'] ?? 0) - amount;
+        }
+        for (const movement of cashMovements) {
+          if (movement['transferId'] === id) movement['status'] = 'anulado';
+        }
+        await route.fulfill({ json: found });
         return;
       }
 

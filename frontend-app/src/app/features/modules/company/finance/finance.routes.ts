@@ -15,6 +15,7 @@ import { COMPANY_BANKS_SCOPE_CONFIG } from '../../../applications/company/consta
 import { BANKS_SCOPE_CONFIG } from '@shared/banks/constants/banks-config.tokens';
 import { BANKS_REPOSITORY, BanksService, BanksStore } from '../../../domains/banks/public-api';
 import { FinanceStore, type FinanceTab } from '../../../domains/finance/public-api';
+import { FINANCE_REPOSITORY, FinanceService } from '../../../domains/finance/public-api';
 
 /**
  * La caja consume las ventas cobradas para construir el libro de movimientos.
@@ -28,6 +29,7 @@ function financeRoute(tab: FinanceTab): Route {
       FinanceStore,
       BanksStore,
       CompanySalesStore,
+      { provide: FINANCE_REPOSITORY, useClass: FinanceService },
       { provide: BANKS_SCOPE_CONFIG, useValue: COMPANY_BANKS_SCOPE_CONFIG },
       { provide: BANKS_REPOSITORY, useClass: BanksService },
       { provide: COMPANY_PORTAL_REPOSITORY, useClass: CompanyPortalService },
