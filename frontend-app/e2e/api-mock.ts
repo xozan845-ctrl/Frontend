@@ -672,6 +672,42 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   const taxRates: Array<Record<string, unknown>> = [
     { codigo: 'IVA15', nombre: 'IVA 15%', tasa: 15, exenta: false, activa: true },
   ];
+  const accountingAccounts: Array<Record<string, unknown>> = [
+    {
+      codigo: '1101',
+      nombre: 'Caja',
+      tipo: 'ACTIVO',
+      naturaleza: 'DEUDORA',
+      nivel: 3,
+      estado: 'activa',
+    },
+    {
+      codigo: '3101',
+      nombre: 'Capital',
+      tipo: 'CAPITAL',
+      naturaleza: 'ACREEDORA',
+      nivel: 3,
+      estado: 'activa',
+    },
+  ];
+  const accountingJournals: Array<Record<string, unknown>> = [
+    {
+      id: 'j-1',
+      fecha: '2026-12-09',
+      concepto: 'Aporte de capital',
+      tipo: 'MANUAL',
+      moneda: 'NIO',
+      estado: 'registrado',
+      creado_por: 'u-1',
+      creado_en: '2026-12-09T12:00:00.000Z',
+      debe_cents: 100000,
+      haber_cents: 100000,
+      detalles: [
+        { cuenta_codigo: '1101', debe_cents: 100000, haber_cents: 0 },
+        { cuenta_codigo: '3101', debe_cents: 0, haber_cents: 100000 },
+      ],
+    },
+  ];
   const taxDeclarations: Array<Record<string, unknown>> = [
     {
       id: 'decl-1',
@@ -1448,6 +1484,127 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const index = suppliers.findIndex((supplier) => supplier['id'] === id);
         if (index >= 0) suppliers.splice(index, 1);
         await route.fulfill({ status: 204, body: '' });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/cuentas') {
+        await route.fulfill({ json: accountingAccounts });
+        return;
+      }
+
+      if (method === 'POST' && path === '/finanzas/cuentas') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const account = {
+          codigo: String(payload?.['codigo'] ?? ''),
+          nombre: String(payload?.['nombre'] ?? ''),
+          tipo: String(payload?.['tipo'] ?? 'ACTIVO'),
+          naturaleza: String(payload?.['naturaleza'] ?? 'DEUDORA'),
+          nivel: 3,
+          estado: 'activa',
+        };
+        accountingAccounts.unshift(account);
+        await route.fulfill({ status: 201, json: account });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/asientos') {
+        await route.fulfill({ json: accountingJournals });
+        return;
+      }
+
+      if (method === 'POST' && path === '/finanzas/asientos') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const journal = {
+          id: `j-${Date.now()}`,
+          fecha: String(payload?.['fecha'] ?? ''),
+          concepto: String(payload?.['concepto'] ?? ''),
+          tipo: 'MANUAL',
+          moneda: 'NIO',
+          estado: 'registrado',
+          creado_por: null,
+          creado_en: new Date().toISOString(),
+          debe_cents: 0,
+          haber_cents: 0,
+          detalles: payload?.['detalles'] ?? [],
+        };
+        accountingJournals.unshift(journal);
+        await route.fulfill({ status: 201, json: journal });
+        return;
+      }
+
+      if (method === 'POST' && /^\/finanzas\/asientos\/[^/]+\/anular$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const found = accountingJournals.find((item) => item['id'] === id);
+        if (found) {
+          found['estado'] = 'anulado';
+          await route.fulfill({ json: found });
+          return;
+        }
+        await route.fulfill({ status: 404, json: { mensaje: 'Asiento no encontrado.' } });
+        return;
+      }
+
+      if (method === 'GET' && /^\/finanzas\/libro-mayor\/[^/]+$/.test(path)) {
+        const code = decodeURIComponent(path.split('/')[3]);
+        await route.fulfill({
+          json: {
+            cuenta: accountingAccounts.find((item) => item['codigo'] === code) ?? null,
+            saldo_inicial_cents: 0,
+            saldo_final_cents: 100000,
+            movimientos: [
+              {
+                fecha: '2026-12-09',
+                concepto: 'Aporte de capital',
+                debe_cents: 100000,
+                haber_cents: 0,
+              },
+            ],
+          },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/tablero') {
+        await route.fulfill({
+          json: {
+            periodo: '2026-12',
+            kpis: {
+              periodo: '2026-12',
+              gmv_cents: 230000,
+              pedidos_pagados: 1,
+              pedidos_entregados: 1,
+              ingresos_comisiones_cents: 27600,
+              devoluciones: 0,
+              vendedores_activos: 1,
+            },
+            alertas: [],
+          },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/proyecciones') {
+        await route.fulfill({
+          json: [
+            {
+              id: 'p-1',
+              nombre: 'Plan 2027',
+              horizonte_meses: 12,
+              creado_en: '2026-12-01T00:00:00.000Z',
+            },
+          ],
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/punto-equilibrio') {
+        await route.fulfill({
+          json: {
+            punto_equilibrio_caja_cents: 100000,
+            pedidos_equilibrio_caja: 20,
+            margen_seguridad_por_mes: [],
+          },
+        });
         return;
       }
 

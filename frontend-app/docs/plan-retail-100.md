@@ -69,8 +69,8 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 | `finanzas.comprobantes`      | `/finanzas/comprobantes`                                     | API real                         | ✅     | 5A   |
 | `finanzas.facturacion`       | Series y configuración                                       | Comprobantes real; series pend.  | ⚠️     | 5A   |
 | `finanzas.impuestos`         | Jurisdicciones, tasas y declaraciones                        | API real                         | ✅     | 5B   |
-| `finanzas.ledger`            | Asientos, cuentas y libros                                   | Sin UI                           | 🔒     | 5C   |
-| `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | Sin UI                           | 🔒     | 5C   |
+| `finanzas.ledger`            | Asientos, cuentas y libros                                   | API real                         | ✅     | 5C   |
+| `finanzas.proyecciones`      | `/finanzas/proyecciones`                                     | API real                         | ✅     | 5C   |
 | `comisiones.liquidaciones`   | `/empresarios/me/liquidaciones`                              | Genérica read-only               | ⚠️     | 6    |
 | `comisiones.reportes`        | `/empresarios/me/reportes/negocios`                          | Sin UI                           | ❌     | 6    |
 | Reportes / analítica         | `/analytics/*`                                               | Sobre órdenes                    | ⚠️     | 6    |
@@ -148,7 +148,9 @@ Comprobantes, series, impuestos, ledger y proyecciones. El backend ya abre
 - [ ] **5A — Series y configuración** de comprobantes en la UI.
 - [x] **5B — Impuestos**: jurisdicciones, tasas y declaraciones reales en
       `/app/empresa/impuestos`.
-- [ ] **5C — Ledger y proyecciones**.
+- [x] **5C — Ledger y proyecciones**: cuentas, asientos de partida doble,
+      libro mayor, tablero, punto de equilibrio y proyecciones en
+      `/app/empresa/contabilidad`.
 
 ### Fase 6 — Reportes, analítica y liquidaciones
 

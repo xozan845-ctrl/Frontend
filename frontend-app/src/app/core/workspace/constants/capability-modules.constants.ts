@@ -198,6 +198,17 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     status: 'ready',
   },
   {
+    id: 'company.accounting',
+    label: 'Contabilidad',
+    icon: 'fa-solid fa-scale-balanced',
+    link: '/app/empresa/contabilidad',
+    testId: 'company-nav-contabilidad',
+    workspace: 'company',
+    section: 'operacion',
+    permission: 'company:cash:manage',
+    status: 'ready',
+  },
+  {
     id: 'company.taxes',
     label: 'Impuestos',
     icon: 'fa-solid fa-file-invoice',
@@ -1096,6 +1107,7 @@ const FEATURES_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   'company.barcodes': ['catalogo.codigo_barras'],
   'company.credit': ['finanzas.credito'],
   'company.billing': ['finanzas.facturacion'],
+  'company.accounting': ['finanzas.ledger', 'finanzas.proyecciones'],
   'company.taxes': ['finanzas.impuestos'],
   'company.analytics': ['inteligencia.demanda'],
   'company.logistics': [
