@@ -8,9 +8,7 @@
  */
 export const baseline = {
   'architecture-types': [],
-  'architecture-layers': [
-    'src/app/features/applications/logistica/state/logistica-dashboard/logistica-dashboard.store.ts|R-AR-23|mock:../../mocks/logistica.mocks',
-  ],
+  'architecture-layers': [],
   'architecture-lifecycle': [],
   'architecture-config': [],
   'architecture-packaging': [],

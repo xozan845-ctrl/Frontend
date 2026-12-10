@@ -411,7 +411,6 @@ export const FEATURE_CONTRACTS = {
       'components',
       'constants',
       'guards',
-      'mocks',
       'models',
       'pages',
       'repositories',

@@ -1,9 +1,98 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { SeoService } from '@core/services/seo/seo.service';
+import { NotificationService } from '@core/services/notification/notification.service';
+import { AuthStore } from '../../../auth/public-api';
+import { ENVIO_REPOSITORY } from '../../repositories/envio.repository';
+import { INCIDENCIA_REPOSITORY } from '../../repositories/incidencia.repository';
+import { PERSONAL_REPOSITORY } from '../../repositories/personal.repository';
+import { RUTA_REPOSITORY } from '../../repositories/ruta.repository';
 import { LEAFLET_API, LeafletApi } from '../../services/leaflet-api/leaflet-api.port';
 import { LogisticaDashboardStore } from '../../state/logistica-dashboard/logistica-dashboard.store';
 import LogisticaDashboardComponent from './dashboard.component';
+
+const STOP = {
+  id: 'parada-1',
+  routeId: 'ruta-1',
+  order: 1,
+  name: 'Farmacia Central',
+  address: 'Calle 1',
+  lat: 12.13,
+  lng: -86.25,
+  completed: false,
+  type: 'cliente',
+  phone: '8888',
+  references: '',
+  schedule: '8:00',
+  notes: '',
+  createdAt: '',
+  updatedAt: '',
+};
+
+const ROUTES = [
+  {
+    id: 'ruta-1',
+    name: 'Ruta Centro',
+    description: '',
+    status: 'en_curso',
+    assignedPersonalIds: [],
+    assignedVehicleId: 'v-1',
+    startDate: '',
+    endDate: '',
+    stops: [STOP, { ...STOP, id: 'parada-2', order: 2, name: 'Bodega', completed: true }],
+    createdAt: '',
+    updatedAt: '',
+  },
+  {
+    id: 'ruta-2',
+    name: 'Ruta Norte',
+    description: '',
+    status: 'pendiente',
+    assignedPersonalIds: [],
+    assignedVehicleId: null,
+    startDate: '',
+    endDate: '',
+    stops: [{ ...STOP, id: 'parada-3', routeId: 'ruta-2', name: 'Cliente Norte' }],
+    createdAt: '',
+    updatedAt: '',
+  },
+];
+
+const EMPLOYEES = [
+  {
+    id: 'personal-1',
+    name: 'Ana',
+    lastName: 'Pérez',
+    cargo: 'conductor',
+    status: 'en_ruta',
+    phone: '',
+    email: '',
+    assignedRouteId: 'ruta-1',
+    assignedVehicleId: 'v-1',
+    checkIn: null,
+    checkOut: null,
+    lat: 12.13,
+    lng: -86.25,
+    locationTimestamp: null,
+    createdAt: '',
+    updatedAt: '',
+  },
+];
+
+const SHIPMENTS = [
+  {
+    id: 'e-1',
+    guia: 'G-1',
+    orderId: 'o-1',
+    companyId: 'c-1',
+    logisticsMode: 'propia',
+    providerType: null,
+    providerTenantId: null,
+    status: 'enviada',
+    createdAt: '',
+  },
+];
 
 function createLeafletMock() {
   const markerInstance = { addTo: vi.fn(), bindTooltip: vi.fn() };
@@ -40,6 +129,15 @@ describe('LogisticaDashboardComponent', () => {
       providers: [
         provideRouter([]),
         LogisticaDashboardStore,
+        {
+          provide: ENVIO_REPOSITORY,
+          useValue: { listAdmin: () => of(SHIPMENTS), listCompany: () => of(SHIPMENTS) },
+        },
+        { provide: RUTA_REPOSITORY, useValue: { list: () => of(ROUTES) } },
+        { provide: PERSONAL_REPOSITORY, useValue: { list: () => of(EMPLOYEES) } },
+        { provide: INCIDENCIA_REPOSITORY, useValue: { list: () => of([]), update: vi.fn() } },
+        { provide: AuthStore, useValue: { user: () => ({ role: 'admin' }) } },
+        { provide: NotificationService, useValue: { showError: vi.fn(), showSuccess: vi.fn() } },
         { provide: LEAFLET_API, useValue: createLeafletMock() as unknown as LeafletApi },
         { provide: SeoService, useValue: seo },
       ],
@@ -50,29 +148,21 @@ describe('LogisticaDashboardComponent', () => {
   };
 
   const loadDashboard = (fixture: Awaited<ReturnType<typeof setup>>) => {
-    vi.advanceTimersByTime(500);
     fixture.detectChanges();
   };
 
   beforeEach(() => {
-    vi.useFakeTimers();
     vi.clearAllMocks();
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => vi.useRealTimers());
-
-  it('debe mostrar esqueletos y luego las cuatro tarjetas KPI', async () => {
+  it('debe mostrar las cuatro tarjetas KPI con datos reales', async () => {
     const fixture = await setup();
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelectorAll('[data-testid^="kpi-"]')).toHaveLength(0);
-
-    loadDashboard(fixture);
-
     expect(host.querySelectorAll('[data-testid^="kpi-"]')).toHaveLength(4);
-    expect(host.querySelector('[data-testid="kpi-visitas"]')?.textContent).toContain('28');
-    expect(host.querySelector('[data-testid="kpi-entregas"]')?.textContent).toContain('24');
+    expect(host.querySelector('[data-testid="kpi-visitas"]')?.textContent).toContain('2');
+    expect(host.querySelector('[data-testid="kpi-entregas"]')?.textContent).toContain('1');
     expect(host.querySelector('[data-testid="order-row"]')).not.toBeNull();
   });
 
@@ -86,7 +176,7 @@ describe('LogisticaDashboardComponent', () => {
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(host.querySelectorAll('[data-testid="order-row"]')).toHaveLength(2);
+    expect(host.querySelectorAll('[data-testid="order-row"]')).toHaveLength(1);
     expect(host.querySelectorAll('[data-testid="client-row"]')).toHaveLength(2);
   });
 

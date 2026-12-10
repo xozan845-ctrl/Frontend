@@ -18,7 +18,7 @@
     @if (eyebrow() || title()) {
       <div class="mb-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
         @if (eyebrow()) {
-          <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+          <p class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase">
             {{ eyebrow() }}
           </p>
         }
@@ -32,7 +32,7 @@
       <div [class]="groupClass(group.section)">
         @if (group.label) {
           <p
-            class="px-3.5 pb-2 text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase"
+            class="px-3.5 pb-2 text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase"
             [class.pt-3]="labelTopPadding()"
           >
             {{ group.label }}

@@ -1,23 +1,16 @@
-import { computed } from '@angular/core';
+import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, timer } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
-import {
-  ALL_ZONES,
-  LOGISTICA_DATES,
-  LOGISTICA_DELIVERY_TOTAL,
-  LOGISTICA_LOAD_DELAY_MS,
-} from '../../constants/logistica.constants';
-import {
-  LOGISTICA_CLIENTS,
-  LOGISTICA_COURIERS,
-  LOGISTICA_DELIVERY,
-  LOGISTICA_KPIS,
-  LOGISTICA_ORDERS,
-  LOGISTICA_ROUTES,
-  LOGISTICA_VEHICLES,
-} from '../../mocks/logistica.mocks';
+import { EMPTY, forkJoin, pipe } from 'rxjs';
+import { catchError, switchMap, tap } from 'rxjs/operators';
+import { NotificationService } from '@core/services/notification/notification.service';
+import { AuthStore } from '../../../auth/public-api';
+import { adaptDashboardSnapshot } from '../../adapters/dashboard/logistica-dashboard.adapter';
+import { ALL_ZONES, LOGISTICA_DATES } from '../../constants/logistica.constants';
+import { ENVIO_REPOSITORY } from '../../repositories/envio.repository';
+import { INCIDENCIA_REPOSITORY } from '../../repositories/incidencia.repository';
+import { PERSONAL_REPOSITORY } from '../../repositories/personal.repository';
+import { RUTA_REPOSITORY } from '../../repositories/ruta.repository';
 import type { LogisticaDashboardState } from './logistica-dashboard.state';
 
 const initialState: LogisticaDashboardState = {
@@ -40,10 +33,9 @@ function filterByZone<T extends { zone: string }>(items: readonly T[], zone: str
 }
 
 /**
- * Estado del tablero de logística (ADR-25): carga los datos del boceto desde
- * `mocks/` con una latencia simulada, mantiene los filtros de zona y fecha y
- * deriva los totales del donut en `withComputed` (`R-ST-3`). Los datos son de
- * demostración hasta que Core Engine exponga rutas, repartidores y entregas.
+ * Estado del tablero de logística (ADR-25): carga envíos, rutas, personal e
+ * incidencias reales desde Core Engine, los normaliza con el adapter del
+ * tablero y mantiene los filtros de zona y fecha (`R-ST-3`, `R-AR-23`).
  */
 export const LogisticaDashboardStore = signalStore(
   withState(initialState),
@@ -55,47 +47,58 @@ export const LogisticaDashboardStore = signalStore(
     ),
     hasZoneFilter: computed(() => store.zoneFilter() !== ALL_ZONES),
   })),
-  withMethods((store) => {
-    /**
-     * Carga visible del tablero (`R-UX-1`): enciende el estado de carga y lo
-     * apaga cuando llegan los datos. La latencia es simulada mientras no hay
-     * backend; se sustituirá por el puerto HTTP correspondiente.
-     */
-    const load = rxMethod<void>(
-      pipe(
-        switchMap(() => {
-          patchState(store, { loading: true });
-          return timer(LOGISTICA_LOAD_DELAY_MS).pipe(
-            tap(() =>
-              patchState(store, {
-                kpis: LOGISTICA_KPIS,
-                delivery: LOGISTICA_DELIVERY,
-                deliveryTotal: LOGISTICA_DELIVERY_TOTAL,
-                couriers: LOGISTICA_COURIERS,
-                orders: LOGISTICA_ORDERS,
-                clients: LOGISTICA_CLIENTS,
-                routes: LOGISTICA_ROUTES,
-                vehicles: LOGISTICA_VEHICLES,
-                loading: false,
+  withMethods(
+    (
+      store,
+      envioRepo = inject(ENVIO_REPOSITORY),
+      rutaRepo = inject(RUTA_REPOSITORY),
+      personalRepo = inject(PERSONAL_REPOSITORY),
+      incidenciaRepo = inject(INCIDENCIA_REPOSITORY),
+      authStore = inject(AuthStore),
+      notificationService = inject(NotificationService),
+    ) => {
+      const load = rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { loading: true })),
+          switchMap(() => {
+            const role = authStore.user()?.role;
+            const isAdmin = role === 'admin' || role === 'super_admin';
+            return forkJoin({
+              shipments: isAdmin ? envioRepo.listAdmin() : envioRepo.listCompany(),
+              routes: rutaRepo.list(),
+              employees: personalRepo.list(),
+              incidents: incidenciaRepo.list(),
+            }).pipe(
+              tap((snapshot) =>
+                patchState(store, {
+                  ...adaptDashboardSnapshot(snapshot),
+                  loading: false,
+                }),
+              ),
+              catchError((error: Error) => {
+                const message = error.message || 'No se pudo cargar el tablero de logística.';
+                patchState(store, { loading: false });
+                notificationService.showError(message);
+                return EMPTY;
               }),
-            ),
-          );
-        }),
-      ),
-    );
+            );
+          }),
+        ),
+      );
 
-    return {
-      load,
+      return {
+        load,
 
-      /** Aplica el filtro de zona del encabezado. */
-      setZoneFilter(zone: string): void {
-        patchState(store, { zoneFilter: zone });
-      },
+        /** Aplica el filtro de zona del encabezado. */
+        setZoneFilter(zone: string): void {
+          patchState(store, { zoneFilter: zone });
+        },
 
-      /** Cambia la jornada mostrada en el selector de fecha. */
-      setDateLabel(dateLabel: string): void {
-        patchState(store, { dateLabel });
-      },
-    };
-  }),
+        /** Cambia la jornada mostrada en el selector de fecha. */
+        setDateLabel(dateLabel: string): void {
+          patchState(store, { dateLabel });
+        },
+      };
+    },
+  ),
 );
