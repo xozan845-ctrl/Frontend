@@ -14,7 +14,7 @@ const login = async (page: Page, returnUrl: string, email: string) => {
   await page.locator('#email').fill(email);
   await page.locator('#password').fill('secreto1');
   await page.getByRole('button', { name: 'Ingresar' }).click();
-  await page.waitForURL(new RegExp(returnUrl.replace(/\//g, '\\/')), { timeout: 30_000 });
+  await page.waitForURL(`**${returnUrl}`, { timeout: 30_000 });
 };
 
 const expectNoSeriousIssues = async (page: Page) => {
