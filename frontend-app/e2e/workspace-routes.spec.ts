@@ -59,6 +59,26 @@ test('R-AR-12: facturación de empresa en /app/empresa/facturacion', async ({ pa
   await expect(page.getByTestId('billing-invoice-row')).toContainText('María López');
 });
 
+test('R-AR-12: configuración fiscal de empresa en /app/empresa/facturacion/electronica', async ({
+  page,
+}) => {
+  await login(page, '/app/empresa/facturacion/facturas', 'empresario@tienda.test');
+  await page.getByTestId('billing-fiscal-config-link').click();
+  await expect(page.getByTestId('billing-fiscal-config-page')).toBeVisible();
+  await expect(page.getByTestId('fiscal-config-certification')).toContainText('No aplica');
+
+  await page.getByTestId('fiscal-config-einvoicing').check();
+  await page.getByTestId('fiscal-config-save').click();
+  await expect(page.getByTestId('fiscal-config-einvoicing')).toBeChecked();
+});
+
+test('R-AR-12: descarga del PDF del comprobante', async ({ page }) => {
+  await login(page, '/app/empresa/facturacion/facturas/inv-1', 'empresario@tienda.test');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('billing-download-invoice').click();
+  await expect(await download).toBeTruthy();
+});
+
 test('R-AR-12: impuestos de empresa en /app/empresa/impuestos', async ({ page }) => {
   await login(page, '/app/empresa/impuestos', 'empresario@tienda.test');
   await expect(page.getByTestId('company-taxes-page')).toBeVisible();

@@ -18,14 +18,22 @@
         Filtra por estado y abre cualquier factura para ver su comprobante.
       </p>
     </div>
-    <a
-      routerLink="/app/tienda/facturacion/nueva"
-      class="btn btn-primary self-start sm:self-auto"
-      data-testid="billing-new-invoice-link"
-    >
-      <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
-      Nueva factura
-    </a>
+    <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+      @if (canConfigureFiscal()) {
+        <a
+          routerLink="../electronica"
+          class="btn btn-secondary btn-sm"
+          data-testid="billing-fiscal-config-link"
+        >
+          <i class="fa-solid fa-shield-halved text-xs" aria-hidden="true"></i>
+          Configuración fiscal
+        </a>
+      }
+      <a routerLink="../nueva" class="btn btn-primary" data-testid="billing-new-invoice-link">
+        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+        Nueva factura
+      </a>
+    </div>
   </header>
 
   <app-invoice-filters-chips

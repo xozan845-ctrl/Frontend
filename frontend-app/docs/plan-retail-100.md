@@ -179,6 +179,18 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
       reales y axe autenticado en analítica, inventario y ajustes.
 - [x] **8B — Release**: versión `1.28.0` y tag `v1.28.0` tras CI verde.
 
+### Fase 9 — Cierre de la vertical Retail
+
+Las dos capacidades que la vertical tenía activas fuera del pack: facturación
+electrónica y reseñas verificadas.
+
+- [x] **9A — Facturación electrónica**: configuración fiscal, certificación,
+      proveedor/ambiente y descarga del PDF del comprobante.
+- [x] **9B — Reseñas verificadas**: listado público desde Core Engine, alta por
+      comprador y sello de compra verificada.
+- [x] **Vertical Retail al 100%**: 17/17 capacidades activas con UI y API
+      (15 del pack + facturación electrónica + reseñas verificadas).
+
 ## 4. Dependencias de backend
 
 1. **Facturación para tenants**: permitir `empresario` en `/finanzas/*`
@@ -211,3 +223,4 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 | 6    | `feat/company-6-analytics-api`        | 2026-12-09 | Analítica, liquidaciones y reportes       |
 | 7    | `feat/store-7-inventory-settings`     | 2026-12-09 | Inventario, ofertas y ajustes de tienda   |
 | 8    | `chore/release-1.28.0`                | 2026-12-10 | Hardening, axe autenticado y tag v1.28.0  |
+| 9    | `feat/retail-9-einvoice-reviews`      | 2026-12-10 | E-factura, PDF y reseñas verificadas      |

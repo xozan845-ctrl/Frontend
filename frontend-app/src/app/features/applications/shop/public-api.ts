@@ -6,7 +6,6 @@
 export type { Product, ProductVariant } from '../../domains/storefront/public-api';
 export type { Store } from '../../domains/storefront/public-api';
 export { ProductStore } from '../../domains/storefront/public-api';
-export { ReviewsStore } from '../../domains/storefront/public-api';
 export { CatalogProductsStore } from './state/catalog-product/catalog-product.store';
 export {
   CATALOG_PRODUCT_REPOSITORY,

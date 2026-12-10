@@ -12,8 +12,9 @@ import { RouterLink } from '@angular/router';
 import { NgOptimizedImage, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductStore } from '@domains/storefront/public-api';
+import { AuthStore } from '@domains/session/public-api';
 import { ProductDetailStore } from '../../state/product-detail/product-detail.store';
-import { CartStore } from '../../../cart/public-api';
+import { CartStore, OrderStore } from '../../../cart/public-api';
 import { ReviewsStore } from '@domains/storefront/public-api';
 import { RecentlyViewedStore } from '../../state/recently-viewed/recently-viewed.store';
 import { WishlistStore } from '../../../wishlist/public-api';
@@ -58,7 +59,9 @@ export class ProductDetailComponent {
     { icon: 'fa-solid fa-headset', title: 'Soporte 24/7', subtitle: 'Chat y teléfono' },
   ];
   private readonly cartStore = inject(CartStore);
+  private readonly orderStore = inject(OrderStore);
   private readonly reviewsStore = inject(ReviewsStore);
+  private readonly authStore = inject(AuthStore);
   private readonly wishlistStore = inject(WishlistStore);
   readonly recentlyViewedStore = inject(RecentlyViewedStore);
   private readonly detail = inject(ProductDetailStore);
@@ -77,6 +80,7 @@ export class ProductDetailComponent {
   showReviewForm = signal(false);
   selectedRating = signal(0);
   reviewSubmitted = signal(false);
+  readonly canReview = computed(() => this.authStore.isAuthenticated());
 
   // Quantity, variants, gallery
   quantity = signal(1);
@@ -99,7 +103,6 @@ export class ProductDetailComponent {
   });
 
   reviewForm = this.fb.nonNullable.group({
-    authorName: ['', [Validators.required, Validators.minLength(2)]],
     comment: ['', [Validators.required, Validators.minLength(10)]],
   });
 
@@ -124,6 +127,13 @@ export class ProductDetailComponent {
     const products = this.productStore.products();
     if (id && products.length > 0) {
       this.productStore.selectProduct(id);
+    }
+  });
+
+  private readonly loadReviews = effect(() => {
+    const product = this.productStore.selectedProduct();
+    if (product) {
+      void this.reviewsStore.load(product.itemId ?? product.id);
     }
   });
 
@@ -177,18 +187,22 @@ export class ProductDetailComponent {
     if (product) this.wishlistStore.toggle(product);
   }
 
-  submitReview(): void {
+  async submitReview(): Promise<void> {
     this.reviewSubmitted.set(true);
-    if (this.reviewForm.invalid || this.selectedRating() === 0) return;
+    if (!this.canReview() || this.reviewForm.invalid || this.selectedRating() === 0) return;
     const product = this.productStore.selectedProduct();
     if (!product) return;
 
-    this.reviewsStore.addReview({
-      productId: product.id,
-      authorName: this.reviewForm.value.authorName!,
+    const saved = await this.reviewsStore.addReview({
+      itemId: String(product.itemId ?? product.id),
       rating: this.selectedRating(),
-      comment: this.reviewForm.value.comment!,
+      comment: this.reviewForm.getRawValue().comment,
+      orderId:
+        this.orderStore.lastOrder()?.id !== undefined
+          ? String(this.orderStore.lastOrder()?.id)
+          : null,
     });
+    if (!saved) return;
 
     this.reviewForm.reset();
     this.selectedRating.set(0);

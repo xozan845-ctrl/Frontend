@@ -8,6 +8,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import { Product } from '@domains/storefront/public-api';
 import { WishlistComponent } from './wishlist.component';
 import { WishlistStore } from '@domains/storefront/public-api';
+import { WishlistPageStore } from '../../state/wishlist-page/wishlist-page.store';
 
 const product: Product = {
   id: 12,
@@ -25,6 +26,7 @@ describe('WishlistComponent', () => {
   const reviewsStore = {
     getAverageRating: vi.fn((_productId: string | number) => 4.5),
     getReviewsByProductId: vi.fn((_productId: string | number) => [{ id: 1 }]),
+    load: vi.fn(() => Promise.resolve()),
   };
   const wishlistStore = {
     items,
@@ -52,6 +54,7 @@ describe('WishlistComponent', () => {
         { provide: WishlistStore, useValue: wishlistStore },
         { provide: CartStore, useValue: cartStore },
         { provide: ReviewsStore, useValue: reviewsStore },
+        WishlistPageStore,
         { provide: ProductStore, useValue: { storeId: () => 'tienda-1' } },
         { provide: SeoService, useValue: seo },
       ],

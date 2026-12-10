@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { InvoiceFiltersChipsComponent } from '../../components/invoice-filters-chips/invoice-filters-chips.component';
 import { InvoiceListTableComponent } from '../../components/invoice-list-table/invoice-list-table.component';
@@ -25,6 +26,12 @@ export default class InvoicesComponent {
   );
 
   private readonly billing = inject(BillingStore);
+  private readonly capabilities = inject(CapabilitiesStore);
+
+  readonly canConfigureFiscal = computed(
+    () =>
+      this.capabilities.ready() && this.capabilities.hasFeature('finanzas.facturacion_electronica'),
+  );
 
   readonly statuses = INVOICE_STATUSES;
   readonly statusFilter = signal<InvoiceStatus | null>(null);

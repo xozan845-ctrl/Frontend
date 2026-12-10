@@ -1,6 +1,7 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectSeoCleanup } from '@core/services/seo/seo.service';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
 import { InvoiceLinesTableComponent } from '../../components/invoice-lines-table/invoice-lines-table.component';
@@ -33,6 +34,12 @@ export default class InvoiceDetailComponent {
 
   private readonly seoService = injectSeoCleanup();
   readonly billing = inject(BillingStore);
+  private readonly capabilities = inject(CapabilitiesStore);
+  readonly downloading = signal(false);
+  readonly canDownloadPdf = computed(
+    () =>
+      this.capabilities.ready() && this.capabilities.hasFeature('finanzas.facturacion_electronica'),
+  );
 
   readonly storeName = BILLING_STORE_NAME;
   readonly loading = this.billing.loading;
@@ -57,5 +64,20 @@ export default class InvoiceDetailComponent {
 
   print(): void {
     window.print();
+  }
+
+  async downloadPdf(): Promise<void> {
+    if (!this.canDownloadPdf() || this.downloading()) return;
+    this.downloading.set(true);
+    const blob = await this.billing.downloadPdf(this.id());
+    this.downloading.set(false);
+    if (!blob) return;
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `comprobante-${this.id()}.pdf`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   }
 }

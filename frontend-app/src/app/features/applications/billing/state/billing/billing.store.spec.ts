@@ -32,6 +32,7 @@ describe('BillingStore', () => {
   const billingRepo = {
     listInvoices: vi.fn(() => of([INVOICE] as Invoice[])),
     emitInvoice: vi.fn(() => of(INVOICE)),
+    downloadPdf: vi.fn(() => of(new Blob(['pdf']))),
   };
   const clientsRepo = {
     listClients: vi.fn(() =>

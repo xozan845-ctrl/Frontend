@@ -456,7 +456,7 @@ export const FEATURE_CONTRACTS = {
     publicApi: false,
     publicUi: false,
   },
-  wishlist: { kind: 'application', layers: ['pages'], publicApi: true, publicUi: false },
+  wishlist: { kind: 'application', layers: ['pages', 'state'], publicApi: true, publicUi: false },
 };
 
 /** Ficheros raíz de un feature que se consideran capa `root`. */

@@ -3,7 +3,7 @@ export type { CartItem, CartSnapshot } from './models/cart.model';
 export type { CatalogEntry } from './models/catalog-entry.model';
 export type { MockItem } from './models/mock-item.model';
 export type { Product, ProductVariant } from './models/product.model';
-export type { Review } from './models/review.model';
+export type { CreateReviewInput, Review, ReviewPage } from './models/review.model';
 export type { Store } from './models/store.model';
 export { CART_REPOSITORY, type CartRepository } from './repositories/cart.repository';
 export {
@@ -16,6 +16,8 @@ export { ProductService } from './services/product/product.service';
 export { CartStore } from './state/cart/cart.store';
 export { ProductStore } from './state/product/product.store';
 export { ReviewsStore } from './state/reviews/reviews.store';
+export { REVIEW_REPOSITORY, type ReviewRepository } from './repositories/review.repository';
+export { ReviewsService } from './services/reviews/reviews.service';
 export { WishlistStore } from './state/wishlist/wishlist.store';
 export type { CartState, CartUiState, OrderState } from './state/cart/cart.state';
 export type {

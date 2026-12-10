@@ -6,6 +6,9 @@ import { COMPANY_PORTAL_REPOSITORY, CompanyPortalService } from '@domains/compan
 import { BILLING_REPOSITORY } from './repositories/billing.repository';
 import { BillingService } from './services/billing/billing.service';
 import { BillingStore } from './state/billing/billing.store';
+import { FISCAL_CONFIG_REPOSITORY } from './repositories/fiscal-config.repository';
+import { FiscalConfigService } from './services/fiscal-config/fiscal-config.service';
+import { FiscalConfigStore } from './state/fiscal-config/fiscal-config.store';
 
 const BILLING_PROVIDERS: Provider[] = [
   BillingStore,
@@ -36,5 +39,13 @@ export const BILLING_PAGE_ROUTES: Routes = [
     path: 'facturas/:id',
     loadComponent: () => import('./pages/invoice-detail/invoice-detail.component'),
     providers: BILLING_PROVIDERS,
+  },
+  {
+    path: 'electronica',
+    loadComponent: () => import('./pages/fiscal-config/fiscal-config.component'),
+    providers: [
+      FiscalConfigStore,
+      { provide: FISCAL_CONFIG_REPOSITORY, useClass: FiscalConfigService },
+    ],
   },
 ];

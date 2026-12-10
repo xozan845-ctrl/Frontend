@@ -156,6 +156,18 @@ export const BillingStore = signalStore(
           return { ok: false, message };
         }
       },
+
+      /** Descarga el PDF de un comprobante (requiere capacidad electrónica). */
+      async downloadPdf(invoiceId: string): Promise<Blob | null> {
+        try {
+          return await firstValueFrom(billingRepo.downloadPdf(invoiceId));
+        } catch (error) {
+          notificationService.showError(
+            (error as Error)?.message || 'No se pudo descargar el PDF del comprobante.',
+          );
+          return null;
+        }
+      },
     }),
   ),
 );

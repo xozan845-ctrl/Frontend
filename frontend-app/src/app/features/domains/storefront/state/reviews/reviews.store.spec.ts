@@ -1,108 +1,74 @@
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { NotificationService } from '@core/services/notification/notification.service';
+import { REVIEW_REPOSITORY } from '../../repositories/review.repository';
+import type { Review } from '../../models/review.model';
 import { ReviewsStore } from './reviews.store';
-import { Review } from '../../models/review.model';
 
-/** Reseñas controladas del spec: producto 1 con 5 y 4 estrellas (promedio 4.5). */
-const RESENAS: Review[] = [
-  {
-    id: 'r-1',
-    productId: 1,
-    authorName: 'Ana',
-    rating: 5,
-    comment: 'Excelente',
-    date: '2026-01-02T10:00:00Z',
-  },
-  {
-    id: 'r-2',
-    productId: 1,
-    authorName: 'Luis',
-    rating: 4,
-    comment: 'Muy bueno',
-    date: '2026-01-03T10:00:00Z',
-  },
-];
+const REVIEW: Review = {
+  id: 'r-1',
+  productId: 'p-1',
+  authorName: 'Cliente',
+  rating: 5,
+  title: 'Excelente',
+  comment: 'Muy bueno',
+  date: '2026-01-02T10:00:00Z',
+  verifiedPurchase: true,
+};
 
 describe('ReviewsStore', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    TestBed.configureTestingModule({});
-  });
+  const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
+  const repo = {
+    listPublic: vi.fn(() => of({ items: [REVIEW], total: 1, average: 5 })),
+    create: vi.fn(() => of(REVIEW)),
+  };
 
-  afterEach(() => localStorage.clear());
-
-  it('debe iniciar sin reseñas cuando no hay nada guardado', () => {
-    const store = TestBed.inject(ReviewsStore);
-
-    expect(store.reviews()).toEqual([]);
-  });
-
-  it('debe obtener las reseñas de un producto', () => {
-    localStorage.setItem('ecom_reviews', JSON.stringify(RESENAS));
-    const store = TestBed.inject(ReviewsStore);
-
-    const reviews = store.getReviewsByProductId(1);
-
-    expect(reviews).toHaveLength(2);
-    expect(reviews.every((review) => String(review.productId) === '1')).toBe(true);
-  });
-
-  it('debe devolver cero de promedio cuando no hay reseñas', () => {
-    const store = TestBed.inject(ReviewsStore);
-
-    expect(store.getAverageRating(99999)).toBe(0);
-  });
-
-  it('debe calcular el promedio redondeado a un decimal', () => {
-    localStorage.setItem('ecom_reviews', JSON.stringify(RESENAS));
-    const store = TestBed.inject(ReviewsStore);
-
-    expect(store.getAverageRating(1)).toBe(4.5);
-  });
-
-  it('debe agregar una reseña con id y fecha autogenerados', () => {
-    const store = TestBed.inject(ReviewsStore);
-
-    store.addReview({ productId: 2, authorName: 'Ana', rating: 4, comment: 'Muy bueno' });
-
-    expect(store.reviews()).toHaveLength(1);
-    const added = store.reviews().at(-1)!;
-    expect(added.authorName).toBe('Ana');
-    expect(added.id).toMatch(/^r-/);
-    expect(() => new Date(added.date).toISOString()).not.toThrow();
-  });
-
-  it('debe restaurar las reseñas guardadas en localStorage', () => {
-    localStorage.setItem('ecom_reviews', JSON.stringify(RESENAS));
-
-    const store = TestBed.inject(ReviewsStore);
-
-    expect(store.reviews()).toEqual(RESENAS);
-  });
-
-  it('debe persistir las reseñas en localStorage', async () => {
-    const store = TestBed.inject(ReviewsStore);
-
-    store.addReview({ productId: 3, authorName: 'Luis', rating: 5, comment: 'Excelente' });
-
-    await vi.waitFor(() => {
-      const stored = JSON.parse(localStorage.getItem('ecom_reviews') ?? '[]');
-      expect(stored.some((r: { authorName: string }) => r.authorName === 'Luis')).toBe(true);
+  const setup = () => {
+    TestBed.configureTestingModule({
+      providers: [
+        ReviewsStore,
+        { provide: REVIEW_REPOSITORY, useValue: repo },
+        { provide: NotificationService, useValue: notification },
+      ],
     });
+    return TestBed.inject(ReviewsStore);
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    TestBed.resetTestingModule();
   });
 
-  it('debe iniciar sin reseñas cuando el localStorage está corrupto', () => {
-    localStorage.setItem('ecom_reviews', '{no-json');
-
-    const store = TestBed.inject(ReviewsStore);
-
-    expect(store.reviews()).toEqual([]);
+  it('debe iniciar sin reseñas', () => {
+    const store = setup();
+    expect(store.getAverageRating('p-1')).toBe(0);
   });
 
-  it('debe iniciar sin reseñas cuando el localStorage no es un arreglo', () => {
-    localStorage.setItem('ecom_reviews', '{"no":"array"}');
+  it('debe cargar reseñas públicas y su resumen', async () => {
+    const store = setup();
+    await store.load('p-1');
 
-    const store = TestBed.inject(ReviewsStore);
+    expect(store.getReviewsByProductId('p-1')).toHaveLength(1);
+    expect(store.getAverageRating('p-1')).toBe(5);
+    expect(store.getReviewsByProductId('p-1')[0].verifiedPurchase).toBe(true);
+  });
 
-    expect(store.reviews()).toEqual([]);
+  it('debe publicar una reseña y actualizar el resumen', async () => {
+    const store = setup();
+    await store.load('p-1');
+
+    expect(await store.addReview({ itemId: 'p-1', rating: 4, comment: 'Bueno' })).toBe(true);
+    expect(store.getReviewsByProductId('p-1')).toHaveLength(2);
+    expect(notification.showSuccess).toHaveBeenCalled();
+  });
+
+  it('debe reportar errores de carga y publicación', async () => {
+    repo.listPublic.mockReturnValueOnce(throwError(() => new Error('sin red')));
+    const store = setup();
+    await store.load('p-1');
+
+    repo.create.mockReturnValueOnce(throwError(() => new Error('sin compra')));
+    expect(await store.addReview({ itemId: 'p-1', rating: 4, comment: 'Bueno' })).toBe(false);
+    expect(notification.showError).toHaveBeenCalledWith('sin compra');
   });
 });

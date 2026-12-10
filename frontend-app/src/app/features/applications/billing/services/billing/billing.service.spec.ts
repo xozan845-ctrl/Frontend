@@ -86,4 +86,18 @@ describe('BillingService', () => {
       'No se pudo interpretar la factura.',
     ]);
   });
+
+  it('debe descargar el PDF del comprobante', () => {
+    build();
+    const blob = new Blob(['pdf']);
+    let result: Blob | undefined;
+
+    service.downloadPdf('f-1').subscribe((response) => (result = response));
+
+    const request = httpMock.expectOne(`${BASE}/finanzas/comprobantes/f-1/pdf`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(blob);
+    expect(result).toBe(blob);
+  });
 });

@@ -741,6 +741,42 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       datos_cliente: { razon_social: 'María López', ruc: '001-010101-0001A' },
     },
   ];
+  const fiscalConfig: Record<string, unknown> = {
+    empresa_id: 'empresa-demo',
+    negocio_id: null,
+    jurisdiccion: 'NI',
+    facturacion_electronica: false,
+    formato_pdf: false,
+    proveedor_electronico: 'simulado',
+    ambiente_electronico: 'pruebas',
+    certificacion_estado: 'no_aplica',
+    emite_comprobante_fiscal: false,
+    tasa_iva: 0.15,
+    moneda: 'C$',
+    moneda_iso: 'NIO',
+    locale: 'es-NI',
+    zona_horaria: 'America/Managua',
+    impuesto_activo: false,
+    precios_con_impuesto: true,
+    retencion_activa: false,
+    tasa_retencion: 0,
+  };
+  const publicReviews = [
+    {
+      id: 'rev-1',
+      empresa_id: 'empresa-demo',
+      item_id: 'p-1',
+      comprador_id: 'comprador-demo',
+      calificacion: 5,
+      titulo: 'Excelente compra',
+      comentario: 'Cumplió lo prometido.',
+      estado: 'publicada',
+      compra_verificada: true,
+      order_id: 'orden-demo',
+      creado_en: '2026-12-09T15:00:00.000Z',
+      actualizado_en: '2026-12-09T15:00:00.000Z',
+    },
+  ];
   const purchases: Array<Record<string, unknown>> = [];
   const purchaseOrders: Array<Record<string, unknown>> = [];
   const expenses: Array<Record<string, unknown>> = [];
@@ -1754,6 +1790,64 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'GET' && path === '/finanzas/comprobantes') {
         await route.fulfill({ json: billingInvoices });
+        return;
+      }
+
+      if (method === 'GET' && /^\/finanzas\/comprobantes\/[^/]+\/pdf$/.test(path)) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/pdf',
+          body: '%PDF-1.4 comprobante',
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/finanzas/configuracion-fiscal') {
+        await route.fulfill({ json: fiscalConfig });
+        return;
+      }
+
+      if (method === 'PUT' && path === '/finanzas/configuracion-fiscal') {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        Object.assign(fiscalConfig, payload);
+        fiscalConfig['certificacion_estado'] = payload['facturacion_electronica']
+          ? 'piloto_sin_comprobante'
+          : 'no_aplica';
+        await route.fulfill({ json: fiscalConfig });
+        return;
+      }
+
+      if (method === 'GET' && /^\/tienda\/items\/[^/]+\/resenas$/.test(path)) {
+        await route.fulfill({
+          json: {
+            items: publicReviews,
+            total: publicReviews.length,
+            promedio: 5,
+            pagina: 1,
+            limite: 20,
+            paginas: 1,
+          },
+        });
+        return;
+      }
+
+      if (method === 'POST' && path === '/comprador/resenas') {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const review = {
+          id: `rev-${Date.now()}`,
+          empresa_id: 'empresa-demo',
+          item_id: String(payload['item_id'] ?? ''),
+          comprador_id: 'comprador-demo',
+          calificacion: Number(payload['calificacion'] ?? 5),
+          titulo: String(payload['titulo'] ?? ''),
+          comentario: String(payload['comentario'] ?? ''),
+          estado: 'publicada',
+          compra_verificada: true,
+          order_id: payload['order_id'] ?? null,
+          creado_en: new Date().toISOString(),
+          actualizado_en: new Date().toISOString(),
+        };
+        await route.fulfill({ status: 201, json: review });
         return;
       }
 
