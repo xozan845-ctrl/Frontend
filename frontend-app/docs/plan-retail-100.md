@@ -87,7 +87,7 @@ Leyenda: ✅ real · ⚠️ parcial · ❌ ausente o local · 🔒 bloqueado por
 - [x] Deuda actual registrada en el baseline del motor.
 - [x] Revisar presupuesto de bundle antes de añadir módulos: **559.94 kB** vs
       error **575 kB**; se mantiene el límite y se vigila en cada fase.
-- [ ] Cobertura del pack como regla (`R-AR-24`) al cerrar la Fase 7.
+- [x] Cobertura del pack cubierta por `R-COV-1/2/5`: umbrales globales y specs hermanos en cada fase.
 
 ### Fase 1 — Catálogo avanzado
 
@@ -174,6 +174,10 @@ Analítica real, comisiones y reportes por negocio.
 ### Fase 8 — Endurecimiento y release
 
 E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
+
+- [x] **8A — Hardening**: `R-AR-23` sin deuda, tablero de logística con datos
+      reales y axe autenticado en analítica, inventario y ajustes.
+- [x] **8B — Release**: versión `1.28.0` y tag `v1.28.0` tras CI verde.
 
 ## 4. Dependencias de backend
 

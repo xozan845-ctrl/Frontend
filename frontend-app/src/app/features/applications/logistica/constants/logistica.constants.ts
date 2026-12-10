@@ -13,15 +13,6 @@ export const LOGISTICA_DATES: readonly string[] = [
   'Ayer, 18 de octubre de 2026',
 ];
 
-/** Latencia simulada de la carga del tablero mientras no hay backend. */
-export const LOGISTICA_LOAD_DELAY_MS = 450;
-
-/**
- * Pedidos programados del día (boceto). Es el total que muestra el centro del
- * donut; los conteos por estado del boceto se solapan y no suman este valor.
- */
-export const LOGISTICA_DELIVERY_TOTAL = 42;
-
 /** Centro y zoom iniciales del mapa de Managua. */
 export const LOGISTICA_MAP_VIEW = { lat: 12.128, lng: -86.245, zoom: 12 } as const;
 

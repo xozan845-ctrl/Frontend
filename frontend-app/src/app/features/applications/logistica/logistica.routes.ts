@@ -61,8 +61,6 @@ export const LOGISTICA_ROUTES: Routes = [
     canActivate: [logisticsGuard],
     data: { workspace: 'logistics' },
     loadComponent: () => import('./pages/logistica-shell/logistica-shell.component'),
-    // El store vive al alcance del módulo y se libera al salir (`R-AR-5`, ADR-21).
-    providers: [LogisticaDashboardStore],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
@@ -77,6 +75,13 @@ export const LOGISTICA_ROUTES: Routes = [
       },
       {
         path: 'dashboard',
+        providers: [
+          LogisticaDashboardStore,
+          { provide: ENVIO_REPOSITORY, useClass: EnvioService },
+          { provide: RUTA_REPOSITORY, useClass: RutaService },
+          { provide: PERSONAL_REPOSITORY, useClass: PersonalService },
+          { provide: INCIDENCIA_REPOSITORY, useClass: IncidenciaService },
+        ],
         loadComponent: () => import('./pages/dashboard/dashboard.component'),
       },
       {

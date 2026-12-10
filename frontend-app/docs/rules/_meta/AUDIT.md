@@ -4,13 +4,12 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-05 — **Fase 0 Retail** (`R-AR-23`): matriz del
-  [`plan Retail 100%`](../../plan-retail-100.md) y guardrail contra persistencia
-  local/fixtures en features operativas.
-- **Versión de trabajo:** `1.27.0` (pendiente de tag/release cuando CI tenga
-  runners disponibles).
+- **Última auditoría:** 2026-12-10 — **Fase 8 Retail**: cierre del
+  [`plan Retail 100%`](../../plan-retail-100.md), `R-AR-23` sin deuda y release
+  `1.28.0`.
+- **Versión de trabajo:** `1.28.0` (tag `v1.28.0`).
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **459 archivos / 2.296 tests**, typecheck, lint, formato, build de
+  con **461 archivos / 2.303 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -41,17 +40,17 @@
   los pedidos de tienda en `domains/store-sales`; productos, carrito, wishlist y
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
-- `R-AR-23` fija la persistencia real de Retail. La deuda inicial es **1 hallazgo** en el baseline: un mock en `logistica`. Cada fase del [`plan Retail 100%`](../../plan-retail-100.md) elimina sus entradas.
-- Evidencia: **459 archivos / 2.296 tests**, 24 suites de reglas (55/262 IDs),
+- `R-AR-23` fija la persistencia real de Retail. El baseline queda **sin deuda**: el tablero de logística consume envíos, rutas, personal e incidencias reales de Core Engine.
+- Evidencia: **461 archivos / 2.303 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
-  `1.27.0`.
+  `1.28.0`.
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Build (G-3)         | `npm run build`                              | ✅ initial **563.67 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
-| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **327 archivos / 1.785 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.19 / 88.07 / 93.43 / 95.56 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
-| E2E (G-6)           | `npm run e2e`                                | ✅ **27 flujos Playwright** (incluye axe en desktop y Pixel 5, `R-E-25`)             |
+| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **461 archivos / 2.303 tests**                                                    |
+| Cobertura (G-2)     | idem                                         | ✅ 94.22 / 88.11 / 93.48 / 95.59 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| E2E (G-6)           | `npm run e2e`                                | ✅ **92 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |
 | Lint (G-5)          | `npm run lint`                               | ✅ **0 errores / 0 warnings**                                                        |
