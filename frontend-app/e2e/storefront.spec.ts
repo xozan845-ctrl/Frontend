@@ -205,3 +205,11 @@ test('R-E-28: el comprador confirma su orden', async ({ page }) => {
   await expect(page.getByTestId('order-confirmation')).toBeVisible();
   await expect(page.getByTestId('order-confirmation')).toContainText('Confirmada');
 });
+
+// R-PS-20: las reseñas públicas muestran la compra verificada.
+test('R-PS-20: el detalle muestra reseñas con compra verificada', async ({ page }) => {
+  await open(page, `${STORE}/shop`);
+  await page.locator(`a[href^="${STORE}/producto/"]`).first().click();
+  await expect(page.getByText('Reseñas del Producto')).toBeVisible();
+  await expect(page.getByTestId('review-verified')).toBeVisible();
+});

@@ -4,12 +4,11 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-10 — **Fase 8 Retail**: cierre del
-  [`plan Retail 100%`](../../plan-retail-100.md), `R-AR-23` sin deuda y release
-  `1.28.0`.
-- **Versión de trabajo:** `1.28.0` (tag `v1.28.0`).
+- **Última auditoría:** 2026-12-10 — **Fase 9 Retail**: vertical al 100% con
+  facturación electrónica, PDF y reseñas verificadas.
+- **Versión de trabajo:** `1.29.0`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **461 archivos / 2.303 tests**, typecheck, lint, formato, build de
+  con **470 archivos / 2.317 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -41,16 +40,16 @@
   reseñas en `domains/storefront`.
 - El grafo de features es acíclico y las fronteras workspace/vertical/dominio/rol están limpias: `R-AR-21` y `R-AR-22` no tienen deuda en el baseline.
 - `R-AR-23` fija la persistencia real de Retail. El baseline queda **sin deuda**: el tablero de logística consume envíos, rutas, personal e incidencias reales de Core Engine.
-- Evidencia: **461 archivos / 2.303 tests**, 24 suites de reglas (55/262 IDs),
+- Evidencia: **470 archivos / 2.317 tests**, 24 suites de reglas (55/262 IDs),
   typecheck, lint, build, E2E y smoke de Firebase en verde. Versión de trabajo:
-  `1.28.0`.
+  `1.29.0`.
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Build (G-3)         | `npm run build`                              | ✅ initial **563.67 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
-| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **461 archivos / 2.303 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.22 / 88.11 / 93.48 / 95.59 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
-| E2E (G-6)           | `npm run e2e`                                | ✅ **92 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
+| Build (G-3)         | `npm run build`                              | ✅ initial **564.82 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
+| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **470 archivos / 2.317 tests**                                                    |
+| Cobertura (G-2)     | idem                                         | ✅ 94.23 / 88.17 / 93.52 / 95.57 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| E2E (G-6)           | `npm run e2e`                                | ✅ **95 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |
 | Lint (G-5)          | `npm run lint`                               | ✅ **0 errores / 0 warnings**                                                        |
@@ -99,7 +98,7 @@
 | R-SH-1..6                   | ✅     | `shared/` sin dependencias a features; ≥2 consumidores                                                                                        |
 | R-LZ-1..6                   | ✅     | Rutas lazy + `@defer (on idle)`; mocks fuera del bundle inicial; sin preloading                                                               |
 | R-ST-1..7                   | ✅     | Stores con `withState/Computed/Methods/Hooks` + `rxMethod`; KPIs y filtros en `withComputed`; `store-guards` + `presentation-guards` (R-ST-3) |
-| R-PF-1/3/5                  | ✅     | Build **563.67 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
+| R-PF-1/3/5                  | ✅     | Build **564.82 kB** dentro del techo efectivo (`check-budget`); rutas lazy; sin preloading                                                    |
 | R-PF-2 imágenes             | ✅     | `aspect-square`, `priority` estático para LCP y preconnect; **0** `NG0295x`                                                                   |
 | R-PF-4/6/7                  | ✅     | Derivados en `computed`/pipes; **sin** métodos del componente en plantilla; **sin** `setTimeout`/`setInterval`; zoneless                      |
 | R-HI-\*                     | N/A    | Sin SSR (diferido, ADR-09)                                                                                                                    |

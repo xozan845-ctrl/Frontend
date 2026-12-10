@@ -43,9 +43,14 @@
         <button
           type="button"
           class="btn btn-secondary btn-sm shrink-0"
-          disabled
-          title="Disponible en una próxima versión"
+          [disabled]="!canDownloadPdf() || downloading()"
+          [attr.title]="
+            canDownloadPdf()
+              ? 'Descargar el comprobante en PDF'
+              : 'Requiere facturación electrónica'
+          "
           data-testid="billing-download-invoice"
+          (click)="downloadPdf()"
         >
           <i class="fa-solid fa-download text-xs" aria-hidden="true"></i>
           Descargar PDF

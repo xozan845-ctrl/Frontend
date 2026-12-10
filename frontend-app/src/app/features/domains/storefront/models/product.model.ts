@@ -5,6 +5,8 @@ export interface ProductVariant {
 
 export interface Product {
   id: string | number;
+  /** Item del catálogo (UUID) para reseñas y capacidades; `id` es la oferta. */
+  itemId?: string;
   name: string;
   description: string;
   price: number;

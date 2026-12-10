@@ -69,8 +69,8 @@ export class ProductListComponent {
     return {
       product,
       isInWishlist: this.wishlistStore.isInWishlist(product.id),
-      avgRating: this.reviewsStore.getAverageRating(product.id),
-      reviewCount: this.reviewsStore.getReviewsByProductId(product.id).length,
+      avgRating: this.reviewsStore.getAverageRating(product.itemId ?? product.id),
+      reviewCount: this.reviewsStore.getReviewsByProductId(product.itemId ?? product.id).length,
     };
   }
 

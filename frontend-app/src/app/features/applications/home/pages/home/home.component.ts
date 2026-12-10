@@ -1,6 +1,7 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Product, ProductStore, ReviewsStore } from '../../../shop/public-api';
+import { Product, ProductStore } from '../../../shop/public-api';
+import { ReviewsStore } from '@domains/storefront/public-api';
 import { ProductCardComponent } from '../../../shop/public-ui';
 import { CartStore } from '../../../cart/public-api';
 import { WishlistStore } from '../../../wishlist/public-api';

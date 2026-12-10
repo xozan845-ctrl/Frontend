@@ -1,0 +1,147 @@
+<div class="mx-auto flex w-full max-w-5xl flex-col gap-6" data-testid="billing-fiscal-config-page">
+  <header class="card flex flex-col gap-2 p-5">
+    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Facturación</p>
+    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Configuración fiscal</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Activa la facturación electrónica, el PDF y el proveedor fiscal de tu empresa.
+    </p>
+  </header>
+
+  @if (!canConfigure()) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="fiscal-config-capability"
+    >
+      Tu plan no incluye facturación electrónica. Puedes consultar la configuración, pero no
+      modificarla.
+    </div>
+  }
+
+  @if (store.error(); as error) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      data-testid="fiscal-config-error"
+    >
+      {{ error }}
+    </div>
+  }
+
+  @if (store.config(); as config) {
+    <section class="grid gap-3 sm:grid-cols-3" data-testid="fiscal-config-status">
+      <article class="card p-4">
+        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Jurisdicción</p>
+        <p class="mt-1 font-heading text-lg font-black">{{ config.jurisdiction || '—' }}</p>
+        <p class="text-[10px] text-slate-400">{{ config.currency }} · {{ config.locale }}</p>
+      </article>
+      <article class="card p-4">
+        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Certificación</p>
+        <p class="mt-1 font-heading text-lg font-black" data-testid="fiscal-config-certification">
+          {{ store.certification() }}
+        </p>
+        <p class="text-[10px] text-slate-400">
+          {{ store.issuesFiscalReceipt() ? 'Emite comprobante fiscal' : 'Sin comprobante fiscal' }}
+        </p>
+      </article>
+      <article class="card p-4">
+        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">IVA</p>
+        <p class="mt-1 font-heading text-lg font-black">{{ config.vatRate * 100 }}%</p>
+        <p class="text-[10px] text-slate-400">{{ config.timeZone }}</p>
+      </article>
+    </section>
+
+    <form class="card flex flex-col gap-4 p-5" [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="font-heading text-sm font-black uppercase">Facturación electrónica</h2>
+
+      <label
+        class="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300"
+      >
+        <span>
+          Emitir comprobantes electrónicos
+          <span class="block text-[10px] font-medium text-slate-400">
+            Exige la capacidad `facturacion_electronica` y un proveedor configurado.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          formControlName="eInvoicing"
+          [attr.disabled]="canConfigure() ? null : true"
+          data-testid="fiscal-config-einvoicing"
+        />
+      </label>
+
+      <label
+        class="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300"
+      >
+        <span>Generar PDF del comprobante</span>
+        <input
+          type="checkbox"
+          formControlName="pdfFormat"
+          [attr.disabled]="canConfigure() ? null : true"
+          data-testid="fiscal-config-pdf"
+        />
+      </label>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Proveedor electrónico
+          <select
+            class="input py-2 text-xs"
+            formControlName="provider"
+            [attr.disabled]="canConfigure() ? null : true"
+            data-testid="fiscal-config-provider"
+          >
+            <option value="simulado">Simulado (piloto)</option>
+            <option value="proveedor">Proveedor certificado</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Ambiente
+          <select
+            class="input py-2 text-xs"
+            formControlName="environment"
+            [attr.disabled]="canConfigure() ? null : true"
+            data-testid="fiscal-config-environment"
+          >
+            <option value="pruebas">Pruebas</option>
+            <option value="produccion">Producción</option>
+          </select>
+        </label>
+      </div>
+
+      <label
+        class="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300"
+      >
+        <span>Activar impuesto en los comprobantes</span>
+        <input
+          type="checkbox"
+          formControlName="taxActive"
+          [attr.disabled]="canConfigure() ? null : true"
+          data-testid="fiscal-config-tax"
+        />
+      </label>
+
+      <label
+        class="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300"
+      >
+        <span>Los precios incluyen impuesto</span>
+        <input
+          type="checkbox"
+          formControlName="pricesIncludeTax"
+          [attr.disabled]="canConfigure() ? null : true"
+          data-testid="fiscal-config-prices-tax"
+        />
+      </label>
+
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="!canConfigure() || store.saving()"
+          data-testid="fiscal-config-save"
+        >
+          Guardar configuración
+        </button>
+      </div>
+    </form>
+  }
+</div>

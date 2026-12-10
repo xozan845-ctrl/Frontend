@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthStore } from '@domains/session/public-api';
 import { CartStore } from '@domains/storefront/public-api';
+import { OrderStore } from '../../../cart/public-api';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import { CartFlyService } from '@shared/ui/cart-fly/cart-fly.service';
@@ -42,10 +43,13 @@ describe('ProductDetailComponent', () => {
     clearSelectedProduct: vi.fn(() => selectedProduct.set(null)),
   };
   const cartStore = { addItem: vi.fn() };
+  const orderStore = { lastOrder: vi.fn(() => null) };
   const reviewsStore = {
     getReviewsByProductId: vi.fn(() => []),
     getAverageRating: vi.fn(() => 4.5),
-    addReview: vi.fn(),
+    getReviewCount: vi.fn(() => 0),
+    load: vi.fn(() => Promise.resolve()),
+    addReview: vi.fn(() => Promise.resolve(true)),
   };
   const recentlyViewedStore = {
     products: recentlyViewedProducts,
@@ -63,13 +67,17 @@ describe('ProductDetailComponent', () => {
         provideRouter([]),
         { provide: ProductStore, useValue: productStore },
         { provide: CartStore, useValue: cartStore },
+        { provide: OrderStore, useValue: orderStore },
         { provide: ReviewsStore, useValue: reviewsStore },
         { provide: RecentlyViewedStore, useValue: recentlyViewedStore },
         { provide: WishlistStore, useValue: wishlistStore },
         { provide: NotificationService, useValue: notification },
         { provide: CartFlyService, useValue: cartFly },
         { provide: SeoService, useValue: seo },
-        { provide: AuthStore, useValue: { isAuthenticated: () => true } },
+        {
+          provide: AuthStore,
+          useValue: { isAuthenticated: () => true, user: () => ({ role: 'comprador' }) },
+        },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(ProductDetailComponent);
@@ -122,7 +130,7 @@ describe('ProductDetailComponent', () => {
     const fixture = await setup();
     const component = fixture.componentInstance;
     component.showReviewForm.set(true);
-    component.submitReview();
+    await component.submitReview();
 
     expect(component.reviewSubmitted()).toBe(true);
     expect(reviewsStore.addReview).not.toHaveBeenCalled();
@@ -131,16 +139,16 @@ describe('ProductDetailComponent', () => {
   it('debe publicar la reseña válida y limpiar el formulario', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;
-    component.reviewForm.setValue({ authorName: 'Ana', comment: 'Excelente monitor 4K.' });
+    component.reviewForm.setValue({ comment: 'Excelente monitor 4K.' });
     component.selectedRating.set(5);
 
-    component.submitReview();
+    await component.submitReview();
 
     expect(reviewsStore.addReview).toHaveBeenCalledWith({
-      productId: product.id,
-      authorName: 'Ana',
+      itemId: '9',
       rating: 5,
       comment: 'Excelente monitor 4K.',
+      orderId: null,
     });
     expect(component.showReviewForm()).toBe(false);
     expect(component.selectedRating()).toBe(0);

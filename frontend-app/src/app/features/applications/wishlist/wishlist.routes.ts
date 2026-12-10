@@ -4,6 +4,7 @@ import { Routes } from '@angular/router';
 export const WISHLIST_ROUTES: Routes = [
   {
     path: 'wishlist',
-    loadComponent: () => import('./pages/wishlist/wishlist.component'),
+    loadChildren: () =>
+      import('./wishlist-pages.routes').then((module) => module.WISHLIST_PAGE_ROUTES),
   },
 ];

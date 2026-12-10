@@ -1,9 +1,10 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, effect, inject, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import {
   CartStore,
   ProductStore,
+  ReviewsStore,
   WishlistStore,
   type Product,
 } from '@domains/storefront/public-api';
@@ -12,6 +13,7 @@ import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.componen
 import { StarRatingComponent } from '@shared/ui/star-rating/star-rating.component';
 import { QuickViewModalComponent } from '@shared/ui/quick-view-modal/quick-view-modal.component';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { WishlistPageStore } from '../../state/wishlist-page/wishlist-page.store';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 
 @Component({
@@ -31,6 +33,8 @@ export class WishlistComponent {
   readonly wishlistStore = inject(WishlistStore);
   private readonly cartStore = inject(CartStore);
   private readonly productStore = inject(ProductStore);
+  private readonly reviewsStore = inject(ReviewsStore);
+  private readonly pageStore = inject(WishlistPageStore);
   private readonly seoService = injectSeoPage(
     'Lista de deseos',
     'Tus productos favoritos en Quantum Store.',
@@ -41,8 +45,13 @@ export class WishlistComponent {
 
   quickViewProduct = signal<Product | null>(null);
 
+  private readonly loadReviewSummaries = effect(() => {
+    const ids = this.wishlistStore.items().map((product) => product.itemId ?? product.id);
+    for (const id of ids) void this.reviewsStore.load(id);
+  });
+
   /** Vista de cada producto para la plantilla (R-PF-4/R-SO-6). */
-  readonly wishlistVms = this.wishlistStore.wishlistVms;
+  readonly wishlistVms = this.pageStore.wishlistVms;
 
   readonly quickViewVm = computed(() => {
     const product = this.quickViewProduct();

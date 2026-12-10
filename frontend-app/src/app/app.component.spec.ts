@@ -5,7 +5,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { App } from './app.component';
 import { AUTH_REPOSITORY } from './features/domains/session/public-api';
-import { PRODUCT_REPOSITORY } from './features/domains/storefront/public-api';
+import { PRODUCT_REPOSITORY, REVIEW_REPOSITORY } from './features/domains/storefront/public-api';
 import { CartStore, CartUiStore } from './features/applications/cart/public-api';
 
 @Component({ standalone: true, template: '' })
@@ -33,6 +33,13 @@ describe('App', () => {
         provideHttpClient(),
         { provide: AUTH_REPOSITORY, useValue: authRepoStub },
         { provide: PRODUCT_REPOSITORY, useValue: productRepoStub },
+        {
+          provide: REVIEW_REPOSITORY,
+          useValue: {
+            listPublic: () => of({ items: [], total: 0, average: 0 }),
+            create: () => of(null),
+          },
+        },
         {
           provide: CartStore,
           useValue: {

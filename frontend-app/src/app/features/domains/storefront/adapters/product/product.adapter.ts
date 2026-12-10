@@ -153,6 +153,10 @@ export function adaptOfertaFromBackend(raw: unknown, catalog?: Map<string, Catal
 
   return {
     id: (oferta.id ?? `of-${Date.now()}`) as string | number,
+    itemId:
+      oferta.producto_id !== undefined && oferta.producto_id !== null
+        ? String(oferta.producto_id)
+        : undefined,
     name: typeof oferta.producto_nombre === 'string' ? oferta.producto_nombre : 'Producto',
     description: entry?.description || (sku ? `SKU ${sku}` : ''),
     price,

@@ -2,12 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SeoService } from '@core/services/seo/seo.service';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { BILLING_INVOICES } from '../../constants/billing.fixtures';
 import { BillingStore } from '../../state/billing/billing.store';
 import InvoicesComponent from './invoices.component';
 
 describe('InvoicesComponent', () => {
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const capabilities = { ready: () => true, hasFeature: vi.fn(() => true) };
   const store = {
     invoices: signal(BILLING_INVOICES),
     sortedInvoices: signal([...BILLING_INVOICES]),
@@ -23,6 +25,7 @@ describe('InvoicesComponent', () => {
         provideRouter([]),
         { provide: SeoService, useValue: seo },
         { provide: BillingStore, useValue: store },
+        { provide: CapabilitiesStore, useValue: capabilities },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(InvoicesComponent);
@@ -42,6 +45,7 @@ describe('InvoicesComponent', () => {
     expect(seo.setPage).toHaveBeenCalledWith('Facturas — Facturación', expect.any(String));
     expect(host.querySelectorAll('[data-testid="billing-invoice-row"]').length).toBe(5);
     expect(host.querySelector('[data-testid="billing-count-all"]')?.textContent).toContain('5');
+    expect(host.querySelector('[data-testid="billing-fiscal-config-link"]')).not.toBeNull();
   });
 
   it('debe filtrar por estado y actualizar el estado vacío', async () => {

@@ -32,6 +32,16 @@ export class BillingService implements BillingRepository {
     );
   }
 
+  downloadPdf(invoiceId: string): Observable<Blob> {
+    return this.http
+      .get(`${this.endpoint}/${encodeURIComponent(invoiceId)}/pdf`, {
+        responseType: 'blob',
+      })
+      .pipe(
+        catchError((error) => this.fail(error, 'No se pudo descargar el PDF del comprobante.')),
+      );
+  }
+
   private requireInvoice(response: unknown): Invoice {
     const invoice = adaptInvoiceFromBackend(response);
     if (!invoice) throw new Error('No se pudo interpretar la factura.');

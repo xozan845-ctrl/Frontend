@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ReviewsStore } from '../reviews/reviews.store';
 import { WishlistStore } from './wishlist.store';
 import { Product } from '../../models/product.model';
 
@@ -15,7 +16,14 @@ const product = (id: number): Product => ({
 describe('WishlistStore', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ReviewsStore,
+          useValue: { getAverageRating: () => 0, getReviewCount: () => 0 },
+        },
+      ],
+    });
   });
 
   afterEach(() => localStorage.clear());

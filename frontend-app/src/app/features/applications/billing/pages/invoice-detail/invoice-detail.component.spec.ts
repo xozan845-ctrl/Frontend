@@ -2,16 +2,19 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SeoService } from '@core/services/seo/seo.service';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { BILLING_INVOICES } from '../../constants/billing.fixtures';
 import { BillingStore } from '../../state/billing/billing.store';
 import InvoiceDetailComponent from './invoice-detail.component';
 
 describe('InvoiceDetailComponent', () => {
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const capabilities = { ready: () => true, hasFeature: vi.fn(() => true) };
   const store = {
     invoices: signal(BILLING_INVOICES),
     loading: signal(false),
     load: vi.fn(),
+    downloadPdf: vi.fn(() => Promise.resolve(new Blob(['pdf']))),
     invoiceById: vi.fn((id: string) => BILLING_INVOICES.find((item) => item.id === id) ?? null),
   };
 
@@ -22,6 +25,7 @@ describe('InvoiceDetailComponent', () => {
         provideRouter([]),
         { provide: SeoService, useValue: seo },
         { provide: BillingStore, useValue: store },
+        { provide: CapabilitiesStore, useValue: capabilities },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(InvoiceDetailComponent);
@@ -59,6 +63,22 @@ describe('InvoiceDetailComponent', () => {
     expect(host.textContent).toContain('Factura no encontrada');
     expect(host.textContent).toContain('No encontramos esa factura');
     expect(host.querySelector('[data-testid="billing-invoice-document"]')).toBeNull();
+  });
+
+  it('debe descargar el PDF cuando la capacidad electrónica está activa', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const createObjectUrl = vi.fn(() => 'blob:comprobante');
+    const revokeObjectUrl = vi.fn();
+    vi.stubGlobal('URL', { createObjectURL: createObjectUrl, revokeObjectURL: revokeObjectUrl });
+
+    (host.querySelector('[data-testid="billing-download-invoice"]') as HTMLButtonElement).click();
+    await Promise.resolve();
+
+    expect(store.downloadPdf).toHaveBeenCalledWith('fac-1');
+    expect(createObjectUrl).toHaveBeenCalled();
+    expect(revokeObjectUrl).toHaveBeenCalledWith('blob:comprobante');
+    vi.unstubAllGlobals();
   });
 
   it('debe invocar la impresión del navegador', async () => {

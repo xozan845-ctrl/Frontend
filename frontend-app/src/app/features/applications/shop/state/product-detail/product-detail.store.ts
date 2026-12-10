@@ -29,14 +29,14 @@ export const ProductDetailStore = signalStore(
       productReviews: computed(() => {
         const product = productStore.selectedProduct();
         if (!product) return [];
-        return reviewsStore.getReviewsByProductId(product.id).map((review) => ({
+        return reviewsStore.getReviewsByProductId(product.itemId ?? product.id).map((review) => ({
           ...review,
           formattedDate: formatReviewDate(review.date),
         }));
       }),
       avgRating: computed(() => {
         const product = productStore.selectedProduct();
-        return product ? reviewsStore.getAverageRating(product.id) : 0;
+        return product ? reviewsStore.getAverageRating(product.itemId ?? product.id) : 0;
       }),
       isInWishlist: computed(() => {
         const product = productStore.selectedProduct();
