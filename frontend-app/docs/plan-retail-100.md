@@ -192,17 +192,22 @@ E2E Retail, permisos, accesibilidad, bundle, documentación, tag y despliegue.
 
 ## 5. Evidencia por fase
 
-| Fase | Rama / PR                             | Fecha      | Verificación                             |
-| ---- | ------------------------------------- | ---------- | ---------------------------------------- |
-| 0    | `docs/retail-fase-0-v2`               | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos      |
-| 1A   | `feat/company-1a-price-lists`         | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB |
-| 1B   | `feat/company-1b-tariffs-scales`      | 2026-12-05 | Tarifas + escalas, 2.087 tests           |
-| 1C   | `feat/company-1c-coupons`             | 2026-12-05 | Cupones + E2E                            |
-| 2A   | `feat/company-2a-inventory-locations` | 2026-12-07 | Ubicaciones + stock + transferencias     |
-| 2B   | `feat/company-2b-suppliers`           | 2026-12-09 | Proveedores reales + E2E                 |
-| 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales    |
-| 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar      |
-| 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                       |
-| 3D   | `feat/company-3d-clients-api`         | 2026-12-09 | Clientes + importación CSV               |
-| 4    | `feat/orders-empresa-checkout`        | 2026-12-09 | `POST /orders/empresa` + ventas reales   |
-| 5A   | `feat/company-5-billing-api`          | 2026-12-09 | Comprobantes reales en empresa           |
+| Fase | Rama / PR                             | Fecha      | Verificación                              |
+| ---- | ------------------------------------- | ---------- | ----------------------------------------- |
+| 0    | `docs/retail-fase-0-v2`               | 2026-12-05 | `R-AR-23` + baseline de 9 hallazgos       |
+| 1A   | `feat/company-1a-price-lists`         | 2026-12-05 | Listas + precios, 2.068 tests, 560.40 kB  |
+| 1B   | `feat/company-1b-tariffs-scales`      | 2026-12-05 | Tarifas + escalas, 2.087 tests            |
+| 1C   | `feat/company-1c-coupons`             | 2026-12-05 | Cupones + E2E                             |
+| 2A   | `feat/company-2a-inventory-locations` | 2026-12-07 | Ubicaciones + stock + transferencias      |
+| 2B   | `feat/company-2b-suppliers`           | 2026-12-09 | Proveedores reales + E2E                  |
+| 3A   | `feat/company-3a-purchases-api`       | 2026-12-09 | Compras + órdenes + documentos reales     |
+| 3B   | `feat/company-3b-expenses-banks`      | 2026-12-09 | Gastos + bancos + cuentas por pagar       |
+| 3C   | `feat/company-3c-cash-api`            | 2026-12-09 | Caja completa real                        |
+| 3D   | `feat/company-3d-clients-api`         | 2026-12-09 | Clientes + importación CSV                |
+| 4    | `feat/orders-empresa-checkout`        | 2026-12-09 | `POST /orders/empresa` + ventas reales    |
+| 5A   | `feat/company-5-billing-api`          | 2026-12-09 | Comprobantes reales en empresa            |
+| 5B   | `feat/company-5b-taxes-api`           | 2026-12-09 | Impuestos + declaraciones reales          |
+| 5C   | `feat/company-5c-accounting-api`      | 2026-12-09 | Contabilidad + libro mayor + proyecciones |
+| 6    | `feat/company-6-analytics-api`        | 2026-12-09 | Analítica, liquidaciones y reportes       |
+| 7    | `feat/store-7-inventory-settings`     | 2026-12-09 | Inventario, ofertas y ajustes de tienda   |
+| 8    | `chore/release-1.28.0`                | 2026-12-10 | Hardening, axe autenticado y tag v1.28.0  |
