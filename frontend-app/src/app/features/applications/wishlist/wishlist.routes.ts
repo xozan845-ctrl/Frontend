@@ -5,6 +5,6 @@ export const WISHLIST_ROUTES: Routes = [
   {
     path: 'wishlist',
     loadChildren: () =>
-      import('./wishlist-pages.routes').then((module) => module.WISHLIST_PAGE_ROUTES),
+      import('./pages/wishlist/wishlist-page.routes').then((module) => module.WISHLIST_PAGE_ROUTES),
   },
 ];
