@@ -105,10 +105,11 @@ describe('CreateStoreComponent', () => {
     ),
   };
   let currentUser: User | null;
+  let authenticated = true;
   let queryParams: Record<string, string> = {};
   const authStore = {
     user: () => currentUser,
-    isAuthenticated: () => currentUser !== null,
+    isAuthenticated: () => authenticated && currentUser !== null,
     isSeller: () => currentUser?.role === 'vendedor' || currentUser?.role === 'empresario',
     isCompanyOwner: () => currentUser?.role === 'empresario',
     loading: () => false,
@@ -180,8 +181,21 @@ describe('CreateStoreComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     currentUser = null;
+    authenticated = true;
     queryParams = {};
     TestBed.resetTestingModule();
+  });
+
+  it('debe pedir verificar el correo cuando el registro no devuelve token', async () => {
+    currentUser = { id: 1, email: 'a@a.com', name: 'Ana', role: 'empresario' };
+    authenticated = false;
+    const fixture = await setup();
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="verification-pending"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="company-setup"]')).toBeNull();
+    expect(fixture.componentInstance.step()).toBe(1);
   });
 
   it('debe preseleccionar la vertical y el pack de la landing', async () => {

@@ -27,7 +27,21 @@
             Necesitas una cuenta de empresario para crear y administrar tu empresa. Es gratis.
           </p>
 
-          @if (isBuyer()) {
+          @if (verificationPending()) {
+            <div class="alert alert-success mb-6 p-4 text-sm" data-testid="verification-pending">
+              <p class="font-bold">Cuenta creada. Revisa tu correo para verificarla.</p>
+              <p class="mt-2 text-xs">
+                Después de verificar tu dirección, inicia sesión para continuar configurando tu
+                empresa.
+              </p>
+              <a
+                [routerLink]="['/login']"
+                [queryParams]="{ returnUrl: currentUrl }"
+                class="btn btn-secondary btn-sm mt-3"
+                >Ya verifiqué, iniciar sesión</a
+              >
+            </div>
+          } @else if (isBuyer()) {
             <div class="alert alert-warning mb-6 p-4 text-sm">
               Iniciaste sesión con una cuenta de <b>comprador</b>. Para crear una empresa necesitas
               una cuenta de empresario.

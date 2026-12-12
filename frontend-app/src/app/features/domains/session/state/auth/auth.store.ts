@@ -105,7 +105,9 @@ export const AuthStore = signalStore(
                     loading: false,
                   });
                   notificationService.showSuccess(
-                    `¡Cuenta creada exitosamente! Bienvenido, ${response.user.name}`,
+                    response.token
+                      ? `¡Cuenta creada exitosamente! Bienvenido, ${response.user.name}`
+                      : 'Cuenta creada. Revisa tu correo para verificarla.',
                   );
                 }),
                 catchError((err: Error) => {

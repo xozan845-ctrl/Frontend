@@ -8,3 +8,6 @@ autorización viven en `features/domains/session`.
 - `guards/`: acceso por sesión, workspace, módulo y logística.
 - `interceptors/`: token y refresh ante `401`.
 - `auth.routes.ts`: rutas públicas de autenticación.
+- Alta con verificación: si el registro responde `verificacion_requerida` sin token,
+  el asistente no carga verticales/packs ni crea la empresa; muestra el aviso y
+  el login con `returnUrl` para continuar tras verificar el correo.
