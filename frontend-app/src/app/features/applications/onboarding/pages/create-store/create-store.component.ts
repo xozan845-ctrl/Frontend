@@ -47,6 +47,8 @@ export default class CreateStoreComponent {
   readonly companyLogoPreview = signal<string | null>(null);
   private companyLogoFile: File | null = null;
   private readonly router = inject(Router);
+  /** URL actual para volver tras verificar el correo e iniciar sesión. */
+  readonly currentUrl = this.router.url;
   private readonly route = inject(ActivatedRoute);
   private readonly preferredVertical =
     this.route.snapshot.queryParamMap.get('vertical')?.trim().toLowerCase() ?? '';
@@ -68,7 +70,13 @@ export default class CreateStoreComponent {
   readonly minimumProducts = MIN_INITIAL_PRODUCTS;
   /** El JWT ya trae la empresa activa; si no, el onboarding la crea antes de la tienda. */
   readonly hasCompany = computed(() => !!this.authStore.user()?.tenantId);
-  readonly needsCompany = computed(() => this.isSeller() && !this.hasCompany());
+  readonly needsCompany = computed(
+    () => this.isSeller() && this.authStore.isAuthenticated() && !this.hasCompany(),
+  );
+  /** Cuenta creada pero pendiente de verificar el correo (sin token). */
+  readonly verificationPending = computed(
+    () => this.isSeller() && !this.authStore.isAuthenticated(),
+  );
 
   // Paso 1 — cuenta de empresario
   readonly accountForm = this.fb.nonNullable.group({
@@ -160,7 +168,7 @@ export default class CreateStoreComponent {
 
   /** Con sesión de vendedor, avanza automáticamente del paso de cuenta. */
   private readonly syncSellerStep = effect(() => {
-    this.wizard.startForSeller(this.isSeller());
+    this.wizard.startForSeller(this.isSeller() && this.authStore.isAuthenticated());
   });
 
   /** Prepara el formulario de productos cuando llega el catálogo (estado de UI). */
