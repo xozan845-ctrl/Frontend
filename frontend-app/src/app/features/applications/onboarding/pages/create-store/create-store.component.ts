@@ -42,10 +42,6 @@ export default class CreateStoreComponent {
   private readonly fb = inject(FormBuilder);
   readonly wizard = inject(StoreWizardStore);
   readonly authStore = inject(AuthStore);
-  /** Packs ofrecidos en el alta: excluye presets legacy que solo conservan tenants. */
-  readonly onboardingPacks = computed(() =>
-    this.wizard.packs().filter((pack) => pack.config['legacy'] !== true),
-  );
   private readonly destroyRef = inject(DestroyRef);
   private readonly cleanup = this.destroyRef.onDestroy(() => this.clearCompanyLogoPreview());
   readonly companyLogoPreview = signal<string | null>(null);
@@ -137,7 +133,7 @@ export default class CreateStoreComponent {
 
   /** Autoselecciona el primer pack especializado para reducir fricción. */
   private readonly syncFirstPack = effect(() => {
-    const packs = this.onboardingPacks();
+    const packs = this.wizard.availablePacks();
     if (!packs.length || this.storeForm.controls.packKey.value) return;
     const specialized = packs
       .filter((pack) => Boolean(pack.config['segmento']))

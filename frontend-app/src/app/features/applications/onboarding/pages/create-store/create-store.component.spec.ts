@@ -251,9 +251,9 @@ describe('CreateStoreComponent', () => {
     expect(fixture.componentInstance.storeForm.controls.packKey.value).toBe(
       'pack_retail_ecommerce|1',
     );
-    expect(fixture.componentInstance.onboardingPacks().map((pack) => pack.code)).not.toContain(
-      'pack_retail',
-    );
+    expect(
+      fixture.componentInstance.wizard.availablePacks().map((pack) => pack.code),
+    ).not.toContain('pack_retail');
   });
 
   it('debe registrar la cuenta como vendedor con datos válidos', async () => {

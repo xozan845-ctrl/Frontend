@@ -13,7 +13,7 @@ import type { Business } from '../../models/business.model';
  * `POST /auth/negocio-activo`). Vive en el feature lazy de empresa para no
  * cargar estos flujos en el bundle inicial.
  */
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class BusinessContextService {
   private readonly http = inject(HttpClient);
   private readonly authEndpoint = environment.apiConfig?.endpoints?.auth || '/auth';

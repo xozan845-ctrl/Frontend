@@ -1,4 +1,4 @@
-import { inject, untracked } from '@angular/core';
+import { computed, inject, untracked } from '@angular/core';
 import { signalStore, withState, withMethods, withComputed, patchState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, forkJoin, from, of, pipe, Observable, throwError } from 'rxjs';
@@ -43,10 +43,12 @@ const initialState: StoreWizardState = {
  */
 export const StoreWizardStore = signalStore(
   withState(initialState),
-  withComputed(({ step }) => ({
+  withComputed(({ step, packs }) => ({
     totalSteps: () => WIZARD_STEPS.length,
     isFirstStep: () => step() === 1,
     isLastStep: () => step() === WIZARD_STEPS.length,
+    /** Packs ofrecidos en el alta: excluye presets legacy. */
+    availablePacks: computed(() => packs().filter((pack) => pack.config['legacy'] !== true)),
   })),
   withMethods(
     (
