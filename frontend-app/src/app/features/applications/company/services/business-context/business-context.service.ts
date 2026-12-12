@@ -54,6 +54,8 @@ export class BusinessContextService {
           id: 'mock-user',
           email: 'mock@tienda.com',
           name: 'Mock',
+          role: 'empresario',
+          tenantId: 'empresa-demo',
           negocioId,
         },
         token: 'mock-jwt-token-xyz-123456789',
