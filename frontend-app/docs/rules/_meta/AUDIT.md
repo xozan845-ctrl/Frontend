@@ -4,12 +4,12 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-12 — **Entrada desde landing**: la raíz del
-  motor resuelve deep links (`?tienda`, `?vertical`/`?pack`, `?intent`) y el
-  selector comercial vive solo en `landing-proeyect`.
-- **Versión de trabajo:** `1.30.1`.
+- **Última auditoría:** 2026-12-12 — **Packs Retail especializados y contexto
+  de negocio**: Ecommerce/Restaurante se eligen como packs, el onboarding
+  excluye el pack legacy y el workspace usa el negocio activo.
+- **Versión de trabajo:** `1.31.0`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **470 archivos / 2.312 tests**, typecheck, lint, formato, build de
+  con **472 archivos / 2.318 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
