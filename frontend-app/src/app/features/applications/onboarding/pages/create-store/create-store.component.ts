@@ -42,6 +42,10 @@ export default class CreateStoreComponent {
   private readonly fb = inject(FormBuilder);
   readonly wizard = inject(StoreWizardStore);
   readonly authStore = inject(AuthStore);
+  /** Packs ofrecidos en el alta: excluye presets legacy que solo conservan tenants. */
+  readonly onboardingPacks = computed(() =>
+    this.wizard.packs().filter((pack) => pack.config['legacy'] !== true),
+  );
   private readonly destroyRef = inject(DestroyRef);
   private readonly cleanup = this.destroyRef.onDestroy(() => this.clearCompanyLogoPreview());
   readonly companyLogoPreview = signal<string | null>(null);
@@ -131,11 +135,15 @@ export default class CreateStoreComponent {
     if (pack) this.wizard.loadRegions(pack);
   }
 
-  /** Autoselecciona el primer pack disponible para reducir fricción. */
+  /** Autoselecciona el primer pack especializado para reducir fricción. */
   private readonly syncFirstPack = effect(() => {
-    const packs = this.wizard.packs();
+    const packs = this.onboardingPacks();
     if (!packs.length || this.storeForm.controls.packKey.value) return;
-    const preferred = packs.find((pack) => pack.code === this.preferredPack) ?? packs[0];
+    const specialized = packs
+      .filter((pack) => Boolean(pack.config['segmento']))
+      .sort((a, b) => a.code.localeCompare(b.code));
+    const preferred =
+      packs.find((pack) => pack.code === this.preferredPack) ?? specialized[0] ?? packs[0];
     this.storeForm.controls.packKey.setValue(`${preferred.code}|${preferred.version}`, {
       emitEvent: false,
     });

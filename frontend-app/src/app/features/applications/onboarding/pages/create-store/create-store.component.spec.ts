@@ -208,6 +208,54 @@ describe('CreateStoreComponent', () => {
     expect(fixture.componentInstance.storeForm.controls.packKey.value).toBe('pack_retail|1');
   });
 
+  it('debe preferir un pack especializado cuando la landing no envía pack', async () => {
+    currentUser = { id: 1, email: 'a@a.com', name: 'Ana', role: 'empresario' };
+    queryParams = { vertical: 'retail' };
+    verticalPackRepo.listPacks.mockReturnValueOnce(
+      of([
+        {
+          code: 'pack_retail',
+          version: 1,
+          verticalCode: 'retail',
+          name: 'Retail',
+          description: '',
+          config: { legacy: true },
+          capabilities: [],
+          regions: [],
+        },
+        {
+          code: 'pack_retail_restaurante',
+          version: 1,
+          verticalCode: 'retail',
+          name: 'Retail Restaurante',
+          description: '',
+          config: { segmento: 'restaurante' },
+          capabilities: [],
+          regions: [],
+        },
+        {
+          code: 'pack_retail_ecommerce',
+          version: 1,
+          verticalCode: 'retail',
+          name: 'Retail Ecommerce',
+          description: '',
+          config: { segmento: 'ecommerce' },
+          capabilities: [],
+          regions: [],
+        },
+      ]),
+    );
+    const fixture = await setup();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.storeForm.controls.packKey.value).toBe(
+      'pack_retail_ecommerce|1',
+    );
+    expect(fixture.componentInstance.onboardingPacks().map((pack) => pack.code)).not.toContain(
+      'pack_retail',
+    );
+  });
+
   it('debe registrar la cuenta como vendedor con datos válidos', async () => {
     const fixture = await setup();
     fixture.componentInstance.accountForm.setValue({
