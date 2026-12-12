@@ -10,7 +10,7 @@ import { BrandingService } from '@core/services/branding/branding.service';
 import { CompanyStore } from '../../state/company/company.store';
 import type { Company } from '../../models/company.model';
 import type { Business } from '../../models/business.model';
-import { BusinessContextService } from '../../services/business-context/business-context.service';
+import { BusinessContextStore } from '../../state/business-context/business-context.store';
 import type { User } from '@domains/session/public-api';
 
 @Component({ standalone: true, template: '' })
@@ -25,15 +25,24 @@ describe('CompanyShellComponent', () => {
   };
   const branding = { setLogo: vi.fn(), reset: vi.fn() };
   let businessList: Business[] = [];
+  const businessOptionsSignal = signal<{ id: string; label: string }[]>([]);
+  const activeBusinessSignal = signal('');
+  const businessesSignal = signal<Business[]>([]);
   const businessContext = {
-    list: vi.fn(() => of(businessList)),
-    switch: vi.fn((negocioId: string) =>
-      of({
-        user: { id: 'u-1', email: 'ana@tienda.com', name: 'Ana', negocioId },
-        token: 'token',
-        refreshToken: 'refresh-1',
-      }),
-    ),
+    options: businessOptionsSignal,
+    activeBusinessId: activeBusinessSignal,
+    businesses: businessesSignal,
+    defaultBusiness: () =>
+      businessesSignal().find((item) => item.isDefault) ?? businessesSignal()[0],
+    load: vi.fn(() => {
+      businessesSignal.set(businessList);
+      businessOptionsSignal.set(
+        businessList.map((business) => ({ id: business.id, label: business.name })),
+      );
+      return of(businessList);
+    }),
+    switchBusiness: vi.fn(() => of(true)),
+    reset: vi.fn(),
   };
 
   const setup = async () => {
@@ -49,7 +58,7 @@ describe('CompanyShellComponent', () => {
             setSession: vi.fn(),
           },
         },
-        { provide: BusinessContextService, useValue: businessContext },
+        { provide: BusinessContextStore, useValue: businessContext },
         {
           provide: CapabilitiesStore,
           useValue: {
@@ -82,6 +91,9 @@ describe('CompanyShellComponent', () => {
     companySignal.set(null);
     userSignal.set(null);
     businessList = [];
+    businessOptionsSignal.set([]);
+    activeBusinessSignal.set('');
+    businessesSignal.set([]);
     TestBed.resetTestingModule();
   });
 
@@ -137,7 +149,7 @@ describe('CompanyShellComponent', () => {
     select.value = 'n-2';
     select.dispatchEvent(new Event('change'));
 
-    expect(businessContext.switch).toHaveBeenCalledWith('n-2', 'refresh-1');
+    expect(businessContext.switchBusiness).toHaveBeenCalledWith('n-2');
   });
 
   it('aplica el logo de la empresa a la pestaña', async () => {
