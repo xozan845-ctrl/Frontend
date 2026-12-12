@@ -1,3 +1,22 @@
+@if (businessOptions().length > 1) {
+  <div
+    class="glass-bar fixed right-3 bottom-3 z-50 flex items-center gap-2 rounded-2xl px-2 py-1 lg:top-3 lg:right-3 lg:bottom-auto"
+  >
+    <label class="text-xs font-bold text-slate-400" for="company-business"> Negocio </label>
+    <select
+      id="company-business"
+      data-testid="company-business-select"
+      class="input"
+      [value]="activeBusinessId()"
+      (change)="onBusinessSelected($event)"
+    >
+      @for (option of businessOptions(); track option.id) {
+        <option [value]="option.id">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+}
+
 <app-workspace-shell
   [groups]="navGroups()"
   sidebarLabel="Navegación de la empresa"
