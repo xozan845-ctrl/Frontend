@@ -12,7 +12,7 @@ gestión de estado reactiva con **NgRx Signals** y diseño con **Tailwind CSS**.
 
 ## 🚀 Características Principales
 
-- **Entrada multi-tienda (`/`)**: busca tu tienda por URL o **crea tu empresa** con el asistente (`/crear-empresa`; `/crear-tienda` queda como alias). El storefront es **multi-tienda**: cada tienda vive bajo `/tienda/:storeId` (ADR-15).
+- **Entrada del motor (`/`)**: la landing pública decide el recorrido y envía aquí con `?tienda=<id>`, `?vertical=<vertical>&pack=<pack>&intent=create` o `?intent=logistics`. La raíz solo resuelve el destino; sin parámetros lleva al login o al workspace de la sesión. El alta de empresa vive en `/crear-empresa` (`/crear-tienda` es alias) y el storefront es **multi-tienda** bajo `/tienda/:storeId` (ADR-15).
 - **Catálogo (`/tienda/:storeId/shop`)**: navegación, filtrado por categoría/precio, orden y paginación.
 - **Detalle de Producto (`/tienda/:storeId/producto/:id`)**: galería, variantes y relacionados.
 - **Carrito y Checkout (`/tienda/:storeId/carrito`, `/tienda/:storeId/checkout` → `/checkout/confirmacion`)**: flujo de compra con guard de autenticación. Carrito **híbrido**: local para invitados y del servidor para compradores (se vuelca al iniciar sesión).
@@ -168,7 +168,7 @@ src/
     │   ├── auth/                 # pages/login, pages/register, state, services, repositories, adapters, guards
     │   ├── cart/                 # pages/cart-view, pages/checkout, pages/confirmation, state, services, repositories, adapters
     │   ├── billing/              # facturación (ADR-23): shell + sidebar lazy, pages (nueva factura, facturas, detalle), components, models, adapters/fixtures
-    │   ├── home/                 # pages/home, pages/store-entry (raíz multi-tienda), pages/not-found
+    │   ├── home/                 # pages/home, pages/root-redirect (entrada por deep link), pages/not-found
     │   ├── logistica/            # tablero de rutas y entregas (ADR-25): shell + sidebar lazy, dashboard, mapa Leaflet, store y mocks
     │   ├── plans/                # pages/plans
     │   ├── products/             # pages/, components/, state, services, repositories, adapters, models

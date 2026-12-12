@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import CreateStoreComponent from './create-store.component';
 import { StoreWizardStore } from '../../state/store-wizard/store-wizard.store';
@@ -105,6 +105,7 @@ describe('CreateStoreComponent', () => {
     ),
   };
   let currentUser: User | null;
+  let queryParams: Record<string, string> = {};
   const authStore = {
     user: () => currentUser,
     isAuthenticated: () => currentUser !== null,
@@ -153,6 +154,12 @@ describe('CreateStoreComponent', () => {
       imports: [CreateStoreComponent],
       providers: [
         provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: { get: (key: string) => queryParams[key] ?? null } },
+          },
+        },
         StoreWizardStore,
         { provide: STORE_REPOSITORY, useValue: repo },
         { provide: CATALOG_REPOSITORY, useValue: catalogRepo },
@@ -173,7 +180,18 @@ describe('CreateStoreComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     currentUser = null;
+    queryParams = {};
     TestBed.resetTestingModule();
+  });
+
+  it('debe preseleccionar la vertical y el pack de la landing', async () => {
+    currentUser = { id: 1, email: 'a@a.com', name: 'Ana', role: 'empresario' };
+    queryParams = { vertical: 'retail', pack: 'pack_retail' };
+    const fixture = await setup();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.storeForm.controls.verticalId.value).toBe('retail');
+    expect(fixture.componentInstance.storeForm.controls.packKey.value).toBe('pack_retail|1');
   });
 
   it('debe registrar la cuenta como vendedor con datos válidos', async () => {

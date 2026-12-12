@@ -39,7 +39,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('R-AC: la home no tiene violaciones graves de accesibilidad', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto(STORE, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('h1').first()).toBeVisible();
 
   await expectNoSeriousIssues(page);

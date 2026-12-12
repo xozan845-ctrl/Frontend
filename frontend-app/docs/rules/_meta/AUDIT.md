@@ -4,11 +4,12 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-10 — **Fase 9 Retail**: vertical al 100% con
-  facturación electrónica, PDF y reseñas verificadas.
-- **Versión de trabajo:** `1.29.0`.
+- **Última auditoría:** 2026-12-12 — **Entrada desde landing**: la raíz del
+  motor resuelve deep links (`?tienda`, `?vertical`/`?pack`, `?intent`) y el
+  selector comercial vive solo en `landing-proeyect`.
+- **Versión de trabajo:** `1.30.0`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **470 archivos / 2.317 tests**, typecheck, lint, formato, build de
+  con **470 archivos / 2.311 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -48,7 +49,7 @@
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Build (G-3)         | `npm run build`                              | ✅ initial **564.82 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
 | Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **470 archivos / 2.317 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.23 / 88.17 / 93.52 / 95.57 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| Cobertura (G-2)     | idem                                         | ✅ 94.28 / 88.14 / 93.66 / 95.63 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **95 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |

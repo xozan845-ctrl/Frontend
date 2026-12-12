@@ -311,7 +311,7 @@ contexto y consecuencias.
   `wishlist`), con un `storefrontResolver` que carga la tienda y sus ofertas en
   `ProductStore` antes de activar la ruta; los componentes reciben `storeId`
   como `input` (`withComponentInputBinding`) y construyen enlaces store-scoped.
-  La raíz `/` es una entrada multi-tienda (`store-entry`); los componentes
+  La raíz `/` resuelve deep links de la landing (`root-redirect`); los componentes
   presentacionales reciben `storeId` por `input` (no inyectan stores, `R-SO-6`).
   Se elimina `storeId` de `environment`, `ApiConfiguration` y de
   `/config.json`, y las rutas dejan de exigir sesión para navegar (el catálogo
@@ -321,6 +321,9 @@ contexto y consecuencias.
   cada tienda se comparte (`/tienda/<id>`). Cuando el backend exponga un
   directorio público (`GET /api/v1/tiendas`), la raíz podrá poblarse con él sin
   cambiar el resto. Revertir es volver a fijar un `storeId` de configuración.
+- **Actualización 2026-12-12**: la landing decide el recorrido y envía a `/`
+  con `?tienda=`, `?vertical`/`?pack` o `?intent`; `root-redirect` resuelve el
+  destino sin repetir el selector comercial.
 
 ## ADR-16: Alta de tienda guiada (`/crear-tienda`) con rol vendedor
 
