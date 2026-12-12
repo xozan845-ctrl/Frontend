@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
 import { StoreWizardStore } from '../../state/store-wizard/store-wizard.store';
 import {
@@ -47,6 +47,11 @@ export default class CreateStoreComponent {
   readonly companyLogoPreview = signal<string | null>(null);
   private companyLogoFile: File | null = null;
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly preferredVertical =
+    this.route.snapshot.queryParamMap.get('vertical')?.trim().toLowerCase() ?? '';
+  private readonly preferredPack =
+    this.route.snapshot.queryParamMap.get('pack')?.trim().toLowerCase() ?? '';
   private readonly seoService = injectSeoPage(
     'Crear empresa',
     'Crea tu empresa y su primera tienda: configura el negocio y publica tus productos.',
@@ -91,6 +96,17 @@ export default class CreateStoreComponent {
     this.wizard.loadVerticals();
   });
 
+  /** Aplica la vertical que llega desde la landing (`?vertical=`). */
+  private readonly syncPreferredVertical = effect(() => {
+    const verticals = this.wizard.verticals();
+    if (!this.needsCompany() || !this.preferredVertical) return;
+    if (this.storeForm.controls.verticalId.value) return;
+    const preferred = verticals.find((vertical) => vertical.code === this.preferredVertical);
+    if (!preferred) return;
+    this.storeForm.controls.verticalId.setValue(preferred.code, { emitEvent: false });
+    this.wizard.loadPacks(preferred.code);
+  });
+
   /** Al cambiar de vertical se recargan sus packs y se limpia la región. */
   onVerticalChange(): void {
     const verticalId = this.storeForm.controls.verticalId.value;
@@ -111,11 +127,11 @@ export default class CreateStoreComponent {
   private readonly syncFirstPack = effect(() => {
     const packs = this.wizard.packs();
     if (!packs.length || this.storeForm.controls.packKey.value) return;
-    const first = packs[0];
-    this.storeForm.controls.packKey.setValue(`${first.code}|${first.version}`, {
+    const preferred = packs.find((pack) => pack.code === this.preferredPack) ?? packs[0];
+    this.storeForm.controls.packKey.setValue(`${preferred.code}|${preferred.version}`, {
       emitEvent: false,
     });
-    this.wizard.loadRegions(first);
+    this.wizard.loadRegions(preferred);
   });
 
   /** Autoselecciona la región predeterminada del pack. */

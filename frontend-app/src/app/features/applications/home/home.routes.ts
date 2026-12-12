@@ -14,6 +14,6 @@ export const HOME_ROUTES: Routes = [
 export const ROOT_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () => import('./pages/store-entry/store-entry.component'),
+    loadComponent: () => import('./pages/root-redirect/root-redirect.component'),
   },
 ];

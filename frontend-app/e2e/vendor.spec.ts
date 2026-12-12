@@ -99,17 +99,21 @@ test('R-E-19: la lista de pedidos filtra por estado y el detalle carga', async (
   await expect(page.locator('[data-testid="detail-line"]')).toHaveCount(2);
 });
 
-// R-E-21: el header público no mezcla módulos internos; el CTA de la portada
-// es la entrada al onboarding de propietario.
+// R-E-21: la landing decide el recorrido; la raíz del motor solo resuelve el
+// deep link y el header público no mezcla módulos internos.
 test('R-E-21: la portada separa el onboarding de los módulos internos', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.waitForURL(/\/login/, { timeout: 30_000 });
 
   await expect(page.getByTestId('header-vendor-link')).toHaveCount(0);
   await expect(page.getByTestId('header-billing-link')).toHaveCount(0);
   await expect(page.getByTestId('header-logistica-link')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Crear empresa' }).click();
-  await expect(page).toHaveURL(/\/crear-empresa/);
+  await page.goto('/?vertical=retail&pack=pack_retail&intent=create', {
+    waitUntil: 'domcontentloaded',
+  });
+  await page.waitForURL(/\/crear-empresa/, { timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
 });
 
 // R-E-22: un empresario sin empresa la crea desde el panel y ve su ficha

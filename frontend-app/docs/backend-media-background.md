@@ -4,7 +4,7 @@
 > de despliegue en **stage**; Dockploy devuelve `404 Compose Not Found`.
 > **Fecha de la propuesta:** 2026-11-03.
 > **Consumidor:** frontend `frontend-ecomerce` (Angular), inicialmente la página
-> `features/applications/home/pages/store-entry` («Elige tu tienda»).
+> `features/applications/home/pages/root-redirect` (entrada por deep link desde la landing).
 >
 > **Frontend:** el dominio `features/domains/media-background` normaliza la
 > respuesta, y `shared/ui/media-background` renderiza imagen o video. Si el
@@ -472,7 +472,7 @@ interface MediaBackgroundConfig {
 1. **Storage** (whitelist + límite + `Range` + servir video). Es el bloqueo
    principal y se puede probar de forma aislada.
 2. **Plataforma** (`configuracion_plataforma` + endpoints + tenant de
-   plataforma). Es el caso de uso inicial de «Elige tu tienda».
+   plataforma). Es el caso de uso inicial de la entrada `root-redirect`.
 3. **Empresa** (columnas + DTOs + validación + respuesta).
 4. **Tienda** (columnas + endpoint + respuesta pública).
 5. **OpenAPI + tests** de los tres ámbitos.
