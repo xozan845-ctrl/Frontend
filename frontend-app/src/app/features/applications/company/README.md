@@ -72,6 +72,17 @@ selector del shell; los negocios archivados no se ofrecen en el selector.
 `POST /vendedores/tienda`; el backend toma el `negocio_id` del JWT, por lo que
 la tienda siempre pertenece al negocio activo.
 
+## Personal
+
+`pages/company-personal` concentra el equipo, los roles, los puestos, las
+invitaciones y la pestaña de participación. Consume `/empresas/:id/roles`,
+`/puestos`, `/asignaciones-personal` y `/invitaciones/personal`; el enlace de
+incorporación se acepta en la ruta pública `/incorporacion/:token`
+(`GET/POST /incorporaciones/:token`). El módulo del sidebar es
+`company.personal` con permiso `company:manage-personal`; el store y el
+servicio se proveen en la ruta lazy. El flujo legacy de vendedores con
+participación vive en la pestaña **Participación**.
+
 ## Decisión
 
 La página y los modales de **Ventas** se componen en
