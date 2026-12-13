@@ -52,7 +52,7 @@ export default class CompanyVendorsComponent {
   private readonly notifications = inject(NotificationService);
   private readonly seoService = injectSeoPage(
     'Vendedores — Empresa',
-    'Invita y administra vendedores asociados a las tiendas de tu empresa.',
+    'Invita y administra vendedores con participación en las tiendas de tu empresa.',
   );
 
   readonly company = this.companyStore.company;

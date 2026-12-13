@@ -17,7 +17,7 @@
         Vendedores
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Invita vendedores y asígnales una única tienda de tu empresa.
+        Invita vendedores y asígnales una tienda de tu empresa.
       </p>
     </div>
     <button
@@ -56,9 +56,9 @@
     @if (availableStores().length === 0) {
       <div class="alert alert-warning p-4 text-sm" data-testid="no-available-stores">
         <p class="font-bold">No hay tiendas disponibles para asignar.</p>
-        <p class="mt-1">Cada vendedor debe tener una única tienda sin otro vendedor asignado.</p>
-        <a routerLink="/crear-tienda" class="btn btn-secondary btn-sm mt-3">
-          Crear tienda disponible
+        <p class="mt-1">Selecciona la tienda y la participación del vendedor.</p>
+        <a routerLink="/app/empresa/tiendas" class="btn btn-secondary btn-sm mt-3">
+          Ver tiendas del negocio
         </a>
       </div>
     } @else {
@@ -340,7 +340,7 @@
           Vendedores activos
         </h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Cada vendedor tiene una sola tienda asignada.
+          Vendedores con participación en las tiendas de la empresa.
         </p>
       </div>
 

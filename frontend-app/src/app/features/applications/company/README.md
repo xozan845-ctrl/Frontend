@@ -83,11 +83,14 @@ en `features/modules/shared/credits` (ADR-70) y Reportes en
 `/empresarios/me/*`. Este feature conserva empresa,
 invitaciones, reportes, logística y la composición visual de su workspace.
 
-La empresa es la unidad que agrupa tiendas, vendedores y logística de empresa.
-Crear la empresa cambia el `tenant_id`/rol del usuario en el backend, así que el
-store **renueva la sesión** después del alta para que el JWT lleve el tenant
-(ADR-27). El empresario genera invitaciones desde `/app/empresa/vendedores`; el
-backend devuelve una URL corta de un solo uso (`/i/<token>`) y el invitado
-completa su cuenta en una landing de bienvenida. El enlace histórico
-`/registro/vendedor?token=...` sigue funcionando. Cada vendedor se asigna a una
-única tienda.
+La empresa es el tenant fiscal; la operación vive en `identity.negocios`
+(ADR-0021). La UI de negocios y personal está en migración por fases: esta
+sección conserva el flujo legacy de invitaciones de vendedor con participación,
+que asigna una tienda y un porcentaje. El modelo nuevo de personal usa roles,
+puestos, asignaciones e invitaciones por negocio/tienda y se gestionará en el
+módulo Personal. Crear la empresa cambia el `tenant_id`/rol del usuario en el
+backend, así que el store **renueva la sesión** después del alta para que el JWT
+lleve el tenant (ADR-27). El empresario genera invitaciones desde
+`/app/empresa/vendedores`; el backend devuelve una URL corta de un solo uso
+(`/i/<token>`) y el invitado completa su cuenta en una landing de bienvenida.
+El enlace histórico `/registro/vendedor?token=...` sigue funcionando.

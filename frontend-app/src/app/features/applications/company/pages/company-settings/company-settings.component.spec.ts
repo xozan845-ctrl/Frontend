@@ -370,9 +370,9 @@ describe('CompanySettingsComponent', () => {
     companySignal.set(company);
     const fixture = await setup();
 
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="manage-company-sellers"]'),
-    ).not.toBeNull();
+    const link = fixture.nativeElement.querySelector('[data-testid="manage-company-sellers"]');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('/app/empresa/vendedores');
   });
 
   it('debe mostrar el estado de carga', async () => {

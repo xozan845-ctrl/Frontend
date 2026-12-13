@@ -154,6 +154,16 @@ describe('CompanyVendorsComponent', () => {
     expect(fixture.componentInstance.emailPreview()).toBe('ana@miempresa.com');
   });
 
+  it('debe enlazar a tiendas del negocio cuando no hay tiendas disponibles', async () => {
+    const { fixture, stores } = await createFixture();
+    stores.set([{ ...stores()[0], sellerId: 'v-1' }]);
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector('[data-testid="no-available-stores"]');
+    expect(alert).not.toBeNull();
+    expect(alert.querySelector('a').getAttribute('href')).toBe('/app/empresa/tiendas');
+  });
+
   it('arma el mensaje de WhatsApp con empresa, tienda y enlace', async () => {
     const { fixture, lastInvitation } = await createFixture();
 

@@ -17,6 +17,15 @@ const store: CompanyStore = {
   createdAt: '2026-10-21T10:00:00.000Z',
 };
 
+const companyOwnedStore: CompanyStore = {
+  ...store,
+  id: 'tienda-2',
+  sellerId: '',
+  name: 'Tienda Propia',
+  description: '',
+  participationPercentage: 0,
+};
+
 describe('CompanyStoresComponent', () => {
   const stores = signal<CompanyStore[]>([]);
   const storesLoading = signal(false);
@@ -65,11 +74,25 @@ describe('CompanyStoresComponent', () => {
       fixture.nativeElement.querySelectorAll('[data-testid="company-store-row"]'),
     ).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Tienda Centro');
+    expect(fixture.nativeElement.textContent).toContain('Tiendas del negocio activo');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-participation"]')
+        .textContent,
+    ).toContain('100%');
     expect(
       fixture.nativeElement
         .querySelector('[data-testid="company-store-link-tienda-1"]')
         .getAttribute('href'),
     ).toBe('/tienda/tienda-1/shop');
+  });
+
+  it('debe ocultar la participación cuando la tienda no tiene vendedor', async () => {
+    stores.set([companyOwnedStore]);
+    const fixture = await setup();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-participation"]'),
+    ).toBeNull();
   });
 
   it('debe mostrar carga, vacío y error', async () => {
@@ -79,9 +102,9 @@ describe('CompanyStoresComponent', () => {
 
     storesLoading.set(false);
     fixture.detectChanges();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="company-stores-empty"]'),
-    ).not.toBeNull();
+    const empty = fixture.nativeElement.querySelector('[data-testid="company-stores-empty"]');
+    expect(empty).not.toBeNull();
+    expect(empty.textContent).toContain('El negocio activo todavía no tiene tiendas.');
 
     error.set('No se pudieron cargar las tiendas.');
     fixture.detectChanges();
