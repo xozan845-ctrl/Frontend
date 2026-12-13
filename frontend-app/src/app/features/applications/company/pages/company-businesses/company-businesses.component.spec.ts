@@ -84,20 +84,20 @@ describe('CompanyBusinessesComponent', () => {
   );
 
   const businessContext = {
-    businesses: businesses.asReadonly(),
-    loading: loading.asReadonly(),
-    error: error.asReadonly(),
     activeBusinessId: activeBusinessId.asReadonly(),
-    loadForCompany: vi.fn(() => of(businesses())),
     switchBusiness: vi.fn(() => of(true)),
   };
   const adminStore = {
+    businesses: businesses.asReadonly(),
     businessRows,
     verticals: signal([vertical]).asReadonly(),
     availablePacks: signal([pack]).asReadonly(),
+    loading: loading.asReadonly(),
     catalogLoading: signal(false).asReadonly(),
     saving: saving.asReadonly(),
+    error: error.asReadonly(),
     saveError: saveError.asReadonly(),
+    load: vi.fn(() => of(businesses())),
     loadVerticals: vi.fn(),
     loadPacks: vi.fn(),
     create: vi.fn(() =>

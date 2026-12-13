@@ -25,35 +25,27 @@ function number(record: Record<string, unknown>, keys: readonly string[]): numbe
   return undefined;
 }
 
-/** Normaliza un negocio de `/auth/negocios` o `/empresas/:id/negocios`. */
+/** Normaliza un negocio del selector (`GET /auth/negocios`). */
 export function adaptBusinessFromBackend(raw: unknown): Business | null {
   const record = asRecord(raw);
   if (!record) return null;
   const id = text(record, ['id', 'negocio_id', 'businessId']);
   if (!id) return null;
   const packVersion = number(record, ['pack_version', 'packVersion']);
-  const verticalName = text(record, ['vertical_nombre', 'verticalName']);
-  const packName = text(record, ['pack_nombre', 'packName']);
-  const status = text(record, ['estado', 'status']);
-  const archivedAt = text(record, ['archivado_en', 'archivedAt']);
   return {
     id,
     code: text(record, ['codigo', 'code'], id),
     name: text(record, ['nombre', 'name'], 'Negocio'),
     verticalId: text(record, ['vertical_id', 'verticalId']),
-    ...(verticalName ? { verticalName } : {}),
     ...(text(record, ['pack_codigo', 'packCode'])
       ? { packCode: text(record, ['pack_codigo', 'packCode']) }
       : {}),
     ...(packVersion !== undefined ? { packVersion } : {}),
-    ...(packName ? { packName } : {}),
     isDefault: record['es_predeterminado'] === true || record['isDefault'] === true,
-    ...(status ? { status } : {}),
-    ...(archivedAt ? { archivedAt } : {}),
   };
 }
 
-/** Normaliza `GET /auth/negocios` o `/empresas/:id/negocios` (array o envelope). */
+/** Normaliza `GET /auth/negocios` (array o envelope `{ data }`). */
 export function adaptBusinessListFromBackend(raw: unknown): Business[] {
   const record = asRecord(raw);
   const data = record?.['data'] ?? raw;

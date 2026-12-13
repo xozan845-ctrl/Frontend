@@ -11,10 +11,8 @@ const business: Business = {
   code: 'principal',
   name: 'Negocio principal',
   verticalId: 'retail',
-  verticalName: 'Retail',
   packCode: 'pack_retail_ecommerce',
   packVersion: 1,
-  packName: 'Retail Ecommerce',
   isDefault: true,
   status: 'activo',
 };
@@ -37,7 +35,6 @@ describe('BusinessContextStore', () => {
   };
   const service = {
     list: vi.fn(() => of([business])),
-    listByCompany: vi.fn(() => of([business, archived])),
     switch: vi.fn(() =>
       of({
         user: { ...userSignal(), negocioId: 'n-2' },
@@ -74,12 +71,13 @@ describe('BusinessContextStore', () => {
     expect(store.activeBusinessId()).toBe('n-1');
   });
 
-  it('debe cargar todos los negocios de la empresa y excluir archivados del selector', async () => {
+  it('debe recargar el selector y excluir archivados', async () => {
+    service.list.mockReturnValueOnce(of([business, archived]));
     const store = setup();
 
-    await firstValueFrom(store.loadForCompany('e-1'));
+    await firstValueFrom(store.reload());
 
-    expect(service.listByCompany).toHaveBeenCalledWith('e-1');
+    expect(service.list).toHaveBeenCalled();
     expect(store.businesses()).toHaveLength(2);
     expect(store.options()).toEqual([{ id: 'n-1', label: 'Negocio principal' }]);
     expect(store.defaultBusiness()?.id).toBe('n-1');

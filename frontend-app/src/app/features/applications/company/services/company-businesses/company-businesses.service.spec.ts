@@ -28,6 +28,38 @@ describe('CompanyBusinessesService', () => {
     httpMock.verify();
   });
 
+  it('debe listar los negocios de la empresa con vertical y pack', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let result: Business[] | undefined;
+
+    service.listByCompany('e-1').subscribe((businesses) => (result = businesses));
+    const request = httpMock.expectOne('https://api.test/empresas/e-1/negocios');
+    expect(request.request.method).toBe('GET');
+    request.flush([
+      {
+        id: 'n-1',
+        codigo: 'principal',
+        nombre: 'Negocio principal',
+        vertical_id: 'retail',
+        vertical_nombre: 'Retail',
+        pack_codigo: 'pack_retail_ecommerce',
+        pack_version: 1,
+        pack_nombre: 'Retail Ecommerce',
+        es_predeterminado: true,
+        estado: 'activo',
+      },
+    ]);
+
+    expect(result?.[0]).toMatchObject({
+      id: 'n-1',
+      verticalName: 'Retail',
+      packName: 'Retail Ecommerce',
+      status: 'activo',
+    });
+  });
+
   it('debe crear un negocio con el contrato del backend', () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
@@ -98,6 +130,9 @@ describe('CompanyBusinessesService', () => {
     environment.apiConfig.dataSource = 'mock';
     build();
 
+    const list = await firstValueFrom(service.listByCompany('e-1'));
+    expect(list[0].id).toBe('negocio-demo');
+
     const created = await firstValueFrom(
       service.create('e-1', {
         code: 'nuevo',
@@ -118,6 +153,9 @@ describe('CompanyBusinessesService', () => {
     environment.apiConfig.dataSource = 'api';
     build();
 
+    await expect(firstValueFrom(service.listByCompany('e-1'))).rejects.toThrow(
+      'apiUrl no configurado',
+    );
     await expect(
       firstValueFrom(
         service.create('e-1', {
@@ -160,6 +198,12 @@ describe('CompanyBusinessesService', () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
     build();
+
+    const listed = firstValueFrom(service.listByCompany('e-1'));
+    httpMock
+      .expectOne('https://api.test/empresas/e-1/negocios')
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    await expect(listed).rejects.toThrow('No se pudieron cargar los negocios');
 
     const created = firstValueFrom(
       service.create('e-1', {

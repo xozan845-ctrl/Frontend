@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { EMPTY, Observable, of, pipe } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of, pipe } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import {
   VERTICAL_PACK_REPOSITORY,
@@ -14,10 +14,13 @@ import { BusinessContextStore } from '../business-context/business-context.store
 import type { CompanyBusinessesState } from './company-businesses.state';
 
 const initialState: CompanyBusinessesState = {
+  businesses: [],
   verticals: [],
   packs: [],
+  loading: false,
   catalogLoading: false,
   saving: false,
+  error: null,
   saveError: null,
 };
 
@@ -36,9 +39,9 @@ function canRestore(business: Business): boolean {
 }
 
 /**
- * Estado de la página lazy de negocios: catálogo vertical → pack, alta y
- * cambios de estado. La lista y el negocio activo viven en `BusinessContextStore`
- * porque los usa el shell; aquí solo se deriva la vista administrativa.
+ * Estado de la página lazy de negocios: listado completo, catálogo
+ * vertical → pack, alta y cambios de estado. El selector del shell vive en
+ * `BusinessContextStore`; aquí se refresca con `reload()` tras cada mutación.
  */
 export const CompanyBusinessesStore = signalStore(
   withState(initialState),
@@ -50,7 +53,7 @@ export const CompanyBusinessesStore = signalStore(
       ),
       businessRows: computed(() => {
         const activeId = businessContext.activeBusinessId();
-        return businessContext.businesses().map((business) => ({
+        return store.businesses().map((business) => ({
           ...business,
           isActive: business.id === activeId,
           statusLabel: statusLabel(business),
@@ -67,6 +70,18 @@ export const CompanyBusinessesStore = signalStore(
       businessContext = inject(BusinessContextStore),
       verticalPackRepo = inject(VERTICAL_PACK_REPOSITORY),
     ) => {
+      const load = (companyId: string): Observable<Business[]> => {
+        patchState(store, { loading: true, error: null });
+        return service.listByCompany(companyId).pipe(
+          tap((businesses) => patchState(store, { businesses, loading: false, error: null })),
+          catchError((error: Error) => {
+            const message = error.message || 'No se pudieron cargar los negocios.';
+            patchState(store, { loading: false, error: message });
+            return of([]);
+          }),
+        );
+      };
+
       const loadVerticals = rxMethod<void>(
         pipe(
           tap(() => patchState(store, { catalogLoading: true, saveError: null })),
@@ -104,15 +119,16 @@ export const CompanyBusinessesStore = signalStore(
       );
 
       return {
+        load,
         loadVerticals,
         loadPacks,
 
-        /** Crea un negocio y refresca la lista de la empresa. */
+        /** Crea un negocio y refresca la lista y el selector del shell. */
         create(companyId: string, data: CreateBusinessData): Observable<Business | null> {
           patchState(store, { saving: true, saveError: null });
           return service.create(companyId, data).pipe(
             switchMap((created) =>
-              businessContext.loadForCompany(companyId).pipe(map(() => created)),
+              forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => created)),
             ),
             tap(() => patchState(store, { saving: false, saveError: null })),
             catchError((error: Error) => {
@@ -123,7 +139,7 @@ export const CompanyBusinessesStore = signalStore(
           );
         },
 
-        /** Activa, suspende o archiva un negocio y refresca la lista. */
+        /** Activa, suspende o archiva un negocio y refresca lista y selector. */
         changeStatus(
           companyId: string,
           businessId: string,
@@ -132,7 +148,7 @@ export const CompanyBusinessesStore = signalStore(
           patchState(store, { saving: true, saveError: null });
           return service.changeStatus(companyId, businessId, status).pipe(
             switchMap((updated) =>
-              businessContext.loadForCompany(companyId).pipe(map(() => updated)),
+              forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => updated)),
             ),
             tap(() => patchState(store, { saving: false, saveError: null })),
             catchError((error: Error) => {
