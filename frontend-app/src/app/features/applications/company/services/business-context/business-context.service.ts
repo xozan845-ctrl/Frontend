@@ -5,17 +5,13 @@ import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
 import { adaptAuthResponseFromBackend, type AuthResponse } from '@domains/session/public-api';
-import {
-  adaptBusinessFromBackend,
-  adaptBusinessListFromBackend,
-} from '../../adapters/business/business.adapter';
-import type { Business, BusinessStatus, CreateBusinessData } from '../../models/business.model';
+import { adaptBusinessListFromBackend } from '../../adapters/business/business.adapter';
+import type { Business } from '../../models/business.model';
 
 /**
  * Contexto de negocio del workspace empresarial (`GET /auth/negocios`,
- * `POST /auth/negocio-activo` y administración en `/empresas/:id/negocios`).
- * Vive en el feature lazy de empresa para no cargar estos flujos en el bundle
- * inicial.
+ * `POST /auth/negocio-activo` y listado por empresa). El alta y los estados
+ * viven en `CompanyBusinessesService`, cargado con la página lazy de negocios.
  */
 @Injectable({ providedIn: 'root' })
 export class BusinessContextService {
@@ -77,80 +73,6 @@ export class BusinessContextService {
         map(adaptBusinessListFromBackend),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los negocios.'))),
-        ),
-      );
-  }
-
-  create(companyId: string, data: CreateBusinessData): Observable<Business> {
-    if (environment.apiConfig?.dataSource === 'mock') {
-      return of({
-        id: `negocio-${data.code}`,
-        code: data.code,
-        name: data.name,
-        verticalId: data.verticalId,
-        packCode: data.packCode,
-        packVersion: data.packVersion,
-        isDefault: false,
-        status: 'activo',
-      }).pipe(delay(150));
-    }
-    if (!environment.apiUrl) {
-      return throwError(
-        () =>
-          new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
-      );
-    }
-    return this.http
-      .post<unknown>(`${this.companiesUrl}/${encodeURIComponent(companyId)}/negocios`, {
-        codigo: data.code,
-        nombre: data.name,
-        vertical_id: data.verticalId,
-        pack_codigo: data.packCode,
-        pack_version: data.packVersion,
-      })
-      .pipe(
-        map((response) => {
-          const business = adaptBusinessFromBackend(response);
-          if (!business) throw new Error('No se pudo interpretar el negocio creado.');
-          return business;
-        }),
-        catchError((error) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudo crear el negocio.'))),
-        ),
-      );
-  }
-
-  changeStatus(
-    companyId: string,
-    businessId: string,
-    status: BusinessStatus,
-  ): Observable<Business> {
-    if (environment.apiConfig?.dataSource === 'mock') {
-      return of({
-        ...this.mockBusinesses()[0],
-        id: businessId,
-        status,
-      }).pipe(delay(150));
-    }
-    if (!environment.apiUrl) {
-      return throwError(
-        () =>
-          new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
-      );
-    }
-    return this.http
-      .patch<unknown>(
-        `${this.companiesUrl}/${encodeURIComponent(companyId)}/negocios/${encodeURIComponent(businessId)}/estado`,
-        { estado: status },
-      )
-      .pipe(
-        map((response) => {
-          const business = adaptBusinessFromBackend(response);
-          if (!business) throw new Error('No se pudo interpretar el negocio actualizado.');
-          return business;
-        }),
-        catchError((error) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el negocio.'))),
         ),
       );
   }

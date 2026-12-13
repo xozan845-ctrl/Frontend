@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import CompanyBusinessesComponent from './company-businesses.component';
 import { AuthStore } from '../../../auth/public-api';
 import { BusinessContextStore } from '../../state/business-context/business-context.store';
+import { CompanyBusinessesStore } from '../../state/company-businesses/company-businesses.store';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { SeoService } from '@core/services/seo/seo.service';
 import type { Business } from '../../models/business.model';
@@ -66,6 +67,7 @@ describe('CompanyBusinessesComponent', () => {
   const error = signal<string | null>(null);
   const saving = signal(false);
   const saveError = signal<string | null>(null);
+
   const businessRows = computed(() =>
     businesses().map((item) => ({
       ...item,
@@ -80,25 +82,28 @@ describe('CompanyBusinessesComponent', () => {
       canRestore: item.status === 'archivado' || item.status === 'suspendido',
     })),
   );
-  const store = {
+
+  const businessContext = {
     businesses: businesses.asReadonly(),
+    loading: loading.asReadonly(),
+    error: error.asReadonly(),
+    activeBusinessId: activeBusinessId.asReadonly(),
+    loadForCompany: vi.fn(() => of(businesses())),
+    switchBusiness: vi.fn(() => of(true)),
+  };
+  const adminStore = {
     businessRows,
     verticals: signal([vertical]).asReadonly(),
     availablePacks: signal([pack]).asReadonly(),
-    loading: loading.asReadonly(),
     catalogLoading: signal(false).asReadonly(),
     saving: saving.asReadonly(),
-    error: error.asReadonly(),
     saveError: saveError.asReadonly(),
-    activeBusinessId: activeBusinessId.asReadonly(),
-    loadForCompany: vi.fn(() => of(businesses())),
     loadVerticals: vi.fn(),
     loadPacks: vi.fn(),
     create: vi.fn(() =>
       of({ ...business, id: 'n-4', code: 'nuevo', name: 'Nuevo', isDefault: false }),
     ),
     changeStatus: vi.fn(() => of({ ...archived, status: 'archivado' })),
-    switchBusiness: vi.fn(() => of(true)),
     clearSaveError: vi.fn(),
   };
   const auth = {
@@ -118,7 +123,8 @@ describe('CompanyBusinessesComponent', () => {
       imports: [CompanyBusinessesComponent],
       providers: [
         provideRouter([]),
-        { provide: BusinessContextStore, useValue: store },
+        { provide: BusinessContextStore, useValue: businessContext },
+        { provide: CompanyBusinessesStore, useValue: adminStore },
         { provide: AuthStore, useValue: auth },
         { provide: NotificationService, useValue: notifications },
         { provide: SeoService, useValue: seo },
@@ -172,7 +178,7 @@ describe('CompanyBusinessesComponent', () => {
     });
     fixture.componentInstance.submit();
 
-    expect(store.create).toHaveBeenCalledWith('e-1', {
+    expect(adminStore.create).toHaveBeenCalledWith('e-1', {
       code: 'nuevo',
       name: 'Nuevo',
       verticalId: 'retail',
@@ -189,7 +195,7 @@ describe('CompanyBusinessesComponent', () => {
     fixture.componentInstance.openCreate();
     fixture.componentInstance.submit();
 
-    expect(store.create).not.toHaveBeenCalled();
+    expect(adminStore.create).not.toHaveBeenCalled();
   });
 
   it('debe archivar un negocio no predeterminado y no activo', async () => {
@@ -199,7 +205,7 @@ describe('CompanyBusinessesComponent', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('[data-testid="company-business-confirm-archive"]').click();
 
-    expect(store.changeStatus).toHaveBeenCalledWith('e-1', 'n-2', 'archivado');
+    expect(adminStore.changeStatus).toHaveBeenCalledWith('e-1', 'n-2', 'archivado');
   });
 
   it('debe reactivar un negocio archivado', async () => {
@@ -207,7 +213,7 @@ describe('CompanyBusinessesComponent', () => {
 
     fixture.nativeElement.querySelector('[data-testid="company-business-restore-n-3"]').click();
 
-    expect(store.changeStatus).toHaveBeenCalledWith('e-1', 'n-3', 'activo');
+    expect(adminStore.changeStatus).toHaveBeenCalledWith('e-1', 'n-3', 'activo');
   });
 
   it('debe cambiar de negocio y navegar a sus tiendas', async () => {
@@ -217,7 +223,7 @@ describe('CompanyBusinessesComponent', () => {
 
     fixture.nativeElement.querySelector('[data-testid="company-business-stores-n-2"]').click();
 
-    expect(store.switchBusiness).toHaveBeenCalledWith('n-2');
+    expect(businessContext.switchBusiness).toHaveBeenCalledWith('n-2');
     expect(navigate).toHaveBeenCalledWith('/app/empresa/tiendas');
   });
 
@@ -227,7 +233,7 @@ describe('CompanyBusinessesComponent', () => {
     fixture.componentInstance.form.controls.verticalId.setValue('retail');
     fixture.componentInstance.onVerticalChange();
 
-    expect(store.loadPacks).toHaveBeenCalledWith('retail');
+    expect(adminStore.loadPacks).toHaveBeenCalledWith('retail');
   });
 
   it('debe mostrar vacío y error', async () => {

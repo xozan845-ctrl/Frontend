@@ -204,8 +204,10 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
     ),
     {
       path: 'negocios',
-      canActivate: [moduleGuard('company.businesses')],
-      loadComponent: () => import('./pages/company-businesses/company-businesses.component'),
+      loadChildren: () =>
+        import('./pages/company-businesses/company-businesses.routes').then(
+          (module) => module.COMPANY_BUSINESSES_ROUTES,
+        ),
     },
     {
       path: 'tiendas',
