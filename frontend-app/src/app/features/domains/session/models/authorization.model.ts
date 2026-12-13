@@ -12,6 +12,7 @@ export type Permission =
   | 'platform:manage-billing'
   | 'platform:read-audit'
   | 'company:read'
+  | 'company:manage-businesses'
   | 'company:manage-stores'
   | 'company:manage-sellers'
   | 'company:manage-products'
@@ -77,6 +78,7 @@ const DEFAULT_ROLE_PERMISSIONS: Readonly<Record<string, readonly Permission[]>> 
   admin: ['platform:read', 'platform:manage-users', 'platform:read-audit'],
   empresario: [
     'company:read',
+    'company:manage-businesses',
     'company:manage-stores',
     'company:manage-sellers',
     'company:manage-products',

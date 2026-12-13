@@ -9,6 +9,8 @@ export interface CompanyPortalState {
   ordersLoading: boolean;
   salesLoading: boolean;
   storesLoading: boolean;
+  storeSaving: boolean;
+  storeError: string | null;
   error: string | null;
   selectedOrderId: string | null;
   storeFilter: string | null;

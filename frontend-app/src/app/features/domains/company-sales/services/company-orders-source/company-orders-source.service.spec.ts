@@ -16,6 +16,7 @@ function createRepository(): CompanyPortalRepository {
     orders: vi.fn(() => of<OrderResponse[]>([ORDER])),
     sales: vi.fn(),
     stores: vi.fn(() => of([])),
+    createStore: vi.fn(),
     createSale: vi.fn(),
   };
 }

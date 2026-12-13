@@ -69,6 +69,43 @@ describe('CompanyPortalService', () => {
     expect(stores).toHaveLength(2);
   });
 
+  it('debe crear una tienda para el negocio activo', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .createStore({ name: 'Centro', description: 'Principal' })
+      .subscribe((store) => (result = store));
+
+    const request = httpMock.expectOne('https://api.test/vendedores/tienda');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ nombre: 'Centro', descripcion: 'Principal' });
+    request.flush({
+      id: 'tienda-3',
+      empresa_id: 'empresa-1',
+      nombre: 'Centro',
+      descripcion: 'Principal',
+    });
+
+    expect(result).toMatchObject({ id: 'tienda-3', name: 'Centro' });
+  });
+
+  it('debe traducir el error al crear una tienda', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    const errors: Error[] = [];
+
+    service.createStore({ name: 'Centro' }).subscribe({
+      error: (error: Error) => errors.push(error),
+    });
+    httpMock
+      .expectOne('https://api.test/vendedores/tienda')
+      .flush({}, { status: 500, statusText: 'Server Error' });
+
+    expect(errors[0].message).toBe('No se pudo crear la tienda.');
+  });
+
   it('debe registrar una venta de empresa con items del catálogo', () => {
     environment.apiUrl = 'https://api.test';
     build();

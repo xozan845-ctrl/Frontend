@@ -4,7 +4,7 @@ import { createOrdersDataSourceToken } from '@shared/orders/repositories/orders-
 import type { OrderResponse } from '../../orders/public-api';
 import { CompanySalesAccount } from '../models/company-sales.model';
 import type { CreateCompanyOrderPayload } from '../models/company-sale.model';
-import { CompanyStore } from '../models/company-store.model';
+import { CompanyStore, CreateCompanyStoreData } from '../models/company-store.model';
 
 export interface CompanyOrderFilters {
   storeId?: string;
@@ -17,6 +17,7 @@ export interface CompanyPortalRepository {
   orders(filters?: CompanyOrderFilters): Observable<OrderResponse[]>;
   sales(): Observable<CompanySalesAccount>;
   stores(): Observable<CompanyStore[]>;
+  createStore(data: CreateCompanyStoreData): Observable<CompanyStore>;
   createSale(payload: CreateCompanyOrderPayload): Observable<OrderResponse>;
 }
 

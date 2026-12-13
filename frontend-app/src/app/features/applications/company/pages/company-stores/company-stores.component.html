@@ -22,20 +22,31 @@
         Tiendas del negocio activo, participación y acceso al storefront.
       </p>
     </div>
-    <button
-      type="button"
-      class="btn btn-secondary self-start sm:self-auto"
-      [disabled]="portal.storesLoading()"
-      data-testid="company-stores-refresh"
-      (click)="portal.loadStores()"
-    >
-      <i
-        class="fa-solid fa-rotate text-xs"
-        [class.animate-spin]="portal.storesLoading()"
-        aria-hidden="true"
-      ></i>
-      Actualizar
-    </button>
+    <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+      <button
+        type="button"
+        class="btn btn-primary"
+        data-testid="company-store-create"
+        (click)="openCreate()"
+      >
+        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+        Nueva tienda
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="portal.storesLoading()"
+        data-testid="company-stores-refresh"
+        (click)="portal.loadStores()"
+      >
+        <i
+          class="fa-solid fa-rotate text-xs"
+          [class.animate-spin]="portal.storesLoading()"
+          aria-hidden="true"
+        ></i>
+        Actualizar
+      </button>
+    </div>
   </header>
 
   @if (portal.error(); as message) {
@@ -119,5 +130,111 @@
         </article>
       }
     </section>
+  }
+
+  @if (creating()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="store-create-title"
+      tabindex="-1"
+      [appFocusTrap]="creating()"
+      (escape)="closeCreate()"
+      data-testid="company-store-modal"
+    >
+      <div class="card w-full max-w-lg p-6">
+        <header class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="store-create-title" class="font-heading text-lg font-black uppercase">
+              Nueva tienda
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              La tienda se crea dentro del negocio activo.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            aria-label="Cerrar"
+            [disabled]="portal.storeSaving()"
+            (click)="closeCreate()"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          class="mt-5 grid gap-4"
+          novalidate
+          data-testid="company-store-form"
+        >
+          <div class="flex flex-col gap-1">
+            <label for="store-name" class="text-xs font-bold text-slate-600 dark:text-slate-300">
+              Nombre
+            </label>
+            <input
+              id="store-name"
+              class="input"
+              formControlName="name"
+              autocomplete="off"
+              placeholder="Sucursal Centro"
+              data-testid="company-store-name"
+            />
+            @if (invalid('name')) {
+              <p class="text-xs font-bold text-red-600">Escribe un nombre de 2 a 100 caracteres.</p>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label
+              for="store-description"
+              class="text-xs font-bold text-slate-600 dark:text-slate-300"
+            >
+              Descripción
+            </label>
+            <textarea
+              id="store-description"
+              class="input min-h-24"
+              formControlName="description"
+              placeholder="Punto de venta principal"
+              data-testid="company-store-description"
+            ></textarea>
+            @if (invalid('description')) {
+              <p class="text-xs font-bold text-red-600">
+                La descripción no puede superar 500 caracteres.
+              </p>
+            }
+          </div>
+
+          @if (portal.storeError(); as message) {
+            <div class="alert alert-danger p-3 text-sm" role="alert">
+              {{ message }}
+            </div>
+          }
+
+          <footer class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="portal.storeSaving()"
+              (click)="closeCreate()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="portal.storeSaving()"
+              data-testid="company-store-submit"
+            >
+              {{ portal.storeSaving() ? 'Creando…' : 'Crear tienda' }}
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
   }
 </div>

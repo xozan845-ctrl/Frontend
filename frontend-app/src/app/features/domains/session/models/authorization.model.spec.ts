@@ -30,6 +30,14 @@ describe('authorization policy', () => {
     expect(canEnterWorkspace(seller, 'store')).toBe(true);
   });
 
+  it('permite al empresario administrar los negocios de su empresa', () => {
+    const owner = user({ role: 'empresario', tenantId: 'company-1' });
+    const seller = user({ role: 'vendedor', tenantId: 'company-1', storeId: 'store-1' });
+
+    expect(hasPermission(owner, 'company:manage-businesses')).toBe(true);
+    expect(hasPermission(seller, 'company:manage-businesses')).toBe(false);
+  });
+
   it('mantiene la logística dentro de empresa o tienda, nunca de plataforma', () => {
     const root = user({ role: 'super_admin' });
     const owner = user({ role: 'empresario', tenantId: 'company-1' });

@@ -11,7 +11,7 @@ modalidad logística, tiendas e invitaciones de vendedores.
 | `repositories/` | Puertos `COMPANY_REPOSITORY` y `COMPANY_INVITATION_REPOSITORY`.          |
 | `services/`     | HTTP contra `/empresas` e invitaciones y traducción de errores (R-AR-9). |
 | `state/`        | Empresa, portal consolidado, ventas, servicios e invitaciones.           |
-| `pages/`        | Configuración, vendedores, invitación y tiendas.                         |
+| `pages/`        | Configuración, negocios, vendedores, invitación y tiendas.               |
 
 ## Metadatos de empresa
 
@@ -58,6 +58,19 @@ solo entrega el `File` al consumidor.
 `company-settings` concentra la edición del perfil, la identidad pública y la
 logística; el adapter tolera respuestas planas o con envelope `{ data }` y
 `null` en los campos de logo.
+
+## Negocios
+
+`pages/company-businesses` lista los negocios de la empresa con
+`GET /empresas/:id/negocios`, permite crear (`POST .../negocios`), cambiar de
+contexto (`POST /auth/negocio-activo`) y activar, suspender o archivar
+(`PATCH .../negocios/:id/estado`). El alta usa el catálogo vertical → pack de
+`/packs`. `BusinessContextStore` es la fuente de verdad del negocio activo y del
+selector del shell; los negocios archivados no se ofrecen en el selector.
+
+`pages/company-stores` lista las tiendas del negocio activo y crea nuevas con
+`POST /vendedores/tienda`; el backend toma el `negocio_id` del JWT, por lo que
+la tienda siempre pertenece al negocio activo.
 
 ## Decisión
 

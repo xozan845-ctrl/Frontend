@@ -172,6 +172,7 @@ describe('CompanySalesStore', () => {
           },
         ]),
       ),
+      createStore: vi.fn(),
       createSale: vi.fn(() => of(order({ id: 'o-created', orderNumber: 'ORD-2' }))),
     };
     catalogRepo = {
@@ -227,6 +228,7 @@ describe('CompanySalesStore', () => {
       ),
       sales: vi.fn(() => of({ companyId: 'empresa-1', sales: [], pendingCommissions: 0 })),
       stores: vi.fn(() => of([])),
+      createStore: vi.fn(),
       createSale: vi.fn(),
     };
     catalogRepo = {
@@ -354,6 +356,7 @@ describe('CompanySalesStore', () => {
       orders: vi.fn(() => throwError(() => new Error('falló órdenes'))),
       sales: vi.fn(),
       stores: vi.fn(),
+      createStore: vi.fn(),
       createSale: vi.fn(),
     };
     catalogRepo = {
@@ -390,6 +393,7 @@ describe('CompanySalesStore', () => {
       orders: vi.fn(() => of([])),
       sales: vi.fn(() => throwError(() => new Error('sin estado'))),
       stores: vi.fn(() => throwError(() => new Error('sin tiendas'))),
+      createStore: vi.fn(),
       createSale: vi.fn(),
     };
     catalogRepo = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
@@ -419,6 +423,7 @@ describe('CompanySalesStore', () => {
       orders: vi.fn(() => of(orders)),
       sales: vi.fn(() => of({ companyId: 'empresa-1', sales: [], pendingCommissions: 0 })),
       stores: vi.fn(() => of([])),
+      createStore: vi.fn(),
       createSale: vi.fn(),
     };
     catalogRepo = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
