@@ -78,7 +78,7 @@ describe('capability-modules.constants', () => {
     expect(groups[1].label).toBe('Administración');
     expect(groups[2].label).toBe('');
     expect(groups[0].items.map((item) => item.label)).toContain('Ventas');
-    expect(groups[1].items.map((item) => item.label)).toContain('Vendedores');
+    expect(groups[1].items.map((item) => item.label)).toContain('Personal');
   });
 
   it('debe separar los módulos de tienda de los de empresa', () => {

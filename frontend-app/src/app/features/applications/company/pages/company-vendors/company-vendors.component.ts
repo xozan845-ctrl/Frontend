@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -42,6 +42,9 @@ const DOMAIN_PART = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   templateUrl: './company-vendors.component.html',
 })
 export default class CompanyVendorsComponent {
+  /** Oculta la cabecera de página cuando se embebe en la pestaña Participación. */
+  readonly embedded = input(false);
+
   readonly companyStore = inject(CompanyStore);
   readonly portal = inject(CompanyPortalStore);
   readonly vendors = inject(CompanyInvitationsStore);

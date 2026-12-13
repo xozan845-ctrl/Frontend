@@ -36,6 +36,8 @@ describe('authorization policy', () => {
 
     expect(hasPermission(owner, 'company:manage-businesses')).toBe(true);
     expect(hasPermission(seller, 'company:manage-businesses')).toBe(false);
+    expect(hasPermission(owner, 'company:manage-personal')).toBe(true);
+    expect(hasPermission(seller, 'company:manage-personal')).toBe(false);
   });
 
   it('mantiene la logística dentro de empresa o tienda, nunca de plataforma', () => {

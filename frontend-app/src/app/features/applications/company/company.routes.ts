@@ -216,10 +216,16 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
         import('./company-stores.routes').then((module) => module.COMPANY_STORES_ROUTES),
     },
     {
-      path: 'vendedores',
-      canActivate: [moduleGuard('company.sellers')],
+      path: 'personal',
       loadChildren: () =>
-        import('./company-vendors.routes').then((module) => module.COMPANY_VENDORS_ROUTES),
+        import('./pages/company-personal/company-personal.routes').then(
+          (module) => module.COMPANY_PERSONAL_ROUTES,
+        ),
+    },
+    {
+      path: 'vendedores',
+      redirectTo: 'personal',
+      pathMatch: 'full',
     },
     {
       path: 'logistica',

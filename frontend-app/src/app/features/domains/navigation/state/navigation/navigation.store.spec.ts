@@ -40,7 +40,9 @@ describe('NavigationStore', () => {
     expect(items.some((item) => item.id === 'company.catalog')).toBe(true);
     expect(items.find((item) => item.id === 'company.dashboard')?.label).toBe('Inicio');
     expect(items.find((item) => item.id === 'company.businesses')?.label).toBe('Negocios');
+    expect(items.find((item) => item.id === 'company.personal')?.label).toBe('Personal');
     expect(items.find((item) => item.id === 'company.stores')?.label).toBe('Tiendas del negocio');
+    expect(items.some((item) => item.id === 'company.sellers')).toBe(false);
     expect(canView).toHaveBeenCalled();
   });
 
