@@ -9,3 +9,9 @@ export interface CompanyStore {
   participationPercentage: number;
   createdAt: string;
 }
+
+/** Alta de una tienda para el negocio activo (`POST /vendedores/tienda`). */
+export interface CreateCompanyStoreData {
+  name: string;
+  description?: string;
+}

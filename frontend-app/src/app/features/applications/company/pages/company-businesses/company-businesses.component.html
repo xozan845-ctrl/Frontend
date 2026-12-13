@@ -1,0 +1,337 @@
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6" data-testid="company-businesses-page">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <nav
+        aria-label="Ruta de navegación"
+        class="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase"
+      >
+        <a routerLink="/app/empresa/inicio" class="transition-colors hover:text-accent-600"
+          >Inicio</a
+        >
+        <i class="fa-solid fa-chevron-right text-[8px]" aria-hidden="true"></i>
+        <span aria-current="page" class="text-accent-600 dark:text-accent-400">Negocios</span>
+      </nav>
+      <h1
+        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+      >
+        Negocios
+      </h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Unidades operativas de la empresa: vertical, pack, estado y tiendas.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary self-start sm:self-auto"
+      data-testid="company-business-create"
+      (click)="openCreate()"
+    >
+      <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+      Nuevo negocio
+    </button>
+  </header>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger p-4" role="alert" data-testid="company-businesses-error">
+      <p class="text-sm font-bold">{{ message }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="grid gap-4 sm:grid-cols-2" role="status" aria-live="polite">
+      <span class="sr-only">Cargando negocios…</span>
+      <app-skeleton-loader height="180px" customClass="rounded-xl" />
+      <app-skeleton-loader height="180px" customClass="rounded-xl" />
+    </div>
+  } @else if (businesses().length === 0) {
+    <div class="card p-8 text-center" data-testid="company-businesses-empty">
+      <i class="fa-solid fa-building mb-3 text-2xl text-slate-300" aria-hidden="true"></i>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        La empresa todavía no tiene negocios. Crea el primero para operar.
+      </p>
+    </div>
+  } @else {
+    <section class="grid gap-4 sm:grid-cols-2" aria-label="Negocios de la empresa">
+      @for (business of businesses(); track business.id) {
+        <article class="card flex flex-col gap-4 p-5" data-testid="company-business-row">
+          <header class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-lg font-black tracking-tight uppercase">
+                {{ business.name }}
+              </h2>
+              <p class="mt-1 font-mono text-[11px] text-slate-400">{{ business.code }}</p>
+            </div>
+            <div class="flex flex-wrap justify-end gap-1">
+              @if (business.isDefault) {
+                <span class="badge badge-success rounded-full px-2.5 py-1 text-[10px] uppercase">
+                  Predeterminado
+                </span>
+              }
+              <span
+                class="badge"
+                [class.badge-success]="business.statusLabel === 'Activo'"
+                [class.badge-warning]="business.statusLabel !== 'Activo'"
+              >
+                {{ business.statusLabel }}
+              </span>
+            </div>
+          </header>
+
+          <dl class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <dt class="font-bold tracking-widest text-slate-400 uppercase">Vertical</dt>
+              <dd class="mt-1">{{ business.verticalName || business.verticalId || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="font-bold tracking-widest text-slate-400 uppercase">Pack</dt>
+              <dd class="mt-1">
+                {{ business.packName || business.packCode || '—' }}
+                @if (business.packVersion) {
+                  <span class="text-slate-400">· v{{ business.packVersion }}</span>
+                }
+              </dd>
+            </div>
+          </dl>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="business.isActive"
+              [attr.data-testid]="'company-business-use-' + business.id"
+              (click)="useBusiness(business)"
+            >
+              {{ business.isActive ? 'En uso' : 'Usar negocio' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [attr.data-testid]="'company-business-stores-' + business.id"
+              (click)="viewStores(business)"
+            >
+              Ver tiendas
+            </button>
+            @if (business.canArchive) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm text-red-600"
+                [attr.data-testid]="'company-business-archive-' + business.id"
+                (click)="requestArchive(business)"
+              >
+                Archivar
+              </button>
+            }
+            @if (business.canRestore) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                [attr.data-testid]="'company-business-restore-' + business.id"
+                (click)="restore(business)"
+              >
+                Reactivar
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  @if (creating()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="business-create-title"
+      tabindex="-1"
+      [appFocusTrap]="creating()"
+      (escape)="closeCreate()"
+      data-testid="company-business-modal"
+    >
+      <div class="card max-h-[90vh] w-full max-w-xl overflow-auto p-6">
+        <header class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="business-create-title" class="font-heading text-lg font-black uppercase">
+              Nuevo negocio
+            </h2>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              El negocio define la vertical y el pack de esta unidad operativa.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            aria-label="Cerrar"
+            [disabled]="saving()"
+            (click)="closeCreate()"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          class="mt-5 grid gap-4"
+          novalidate
+          data-testid="company-business-form"
+        >
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1">
+              <label
+                for="business-code"
+                class="text-xs font-bold text-slate-600 dark:text-slate-300"
+              >
+                Código
+              </label>
+              <input
+                id="business-code"
+                class="input"
+                formControlName="code"
+                autocomplete="off"
+                placeholder="restaurante"
+                data-testid="company-business-code"
+              />
+              @if (invalid('code')) {
+                <p class="text-xs font-bold text-red-600">
+                  Usa minúsculas, números o guion bajo; debe empezar por letra.
+                </p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label
+                for="business-name"
+                class="text-xs font-bold text-slate-600 dark:text-slate-300"
+              >
+                Nombre
+              </label>
+              <input
+                id="business-name"
+                class="input"
+                formControlName="name"
+                autocomplete="off"
+                placeholder="Restaurante Centro"
+                data-testid="company-business-name"
+              />
+              @if (invalid('name')) {
+                <p class="text-xs font-bold text-red-600">
+                  Escribe un nombre de 2 a 120 caracteres.
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1">
+              <label
+                for="business-vertical"
+                class="text-xs font-bold text-slate-600 dark:text-slate-300"
+              >
+                Vertical
+              </label>
+              <select
+                id="business-vertical"
+                class="input"
+                formControlName="verticalId"
+                [disabled]="catalogLoading()"
+                data-testid="company-business-vertical"
+                (change)="onVerticalChange()"
+              >
+                <option value="">Selecciona una vertical</option>
+                @for (vertical of verticals(); track vertical.code) {
+                  <option [value]="vertical.code">{{ vertical.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label
+                for="business-pack"
+                class="text-xs font-bold text-slate-600 dark:text-slate-300"
+              >
+                Pack
+              </label>
+              <select
+                id="business-pack"
+                class="input"
+                formControlName="packKey"
+                [disabled]="catalogLoading() || packs().length === 0"
+                data-testid="company-business-pack"
+              >
+                <option value="">Selecciona un pack</option>
+                @for (pack of packs(); track pack.code + '@' + pack.version) {
+                  <option [value]="pack.code + '|' + pack.version">
+                    {{ pack.name }} · v{{ pack.version }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (saveError(); as message) {
+            <div class="alert alert-danger p-3 text-sm" role="alert">
+              {{ message }}
+            </div>
+          }
+
+          <footer class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="saving()"
+              (click)="closeCreate()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="saving()"
+              data-testid="company-business-submit"
+            >
+              {{ saving() ? 'Creando…' : 'Crear negocio' }}
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (pendingArchive(); as business) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="business-archive-title"
+      tabindex="-1"
+      [appFocusTrap]="true"
+      (escape)="cancelArchive()"
+      data-testid="company-business-archive-modal"
+    >
+      <div class="card w-full max-w-md p-6">
+        <h2 id="business-archive-title" class="font-heading text-lg font-black uppercase">
+          Archivar negocio
+        </h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          El negocio <b>{{ business.name }}</b> dejará de estar disponible en el selector. Sus
+          tiendas y datos se conservan.
+        </p>
+        <div class="mt-5 flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn btn-secondary" (click)="cancelArchive()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="saving()"
+            data-testid="company-business-confirm-archive"
+            (click)="confirmArchive()"
+          >
+            {{ saving() ? 'Archivando…' : 'Archivar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

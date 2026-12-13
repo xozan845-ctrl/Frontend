@@ -253,6 +253,17 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     status: 'soon',
   },
   {
+    id: 'company.businesses',
+    label: 'Negocios',
+    icon: 'fa-solid fa-building',
+    link: '/app/empresa/negocios',
+    testId: 'company-nav-negocios',
+    workspace: 'company',
+    section: 'administracion',
+    permission: 'company:manage-businesses',
+    status: 'ready',
+  },
+  {
     id: 'company.stores',
     label: 'Tiendas del negocio',
     icon: 'fa-solid fa-store',

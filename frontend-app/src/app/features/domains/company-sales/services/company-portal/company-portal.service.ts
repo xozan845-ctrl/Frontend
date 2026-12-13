@@ -8,10 +8,13 @@ import type { OrderResponse } from '../../../orders/public-api';
 import { adaptCompanyOrdersFromBackend } from '../../adapters/company-order/company-order.adapter';
 import { adaptCompanyOrderFromBackend } from '../../adapters/company-order/company-order.adapter';
 import { adaptCompanySalesAccountFromBackend } from '../../adapters/company-sales/company-sales.adapter';
-import { adaptCompanyStoresFromBackend } from '../../adapters/company-store/company-store.adapter';
+import {
+  adaptCompanyStoreFromBackend,
+  adaptCompanyStoresFromBackend,
+} from '../../adapters/company-store/company-store.adapter';
 import type { CreateCompanyOrderPayload } from '../../models/company-sale.model';
 import { CompanySalesAccount } from '../../models/company-sales.model';
-import { CompanyStore } from '../../models/company-store.model';
+import { CompanyStore, CreateCompanyStoreData } from '../../models/company-store.model';
 import {
   CompanyOrderFilters,
   CompanyPortalRepository,
@@ -68,6 +71,26 @@ export class CompanyPortalService implements CompanyPortalRepository {
         map((response) => adaptCompanyStoresFromBackend(response)),
         catchError((error: unknown) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar las tiendas.'))),
+        ),
+      );
+  }
+
+  createStore(data: CreateCompanyStoreData): Observable<CompanyStore> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    return this.http
+      .post<unknown>(`${environment.apiUrl}${environment.apiConfig.endpoints.vendor}/tienda`, {
+        nombre: data.name,
+        descripcion: data.description ?? '',
+      })
+      .pipe(
+        map((response) => {
+          const store = adaptCompanyStoreFromBackend(response);
+          if (!store) throw new Error('No se pudo interpretar la tienda creada.');
+          return store;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo crear la tienda.'))),
         ),
       );
   }

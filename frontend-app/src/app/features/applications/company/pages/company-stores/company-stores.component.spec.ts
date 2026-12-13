@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import CompanyStoresComponent from './company-stores.component';
@@ -33,8 +34,12 @@ describe('CompanyStoresComponent', () => {
   const portal = {
     stores: stores.asReadonly(),
     storesLoading: storesLoading.asReadonly(),
+    storeSaving: signal(false).asReadonly(),
+    storeError: signal<string | null>(null).asReadonly(),
     error: error.asReadonly(),
     loadStores: vi.fn(),
+    createStore: vi.fn(() => of(store)),
+    clearStoreError: vi.fn(),
   };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
 
@@ -93,6 +98,35 @@ describe('CompanyStoresComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="company-store-participation"]'),
     ).toBeNull();
+  });
+
+  it('debe abrir el formulario y crear una tienda', async () => {
+    const fixture = await setup();
+
+    fixture.componentInstance.openCreate();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-form"]'),
+    ).not.toBeNull();
+
+    fixture.componentInstance.form.patchValue({ name: 'Nueva', description: 'Principal' });
+    fixture.componentInstance.submit();
+
+    expect(portal.createStore).toHaveBeenCalledWith({
+      name: 'Nueva',
+      description: 'Principal',
+    });
+    expect(fixture.componentInstance.creating()).toBe(false);
+  });
+
+  it('no debe crear una tienda con nombre inválido', async () => {
+    const fixture = await setup();
+
+    fixture.componentInstance.openCreate();
+    fixture.componentInstance.form.patchValue({ name: '' });
+    fixture.componentInstance.submit();
+
+    expect(portal.createStore).not.toHaveBeenCalled();
   });
 
   it('debe mostrar carga, vacío y error', async () => {

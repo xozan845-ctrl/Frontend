@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import { CompanyPortalStore } from './company-portal.store';
 import {
   COMPANY_PORTAL_REPOSITORY,
@@ -64,6 +64,7 @@ describe('CompanyPortalStore', () => {
       orders: vi.fn(() => of<OrderResponse[]>([order])),
       sales: vi.fn(() => of<CompanySalesAccount>(sales)),
       stores: vi.fn(() => of<CompanyStore[]>([store])),
+      createStore: vi.fn(() => of(store)),
       createSale: vi.fn(),
     };
     TestBed.configureTestingModule({
@@ -132,6 +133,33 @@ describe('CompanyPortalStore', () => {
     storeSignal.loadStores();
     await vi.waitFor(() => expect(storeSignal.stores()).toHaveLength(1));
     expect(storeSignal.storeCount()).toBe(1);
+  });
+
+  it('debe crear una tienda y refrescar el listado', async () => {
+    const storeSignal = setup();
+
+    const created = await firstValueFrom(
+      storeSignal.createStore({ name: 'Nueva', description: 'Principal' }),
+    );
+
+    expect(repo.createStore).toHaveBeenCalledWith({ name: 'Nueva', description: 'Principal' });
+    expect(created?.id).toBe('tienda-1');
+    expect(storeSignal.stores()).toHaveLength(1);
+    expect(storeSignal.storeSaving()).toBe(false);
+    expect(storeSignal.storeError()).toBeNull();
+    expect(notification.showSuccess).toHaveBeenCalled();
+  });
+
+  it('debe registrar el error al crear una tienda', async () => {
+    const storeSignal = setup();
+    vi.mocked(repo.createStore).mockReturnValue(throwError(() => new Error('boom')));
+
+    const created = await firstValueFrom(storeSignal.createStore({ name: 'Nueva' }));
+
+    expect(created).toBeNull();
+    expect(storeSignal.storeSaving()).toBe(false);
+    expect(storeSignal.storeError()).toBe('boom');
+    expect(notification.showError).toHaveBeenCalledWith('boom');
   });
 
   it('debe registrar errores de órdenes, ventas y tiendas', async () => {

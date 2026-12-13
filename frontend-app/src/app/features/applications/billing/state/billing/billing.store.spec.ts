@@ -94,6 +94,7 @@ describe('BillingStore', () => {
     update: vi.fn(),
   };
   const portalRepo = {
+    createStore: vi.fn(),
     createSale: vi.fn(() =>
       of({ id: 'o-1', orderNumber: 'ORD-1', status: 'pagada', total: 960, createdAt: '' }),
     ),

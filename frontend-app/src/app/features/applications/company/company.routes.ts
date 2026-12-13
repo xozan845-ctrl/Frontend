@@ -203,6 +203,11 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
       'company.notifications',
     ),
     {
+      path: 'negocios',
+      canActivate: [moduleGuard('company.businesses')],
+      loadComponent: () => import('./pages/company-businesses/company-businesses.component'),
+    },
+    {
       path: 'tiendas',
       canActivate: [moduleGuard('company.stores')],
       loadChildren: () =>

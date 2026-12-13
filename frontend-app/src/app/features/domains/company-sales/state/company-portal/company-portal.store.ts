@@ -2,11 +2,12 @@ import { withContextIsolation } from '@core/services/context-isolation/context-i
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { EMPTY, pipe } from 'rxjs';
-import { catchError, switchMap, tap } from 'rxjs/operators';
+import { EMPTY, Observable, of, pipe } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
 import type { OrderResponse } from '../../../orders/public-api';
 import type { CompanySalesSummary } from '../../models/company-sales.model';
+import type { CompanyStore, CreateCompanyStoreData } from '../../models/company-store.model';
 import { COMPANY_PORTAL_REPOSITORY } from '../../repositories/company-portal.repository';
 import type { CompanyPortalState } from './company-portal.state';
 
@@ -17,6 +18,8 @@ const initialState: CompanyPortalState = {
   ordersLoading: false,
   salesLoading: false,
   storesLoading: false,
+  storeSaving: false,
+  storeError: null,
   error: null,
   selectedOrderId: null,
   storeFilter: null,
@@ -122,6 +125,29 @@ export const CompanyPortalStore = signalStore(
           ),
         ),
       ),
+
+      /** Crea una tienda para el negocio activo y refresca el listado. */
+      createStore(data: CreateCompanyStoreData): Observable<CompanyStore | null> {
+        patchState(store, { storeSaving: true, storeError: null });
+        return portalRepo.createStore(data).pipe(
+          switchMap((created) => portalRepo.stores().pipe(map((stores) => ({ created, stores })))),
+          tap(({ created, stores }) => {
+            patchState(store, { stores, storeSaving: false, storeError: null });
+            notificationService.showSuccess(`Tienda "${created.name}" creada.`);
+          }),
+          map(({ created }) => created),
+          catchError((err: Error) => {
+            const message = err.message || 'No se pudo crear la tienda.';
+            patchState(store, { storeSaving: false, storeError: message });
+            notificationService.showError(message);
+            return of(null);
+          }),
+        );
+      },
+
+      clearStoreError(): void {
+        patchState(store, { storeError: null });
+      },
 
       setStoreFilter(storeId: string | null): void {
         patchState(store, { storeFilter: storeId });
