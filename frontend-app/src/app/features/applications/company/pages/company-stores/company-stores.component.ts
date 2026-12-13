@@ -5,7 +5,7 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { CompanyPortalStore } from '@domains/company-sales/public-api';
 
-/** Tiendas consolidadas de la empresa (ADR-43). */
+/** Tiendas del negocio activo (ADR-43). */
 @Component({
   selector: 'app-company-stores',
   standalone: true,
@@ -15,8 +15,8 @@ import { CompanyPortalStore } from '@domains/company-sales/public-api';
 export default class CompanyStoresComponent {
   readonly portal = inject(CompanyPortalStore);
   private readonly seoService = injectSeoPage(
-    'Tiendas — Empresa',
-    'Consulta las tiendas de tu empresa, su participación y su storefront público.',
+    'Tiendas del negocio — Empresa',
+    'Consulta las tiendas del negocio activo, su participación y su storefront público.',
   );
 
   private readonly loadStores = this.portal.loadStores();

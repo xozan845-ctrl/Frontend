@@ -71,7 +71,7 @@ export default class CompanySettingsComponent {
   private readonly cleanup = this.destroyRef.onDestroy(() => this.clearCreateLogoPreview());
   private readonly seoService = injectSeoPage(
     'Empresa — Administración',
-    'Administra el perfil comercial, el slug, el tipo de empresa y el equipo de vendedores.',
+    'Administra el perfil comercial, el slug, el tipo de empresa, la logística y los vendedores con su participación.',
   );
 
   readonly logisticsModes = LOGISTICS_MODE_OPTIONS;

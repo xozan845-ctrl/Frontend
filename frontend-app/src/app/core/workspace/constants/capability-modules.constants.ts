@@ -44,7 +44,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   // ── Empresa ─────────────────────────────────────────────────────────────
   {
     id: 'company.dashboard',
-    label: 'Dashboard',
+    label: 'Inicio',
     icon: 'fa-solid fa-grid-2',
     link: '/app/empresa/inicio',
     testId: 'company-nav-inicio',
@@ -254,7 +254,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.stores',
-    label: 'Tiendas',
+    label: 'Tiendas del negocio',
     icon: 'fa-solid fa-store',
     link: '/app/empresa/tiendas',
     testId: 'company-nav-tiendas',
