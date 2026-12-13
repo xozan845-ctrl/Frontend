@@ -1,0 +1,156 @@
+import { computed, inject } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { EMPTY, Observable, of, pipe } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import {
+  VERTICAL_PACK_REPOSITORY,
+  type Pack,
+  type Vertical,
+} from '@domains/capabilities/public-api';
+import type { Business, BusinessStatus, CreateBusinessData } from '../../models/business.model';
+import { CompanyBusinessesService } from '../../services/company-businesses/company-businesses.service';
+import { BusinessContextStore } from '../business-context/business-context.store';
+import type { CompanyBusinessesState } from './company-businesses.state';
+
+const initialState: CompanyBusinessesState = {
+  verticals: [],
+  packs: [],
+  catalogLoading: false,
+  saving: false,
+  saveError: null,
+};
+
+function statusLabel(business: Business): string {
+  if (business.status === 'archivado' || business.status === 'inactivo') return 'Archivado';
+  if (business.status === 'suspendido') return 'Suspendido';
+  return 'Activo';
+}
+
+function canArchive(business: Business, activeBusinessId: string): boolean {
+  return business.status !== 'archivado' && !business.isDefault && business.id !== activeBusinessId;
+}
+
+function canRestore(business: Business): boolean {
+  return business.status === 'archivado' || business.status === 'suspendido';
+}
+
+/**
+ * Estado de la página lazy de negocios: catálogo vertical → pack, alta y
+ * cambios de estado. La lista y el negocio activo viven en `BusinessContextStore`
+ * porque los usa el shell; aquí solo se deriva la vista administrativa.
+ */
+export const CompanyBusinessesStore = signalStore(
+  withState(initialState),
+  withComputed((store) => {
+    const businessContext = inject(BusinessContextStore);
+    return {
+      availablePacks: computed(() =>
+        store.packs().filter((pack) => pack.config['legacy'] !== true),
+      ),
+      businessRows: computed(() => {
+        const activeId = businessContext.activeBusinessId();
+        return businessContext.businesses().map((business) => ({
+          ...business,
+          isActive: business.id === activeId,
+          statusLabel: statusLabel(business),
+          canArchive: canArchive(business, activeId),
+          canRestore: canRestore(business),
+        }));
+      }),
+    };
+  }),
+  withMethods(
+    (
+      store,
+      service = inject(CompanyBusinessesService),
+      businessContext = inject(BusinessContextStore),
+      verticalPackRepo = inject(VERTICAL_PACK_REPOSITORY),
+    ) => {
+      const loadVerticals = rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { catalogLoading: true, saveError: null })),
+          switchMap(() =>
+            verticalPackRepo.listVerticals().pipe(
+              tap((verticals: Vertical[]) =>
+                patchState(store, { verticals, catalogLoading: false, saveError: null }),
+              ),
+              catchError((error: Error) => {
+                const message = error.message || 'No se pudieron cargar las verticales.';
+                patchState(store, { catalogLoading: false, saveError: message });
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      );
+
+      const loadPacks = rxMethod<string>(
+        pipe(
+          tap(() => patchState(store, { catalogLoading: true, packs: [], saveError: null })),
+          switchMap((verticalCode) =>
+            verticalPackRepo.listPacks(verticalCode).pipe(
+              tap((packs: Pack[]) =>
+                patchState(store, { packs, catalogLoading: false, saveError: null }),
+              ),
+              catchError((error: Error) => {
+                const message = error.message || 'No se pudieron cargar los packs.';
+                patchState(store, { catalogLoading: false, packs: [], saveError: message });
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      );
+
+      return {
+        loadVerticals,
+        loadPacks,
+
+        /** Crea un negocio y refresca la lista de la empresa. */
+        create(companyId: string, data: CreateBusinessData): Observable<Business | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.create(companyId, data).pipe(
+            switchMap((created) =>
+              businessContext.loadForCompany(companyId).pipe(map(() => created)),
+            ),
+            tap(() => patchState(store, { saving: false, saveError: null })),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo crear el negocio.';
+              patchState(store, { saving: false, saveError: message });
+              return of(null);
+            }),
+          );
+        },
+
+        /** Activa, suspende o archiva un negocio y refresca la lista. */
+        changeStatus(
+          companyId: string,
+          businessId: string,
+          status: BusinessStatus,
+        ): Observable<Business | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.changeStatus(companyId, businessId, status).pipe(
+            switchMap((updated) =>
+              businessContext.loadForCompany(companyId).pipe(map(() => updated)),
+            ),
+            tap(() => patchState(store, { saving: false, saveError: null })),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar el negocio.';
+              patchState(store, { saving: false, saveError: message });
+              return of(null);
+            }),
+          );
+        },
+
+        clearSaveError(): void {
+          patchState(store, { saveError: null });
+        },
+
+        reset(): void {
+          patchState(store, initialState);
+        },
+      };
+    },
+  ),
+);

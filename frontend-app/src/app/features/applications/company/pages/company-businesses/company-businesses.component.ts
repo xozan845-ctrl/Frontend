@@ -9,11 +9,12 @@ import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.com
 import { AuthStore } from '../../../auth/public-api';
 import type { Business } from '../../models/business.model';
 import { BusinessContextStore } from '../../state/business-context/business-context.store';
+import { CompanyBusinessesStore } from '../../state/company-businesses/company-businesses.store';
 
 /**
  * Administración de negocios de la empresa (ADR-0021): lista, alta, cambio de
- * contexto y archivado. La autorización real vive en identity-service; esta
- * página solo consume el store y presenta el estado (`R-CX-3`, `R-ST-3`).
+ * contexto y archivado. La lista/selector viven en `BusinessContextStore`; el
+ * catálogo y las mutaciones en el store lazy de esta página (`R-CX-3`, `R-ST-3`).
  */
 @Component({
   selector: 'app-company-businesses',
@@ -22,7 +23,8 @@ import { BusinessContextStore } from '../../state/business-context/business-cont
   templateUrl: './company-businesses.component.html',
 })
 export default class CompanyBusinessesComponent {
-  readonly store = inject(BusinessContextStore);
+  readonly store = inject(CompanyBusinessesStore);
+  readonly businessContext = inject(BusinessContextStore);
   private readonly auth = inject(AuthStore);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
@@ -36,15 +38,15 @@ export default class CompanyBusinessesComponent {
   readonly tenantId = computed(() => this.auth.user()?.tenantId ?? '');
   readonly creating = signal(false);
   readonly pendingArchive = signal<Business | null>(null);
-  readonly activeBusinessId = this.store.activeBusinessId;
+  readonly activeBusinessId = this.businessContext.activeBusinessId;
 
   readonly businesses = this.store.businessRows;
   readonly verticals = this.store.verticals;
   readonly packs = this.store.availablePacks;
-  readonly loading = this.store.loading;
+  readonly loading = this.businessContext.loading;
   readonly catalogLoading = this.store.catalogLoading;
   readonly saving = this.store.saving;
-  readonly error = this.store.error;
+  readonly error = this.businessContext.error;
   readonly saveError = this.store.saveError;
 
   readonly form = this.fb.nonNullable.group({
@@ -59,7 +61,10 @@ export default class CompanyBusinessesComponent {
     const companyId = this.tenantId();
     if (!companyId || this.loadedCompanyId === companyId) return;
     this.loadedCompanyId = companyId;
-    this.store.loadForCompany(companyId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.businessContext
+      .loadForCompany(companyId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
     if (this.store.verticals().length === 0) this.store.loadVerticals();
   });
 
@@ -107,7 +112,7 @@ export default class CompanyBusinessesComponent {
       void this.router.navigateByUrl('/app/empresa/inicio');
       return;
     }
-    this.store
+    this.businessContext
       .switchBusiness(business.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((switched) => {
@@ -120,7 +125,7 @@ export default class CompanyBusinessesComponent {
       void this.router.navigateByUrl('/app/empresa/tiendas');
       return;
     }
-    this.store
+    this.businessContext
       .switchBusiness(business.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((switched) => {
