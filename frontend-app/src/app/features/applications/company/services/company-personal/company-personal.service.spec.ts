@@ -1,0 +1,381 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { firstValueFrom, type Observable } from 'rxjs';
+import { CompanyPersonalService } from './company-personal.service';
+import { environment } from '../../../../../../environments/environment';
+import {
+  INCORPORATION_FIXTURE,
+  PERSONAL_ASSIGNMENTS_FIXTURE,
+  PERSONAL_INVITATIONS_FIXTURE,
+  PERSONAL_POSITIONS_FIXTURE,
+  PERSONAL_ROLES_FIXTURE,
+} from '../../adapters/fixtures/personal.fixture';
+
+const base = 'https://api.test/empresas/e-1';
+
+describe('CompanyPersonalService', () => {
+  let service: CompanyPersonalService;
+  let httpMock: HttpTestingController;
+  const originalApiUrl = environment.apiUrl;
+  const originalDataSource = environment.apiConfig.dataSource;
+
+  const build = () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), CompanyPersonalService],
+    });
+    service = TestBed.inject(CompanyPersonalService);
+    httpMock = TestBed.inject(HttpTestingController);
+  };
+
+  beforeEach(() => TestBed.resetTestingModule());
+
+  afterEach(() => {
+    environment.apiUrl = originalApiUrl;
+    environment.apiConfig.dataSource = originalDataSource;
+    httpMock.verify();
+  });
+
+  it('debe listar roles, puestos, asignaciones e invitaciones', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let roles = 0;
+    let positions = 0;
+    let assignments = 0;
+    let invitations = 0;
+
+    service.listRoles('e-1').subscribe((items) => (roles = items.length));
+    service.listPositions('e-1').subscribe((items) => (positions = items.length));
+    service.listAssignments('e-1').subscribe((items) => (assignments = items.length));
+    service.listInvitations('e-1').subscribe((items) => (invitations = items.length));
+
+    httpMock.expectOne(`${base}/roles`).flush(PERSONAL_ROLES_FIXTURE);
+    httpMock.expectOne(`${base}/puestos`).flush(PERSONAL_POSITIONS_FIXTURE);
+    httpMock.expectOne(`${base}/asignaciones-personal`).flush(PERSONAL_ASSIGNMENTS_FIXTURE);
+    httpMock.expectOne(`${base}/invitaciones/personal`).flush(PERSONAL_INVITATIONS_FIXTURE);
+
+    expect([roles, positions, assignments, invitations]).toEqual([1, 1, 1, 1]);
+  });
+
+  it('debe crear un rol y actualizar su estado', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let created: unknown;
+    let updated: unknown;
+
+    service
+      .createRole('e-1', {
+        code: 'cajero',
+        name: 'Cajero',
+        description: 'Caja',
+        permissions: ['catalogo.leer'],
+        businessId: 'n-1',
+      })
+      .subscribe((role) => (created = role));
+    const createReq = httpMock.expectOne(`${base}/roles`);
+    expect(createReq.request.method).toBe('POST');
+    expect(createReq.request.body).toEqual({
+      codigo: 'cajero',
+      nombre: 'Cajero',
+      descripcion: 'Caja',
+      permisos: { acciones: ['catalogo.leer'] },
+      negocio_id: 'n-1',
+    });
+    createReq.flush(PERSONAL_ROLES_FIXTURE.data[0]);
+
+    service.updateRole('e-1', 'rol-1', false).subscribe((role) => (updated = role));
+    const updateReq = httpMock.expectOne(`${base}/roles/rol-1`);
+    expect(updateReq.request.method).toBe('PATCH');
+    expect(updateReq.request.body).toEqual({ activo: false });
+    updateReq.flush({ ...PERSONAL_ROLES_FIXTURE.data[0], activo: false });
+
+    expect(created).toMatchObject({ id: 'rol-1' });
+    expect(updated).toMatchObject({ active: false });
+  });
+
+  it('debe crear un puesto con tienda y negocio', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let result: unknown;
+
+    service
+      .createPosition('e-1', {
+        code: 'caja_1',
+        name: 'Caja 1',
+        type: 'operativo',
+        storeId: 'tienda-1',
+        businessId: 'n-1',
+      })
+      .subscribe((position) => (result = position));
+    const request = httpMock.expectOne(`${base}/puestos`);
+    expect(request.request.body).toEqual({
+      codigo: 'caja_1',
+      nombre: 'Caja 1',
+      tipo: 'operativo',
+      tienda_id: 'tienda-1',
+      negocio_id: 'n-1',
+    });
+    request.flush(PERSONAL_POSITIONS_FIXTURE.data[0]);
+
+    expect(result).toMatchObject({ id: 'puesto-1' });
+  });
+
+  it('debe crear y revocar una invitación', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let created: unknown;
+    let revoked = false;
+
+    service
+      .createInvitation('e-1', {
+        email: 'nuevo@empresa.test',
+        name: 'Nuevo',
+        type: 'contratacion',
+        roleId: 'rol-1',
+        storeId: 'tienda-1',
+        positionId: 'puesto-1',
+        businessId: 'n-1',
+      })
+      .subscribe((invitation) => (created = invitation));
+    const createReq = httpMock.expectOne(`${base}/invitaciones/personal`);
+    expect(createReq.request.method).toBe('POST');
+    expect(createReq.request.body).toEqual({
+      correo: 'nuevo@empresa.test',
+      nombre: 'Nuevo',
+      tipo: 'contratacion',
+      rol_empresa_id: 'rol-1',
+      tienda_id: 'tienda-1',
+      puesto_id: 'puesto-1',
+      negocio_id: 'n-1',
+    });
+    createReq.flush(PERSONAL_INVITATIONS_FIXTURE.data[0]);
+
+    service.revokeInvitation('e-1', 'invitacion-1').subscribe((ok) => (revoked = ok));
+    const revokeReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1/revocar`);
+    expect(revokeReq.request.method).toBe('POST');
+    revokeReq.flush({ ok: true });
+
+    expect(created).toMatchObject({ id: 'invitacion-1' });
+    expect(revoked).toBe(true);
+  });
+
+  it('debe consultar y aceptar una incorporación', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let invitation: unknown;
+    let session: unknown;
+
+    service.getIncorporation('token-1').subscribe((value) => (invitation = value));
+    httpMock.expectOne('https://api.test/incorporaciones/token-1').flush(INCORPORATION_FIXTURE);
+
+    service
+      .acceptIncorporation('token-1', { name: 'Nuevo', password: 'secreto123' })
+      .subscribe((value) => (session = value));
+    const acceptReq = httpMock.expectOne('https://api.test/incorporaciones/token-1/aceptar');
+    expect(acceptReq.request.body).toEqual({ nombre: 'Nuevo', contrasena: 'secreto123' });
+    acceptReq.flush({
+      access_token: 'token',
+      refresh_token: 'refresh',
+      usuario: {
+        id: 'u-1',
+        nombre: 'Nuevo',
+        correo: 'nuevo@empresa.test',
+        rol: 'operativo',
+        tenant_id: 'e-1',
+        negocio_id: 'n-1',
+      },
+    });
+
+    expect(invitation).toMatchObject({ companyName: 'Empresa Demo' });
+    expect(session).toMatchObject({ user: { role: 'operativo', negocioId: 'n-1' } });
+  });
+
+  it('debe usar datos mock para todos los métodos', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'mock';
+    build();
+
+    expect((await firstValueFrom(service.listRoles('e-1'))).length).toBe(1);
+    expect((await firstValueFrom(service.listPositions('e-1'))).length).toBe(1);
+    expect((await firstValueFrom(service.listAssignments('e-1'))).length).toBe(0);
+    expect((await firstValueFrom(service.listInvitations('e-1'))).length).toBe(0);
+    expect(
+      (
+        await firstValueFrom(
+          service.createRole('e-1', {
+            code: 'cajero',
+            name: 'Cajero',
+            permissions: ['catalogo.leer'],
+          }),
+        )
+      ).code,
+    ).toBe('cajero');
+    expect((await firstValueFrom(service.updateRole('e-1', 'rol-1', false))).active).toBe(false);
+    expect(
+      (await firstValueFrom(service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' })))
+        .code,
+    ).toBe('caja_1');
+    expect(
+      (
+        await firstValueFrom(
+          service.createInvitation('e-1', {
+            email: 'nuevo@empresa.test',
+            type: 'invitacion',
+            roleId: 'rol-1',
+          }),
+        )
+      ).email,
+    ).toBe('nuevo@empresa.test');
+    expect(await firstValueFrom(service.revokeInvitation('e-1', 'i-1'))).toBe(true);
+    expect((await firstValueFrom(service.getIncorporation('token'))).valid).toBe(true);
+    expect(
+      (
+        await firstValueFrom(
+          service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
+        )
+      ).user.role,
+    ).toBe('operativo');
+  });
+
+  it('debe fallar sin apiUrl en todos los métodos', async () => {
+    environment.apiUrl = '';
+    environment.apiConfig.dataSource = 'api';
+    build();
+
+    const calls: Array<() => Observable<unknown>> = [
+      () => service.listRoles('e-1'),
+      () => service.listPositions('e-1'),
+      () => service.listAssignments('e-1'),
+      () => service.listInvitations('e-1'),
+      () =>
+        service.createRole('e-1', {
+          code: 'cajero',
+          name: 'Cajero',
+          permissions: ['catalogo.leer'],
+        }),
+      () => service.updateRole('e-1', 'rol-1', true),
+      () => service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
+      () =>
+        service.createInvitation('e-1', {
+          email: 'nuevo@empresa.test',
+          type: 'invitacion',
+          roleId: 'rol-1',
+        }),
+      () => service.revokeInvitation('e-1', 'i-1'),
+      () => service.getIncorporation('token'),
+      () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
+    ];
+    for (const call of calls) {
+      await expect(firstValueFrom(call())).rejects.toThrow('apiUrl no configurado');
+    }
+  });
+
+  it('debe rechazar respuestas inválidas al crear o consultar', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+
+    const createdRole = firstValueFrom(
+      service.createRole('e-1', { code: 'cajero', name: 'Cajero', permissions: ['catalogo.leer'] }),
+    );
+    httpMock.expectOne(`${base}/roles`).flush({});
+    await expect(createdRole).rejects.toThrow('No se pudo interpretar el rol creado.');
+
+    const createdPosition = firstValueFrom(
+      service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
+    );
+    httpMock.expectOne(`${base}/puestos`).flush({});
+    await expect(createdPosition).rejects.toThrow('No se pudo interpretar el puesto creado.');
+
+    const createdInvitation = firstValueFrom(
+      service.createInvitation('e-1', {
+        email: 'nuevo@empresa.test',
+        type: 'invitacion',
+        roleId: 'rol-1',
+      }),
+    );
+    httpMock.expectOne(`${base}/invitaciones/personal`).flush({});
+    await expect(createdInvitation).rejects.toThrow('No se pudo interpretar la invitación creada.');
+
+    const incorporation = firstValueFrom(service.getIncorporation('token'));
+    httpMock.expectOne('https://api.test/incorporaciones/token').flush({});
+    await expect(incorporation).rejects.toThrow('No se pudo interpretar la invitación.');
+  });
+
+  it('debe traducir los errores de cada operación', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+
+    const cases: Array<[() => Observable<unknown>, string, string]> = [
+      [() => service.listRoles('e-1'), `${base}/roles`, 'No se pudieron cargar los roles.'],
+      [() => service.listPositions('e-1'), `${base}/puestos`, 'No se pudieron cargar los puestos.'],
+      [
+        () => service.listAssignments('e-1'),
+        `${base}/asignaciones-personal`,
+        'No se pudieron cargar las asignaciones.',
+      ],
+      [
+        () => service.listInvitations('e-1'),
+        `${base}/invitaciones/personal`,
+        'No se pudieron cargar las invitaciones.',
+      ],
+      [
+        () =>
+          service.createRole('e-1', {
+            code: 'cajero',
+            name: 'Cajero',
+            permissions: ['catalogo.leer'],
+          }),
+        `${base}/roles`,
+        'No se pudo crear el rol.',
+      ],
+      [
+        () => service.updateRole('e-1', 'rol-1', true),
+        `${base}/roles/rol-1`,
+        'No se pudo actualizar el rol.',
+      ],
+      [
+        () => service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
+        `${base}/puestos`,
+        'No se pudo crear el puesto.',
+      ],
+      [
+        () =>
+          service.createInvitation('e-1', {
+            email: 'nuevo@empresa.test',
+            type: 'invitacion',
+            roleId: 'rol-1',
+          }),
+        `${base}/invitaciones/personal`,
+        'No se pudo crear la invitación.',
+      ],
+      [
+        () => service.revokeInvitation('e-1', 'i-1'),
+        `${base}/invitaciones/personal/i-1/revocar`,
+        'No se pudo revocar la invitación.',
+      ],
+      [
+        () => service.getIncorporation('token'),
+        'https://api.test/incorporaciones/token',
+        'La invitación no existe o ya expiró.',
+      ],
+      [
+        () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
+        'https://api.test/incorporaciones/token/aceptar',
+        'No se pudo aceptar la incorporación.',
+      ],
+    ];
+
+    for (const [call, url, message] of cases) {
+      const promise = firstValueFrom(call());
+      httpMock.expectOne(url).flush({}, { status: 500, statusText: 'Server Error' });
+      await expect(promise).rejects.toThrow(message);
+    }
+  });
+});

@@ -46,6 +46,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'incorporacion/:token',
+    loadChildren: () =>
+      import('./features/applications/company/pages/incorporation/incorporation.routes').then(
+        (module) => module.INCORPORATION_ROUTES,
+      ),
+  },
+  {
     path: 'app',
     loadChildren: () =>
       import('./features/applications/workspace/workspace.routes').then(

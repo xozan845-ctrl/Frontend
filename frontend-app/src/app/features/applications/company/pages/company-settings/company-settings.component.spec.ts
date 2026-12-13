@@ -359,7 +359,7 @@ describe('CompanySettingsComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="type-form"]')).toBeNull();
   });
 
-  it('debe enlazar al módulo dedicado de vendedores', async () => {
+  it('debe enlazar al módulo de personal', async () => {
     user.set({
       id: 'u-1',
       name: 'Eva',
@@ -370,9 +370,9 @@ describe('CompanySettingsComponent', () => {
     companySignal.set(company);
     const fixture = await setup();
 
-    const link = fixture.nativeElement.querySelector('[data-testid="manage-company-sellers"]');
+    const link = fixture.nativeElement.querySelector('[data-testid="manage-company-personal"]');
     expect(link).not.toBeNull();
-    expect(link.getAttribute('href')).toBe('/app/empresa/vendedores');
+    expect(link.getAttribute('href')).toBe('/app/empresa/personal');
   });
 
   it('debe mostrar el estado de carga', async () => {

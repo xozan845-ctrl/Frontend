@@ -14,6 +14,7 @@ export type Permission =
   | 'company:read'
   | 'company:manage-businesses'
   | 'company:manage-stores'
+  | 'company:manage-personal'
   | 'company:manage-sellers'
   | 'company:manage-products'
   | 'company:manage-roles'
@@ -80,6 +81,7 @@ const DEFAULT_ROLE_PERMISSIONS: Readonly<Record<string, readonly Permission[]>> 
     'company:read',
     'company:manage-businesses',
     'company:manage-stores',
+    'company:manage-personal',
     'company:manage-sellers',
     'company:manage-products',
     'company:manage-roles',
