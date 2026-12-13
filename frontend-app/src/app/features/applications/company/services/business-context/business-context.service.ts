@@ -9,17 +9,15 @@ import { adaptBusinessListFromBackend } from '../../adapters/business/business.a
 import type { Business } from '../../models/business.model';
 
 /**
- * Contexto de negocio del workspace empresarial (`GET /auth/negocios`,
- * `POST /auth/negocio-activo` y listado por empresa). El alta y los estados
- * viven en `CompanyBusinessesService`, cargado con la página lazy de negocios.
+ * Contexto de negocio del selector del shell (`GET /auth/negocios` y
+ * `POST /auth/negocio-activo`). La administración completa vive en
+ * `CompanyBusinessesService`, cargado con la página lazy de negocios.
  */
 @Injectable({ providedIn: 'root' })
 export class BusinessContextService {
   private readonly http = inject(HttpClient);
   private readonly authEndpoint = environment.apiConfig?.endpoints?.auth || '/auth';
-  private readonly companiesEndpoint = environment.apiConfig?.endpoints?.companies || '/empresas';
   private readonly apiUrl = `${environment.apiUrl}${this.authEndpoint}`;
-  private readonly companiesUrl = `${environment.apiUrl}${this.companiesEndpoint}`;
 
   private mockBusinesses(): Business[] {
     return [
@@ -28,12 +26,9 @@ export class BusinessContextService {
         code: 'principal',
         name: 'Negocio demo',
         verticalId: 'retail',
-        verticalName: 'Retail',
         packCode: 'pack_retail_ecommerce',
         packVersion: 1,
-        packName: 'Retail Ecommerce',
         isDefault: true,
-        status: 'activo',
       },
     ];
   }
@@ -54,27 +49,6 @@ export class BusinessContextService {
         throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los negocios.'))),
       ),
     );
-  }
-
-  /** Lista completa de negocios de la empresa, incluidos suspendidos/archivados. */
-  listByCompany(companyId: string): Observable<Business[]> {
-    if (environment.apiConfig?.dataSource === 'mock') {
-      return of(this.mockBusinesses()).pipe(delay(150));
-    }
-    if (!environment.apiUrl) {
-      return throwError(
-        () =>
-          new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
-      );
-    }
-    return this.http
-      .get<unknown>(`${this.companiesUrl}/${encodeURIComponent(companyId)}/negocios`)
-      .pipe(
-        map(adaptBusinessListFromBackend),
-        catchError((error) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los negocios.'))),
-        ),
-      );
   }
 
   switch(negocioId: string, refreshToken: string): Observable<AuthResponse> {

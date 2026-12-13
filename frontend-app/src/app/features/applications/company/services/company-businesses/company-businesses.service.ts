@@ -4,7 +4,10 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
-import { adaptBusinessFromBackend } from '../../adapters/business/business.adapter';
+import {
+  adaptBusinessAdminFromBackend,
+  adaptBusinessAdminListFromBackend,
+} from '../../adapters/business/business-admin.adapter';
 import type { Business, BusinessStatus, CreateBusinessData } from '../../models/business.model';
 
 /**
@@ -16,6 +19,40 @@ export class CompanyBusinessesService {
   private readonly http = inject(HttpClient);
   private readonly companiesEndpoint = environment.apiConfig?.endpoints?.companies || '/empresas';
   private readonly companiesUrl = `${environment.apiUrl}${this.companiesEndpoint}`;
+
+  /** Lista completa de negocios de la empresa, incluidos suspendidos/archivados. */
+  listByCompany(companyId: string): Observable<Business[]> {
+    if (environment.apiConfig?.dataSource === 'mock') {
+      return of([
+        {
+          id: 'negocio-demo',
+          code: 'principal',
+          name: 'Negocio demo',
+          verticalId: 'retail',
+          verticalName: 'Retail',
+          packCode: 'pack_retail_ecommerce',
+          packVersion: 1,
+          packName: 'Retail Ecommerce',
+          isDefault: true,
+          status: 'activo',
+        },
+      ]).pipe(delay(150));
+    }
+    if (!environment.apiUrl) {
+      return throwError(
+        () =>
+          new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
+      );
+    }
+    return this.http
+      .get<unknown>(`${this.companiesUrl}/${encodeURIComponent(companyId)}/negocios`)
+      .pipe(
+        map(adaptBusinessAdminListFromBackend),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los negocios.'))),
+        ),
+      );
+  }
 
   create(companyId: string, data: CreateBusinessData): Observable<Business> {
     if (environment.apiConfig?.dataSource === 'mock') {
@@ -46,7 +83,7 @@ export class CompanyBusinessesService {
       })
       .pipe(
         map((response) => {
-          const business = adaptBusinessFromBackend(response);
+          const business = adaptBusinessAdminFromBackend(response);
           if (!business) throw new Error('No se pudo interpretar el negocio creado.');
           return business;
         }),
@@ -84,7 +121,7 @@ export class CompanyBusinessesService {
       )
       .pipe(
         map((response) => {
-          const business = adaptBusinessFromBackend(response);
+          const business = adaptBusinessAdminFromBackend(response);
           if (!business) throw new Error('No se pudo interpretar el negocio actualizado.');
           return business;
         }),

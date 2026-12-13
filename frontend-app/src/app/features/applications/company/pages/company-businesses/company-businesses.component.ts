@@ -43,10 +43,10 @@ export default class CompanyBusinessesComponent {
   readonly businesses = this.store.businessRows;
   readonly verticals = this.store.verticals;
   readonly packs = this.store.availablePacks;
-  readonly loading = this.businessContext.loading;
+  readonly loading = this.store.loading;
   readonly catalogLoading = this.store.catalogLoading;
   readonly saving = this.store.saving;
-  readonly error = this.businessContext.error;
+  readonly error = this.store.error;
   readonly saveError = this.store.saveError;
 
   readonly form = this.fb.nonNullable.group({
@@ -61,10 +61,7 @@ export default class CompanyBusinessesComponent {
     const companyId = this.tenantId();
     if (!companyId || this.loadedCompanyId === companyId) return;
     this.loadedCompanyId = companyId;
-    this.businessContext
-      .loadForCompany(companyId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
+    this.store.load(companyId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     if (this.store.verticals().length === 0) this.store.loadVerticals();
   });
 

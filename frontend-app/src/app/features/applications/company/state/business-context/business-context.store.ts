@@ -44,17 +44,9 @@ export const BusinessContextStore = signalStore(
     };
   }),
   withMethods((store, service = inject(BusinessContextService), auth = inject(AuthStore)) => {
-    /** Carga los negocios a los que el usuario puede cambiar su sesión. */
-    const load = (): Observable<Business[]> => {
-      if (store.businesses().length > 0) return of(store.businesses());
-      return loadForCompany(null);
-    };
-
-    /** Lista completa de la empresa (incluye suspendidos/archivados). */
-    const loadForCompany = (companyId: string | null): Observable<Business[]> => {
+    const fetch = (): Observable<Business[]> => {
       patchState(store, { loading: true, error: null });
-      const source = companyId ? service.listByCompany(companyId) : service.list();
-      return source.pipe(
+      return service.list().pipe(
         tap((businesses) => patchState(store, { businesses, loading: false, error: null })),
         catchError((error: Error) => {
           const message = error.message || 'No se pudieron cargar los negocios.';
@@ -64,9 +56,16 @@ export const BusinessContextStore = signalStore(
       );
     };
 
+    /** Carga los negocios del selector una vez. */
+    const load = (): Observable<Business[]> =>
+      store.businesses().length > 0 ? of(store.businesses()) : fetch();
+
+    /** Fuerza la recarga del selector (p. ej. tras crear o archivar). */
+    const reload = (): Observable<Business[]> => fetch();
+
     return {
       load,
-      loadForCompany,
+      reload,
 
       switchBusiness(businessId: string): Observable<boolean> {
         const refreshToken = auth.refreshToken();

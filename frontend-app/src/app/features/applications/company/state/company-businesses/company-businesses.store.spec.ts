@@ -57,14 +57,13 @@ const pack = {
 };
 
 describe('CompanyBusinessesStore', () => {
-  const businesses = signal<Business[]>([business, archived, suspended]);
   const activeBusinessId = signal('n-1');
   const businessContext = {
-    businesses: businesses.asReadonly(),
     activeBusinessId: activeBusinessId.asReadonly(),
-    loadForCompany: vi.fn(() => of(businesses())),
+    reload: vi.fn(() => of([business])),
   };
   const service = {
+    listByCompany: vi.fn(() => of([business, archived, suspended])),
     create: vi.fn(() =>
       of({ ...business, id: 'n-4', code: 'nuevo', name: 'Nuevo', isDefault: false }),
     ),
@@ -91,13 +90,24 @@ describe('CompanyBusinessesStore', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    businesses.set([business, archived, suspended]);
     activeBusinessId.set('n-1');
     TestBed.resetTestingModule();
   });
 
-  it('debe derivar filas con estado y acciones del negocio', () => {
+  it('debe cargar el listado completo de la empresa', async () => {
     const store = setup();
+
+    await firstValueFrom(store.load('e-1'));
+
+    expect(service.listByCompany).toHaveBeenCalledWith('e-1');
+    expect(store.businesses()).toHaveLength(3);
+    expect(store.loading()).toBe(false);
+    expect(store.error()).toBeNull();
+  });
+
+  it('debe derivar filas con estado y acciones del negocio', async () => {
+    const store = setup();
+    await firstValueFrom(store.load('e-1'));
     const rows = store.businessRows();
 
     expect(rows.find((row) => row.id === 'n-1')).toMatchObject({
@@ -147,7 +157,7 @@ describe('CompanyBusinessesStore', () => {
     expect(store.availablePacks()[0].code).toBe('pack_retail_ecommerce');
   });
 
-  it('debe crear un negocio y refrescar la lista', async () => {
+  it('debe crear un negocio y refrescar lista y selector', async () => {
     const store = setup();
 
     const created = await firstValueFrom(
@@ -167,26 +177,32 @@ describe('CompanyBusinessesStore', () => {
       packCode: 'pack_retail_ecommerce',
       packVersion: 1,
     });
-    expect(businessContext.loadForCompany).toHaveBeenCalledWith('e-1');
+    expect(service.listByCompany).toHaveBeenCalledWith('e-1');
+    expect(businessContext.reload).toHaveBeenCalled();
     expect(created?.id).toBe('n-4');
     expect(store.saving()).toBe(false);
     expect(store.saveError()).toBeNull();
   });
 
-  it('debe cambiar el estado de un negocio y refrescar la lista', async () => {
+  it('debe cambiar el estado de un negocio y refrescar lista y selector', async () => {
     const store = setup();
 
     const updated = await firstValueFrom(store.changeStatus('e-1', 'n-2', 'archivado'));
 
     expect(service.changeStatus).toHaveBeenCalledWith('e-1', 'n-2', 'archivado');
-    expect(businessContext.loadForCompany).toHaveBeenCalledWith('e-1');
+    expect(service.listByCompany).toHaveBeenCalledWith('e-1');
+    expect(businessContext.reload).toHaveBeenCalled();
     expect(updated?.status).toBe('archivado');
     expect(store.saving()).toBe(false);
     expect(store.saveError()).toBeNull();
   });
 
-  it('debe registrar errores de alta, estado y catálogo', async () => {
+  it('debe registrar errores de lista, alta, estado y catálogo', async () => {
     const store = setup();
+
+    service.listByCompany.mockReturnValueOnce(throwError(() => new Error('lista')));
+    await firstValueFrom(store.load('e-1'));
+    expect(store.error()).toBe('lista');
 
     service.create.mockReturnValueOnce(throwError(() => new Error('alta')));
     await firstValueFrom(
@@ -216,8 +232,10 @@ describe('CompanyBusinessesStore', () => {
   it('debe limpiar el estado', () => {
     const store = setup();
     store.reset();
+    expect(store.businesses()).toEqual([]);
     expect(store.verticals()).toEqual([]);
     expect(store.packs()).toEqual([]);
+    expect(store.error()).toBeNull();
     expect(store.saveError()).toBeNull();
   });
 });
