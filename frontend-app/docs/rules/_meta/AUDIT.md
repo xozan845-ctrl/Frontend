@@ -4,12 +4,12 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-12 — **Packs Retail especializados y contexto
-  de negocio**: Ecommerce/Restaurante se eligen como packs, el onboarding
-  excluye el pack legacy y el workspace usa el negocio activo.
-- **Versión de trabajo:** `1.31.0`.
+- **Última auditoría:** 2026-12-14 — **Workspace de empresa para personal**:
+  el personal aceptado entra con permisos delegados, la navegación separa
+  Empresa/Negocio y el inicio es un lanzador filtrado por sesión y capacidades.
+- **Versión de trabajo:** `1.32.0`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **472 archivos / 2.318 tests**, typecheck, lint, formato, build de
+  con **487 archivos / 2.407 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -47,10 +47,10 @@
 
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Build (G-3)         | `npm run build`                              | ✅ initial **564.88 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
-| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **470 archivos / 2.317 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.28 / 88.14 / 93.66 / 95.63 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
-| E2E (G-6)           | `npm run e2e`                                | ✅ **95 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
+| Build (G-3)         | `npm run build`                              | ✅ initial **567.23 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
+| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **487 archivos / 2.407 tests**                                                    |
+| Cobertura (G-2)     | idem                                         | ✅ 94.43 / 88.02 / 93.87 / 95.76 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| E2E (G-6)           | `npm run e2e`                                | ✅ **96 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |
 | Lint (G-5)          | `npm run lint`                               | ✅ **0 errores / 0 warnings**                                                        |
@@ -58,7 +58,7 @@
 | CI                  | `gh pr checks`                               | ✅ 14 checks obligatorios en verde (incluye Lighthouse, Gitleaks y CodeQL)           |
 | `main` protegida    | `gh api .../protection`                      | ✅ PR obligatorio + checks obligatorios                                              |
 | Firebase smoke      | `npm run hosting:smoke`                      | ✅ script + tests herméticos; workflow manual/dispatch (`R-CD-9`)                    |
-| Release             | `git tag`                                    | ✅ `v1.26.0` sobre `main` (`R-CD-3`)                                                 |
+| Release             | `git tag`                                    | ✅ `v1.32.0` sobre `main` (`R-CD-3`)                                                 |
 
 ### Cobertura del motor de reglas (`R-DO-9`)
 
