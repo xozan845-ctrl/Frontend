@@ -154,6 +154,29 @@ describe('CompanyShellComponent', () => {
     expect(businessContext.switchBusiness).toHaveBeenCalledWith('n-2');
   });
 
+  it('muestra el nombre de la empresa en el encabezado del workspace', async () => {
+    userSignal.set({
+      id: 'u-1',
+      email: 'ana@tienda.com',
+      name: 'Ana',
+      role: 'empresario',
+      tenantId: 'c-1',
+    });
+    companySignal.set({
+      id: 'c-1',
+      name: 'TecnoWave S.A.',
+      logisticsMode: 'plataforma',
+      type: 'comercial',
+      status: 'activa',
+      createdBy: 'u-1',
+      createdAt: '2026-10-21T00:00:00.000Z',
+    });
+    const fixture = await setup();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('TecnoWave S.A.');
+  });
+
   it('aplica el logo de la empresa a la pestaña', async () => {
     companySignal.set({
       id: 'c-1',

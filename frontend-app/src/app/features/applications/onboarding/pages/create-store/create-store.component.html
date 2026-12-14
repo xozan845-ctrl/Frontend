@@ -10,7 +10,7 @@
         Crea tu empresa
       </h1>
       <p class="text-slate-500 dark:text-slate-400 font-medium">
-        Crea tu empresa comercial, configura tu primera tienda y publica tus productos.
+        Crea tu empresa, define su negocio principal y configura tu primera tienda.
       </p>
     </header>
 
@@ -155,17 +155,18 @@
         </section>
       }
 
-      <!-- Paso 2 · Tienda -->
+      <!-- Paso 2 · Empresa, negocio y tienda -->
       @case (2) {
         <section class="card p-8">
           <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
-            Configura tu negocio
+            Configura tu empresa, negocio y tienda
           </h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
             @if (needsCompany()) {
-              Primero creamos tu empresa (el tenant de tu negocio) y luego tu tienda.
+              Tu empresa es el tenant legal; dentro vive tu negocio principal y, en él, tu primera
+              tienda.
             } @else {
-              Este es el nombre y la descripción que verán tus clientes.
+              Configura el nombre y la descripción de la tienda en la que venderás.
             }
           </p>
 
@@ -194,28 +195,87 @@
                 <legend
                   class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase"
                 >
-                  Empresa
+                  1. Empresa
                 </legend>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Es el tenant legal y fiscal: agrupa facturación, impuestos y todos tus negocios.
+                </p>
                 <div class="flex flex-col gap-2">
                   <label
                     for="company-name"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Nombre de la empresa</label
+                    >Nombre de la empresa *</label
                   >
                   <input
                     id="company-name"
                     type="text"
                     formControlName="companyName"
-                    placeholder="Igual que la tienda si lo dejas vacío"
+                    placeholder="Ej. TecnoWave S.A."
                     class="input"
                     autocomplete="organization"
+                    data-testid="company-name"
+                    [class.input-error]="invalid(storeForm, 'companyName')"
                   />
+                  @if (invalid(storeForm, 'companyName')) {
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-red-500">
+                      El nombre de la empresa debe tener entre 2 y 160 caracteres
+                    </span>
+                  }
+                </div>
+                <app-image-dropzone
+                  label="Logo de la empresa (opcional)"
+                  hint="PNG, JPG o WebP · máximo 5 MB. Se sube al crear la empresa."
+                  accept="image/png,image/jpeg,image/webp"
+                  variant="square"
+                  [previewUrl]="companyLogoPreview()"
+                  (fileSelected)="onCompanyLogoSelected($event)"
+                  (removed)="onCompanyLogoRemoved()"
+                />
+              </fieldset>
+
+              <fieldset
+                class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
+                data-testid="business-setup"
+              >
+                <legend
+                  class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase"
+                >
+                  2. Negocio principal
+                </legend>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Es la unidad operativa: aquí viven catálogo, inventario, personal y tiendas.
+                  Puedes añadir más negocios después.
+                </p>
+                <div class="flex flex-col gap-2">
+                  <label
+                    for="business-name"
+                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+                    >Nombre del negocio *</label
+                  >
+                  <input
+                    id="business-name"
+                    type="text"
+                    formControlName="businessName"
+                    placeholder="Ej. TecnoWave Retail"
+                    class="input"
+                    data-testid="business-name"
+                    [class.input-error]="invalid(storeForm, 'businessName')"
+                  />
+                  @if (invalid(storeForm, 'businessName')) {
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-red-500">
+                      El nombre del negocio debe tener entre 2 y 120 caracteres
+                    </span>
+                  }
+                  <p class="text-[11px] text-slate-500">
+                    Es el nombre que verás en Negocios y en el selector de contexto. Si tienes una
+                    sola línea, puedes usar el nombre de tu empresa o de tu marca.
+                  </p>
                 </div>
                 <div class="flex flex-col gap-2">
                   <label
                     for="company-vertical"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Vertical / rubro</label
+                    >Vertical / rubro del negocio *</label
                   >
                   <select
                     id="company-vertical"
@@ -237,7 +297,7 @@
                   <label
                     for="company-pack"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Pack de capacidades</label
+                    >Pack de capacidades del negocio *</label
                   >
                   <select
                     id="company-pack"
@@ -261,7 +321,7 @@
                   <label
                     for="company-region"
                     class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Región tributaria</label
+                    >Región tributaria de la empresa *</label
                   >
                   <select
                     id="company-region"
@@ -284,53 +344,59 @@
                 @if (wizard.setupLoading()) {
                   <p class="text-[11px] font-bold text-slate-500">Cargando configuración…</p>
                 }
-                <app-image-dropzone
-                  label="Logo de la empresa (opcional)"
-                  hint="PNG, JPG o WebP · máximo 5 MB. Se sube al crear la empresa."
-                  accept="image/png,image/jpeg,image/webp"
-                  variant="square"
-                  [previewUrl]="companyLogoPreview()"
-                  (fileSelected)="onCompanyLogoSelected($event)"
-                  (removed)="onCompanyLogoRemoved()"
-                />
               </fieldset>
             }
 
-            <div class="flex flex-col gap-2">
-              <label
-                for="store-name"
-                class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                >Nombre de la tienda</label
-              >
-              <input
-                id="store-name"
-                type="text"
-                formControlName="name"
-                placeholder="Tienda Demo"
-                class="input"
-                [class.input-error]="invalid(storeForm, 'name')"
-              />
-              @if (invalid(storeForm, 'name')) {
-                <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-                  >El nombre debe tener entre 2 y 100 caracteres</span
-                >
+            <fieldset
+              class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
+              data-testid="store-setup"
+            >
+              <legend class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase">
+                {{ needsCompany() ? '3. Primera tienda' : 'Tienda' }}
+              </legend>
+              @if (needsCompany()) {
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Es tu canal de venta: storefront público o punto de venta. Un negocio puede tener
+                  varias tiendas o ninguna.
+                </p>
               }
-            </div>
+              <div class="flex flex-col gap-2">
+                <label
+                  for="store-name"
+                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+                  >Nombre de la tienda *</label
+                >
+                <input
+                  id="store-name"
+                  type="text"
+                  formControlName="name"
+                  placeholder="Ej. TecnoBlade"
+                  class="input"
+                  data-testid="store-name"
+                  [class.input-error]="invalid(storeForm, 'name')"
+                />
+                @if (invalid(storeForm, 'name')) {
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
+                    >El nombre debe tener entre 2 y 100 caracteres</span
+                  >
+                }
+              </div>
 
-            <div class="flex flex-col gap-2">
-              <label
-                for="store-description"
-                class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                >Descripción <span class="text-slate-400">(opcional)</span></label
-              >
-              <textarea
-                id="store-description"
-                formControlName="description"
-                rows="3"
-                placeholder="¿Qué vendes? Cuéntaselo a tus clientes."
-                class="input resize-none"
-              ></textarea>
-            </div>
+              <div class="flex flex-col gap-2">
+                <label
+                  for="store-description"
+                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
+                  >Descripción de la tienda <span class="text-slate-400">(opcional)</span></label
+                >
+                <textarea
+                  id="store-description"
+                  formControlName="description"
+                  rows="3"
+                  placeholder="¿Qué vendes? Cuéntaselo a tus clientes."
+                  class="input resize-none"
+                ></textarea>
+              </div>
+            </fieldset>
 
             <button
               type="submit"
@@ -342,7 +408,7 @@
                 wizard.loading()
                   ? 'Creando…'
                   : needsCompany()
-                    ? 'Crear empresa y tienda'
+                    ? 'Crear empresa, negocio y tienda'
                     : 'Crear tienda'
               }}
             </button>

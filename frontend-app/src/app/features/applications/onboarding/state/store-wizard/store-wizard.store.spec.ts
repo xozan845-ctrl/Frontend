@@ -236,6 +236,7 @@ describe('StoreWizardStore', () => {
       description: 'Demo',
       company: {
         name: 'Mi Empresa',
+        businessName: 'Mi Empresa Retail',
         verticalId: 'retail',
         packCode: 'pack_retail',
         packVersion: 1,
@@ -248,6 +249,7 @@ describe('StoreWizardStore', () => {
 
     expect(companyRepo.create).toHaveBeenCalledWith({
       name: 'Mi Empresa',
+      businessName: 'Mi Empresa Retail',
       verticalId: 'retail',
       packCode: 'pack_retail',
       packVersion: 1,

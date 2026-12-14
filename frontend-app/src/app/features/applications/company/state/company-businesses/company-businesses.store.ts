@@ -139,6 +139,22 @@ export const CompanyBusinessesStore = signalStore(
           );
         },
 
+        /** Renombra un negocio y refresca lista y selector. */
+        rename(companyId: string, businessId: string, name: string): Observable<Business | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.rename(companyId, businessId, name).pipe(
+            switchMap((updated) =>
+              forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => updated)),
+            ),
+            tap(() => patchState(store, { saving: false, saveError: null })),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo renombrar el negocio.';
+              patchState(store, { saving: false, saveError: message });
+              return of(null);
+            }),
+          );
+        },
+
         /** Activa, suspende o archiva un negocio y refresca lista y selector. */
         changeStatus(
           companyId: string,

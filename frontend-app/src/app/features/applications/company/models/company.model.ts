@@ -76,6 +76,8 @@ export interface CreateCompanyData extends CompanyProfileData {
   packVersion?: number;
   /** Región tributaria admitida por el pack. */
   region?: string;
+  /** Nombre del negocio principal; si se omite el backend usa el de la empresa. */
+  businessName?: string;
   /**
    * Campos legacy. El modelo se deriva del pack; se mantienen opcionales para
    * no romper flujos antiguos mientras dura la migración.

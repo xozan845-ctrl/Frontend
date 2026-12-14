@@ -37,6 +37,7 @@ export default class CompanyBusinessesComponent {
 
   readonly tenantId = computed(() => this.auth.user()?.tenantId ?? '');
   readonly creating = signal(false);
+  readonly renaming = signal<Business | null>(null);
   readonly pendingArchive = signal<Business | null>(null);
   readonly activeBusinessId = this.businessContext.activeBusinessId;
 
@@ -54,6 +55,10 @@ export default class CompanyBusinessesComponent {
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     verticalId: ['', Validators.required],
     packKey: ['', Validators.required],
+  });
+
+  readonly renameForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
   });
 
   private loadedCompanyId = '';
@@ -101,6 +106,35 @@ export default class CompanyBusinessesComponent {
         if (!created) return;
         this.creating.set(false);
         this.notifications.showSuccess(`Negocio "${created.name}" creado.`);
+      });
+  }
+
+  openRename(business: Business): void {
+    this.renameForm.setValue({ name: business.name });
+    this.store.clearSaveError();
+    this.renaming.set(business);
+  }
+
+  closeRename(): void {
+    if (this.saving()) return;
+    this.renaming.set(null);
+    this.store.clearSaveError();
+  }
+
+  submitRename(): void {
+    const business = this.renaming();
+    const companyId = this.tenantId();
+    if (!business || !companyId || this.renameForm.invalid || this.saving()) {
+      this.renameForm.markAllAsTouched();
+      return;
+    }
+    this.store
+      .rename(companyId, business.id, this.renameForm.controls.name.value)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        if (!updated) return;
+        this.renaming.set(null);
+        this.notifications.showSuccess(`Negocio "${updated.name}" renombrado.`);
       });
   }
 

@@ -15,6 +15,7 @@ describe('CompanyCreateFormComponent', () => {
     fixture.componentInstance.createCompany.subscribe(created);
     fixture.componentInstance.form.patchValue({
       name: 'Mi Empresa',
+      businessName: 'Mi Empresa Retail',
       slug: 'mi-empresa',
       logisticsMode: 'hibrida',
     });
@@ -24,6 +25,7 @@ describe('CompanyCreateFormComponent', () => {
     expect(created).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Mi Empresa',
+        businessName: 'Mi Empresa Retail',
         slug: 'mi-empresa',
         logisticsMode: 'hibrida',
       }),

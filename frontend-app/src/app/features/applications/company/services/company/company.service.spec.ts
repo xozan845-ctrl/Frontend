@@ -127,6 +127,7 @@ describe('CompanyService', () => {
     service
       .create({
         name: 'Mi Empresa',
+        businessName: 'Mi Empresa Retail',
         slug: 'mi-empresa',
         logisticsMode: 'hibrida',
         type: 'logistica',
@@ -140,6 +141,7 @@ describe('CompanyService', () => {
     const request = httpMock.expectOne('https://api.test/empresas');
     expect(request.request.body).toEqual({
       nombre: 'Mi Empresa',
+      negocio_nombre: 'Mi Empresa Retail',
       modalidad_logistica: 'hibrida',
       tipo_empresa: 'logistica',
       slug: 'mi-empresa',

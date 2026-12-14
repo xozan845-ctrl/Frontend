@@ -89,13 +89,31 @@ export default class CreateStoreComponent {
 
   // Paso 2 — empresa (vertical → pack → región) y datos de la tienda
   readonly storeForm = this.fb.nonNullable.group({
-    companyName: [''],
+    companyName: ['', [Validators.maxLength(160)]],
+    businessName: ['', [Validators.maxLength(120)]],
     verticalId: [''],
     /** `${pack.code}|${pack.version}` para distinguir versiones del mismo código. */
     packKey: [''],
     region: [''],
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     description: [''],
+  });
+
+  /** Empresa y negocio son obligatorios solo cuando el alta crea la empresa. */
+  private readonly syncCompanyValidators = effect(() => {
+    const required = this.needsCompany();
+    this.storeForm.controls.companyName.setValidators(
+      required
+        ? [Validators.required, Validators.minLength(2), Validators.maxLength(160)]
+        : [Validators.maxLength(160)],
+    );
+    this.storeForm.controls.companyName.updateValueAndValidity({ emitEvent: false });
+    this.storeForm.controls.businessName.setValidators(
+      required
+        ? [Validators.required, Validators.minLength(2), Validators.maxLength(120)]
+        : [Validators.maxLength(120)],
+    );
+    this.storeForm.controls.businessName.updateValueAndValidity({ emitEvent: false });
   });
 
   /** Carga el catálogo de verticales una vez, cuando el alta requiere empresa. */
@@ -230,10 +248,13 @@ export default class CreateStoreComponent {
       return;
     }
 
-    const { name, description, companyName, verticalId, packKey, region } =
+    const { name, description, companyName, businessName, verticalId, packKey, region } =
       this.storeForm.getRawValue();
 
-    if (this.needsCompany() && (!verticalId || !packKey || !region)) {
+    if (
+      this.needsCompany() &&
+      (!companyName.trim() || !businessName.trim() || !verticalId || !packKey || !region)
+    ) {
       this.storeForm.markAllAsTouched();
       return;
     }
@@ -242,6 +263,7 @@ export default class CreateStoreComponent {
     const company = this.needsCompany()
       ? {
           name: companyName.trim() || name,
+          ...(businessName.trim() ? { businessName: businessName.trim() } : {}),
           verticalId,
           packCode,
           packVersion: Number(packVersion) || 1,

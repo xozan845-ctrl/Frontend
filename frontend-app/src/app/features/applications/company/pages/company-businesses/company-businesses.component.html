@@ -17,7 +17,8 @@
         Negocios
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Unidades operativas de la empresa: vertical, pack, estado y tiendas.
+        Unidades operativas de la empresa: vertical, pack, estado y tiendas. Un negocio agrupa
+        catálogo, inventario, personal y tiendas; una empresa puede tener varios.
       </p>
     </div>
     <button
@@ -110,6 +111,14 @@
               (click)="viewStores(business)"
             >
               Ver tiendas
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [attr.data-testid]="'company-business-rename-' + business.id"
+              (click)="openRename(business)"
+            >
+              Renombrar
             </button>
             @if (business.canArchive) {
               <button
@@ -291,6 +300,86 @@
               data-testid="company-business-submit"
             >
               {{ saving() ? 'Creando…' : 'Crear negocio' }}
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (renaming(); as business) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="business-rename-title"
+      tabindex="-1"
+      [appFocusTrap]="true"
+      (escape)="closeRename()"
+      data-testid="company-business-rename-modal"
+    >
+      <div class="card w-full max-w-md p-6">
+        <header class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="business-rename-title" class="font-heading text-lg font-black uppercase">
+              Renombrar negocio
+            </h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Cambia el nombre visible de <b>{{ business.name }}</b
+              >. El código <span class="font-mono">{{ business.code }}</span> no cambia.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            aria-label="Cerrar"
+            [disabled]="saving()"
+            (click)="closeRename()"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+        <form class="mt-5 flex flex-col gap-4" [formGroup]="renameForm" (ngSubmit)="submitRename()">
+          <div class="flex flex-col gap-1">
+            <label
+              for="business-rename-name"
+              class="text-xs font-bold text-slate-600 dark:text-slate-300"
+            >
+              Nombre del negocio
+            </label>
+            <input
+              id="business-rename-name"
+              class="input"
+              formControlName="name"
+              autocomplete="off"
+              data-testid="company-business-rename-name"
+              [class.input-error]="
+                renameForm.controls.name.invalid && renameForm.controls.name.touched
+              "
+            />
+            @if (renameForm.controls.name.invalid && renameForm.controls.name.touched) {
+              <p class="text-xs font-bold text-red-600">Escribe un nombre de 2 a 120 caracteres.</p>
+            }
+          </div>
+          @if (saveError(); as message) {
+            <div class="alert alert-danger p-3 text-sm" role="alert">{{ message }}</div>
+          }
+          <footer class="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="saving()"
+              (click)="closeRename()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="saving()"
+              data-testid="company-business-rename-submit"
+            >
+              {{ saving() ? 'Guardando…' : 'Guardar nombre' }}
             </button>
           </footer>
         </form>

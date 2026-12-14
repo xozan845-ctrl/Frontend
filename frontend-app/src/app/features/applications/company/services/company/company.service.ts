@@ -86,6 +86,7 @@ export class CompanyService implements CompanyRepository {
         ...(data.packCode ? { pack_codigo: data.packCode } : {}),
         ...(data.packVersion ? { pack_version: data.packVersion } : {}),
         ...(data.region ? { region_tributaria: data.region } : {}),
+        ...(data.businessName?.trim() ? { negocio_nombre: data.businessName.trim() } : {}),
         // Campos legacy: el backend los ignora para el modelo, pero se envían
         // mientras un despliegue antiguo siga aceptándolos.
         ...(data.logisticsMode ? { modalidad_logistica: data.logisticsMode } : {}),

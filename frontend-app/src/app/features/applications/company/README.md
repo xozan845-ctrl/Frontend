@@ -17,9 +17,11 @@ modalidad logística, tiendas e invitaciones de vendedores.
 
 `CompanyService` usa el contrato público de identity-service:
 
-- `POST /empresas` acepta `slug`, `tipo_empresa` (por defecto `comercial`) y
-  los metadatos del perfil desde el alta. El onboarding `/crear-empresa` y el
-  formulario de configuración envían el tipo elegido.
+- `POST /empresas` acepta `slug`, `negocio_nombre` (nombre del negocio
+  principal; si falta usa el de la empresa), `tipo_empresa` (por defecto
+  `comercial`) y los metadatos del perfil desde el alta. El onboarding
+  `/crear-empresa` pide empresa, negocio principal y primera tienda en bloques
+  separados; el formulario de configuración envía el tipo elegido.
 - `PATCH /empresas/:id/perfil` actualiza razón social, RUC, contacto, ubicación,
   moneda, zona horaria, sector y `logo_objeto_id` (UUID de storage).
 - `PATCH /empresas/:id/slug` cambia el identificador público; los slugs
@@ -65,11 +67,12 @@ logística; el adapter tolera respuestas planas o con envelope `{ data }` y
 ## Negocios
 
 `pages/company-businesses` lista los negocios de la empresa con
-`GET /empresas/:id/negocios`, permite crear (`POST .../negocios`), cambiar de
-contexto (`POST /auth/negocio-activo`) y activar, suspender o archivar
-(`PATCH .../negocios/:id/estado`). El alta usa el catálogo vertical → pack de
-`/packs`. `BusinessContextStore` es la fuente de verdad del negocio activo y del
-selector del shell; los negocios archivados no se ofrecen en el selector.
+`GET /empresas/:id/negocios`, permite crear (`POST .../negocios`), renombrar
+(`PATCH .../negocios/:id`), cambiar de contexto (`POST /auth/negocio-activo`) y
+activar, suspender o archivar (`PATCH .../negocios/:id/estado`). El alta usa el
+catálogo vertical → pack de `/packs`. `BusinessContextStore` es la fuente de
+verdad del negocio activo y del selector del shell; los negocios archivados no
+se ofrecen en el selector.
 
 `pages/company-stores` lista las tiendas del negocio activo y crea nuevas con
 `POST /vendedores/tienda`; el backend toma el `negocio_id` del JWT, por lo que

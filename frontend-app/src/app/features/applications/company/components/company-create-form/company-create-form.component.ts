@@ -37,6 +37,7 @@ export default class CompanyCreateFormComponent {
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(160)]],
+    businessName: ['', [Validators.maxLength(120)]],
     slug: [
       '',
       [Validators.minLength(2), Validators.maxLength(80), Validators.pattern(SLUG_PATTERN)],
@@ -63,6 +64,7 @@ export default class CompanyCreateFormComponent {
     const slug = raw.slug.trim().toLowerCase();
     this.createCompany.emit({
       name: raw.name.trim(),
+      ...(raw.businessName.trim() ? { businessName: raw.businessName.trim() } : {}),
       logisticsMode: raw.logisticsMode,
       type: raw.companyType,
       ...(slug ? { slug } : {}),
