@@ -29,7 +29,21 @@ test('R-AR-12: /app envía al login sin sesión', async ({ page }) => {
 
 test('R-AR-12: workspace de empresa en /app/empresa', async ({ page }) => {
   await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
+  await expect(page.getByTestId('company-dashboard-page')).toBeVisible();
+
+  await page.getByTestId('company-nav-configuracion').click();
   await expect(page.getByTestId('company-settings-page')).toBeVisible();
+});
+
+test('R-AR-22: el personal entra al negocio con sus módulos delegados', async ({ page }) => {
+  await login(page, '/app/empresa/inicio', 'personal@tienda.test');
+
+  await expect(page.getByTestId('company-dashboard-page')).toBeVisible();
+  await expect(page.getByTestId('company-nav-ventas')).toBeVisible();
+  await expect(page.getByTestId('company-nav-productos')).toBeVisible();
+  await expect(page.getByTestId('company-nav-configuracion')).toHaveCount(0);
+  await expect(page.getByTestId('company-nav-negocios')).toHaveCount(0);
+  await expect(page.getByTestId('company-nav-personal')).toHaveCount(0);
 });
 
 test('R-AR-12: workspace de tienda en /app/tienda', async ({ page }) => {

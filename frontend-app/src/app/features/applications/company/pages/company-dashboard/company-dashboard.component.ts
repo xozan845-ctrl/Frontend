@@ -27,6 +27,7 @@ export default class CompanyDashboardComponent {
 
   readonly user = this.auth.user;
   readonly isOwner = computed(() => this.auth.isCompanyOwner());
+  readonly needsCompany = computed(() => this.isOwner() && !this.auth.user()?.tenantId);
   readonly businessName = this.businessContext.activeBusinessName;
-  readonly groups = this.navigation.companyGroups;
+  readonly groups = this.navigation.companyDashboardGroups;
 }

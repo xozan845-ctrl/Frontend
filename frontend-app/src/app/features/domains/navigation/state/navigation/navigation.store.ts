@@ -34,6 +34,18 @@ function buildGroups(
   );
 }
 
+/** Inicio no se enlaza a sí mismo ni muestra módulos que aún no están listos. */
+function dashboardGroups(groups: CapabilityModuleGroup[]): CapabilityModuleGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => item.id !== 'company.dashboard' && item.status === 'ready',
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
 /**
  * Navegación derivada de la sesión y del manifiesto de capacidades.
  *
@@ -47,9 +59,11 @@ export const NavigationStore = signalStore(
   withComputed((store) => {
     const auth = inject(AuthStore);
     const capabilities = inject(CapabilitiesStore);
+    const companyGroups = computed(() => buildGroups('company', auth.user(), capabilities));
 
     return {
-      companyGroups: computed(() => buildGroups('company', auth.user(), capabilities)),
+      companyGroups,
+      companyDashboardGroups: computed(() => dashboardGroups(companyGroups())),
       storeGroups: computed(() => buildGroups('store', auth.user(), capabilities)),
       platformGroups: computed(() => buildGroups('platform', auth.user(), capabilities)),
       logisticsGroups: computed(() =>

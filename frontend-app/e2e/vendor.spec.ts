@@ -119,7 +119,7 @@ test('R-E-21: la portada separa el onboarding de los módulos internos', async (
 // R-E-22: un empresario sin empresa la crea desde el panel y ve su ficha
 // (ADR-27). El mock de auth distingue `empresario@…` (R-E-12).
 test('R-E-22: el empresario crea su empresa desde el workspace', async ({ page }) => {
-  await login(page, '/app/empresa/inicio', 'empresario-nuevo@tienda.test');
+  await login(page, '/app/empresa/configuracion', 'empresario-nuevo@tienda.test');
 
   await expect(page.getByTestId('create-company-form')).toBeVisible();
   await page.getByTestId('company-name').fill('Mi Empresa');
