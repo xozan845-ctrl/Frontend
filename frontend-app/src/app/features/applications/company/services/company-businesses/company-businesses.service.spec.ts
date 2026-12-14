@@ -98,6 +98,28 @@ describe('CompanyBusinessesService', () => {
     expect(result).toMatchObject({ id: 'n-2', code: 'restaurante' });
   });
 
+  it('debe renombrar un negocio', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let result: Business | undefined;
+
+    service.rename('e-1', 'n-2', 'Nuevo nombre').subscribe((business) => (result = business));
+
+    const request = httpMock.expectOne('https://api.test/empresas/e-1/negocios/n-2');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({ nombre: 'Nuevo nombre' });
+    request.flush({
+      id: 'n-2',
+      codigo: 'restaurante',
+      nombre: 'Nuevo nombre',
+      vertical_id: 'retail',
+      estado: 'activo',
+    });
+
+    expect(result).toMatchObject({ id: 'n-2', name: 'Nuevo nombre' });
+  });
+
   it('debe cambiar el estado de un negocio', () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
@@ -146,6 +168,9 @@ describe('CompanyBusinessesService', () => {
 
     const changed = await firstValueFrom(service.changeStatus('e-1', 'n-1', 'archivado'));
     expect(changed.status).toBe('archivado');
+
+    const renamed = await firstValueFrom(service.rename('e-1', 'n-1', 'Nuevo nombre'));
+    expect(renamed.name).toBe('Nuevo nombre');
   });
 
   it('debe fallar sin apiUrl al crear o cambiar estado', async () => {
@@ -170,6 +195,9 @@ describe('CompanyBusinessesService', () => {
     await expect(firstValueFrom(service.changeStatus('e-1', 'n-1', 'activo'))).rejects.toThrow(
       'apiUrl no configurado',
     );
+    await expect(firstValueFrom(service.rename('e-1', 'n-1', 'Nuevo'))).rejects.toThrow(
+      'apiUrl no configurado',
+    );
   });
 
   it('debe rechazar respuestas inválidas al crear o cambiar estado', async () => {
@@ -192,6 +220,10 @@ describe('CompanyBusinessesService', () => {
     const changed = firstValueFrom(service.changeStatus('e-1', 'n-1', 'activo'));
     httpMock.expectOne('https://api.test/empresas/e-1/negocios/n-1/estado').flush({});
     await expect(changed).rejects.toThrow('No se pudo interpretar el negocio actualizado.');
+
+    const renamed = firstValueFrom(service.rename('e-1', 'n-1', 'Nuevo'));
+    httpMock.expectOne('https://api.test/empresas/e-1/negocios/n-1').flush({});
+    await expect(renamed).rejects.toThrow('No se pudo interpretar el negocio actualizado.');
   });
 
   it('debe traducir los errores de alta y estado', async () => {
@@ -224,5 +256,11 @@ describe('CompanyBusinessesService', () => {
       .expectOne('https://api.test/empresas/e-1/negocios/n-1/estado')
       .flush({}, { status: 500, statusText: 'Server Error' });
     await expect(changed).rejects.toThrow('No se pudo actualizar el negocio');
+
+    const renamed = firstValueFrom(service.rename('e-1', 'n-1', 'Nuevo'));
+    httpMock
+      .expectOne('https://api.test/empresas/e-1/negocios/n-1')
+      .flush({}, { status: 500, statusText: 'Server Error' });
+    await expect(renamed).rejects.toThrow('No se pudo renombrar el negocio');
   });
 });

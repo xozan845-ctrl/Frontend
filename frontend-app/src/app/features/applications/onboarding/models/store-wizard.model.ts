@@ -6,10 +6,10 @@ export interface WizardStep {
   label: string;
 }
 
-/** Pasos: 1 Cuenta · 2 Negocio · 3 Productos · 4 Listo. */
+/** Pasos: 1 Cuenta · 2 Empresa y tienda · 3 Productos · 4 Listo. */
 export const WIZARD_STEPS: readonly WizardStep[] = [
   { id: 1, label: 'Cuenta' },
-  { id: 2, label: 'Negocio' },
+  { id: 2, label: 'Empresa y tienda' },
   { id: 3, label: 'Productos' },
   { id: 4, label: 'Listo' },
 ];
@@ -27,6 +27,8 @@ export type StoreCompanyMode = 'plataforma' | 'propia' | 'hibrida';
 /** Empresa que se crea junto a la tienda cuando el usuario aún no tiene tenant. */
 export interface StoreCompanySetup {
   name: string;
+  /** Nombre del negocio principal; si falta el backend usa el de la empresa. */
+  businessName?: string;
   /** Vertical operativa elegida (`GET /packs/verticales`). */
   verticalId: string;
   /** Pack versionado elegido (`GET /packs?vertical_id=...`). */

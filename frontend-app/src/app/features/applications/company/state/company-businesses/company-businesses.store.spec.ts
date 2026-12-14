@@ -68,6 +68,7 @@ describe('CompanyBusinessesStore', () => {
       of({ ...business, id: 'n-4', code: 'nuevo', name: 'Nuevo', isDefault: false }),
     ),
     changeStatus: vi.fn(() => of({ ...archived, status: 'archivado' })),
+    rename: vi.fn(() => of({ ...business, name: 'Negocio renombrado' })),
   };
   const verticalPackRepo = {
     listVerticals: vi.fn(() => of([vertical])),
@@ -184,6 +185,19 @@ describe('CompanyBusinessesStore', () => {
     expect(store.saveError()).toBeNull();
   });
 
+  it('debe renombrar un negocio y refrescar lista y selector', async () => {
+    const store = setup();
+
+    const updated = await firstValueFrom(store.rename('e-1', 'n-1', 'Negocio renombrado'));
+
+    expect(service.rename).toHaveBeenCalledWith('e-1', 'n-1', 'Negocio renombrado');
+    expect(service.listByCompany).toHaveBeenCalledWith('e-1');
+    expect(businessContext.reload).toHaveBeenCalled();
+    expect(updated?.name).toBe('Negocio renombrado');
+    expect(store.saving()).toBe(false);
+    expect(store.saveError()).toBeNull();
+  });
+
   it('debe cambiar el estado de un negocio y refrescar lista y selector', async () => {
     const store = setup();
 
@@ -215,6 +229,10 @@ describe('CompanyBusinessesStore', () => {
       }),
     );
     expect(store.saveError()).toBe('alta');
+
+    service.rename.mockReturnValueOnce(throwError(() => new Error('renombre')));
+    await firstValueFrom(store.rename('e-1', 'n-1', 'X'));
+    expect(store.saveError()).toBe('renombre');
 
     service.changeStatus.mockReturnValueOnce(throwError(() => new Error('estado')));
     await firstValueFrom(store.changeStatus('e-1', 'n-2', 'activo'));

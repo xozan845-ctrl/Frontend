@@ -40,12 +40,15 @@ export default class CompanyShellComponent {
   readonly activeBusinessId = this.businessContext.activeBusinessId;
 
   readonly isOwner = computed(() => this.auth.isCompanyOwner());
+  readonly companyName = computed(() => this.companyStore.company()?.name?.trim() || '');
   readonly workspaceTitle = computed(() =>
-    this.isOwner() ? 'Workspace empresarial' : 'Workspace del negocio',
+    this.isOwner() ? this.companyName() || 'Workspace empresarial' : 'Workspace del negocio',
   );
   readonly workspaceEyebrow = computed(() => (this.isOwner() ? 'Empresa' : 'Negocio'));
   readonly workspaceContext = computed(() =>
-    this.isOwner() ? 'Empresa' : this.businessContext.activeBusinessName() || 'Negocio',
+    this.isOwner()
+      ? this.companyName() || 'Empresa'
+      : this.businessContext.activeBusinessName() || 'Negocio',
   );
   readonly workspaceSidebarLabel = computed(() =>
     this.isOwner() ? 'Navegación de la empresa' : 'Navegación del negocio',

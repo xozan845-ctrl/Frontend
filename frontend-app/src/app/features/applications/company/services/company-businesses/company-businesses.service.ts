@@ -93,6 +93,40 @@ export class CompanyBusinessesService {
       );
   }
 
+  rename(companyId: string, businessId: string, name: string): Observable<Business> {
+    if (environment.apiConfig?.dataSource === 'mock') {
+      return of({
+        id: businessId,
+        code: businessId,
+        name: name.trim(),
+        verticalId: 'retail',
+        isDefault: false,
+        status: 'activo',
+      }).pipe(delay(150));
+    }
+    if (!environment.apiUrl) {
+      return throwError(
+        () =>
+          new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
+      );
+    }
+    return this.http
+      .patch<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/negocios/${encodeURIComponent(businessId)}`,
+        { nombre: name.trim() },
+      )
+      .pipe(
+        map((response) => {
+          const business = adaptBusinessAdminFromBackend(response);
+          if (!business) throw new Error('No se pudo interpretar el negocio actualizado.');
+          return business;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo renombrar el negocio.'))),
+        ),
+      );
+  }
+
   changeStatus(
     companyId: string,
     businessId: string,

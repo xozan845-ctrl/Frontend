@@ -104,6 +104,7 @@ describe('CompanyBusinessesComponent', () => {
       of({ ...business, id: 'n-4', code: 'nuevo', name: 'Nuevo', isDefault: false }),
     ),
     changeStatus: vi.fn(() => of({ ...archived, status: 'archivado' })),
+    rename: vi.fn((_companyId: string, _id: string, name: string) => of({ ...business, name })),
     clearSaveError: vi.fn(),
   };
   const auth = {
@@ -196,6 +197,34 @@ describe('CompanyBusinessesComponent', () => {
     fixture.componentInstance.submit();
 
     expect(adminStore.create).not.toHaveBeenCalled();
+  });
+
+  it('debe renombrar un negocio desde el modal', async () => {
+    const fixture = await setup();
+
+    fixture.nativeElement.querySelector('[data-testid="company-business-rename-n-1"]').click();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-business-rename-modal"]'),
+    ).not.toBeNull();
+
+    fixture.componentInstance.renameForm.setValue({ name: 'TecnoWave Retail' });
+    fixture.componentInstance.submitRename();
+
+    expect(adminStore.rename).toHaveBeenCalledWith('e-1', 'n-1', 'TecnoWave Retail');
+    expect(notifications.showSuccess).toHaveBeenCalledWith(
+      'Negocio "TecnoWave Retail" renombrado.',
+    );
+  });
+
+  it('no debe renombrar con un nombre inválido', async () => {
+    const fixture = await setup();
+
+    fixture.componentInstance.openRename(business);
+    fixture.componentInstance.renameForm.setValue({ name: 'x' });
+    fixture.componentInstance.submitRename();
+
+    expect(adminStore.rename).not.toHaveBeenCalled();
   });
 
   it('debe archivar un negocio no predeterminado y no activo', async () => {

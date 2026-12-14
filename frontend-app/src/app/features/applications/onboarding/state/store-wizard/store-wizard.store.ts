@@ -101,6 +101,7 @@ export const StoreWizardStore = signalStore(
         companyRepo
           .create({
             name: company.name,
+            ...(company.businessName?.trim() ? { businessName: company.businessName.trim() } : {}),
             verticalId: company.verticalId,
             packCode: company.packCode,
             packVersion: company.packVersion,

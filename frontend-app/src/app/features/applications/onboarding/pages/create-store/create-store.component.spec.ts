@@ -306,9 +306,12 @@ describe('CreateStoreComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[data-testid="company-setup"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="business-setup"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="store-setup"]')).not.toBeNull();
 
     fixture.componentInstance.storeForm.setValue({
       companyName: 'Mi Empresa',
+      businessName: 'Mi Negocio',
       verticalId: 'retail',
       packKey: 'pack_retail|1',
       region: 'NI',
@@ -320,6 +323,7 @@ describe('CreateStoreComponent', () => {
     await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
     expect(companyRepo.create).toHaveBeenCalledWith({
       name: 'Mi Empresa',
+      businessName: 'Mi Negocio',
       verticalId: 'retail',
       packCode: 'pack_retail',
       packVersion: 1,
@@ -349,6 +353,7 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.onCompanyLogoSelected(file);
     fixture.componentInstance.storeForm.setValue({
       companyName: 'Mi Empresa',
+      businessName: 'Mi Negocio',
       verticalId: 'retail',
       packKey: 'pack_retail|1',
       region: 'NI',
@@ -368,13 +373,14 @@ describe('CreateStoreComponent', () => {
     });
   });
 
-  it('debe usar el nombre de la tienda como empresa si se deja vacío', async () => {
+  it('debe exigir nombre de empresa y negocio cuando crea la empresa', async () => {
     currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario' };
     const fixture = await setup();
     await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(2));
 
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
+      businessName: '',
       verticalId: 'retail',
       packKey: 'pack_retail|1',
       region: 'NI',
@@ -383,16 +389,9 @@ describe('CreateStoreComponent', () => {
     });
     fixture.componentInstance.createStore();
 
-    await vi.waitFor(() => expect(companyRepo.create).toHaveBeenCalled());
-    expect(companyRepo.create).toHaveBeenCalledWith({
-      name: 'Mi Tienda',
-      verticalId: 'retail',
-      packCode: 'pack_retail',
-      packVersion: 1,
-      region: 'NI',
-      logisticsMode: 'plataforma',
-      type: 'comercial',
-    });
+    expect(companyRepo.create).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.storeForm.controls.companyName.invalid).toBe(true);
+    expect(fixture.componentInstance.storeForm.controls.businessName.invalid).toBe(true);
   });
 
   it('no debe crear la tienda si el formulario es inválido', async () => {
@@ -408,6 +407,7 @@ describe('CreateStoreComponent', () => {
     const fixture = await setup();
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
+      businessName: '',
       verticalId: 'retail',
       packKey: 'pack_retail|1',
       region: 'NI',
@@ -641,6 +641,7 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.wizard.goToStoreStep();
     fixture.componentInstance.storeForm.setValue({
       companyName: '',
+      businessName: '',
       verticalId: 'retail',
       packKey: 'pack_retail|1',
       region: 'NI',
