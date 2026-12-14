@@ -46,6 +46,15 @@ describe('NavigationStore', () => {
     expect(canView).toHaveBeenCalled();
   });
 
+  it('compone el inicio sin enlazarse a sí mismo ni mostrar módulos no listos', () => {
+    const store = setup();
+    const items = store.companyDashboardGroups().flatMap((group) => group.items);
+
+    expect(items.some((item) => item.id === 'company.dashboard')).toBe(false);
+    expect(items.some((item) => item.id === 'company.payroll')).toBe(false);
+    expect(items.some((item) => item.id === 'company.sales')).toBe(true);
+  });
+
   it('oculta módulos cuando la capacidad no está activa', () => {
     const store = setup();
     canView.mockImplementation((module: { features?: unknown }) => !module.features);

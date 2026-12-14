@@ -293,11 +293,13 @@ export class AuthService implements AuthRepository {
         ? 'admin'
         : credentials.email.startsWith('empresario')
           ? 'empresario'
-          : credentials.email.startsWith('logistica-empresa')
-            ? 'empresa_logistica'
-            : credentials.email.startsWith('vendedor')
-              ? 'vendedor'
-              : 'comprador';
+          : credentials.email.startsWith('personal')
+            ? 'operativo'
+            : credentials.email.startsWith('logistica-empresa')
+              ? 'empresa_logistica'
+              : credentials.email.startsWith('vendedor')
+                ? 'vendedor'
+                : 'comprador';
       const mockUser: User = {
         id: Math.floor(Math.random() * 1000),
         email: credentials.email,
@@ -314,6 +316,14 @@ export class AuthService implements AuthRepository {
           ? {
               storeId: 'tienda-demo',
               logisticsOwnership: 'store' as const,
+            }
+          : {}),
+        ...(role === 'operativo'
+          ? {
+              tenantId: 'empresa-demo',
+              negocioId: 'negocio-demo',
+              rolEmpresaId: 'rol-demo',
+              permissions: ['catalogo.leer', 'ordenes.leer'],
             }
           : {}),
         ...(role === 'empresario' && credentials.email.startsWith('empresario-logistica')

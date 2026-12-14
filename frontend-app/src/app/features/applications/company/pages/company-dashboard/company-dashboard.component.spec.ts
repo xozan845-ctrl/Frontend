@@ -50,7 +50,14 @@ describe('CompanyDashboardComponent', () => {
     user: user.asReadonly(),
     isCompanyOwner: () => user()?.role === 'empresario',
   };
-  const navigation = { companyGroups: signal(groups).asReadonly() };
+  const dashboardGroups = [
+    { ...groups[0], items: groups[0].items.filter((item) => item.id !== 'company.dashboard') },
+  ];
+  const groupsSignal = signal<CapabilityModuleGroup[]>(dashboardGroups);
+  const navigation = {
+    companyGroups: groupsSignal.asReadonly(),
+    companyDashboardGroups: groupsSignal.asReadonly(),
+  };
   const businessContext = { activeBusinessName: signal('Negocio principal').asReadonly() };
   const seo = { setPage: vi.fn(), updateTitle: vi.fn(), reset: vi.fn() };
 
@@ -72,6 +79,7 @@ describe('CompanyDashboardComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    groupsSignal.set(dashboardGroups);
     user.set({
       id: 'u-1',
       name: 'Ana',
@@ -93,6 +101,29 @@ describe('CompanyDashboardComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="dashboard-link-company.dashboard"]'),
     ).toBeNull();
+  });
+
+  it('debe ofrecer el alta de empresa al propietario sin tenant', async () => {
+    user.set({
+      id: 'u-3',
+      name: 'Nuevo',
+      email: 'nuevo@test',
+      role: 'empresario',
+    });
+    const fixture = await setup();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-dashboard-onboarding"]'),
+    ).not.toBeNull();
+  });
+
+  it('debe mostrar el vacío cuando no hay módulos disponibles', async () => {
+    groupsSignal.set([]);
+    const fixture = await setup();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-dashboard-empty"]'),
+    ).not.toBeNull();
   });
 
   it('debe explicar el alcance al personal delegado', async () => {

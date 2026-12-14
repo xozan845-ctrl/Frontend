@@ -449,6 +449,22 @@ describe('AuthService', () => {
       expect(result?.user.role).toBe('empresario');
     });
 
+    it('debe autenticar al personal con su negocio y permisos delegados', async () => {
+      build();
+      let result: AuthResponse | undefined;
+
+      service
+        .login({ email: 'personal@tienda.test', password: 'secreto1' })
+        .subscribe((r) => (result = r));
+      await vi.waitFor(() => expect(result).toBeDefined(), { timeout: 2000 });
+
+      expect(result?.user.role).toBe('operativo');
+      expect(result?.user.tenantId).toBe('empresa-demo');
+      expect(result?.user.negocioId).toBe('negocio-demo');
+      expect(result?.user.rolEmpresaId).toBe('rol-demo');
+      expect(result?.user.permissions).toEqual(['catalogo.leer', 'ordenes.leer']);
+    });
+
     it('debe rechazar en mock cuando la contraseña es corta', () => {
       build();
       let error: Error | undefined;

@@ -18,6 +18,22 @@
     }
   </header>
 
+  @if (needsCompany()) {
+    <a
+      routerLink="/app/empresa/configuracion"
+      class="card flex items-center justify-between gap-4 border-accent-200 p-5"
+      data-testid="company-dashboard-onboarding"
+    >
+      <span>
+        <b class="block text-sm">Completa los datos de tu empresa</b>
+        <span class="text-xs text-slate-400">
+          Aún no tienes una empresa activa. Configúrala para habilitar tus módulos.
+        </span>
+      </span>
+      <i class="fa-solid fa-arrow-right text-accent-500" aria-hidden="true"></i>
+    </a>
+  }
+
   @if (groups().length === 0) {
     <div class="card p-8 text-center" data-testid="company-dashboard-empty">
       <i class="fa-solid fa-grid-2 mb-3 text-2xl text-slate-300" aria-hidden="true"></i>
@@ -33,24 +49,22 @@
         </h2>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           @for (item of group.items; track item.id) {
-            @if (item.id !== 'company.dashboard' && item.status === 'ready') {
-              <a
-                [routerLink]="item.link"
-                class="card flex items-center gap-3 p-4 transition-colors hover:border-accent-400"
-                [attr.data-testid]="'dashboard-link-' + item.id"
+            <a
+              [routerLink]="item.link"
+              class="card flex items-center gap-3 p-4 transition-colors hover:border-accent-400"
+              [attr.data-testid]="'dashboard-link-' + item.id"
+            >
+              <span
+                class="glass-subtle flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-accent-600 dark:text-accent-300"
+                aria-hidden="true"
               >
-                <span
-                  class="glass-subtle flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-accent-600 dark:text-accent-300"
-                  aria-hidden="true"
-                >
-                  <i [class]="item.icon"></i>
-                </span>
-                <span class="min-w-0">
-                  <b class="block truncate text-sm">{{ item.label }}</b>
-                  <span class="block truncate text-xs text-slate-400">{{ item.link }}</span>
-                </span>
-              </a>
-            }
+                <i [class]="item.icon"></i>
+              </span>
+              <span class="min-w-0">
+                <b class="block truncate text-sm">{{ item.label }}</b>
+                <span class="block truncate text-xs text-slate-400">{{ item.link }}</span>
+              </span>
+            </a>
           }
         </div>
       </section>
