@@ -1,0 +1,114 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import CompanyDashboardComponent from './company-dashboard.component';
+import { AuthStore } from '../../../auth/public-api';
+import { NavigationStore } from '@domains/navigation/public-api';
+import { BusinessContextStore } from '../../state/business-context/business-context.store';
+import { SeoService } from '@core/services/seo/seo.service';
+import type { CapabilityModuleGroup } from '@core/workspace/models/capability-module.model';
+import type { User } from '@domains/session/public-api';
+
+const groups: CapabilityModuleGroup[] = [
+  {
+    section: 'operacion',
+    label: 'Negocio · Operación',
+    items: [
+      {
+        id: 'company.sales',
+        label: 'Ventas',
+        icon: 'fa-solid fa-cart-shopping',
+        link: '/app/empresa/ventas',
+        testId: 'company-nav-ventas',
+        workspace: 'company',
+        section: 'operacion',
+        status: 'ready',
+      },
+      {
+        id: 'company.dashboard',
+        label: 'Inicio',
+        icon: 'fa-solid fa-grid-2',
+        link: '/app/empresa/inicio',
+        testId: 'company-nav-inicio',
+        workspace: 'company',
+        section: 'operacion',
+        status: 'ready',
+      },
+    ],
+  },
+];
+
+describe('CompanyDashboardComponent', () => {
+  const user = signal<User | null>({
+    id: 'u-1',
+    name: 'Ana',
+    email: 'ana@test',
+    role: 'empresario',
+    tenantId: 'e-1',
+  });
+  const auth = {
+    user: user.asReadonly(),
+    isCompanyOwner: () => user()?.role === 'empresario',
+  };
+  const navigation = { companyGroups: signal(groups).asReadonly() };
+  const businessContext = { activeBusinessName: signal('Negocio principal').asReadonly() };
+  const seo = { setPage: vi.fn(), updateTitle: vi.fn(), reset: vi.fn() };
+
+  const setup = async () => {
+    await TestBed.configureTestingModule({
+      imports: [CompanyDashboardComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthStore, useValue: auth },
+        { provide: NavigationStore, useValue: navigation },
+        { provide: BusinessContextStore, useValue: businessContext },
+        { provide: SeoService, useValue: seo },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CompanyDashboardComponent);
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    user.set({
+      id: 'u-1',
+      name: 'Ana',
+      email: 'ana@test',
+      role: 'empresario',
+      tenantId: 'e-1',
+    });
+    TestBed.resetTestingModule();
+  });
+
+  it('debe saludar, mostrar el negocio y enlazar los módulos', async () => {
+    const fixture = await setup();
+
+    expect(fixture.nativeElement.textContent).toContain('Hola, Ana');
+    expect(fixture.nativeElement.textContent).toContain('Negocio principal');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-link-company.sales"]'),
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="dashboard-link-company.dashboard"]'),
+    ).toBeNull();
+  });
+
+  it('debe explicar el alcance al personal delegado', async () => {
+    user.set({
+      id: 'u-2',
+      name: 'Luis',
+      email: 'luis@test',
+      role: 'operativo',
+      tenantId: 'e-1',
+      negocioId: 'n-1',
+      rolEmpresaId: 'r-1',
+      permissions: ['ordenes.leer'],
+    });
+    const fixture = await setup();
+
+    expect(fixture.nativeElement.textContent).toContain('Hola, Luis');
+    expect(fixture.nativeElement.textContent).toContain('Tu acceso depende');
+  });
+});

@@ -21,6 +21,8 @@ export interface CapabilityModule {
   path?: string;
   testId: string;
   workspace: WorkspaceScope;
+  /** Alcance dentro de empresa: transversal (`company`) u operativo (`business`). */
+  scope?: 'company' | 'business';
   section: CapabilityModuleSection;
   /** Permiso requerido; la sesión lo evalúa al construir la navegación. */
   permission?: string;

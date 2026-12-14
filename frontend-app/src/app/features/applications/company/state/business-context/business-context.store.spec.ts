@@ -71,6 +71,14 @@ describe('BusinessContextStore', () => {
     expect(store.activeBusinessId()).toBe('n-1');
   });
 
+  it('debe resolver el nombre del negocio activo', async () => {
+    const store = setup();
+
+    await firstValueFrom(store.load());
+
+    expect(store.activeBusinessName()).toBe('Negocio principal');
+  });
+
   it('debe recargar el selector y excluir archivados', async () => {
     service.list.mockReturnValueOnce(of([business, archived]));
     const store = setup();

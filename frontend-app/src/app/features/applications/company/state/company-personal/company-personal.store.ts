@@ -1,8 +1,9 @@
-import { inject } from '@angular/core';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { computed, inject } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { Observable, forkJoin, map, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { AuthStore, isCompanyOwnerRole } from '@domains/session/public-api';
 import type {
   CompanyAssignment,
   CompanyInvitation,
@@ -34,6 +35,18 @@ const initialState: CompanyPersonalState = {
  */
 export const CompanyPersonalStore = signalStore(
   withState(initialState),
+  withComputed(() => {
+    const auth = inject(AuthStore);
+    return {
+      canManage: computed(() => {
+        const user = auth.user();
+        return (
+          !!user &&
+          (isCompanyOwnerRole(user.role) || !!user.permissions?.includes('personal.gestionar'))
+        );
+      }),
+    };
+  }),
   withMethods(
     (
       store,

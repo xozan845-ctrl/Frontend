@@ -206,8 +206,12 @@ export function canEnterWorkspace(user: User | null | undefined, workspace: Work
       return isPlatformRole(user.role);
     case 'company':
       // El empresario puede entrar al workspace para completar el alta de su
-      // tenant; las mutaciones y la logística sí exigen tenant activo.
-      return isCompanyOwnerRole(user.role);
+      // tenant. El personal aceptado entra con su asignación de negocio y las
+      // acciones delegadas en el JWT; el backend sigue siendo la autoridad.
+      return (
+        isCompanyOwnerRole(user.role) ||
+        (!!user.tenantId && !!user.negocioId && (!!user.rolEmpresaId || !!user.permissions?.length))
+      );
     case 'store':
       return isStoreWorkspaceRole(user.role) && !!user.tenantId && !!user.storeId;
     case 'logistics':
@@ -233,6 +237,40 @@ function permissionWorkspace(permission: Permission): Workspace {
   return 'logistics';
 }
 
+/**
+ * Traducción de acciones del backend (`identity.permisos`) a permisos de
+ * navegación del workspace de empresa. El backend sigue validando la acción
+ * fina; este mapa solo decide qué módulos se muestran al personal.
+ */
+const BACKEND_PERMISSION_MAP: Partial<Record<Permission, readonly string[]>> = {
+  'company:sales:read': ['ordenes.leer'],
+  'company:clients:read': ['ordenes.leer'],
+  'company:catalog:manage': ['catalogo.leer', 'catalogo.escribir'],
+  'company:quotes:manage': ['ordenes.leer', 'ordenes.crear'],
+  'company:barcodes:manage': ['catalogo.leer', 'inventario.leer'],
+  'company:credit:manage': ['ordenes.leer', 'finanzas.leer'],
+  'company:purchases:manage': ['inventario.leer', 'catalogo.leer'],
+  'company:expenses:manage': ['finanzas.leer'],
+  'company:cash:manage': ['finanzas.leer'],
+  'company:banks:manage': ['finanzas.leer'],
+  'company:payables:manage': ['finanzas.leer'],
+  'company:taxes:manage': ['finanzas.leer'],
+  'company:reports:read': ['ordenes.leer', 'finanzas.leer'],
+  'company:analytics:read': ['ordenes.leer', 'finanzas.leer'],
+  'company:manage-stores': ['tiendas.leer', 'tiendas.gestionar'],
+  'company:manage-personal': ['personal.leer', 'personal.gestionar'],
+  'company:manage-products': ['catalogo.escribir'],
+  'company:manage-billing': ['finanzas.leer'],
+  'company:payroll:manage': ['personal.leer'],
+  'logistics:read': ['logistica.envios.leer'],
+  'logistics:manage-routes': [
+    'logistica.envios.asignar',
+    'logistica.envios.actualizar',
+    'logistica.ordenes.actualizar',
+  ],
+  'logistics:manage-team': ['personal.leer', 'personal.gestionar'],
+};
+
 /** Resuelve un permiso considerando rol, tenant y permisos delegados. */
 export function hasPermission(user: User | null | undefined, permission: Permission): boolean {
   if (!user || !canEnterWorkspace(user, permissionWorkspace(permission))) return false;
@@ -244,7 +282,11 @@ export function hasPermission(user: User | null | undefined, permission: Permiss
     !isCompanyOwnerRole(user.role) &&
     !isLogisticsCompanyOwner(user)
   ) {
-    return user.permissions.includes(permission);
+    if (user.permissions.includes(permission)) return true;
+    if (permission === 'company:read') return !!user.tenantId;
+    return (BACKEND_PERMISSION_MAP[permission] ?? []).some((action) =>
+      user.permissions!.includes(action),
+    );
   }
 
   if (isLogisticsCompanyOwner(user) && permission.startsWith('logistics:')) {
@@ -284,6 +326,9 @@ export function workspaceLanding(user: User | null | undefined): string {
   if (!user) return '/login';
   if (isPlatformRole(user.role)) return '/app/admin/inventario';
   if (isCompanyOwnerRole(user.role)) return '/app/empresa/inicio';
+  if (user.tenantId && user.negocioId && (user.rolEmpresaId || user.permissions?.length)) {
+    return '/app/empresa/inicio';
+  }
   if (isStoreWorkspaceRole(user.role)) return '/app/tienda/inicio';
   if (isLogisticsCompanyMember(user) || user.role === 'empresa_logistica') {
     return '/app/logistica/dashboard';

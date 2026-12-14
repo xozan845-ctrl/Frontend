@@ -72,13 +72,14 @@ async function workspaceRouteTree(): Promise<Route[]> {
 describe('capability-modules.constants', () => {
   it('debe agrupar operación, administración y footer de empresa', () => {
     const groups = capabilityModuleGroups('company', () => true);
+    const labels = groups.map((group) => group.label);
+    const items = groups.flatMap((group) => group.items.map((item) => item.label));
 
-    expect(groups.map((group) => group.section)).toEqual(['operacion', 'administracion', 'footer']);
-    expect(groups[0].label).toBe('Operación');
-    expect(groups[1].label).toBe('Administración');
-    expect(groups[2].label).toBe('');
-    expect(groups[0].items.map((item) => item.label)).toContain('Ventas');
-    expect(groups[1].items.map((item) => item.label)).toContain('Personal');
+    expect(labels).toContain('Empresa · Operación');
+    expect(labels).toContain('Empresa · Administración');
+    expect(labels).toContain('Negocio · Operación');
+    expect(items).toContain('Ventas');
+    expect(items).toContain('Personal');
   });
 
   it('debe separar los módulos de tienda de los de empresa', () => {

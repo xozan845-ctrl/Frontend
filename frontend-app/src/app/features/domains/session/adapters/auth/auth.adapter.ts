@@ -34,6 +34,7 @@ export function adaptUserFromBackend(raw: unknown, fallbackEmail = ''): User {
   const tenantId = u['tenant_id'] ?? u['tenantId'];
   const negocioId =
     u['negocio_id'] ?? u['negocioId'] ?? u['business_id'] ?? u['businessId'] ?? u['negocio_activo'];
+  const rolEmpresaId = u['rol_empresa_id'] ?? u['rolEmpresaId'];
   const personalId = u['personal_id'] ?? u['personalId'];
   const storeId = u['tienda_id'] ?? u['storeId'] ?? u['store_id'];
   const permissions = u['permissions'] ?? u['permisos'];
@@ -58,6 +59,7 @@ export function adaptUserFromBackend(raw: unknown, fallbackEmail = ''): User {
       undefined,
     ...(typeof tenantId === 'string' && tenantId ? { tenantId } : {}),
     ...(typeof negocioId === 'string' && negocioId ? { negocioId } : {}),
+    ...(typeof rolEmpresaId === 'string' && rolEmpresaId ? { rolEmpresaId } : {}),
     ...(typeof personalId === 'string' && personalId ? { personalId } : {}),
     ...(typeof storeId === 'string' && storeId ? { storeId } : {}),
     ...(Array.isArray(permissions)

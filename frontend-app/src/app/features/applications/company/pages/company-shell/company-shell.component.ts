@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthStore } from '../../../auth/public-api';
@@ -10,7 +10,7 @@ import { resolveStorageAssetUrl, storagePublicObjectUrl } from '../../../storage
 import { COMPANY_WORKSPACE_PROVIDERS, CompanyStore } from '../../state/company/company.store';
 import { BusinessContextStore } from '../../state/business-context/business-context.store';
 
-/** Shell del workspace del propietario de empresa. */
+/** Shell del workspace de empresa (propietario o personal delegado). */
 @Component({
   selector: 'app-company-shell',
   standalone: true,
@@ -38,6 +38,18 @@ export default class CompanyShellComponent {
   /** Negocios de la empresa para el selector de contexto. */
   readonly businessOptions = this.businessContext.options;
   readonly activeBusinessId = this.businessContext.activeBusinessId;
+
+  readonly isOwner = computed(() => this.auth.isCompanyOwner());
+  readonly workspaceTitle = computed(() =>
+    this.isOwner() ? 'Workspace empresarial' : 'Workspace del negocio',
+  );
+  readonly workspaceEyebrow = computed(() => (this.isOwner() ? 'Empresa' : 'Negocio'));
+  readonly workspaceContext = computed(() =>
+    this.isOwner() ? 'Empresa' : this.businessContext.activeBusinessName() || 'Negocio',
+  );
+  readonly workspaceSidebarLabel = computed(() =>
+    this.isOwner() ? 'Navegación de la empresa' : 'Navegación del negocio',
+  );
 
   /** Carga los negocios y, si la sesión no trae uno, abre el predeterminado. */
   private readonly loadBusinesses = effect(() => {

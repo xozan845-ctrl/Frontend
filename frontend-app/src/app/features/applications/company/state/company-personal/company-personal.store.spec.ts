@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { CompanyPersonalStore } from './company-personal.store';
 import { CompanyPersonalService } from '../../services/company-personal/company-personal.service';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { AuthStore } from '@domains/session/public-api';
 import type {
   CompanyAssignment,
   CompanyInvitation,
@@ -77,6 +79,13 @@ describe('CompanyPersonalStore', () => {
     revokeInvitation: vi.fn(() => of(true)),
   };
   const notifications = { showSuccess: vi.fn(), showError: vi.fn() };
+  const authUser = signal({
+    id: 'u-1',
+    name: 'Eva',
+    email: 'eva@test',
+    role: 'empresario',
+    tenantId: 'e-1',
+  });
 
   const setup = () => {
     TestBed.configureTestingModule({
@@ -84,6 +93,7 @@ describe('CompanyPersonalStore', () => {
         CompanyPersonalStore,
         { provide: CompanyPersonalService, useValue: service },
         { provide: NotificationService, useValue: notifications },
+        { provide: AuthStore, useValue: { user: authUser.asReadonly() } },
       ],
     });
     return TestBed.inject(CompanyPersonalStore);
@@ -91,6 +101,13 @@ describe('CompanyPersonalStore', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    authUser.set({
+      id: 'u-1',
+      name: 'Eva',
+      email: 'eva@test',
+      role: 'empresario',
+      tenantId: 'e-1',
+    });
     TestBed.resetTestingModule();
   });
 
@@ -204,6 +221,39 @@ describe('CompanyPersonalStore', () => {
     service.revokeInvitation.mockReturnValueOnce(throwError(() => new Error('revocar')));
     await firstValueFrom(store.revokeInvitation('e-1', 'inv-1'));
     expect(store.saveError()).toBe('revocar');
+  });
+
+  it('debe permitir gestionar solo al empresario o a un rol con personal.gestionar', () => {
+    let store = setup();
+    expect(store.canManage()).toBe(true);
+
+    authUser.set({
+      id: 'u-2',
+      name: 'Staff',
+      email: 'staff@test',
+      role: 'operativo',
+      tenantId: 'e-1',
+      negocioId: 'n-1',
+      rolEmpresaId: 'r-1',
+      permissions: ['personal.gestionar'],
+    } as never);
+    TestBed.resetTestingModule();
+    store = setup();
+    expect(store.canManage()).toBe(true);
+
+    authUser.set({
+      id: 'u-3',
+      name: 'Solo lectura',
+      email: 'read@test',
+      role: 'operativo',
+      tenantId: 'e-1',
+      negocioId: 'n-1',
+      rolEmpresaId: 'r-2',
+      permissions: ['personal.leer'],
+    } as never);
+    TestBed.resetTestingModule();
+    store = setup();
+    expect(store.canManage()).toBe(false);
   });
 
   it('debe limpiar el estado', () => {

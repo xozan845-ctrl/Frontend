@@ -1,0 +1,59 @@
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6" data-testid="company-dashboard-page">
+  <header class="flex flex-col gap-2">
+    <p class="text-[10px] font-black tracking-[0.25em] text-slate-400 uppercase">Inicio</p>
+    <h1
+      class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+    >
+      Hola, {{ user()?.name || 'equipo' }}
+    </h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">
+      Estás operando <b>{{ businessName() || 'tu negocio' }}</b
+      >.
+    </p>
+    @if (!isOwner()) {
+      <p class="text-xs text-slate-400">
+        Tu acceso depende de las acciones asignadas a tu rol. Si necesitas otro módulo, pídeselo al
+        empresario.
+      </p>
+    }
+  </header>
+
+  @if (groups().length === 0) {
+    <div class="card p-8 text-center" data-testid="company-dashboard-empty">
+      <i class="fa-solid fa-grid-2 mb-3 text-2xl text-slate-300" aria-hidden="true"></i>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        Todavía no hay módulos disponibles para tu rol.
+      </p>
+    </div>
+  } @else {
+    @for (group of groups(); track $index) {
+      <section class="flex flex-col gap-3" [attr.aria-label]="group.label">
+        <h2 class="font-heading text-xs font-black tracking-[0.2em] text-slate-400 uppercase">
+          {{ group.label }}
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (item of group.items; track item.id) {
+            @if (item.id !== 'company.dashboard' && item.status === 'ready') {
+              <a
+                [routerLink]="item.link"
+                class="card flex items-center gap-3 p-4 transition-colors hover:border-accent-400"
+                [attr.data-testid]="'dashboard-link-' + item.id"
+              >
+                <span
+                  class="glass-subtle flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-accent-600 dark:text-accent-300"
+                  aria-hidden="true"
+                >
+                  <i [class]="item.icon"></i>
+                </span>
+                <span class="min-w-0">
+                  <b class="block truncate text-sm">{{ item.label }}</b>
+                  <span class="block truncate text-xs text-slate-400">{{ item.link }}</span>
+                </span>
+              </a>
+            }
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

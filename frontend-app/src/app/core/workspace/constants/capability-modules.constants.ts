@@ -44,6 +44,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   // ── Empresa ─────────────────────────────────────────────────────────────
   {
     id: 'company.dashboard',
+    scope: 'company',
     label: 'Inicio',
     icon: 'fa-solid fa-grid-2',
     link: '/app/empresa/inicio',
@@ -143,6 +144,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.payroll',
+    scope: 'company',
     label: 'Salarios',
     icon: 'fa-solid fa-users',
     link: '/app/empresa/salarios',
@@ -188,6 +190,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.billing',
+    scope: 'company',
     label: 'Facturación',
     icon: 'fa-solid fa-file-invoice-dollar',
     link: '/app/empresa/facturacion/facturas',
@@ -199,6 +202,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.accounting',
+    scope: 'company',
     label: 'Contabilidad',
     icon: 'fa-solid fa-scale-balanced',
     link: '/app/empresa/contabilidad',
@@ -210,6 +214,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.taxes',
+    scope: 'company',
     label: 'Impuestos',
     icon: 'fa-solid fa-file-invoice',
     link: '/app/empresa/impuestos',
@@ -243,6 +248,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.notifications',
+    scope: 'company',
     label: 'Notificaciones',
     icon: 'fa-solid fa-bell',
     link: '/app/empresa/notificaciones',
@@ -254,6 +260,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.businesses',
+    scope: 'company',
     label: 'Negocios',
     icon: 'fa-solid fa-building',
     link: '/app/empresa/negocios',
@@ -276,6 +283,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.personal',
+    scope: 'company',
     label: 'Personal',
     icon: 'fa-solid fa-users-gear',
     link: '/app/empresa/personal',
@@ -287,6 +295,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.logistics',
+    scope: 'company',
     label: 'Logística',
     icon: 'fa-solid fa-truck-fast',
     link: '/app/empresa/logistica',
@@ -298,6 +307,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.settings',
+    scope: 'company',
     label: 'Configuración',
     icon: 'fa-solid fa-gear',
     link: '/app/empresa/configuracion',
@@ -309,6 +319,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
   },
   {
     id: 'company.help',
+    scope: 'company',
     label: 'Ayuda y soporte',
     icon: 'fa-solid fa-circle-question',
     link: '/app/empresa/ayuda',
@@ -1167,11 +1178,38 @@ export function capabilityModuleById(id: string): CapabilityModule | undefined {
   return CAPABILITY_MODULES.find((module) => module.id === id);
 }
 
+const COMPANY_SCOPES = ['company', 'business'] as const;
+
+function companyGroupLabel(
+  scope: (typeof COMPANY_SCOPES)[number],
+  section: CapabilityModuleSection,
+): string {
+  const scopeLabel = scope === 'company' ? 'Empresa' : 'Negocio';
+  const base = SECTION_LABELS.company[section] ?? '';
+  return section === 'footer' ? scopeLabel : base ? `${scopeLabel} · ${base}` : '';
+}
+
 /** Agrupa los módulos visibles de un workspace para el sidebar. */
 export function capabilityModuleGroups(
   workspace: WorkspaceScope,
   canView: (module: CapabilityModule) => boolean,
 ): CapabilityModuleGroup[] {
+  if (workspace === 'company') {
+    return COMPANY_SCOPES.flatMap((scope) =>
+      SECTION_ORDER.map((section) => ({
+        section,
+        label: companyGroupLabel(scope, section),
+        items: CAPABILITY_MODULES.filter(
+          (module) =>
+            module.workspace === 'company' &&
+            (module.scope ?? 'business') === scope &&
+            module.section === section &&
+            canView(module),
+        ),
+      })).filter((group) => group.items.length > 0),
+    );
+  }
+
   return SECTION_ORDER.map((section) => ({
     section,
     label: SECTION_LABELS[workspace]?.[section] ?? '',

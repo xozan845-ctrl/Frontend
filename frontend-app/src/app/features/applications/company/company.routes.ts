@@ -96,7 +96,7 @@ export const COMPANY_WORKSPACE_ROUTE: Route = {
     {
       path: 'inicio',
       canActivate: [moduleGuard('company.dashboard')],
-      loadComponent: () => import('./pages/company-settings/company-settings.component'),
+      loadComponent: () => import('./pages/company-dashboard/company-dashboard.component'),
     },
     {
       path: 'ventas',

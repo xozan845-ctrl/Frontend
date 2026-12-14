@@ -35,6 +35,10 @@ export const BusinessContextStore = signalStore(
           .map((business) => ({ id: business.id, label: business.name })),
       ),
       activeBusinessId: computed(() => auth.user()?.negocioId ?? ''),
+      activeBusinessName: computed(() => {
+        const id = auth.user()?.negocioId;
+        return businesses().find((business) => business.id === id)?.name ?? '';
+      }),
       defaultBusiness: computed(
         () =>
           businesses().find((business) => business.isDefault && isSelectable(business)) ??
