@@ -286,7 +286,8 @@
                 }
                 <app-image-dropzone
                   label="Logo de la empresa (opcional)"
-                  hint="PNG, JPG, WebP o SVG · máximo 5 MB. Se sube al crear la empresa."
+                  hint="PNG, JPG o WebP · máximo 5 MB. Se sube al crear la empresa."
+                  accept="image/png,image/jpeg,image/webp"
                   variant="square"
                   [previewUrl]="companyLogoPreview()"
                   (fileSelected)="onCompanyLogoSelected($event)"
@@ -357,8 +358,8 @@
           </h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
             @if (isCompanyOwner()) {
-              Crea tus primeros cinco productos con los datos de tu negocio y define el margen de
-              cada uno.
+              Crea tus primeros cinco productos con los datos de tu negocio. Usa “Agregar más” para
+              abrir el formulario de cada producto.
             } @else {
               Elige productos del catálogo y define tu margen. Puedes omitir este paso y hacerlo más
               tarde.
@@ -366,120 +367,105 @@
           </p>
 
           @if (isCompanyOwner()) {
-            <div class="alert alert-primary mb-5 p-4 text-sm" data-testid="new-products-summary">
+            <div
+              class="alert alert-primary mb-5 flex flex-col gap-1 p-4 text-sm"
+              data-testid="new-products-summary"
+            >
               <span class="font-black text-accent-800 dark:text-accent-300">
                 Agrega {{ minimumProducts }} productos para publicar tu tienda
               </span>
-              <p class="mt-1 text-xs text-accent-700 dark:text-accent-400">
-                Estos productos se guardarán en el catálogo de tu empresa y quedarán disponibles
-                para tu tienda.
+              <p class="text-xs text-accent-700 dark:text-accent-400">
+                {{ newProductCount() }} / {{ minimumProducts }} productos agregados.
+                @if (remainingNewProducts() > 0) {
+                  Te faltan {{ remainingNewProducts() }}.
+                } @else {
+                  Ya puedes publicar.
+                }
               </p>
             </div>
 
-            <div class="flex flex-col gap-5 mb-8" data-testid="new-products-form">
-              @for (row of newProductRows.controls; track $index; let i = $index) {
+            @if (wizard.logoError(); as logoError) {
+              <div
+                class="alert alert-warning mb-5 flex flex-col gap-1 p-4 text-xs"
+                role="alert"
+                data-testid="logo-upload-error"
+              >
+                <span class="font-black">La empresa se creó, pero el logo no se pudo subir.</span>
+                <span>{{ logoError }}</span>
+                <span>Puedes agregarlo después desde Configuración → Empresa.</span>
+              </div>
+            }
+
+            <div
+              class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              data-testid="new-products-grid"
+            >
+              @for (product of products(); track $index; let i = $index) {
                 <article
-                  class="rounded-2xl border border-slate-200 p-4 dark:border-surface-700"
-                  [formGroup]="row"
+                  class="card flex flex-col gap-3 p-4"
+                  [attr.data-testid]="'new-product-card-' + i"
                 >
-                  <h3 class="mb-4 text-sm font-black uppercase tracking-widest">
-                    Producto {{ i + 1 }}
-                  </h3>
-                  <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-sku-' + i" class="text-xs font-bold">SKU</label>
-                      <input
-                        [id]="'new-product-sku-' + i"
-                        type="text"
-                        formControlName="sku"
-                        class="input"
-                        placeholder="SKU-001"
-                        [class.input-error]="row.controls.sku.invalid && row.controls.sku.touched"
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-name-' + i" class="text-xs font-bold"
-                        >Nombre</label
-                      >
-                      <input
-                        [id]="'new-product-name-' + i"
-                        type="text"
-                        formControlName="name"
-                        class="input"
-                        placeholder="Nombre del producto"
-                        [class.input-error]="row.controls.name.invalid && row.controls.name.touched"
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-category-' + i" class="text-xs font-bold"
-                        >Categoría</label
-                      >
-                      <input
-                        [id]="'new-product-category-' + i"
-                        type="text"
-                        formControlName="category"
-                        class="input"
-                        placeholder="Categoría"
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-price-' + i" class="text-xs font-bold"
-                        >Precio base (C$)</label
-                      >
-                      <input
-                        [id]="'new-product-price-' + i"
-                        type="text"
-                        inputmode="decimal"
-                        formControlName="basePrice"
-                        class="input"
-                        placeholder="1000.00"
-                        [class.input-error]="
-                          row.controls.basePrice.invalid && row.controls.basePrice.touched
-                        "
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-stock-' + i" class="text-xs font-bold"
-                        >Stock inicial</label
-                      >
-                      <input
-                        [id]="'new-product-stock-' + i"
-                        type="number"
-                        min="0"
-                        step="1"
-                        formControlName="stock"
-                        class="input"
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1">
-                      <label [for]="'new-product-margin-' + i" class="text-xs font-bold"
-                        >Margen (%)</label
-                      >
-                      <input
-                        [id]="'new-product-margin-' + i"
-                        type="number"
-                        min="0"
-                        max="90"
-                        formControlName="margin"
-                        class="input"
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1 sm:col-span-2">
-                      <label [for]="'new-product-description-' + i" class="text-xs font-bold"
-                        >Descripción</label
-                      >
-                      <textarea
-                        [id]="'new-product-description-' + i"
-                        rows="2"
-                        formControlName="description"
-                        class="input resize-none"
-                        placeholder="Describe brevemente el producto"
-                      ></textarea>
-                    </div>
+                  <div
+                    class="glass-subtle flex aspect-[4/3] items-center justify-center rounded-xl"
+                  >
+                    <i class="fa-solid fa-box text-3xl text-accent-500" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="truncate text-sm font-black">{{ product.name }}</h3>
+                    <p class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                      {{ product.sku }} · C$ {{ product.basePrice }}
+                    </p>
+                    <p class="mt-1 truncate text-[11px] text-slate-400">
+                      {{ product.category || 'Sin categoría' }} · {{ product.stock }} en stock
+                    </p>
+                  </div>
+                  <div class="mt-auto flex gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm flex-1"
+                      (click)="openProductModal(i)"
+                      [attr.data-testid]="'edit-new-product-' + i"
+                    >
+                      <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                      (click)="removeProduct(i)"
+                      [attr.aria-label]="'Quitar ' + product.name"
+                      [attr.data-testid]="'remove-new-product-' + i"
+                    >
+                      <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                    </button>
                   </div>
                 </article>
               }
+
+              <button
+                type="button"
+                class="glass-dashed flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center transition-colors hover:border-accent-400"
+                (click)="openProductModal()"
+                data-testid="add-new-product"
+              >
+                <span
+                  class="glass-subtle flex h-14 w-14 items-center justify-center rounded-full text-accent-600 dark:text-accent-300"
+                  aria-hidden="true"
+                >
+                  <i class="fa-solid fa-plus text-2xl"></i>
+                </span>
+                <span class="text-sm font-black text-accent-700 dark:text-accent-300">
+                  {{ addProductLabel() }}
+                </span>
+              </button>
             </div>
+
+            <app-create-store-product-modal
+              [open]="productModalOpen()"
+              [product]="editingProduct()"
+              (save)="saveProduct($event)"
+              (closed)="closeProductModal()"
+            />
           } @else if (wizard.catalogLoading()) {
             <div
               class="flex flex-col gap-3 mb-8"
@@ -576,7 +562,7 @@
               class="btn btn-primary btn-lg flex-1"
               [disabled]="
                 wizard.loading() ||
-                (isCompanyOwner() ? newProductRows.invalid : !hasMinimumProducts())
+                (isCompanyOwner() ? !hasMinimumNewProducts() : !hasMinimumProducts())
               "
               data-testid="publish-products"
             >

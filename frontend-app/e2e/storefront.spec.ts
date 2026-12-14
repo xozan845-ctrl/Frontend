@@ -161,8 +161,18 @@ test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
   await page.locator('#store-name').fill('Mi Tienda');
   await page.getByTestId('create-store-submit').click();
 
-  // Paso 3 · productos (omitir)
+  // Paso 3 · productos: cada alta se abre desde la tarjeta “Agregar más”.
   await expect(page.getByRole('heading', { name: 'Publica tus primeros productos' })).toBeVisible();
+  await page.getByTestId('add-new-product').click();
+  await expect(page.getByTestId('new-product-modal')).toBeVisible();
+  await page.getByTestId('new-product-sku').fill('SKU-DEMO-01');
+  await page.getByTestId('new-product-name').fill('Producto demo');
+  await page.getByTestId('new-product-category').fill('General');
+  await page.getByTestId('new-product-price').fill('100.00');
+  await page.getByTestId('new-product-stock').fill('5');
+  await page.getByTestId('new-product-margin').fill('15');
+  await page.getByTestId('save-new-product').click();
+  await expect(page.getByTestId('new-product-card-0')).toContainText('Producto demo');
   await page.getByTestId('skip-products').click();
 
   // Un empresario termina el onboarding en su workspace de gestión.

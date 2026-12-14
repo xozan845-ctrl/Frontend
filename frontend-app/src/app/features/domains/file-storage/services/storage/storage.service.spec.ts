@@ -176,7 +176,31 @@ describe('StorageService', () => {
           .uploadToUrl('/subida', {}, new File(['x'], 'x.png', { type: 'image/png' }))
           .subscribe({ next: resolve, error: reject });
       }),
-    ).rejects.toThrow('La subida falló con estado 500.');
+    ).rejects.toThrow('El servicio de almacenamiento no respondió. Inténtalo de nuevo.');
+  });
+
+  it('debe explicar los estados de error del PUT prefirmado', async () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    const cases: Array<[number, string]> = [
+      [400, 'El archivo no cumple el formato o el tamaño permitido.'],
+      [401, 'La URL de subida expiró. Inténtalo de nuevo.'],
+      [403, 'La URL de subida expiró. Inténtalo de nuevo.'],
+      [413, 'El archivo es demasiado grande.'],
+      [500, 'El servicio de almacenamiento no respondió. Inténtalo de nuevo.'],
+      [418, 'No se pudo subir el archivo (estado 418).'],
+    ];
+
+    for (const [status, message] of cases) {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status }));
+      await expect(
+        new Promise<void>((resolve, reject) => {
+          service
+            .uploadToUrl('/subida', {}, new File(['x'], 'x.png', { type: 'image/png' }))
+            .subscribe({ next: resolve, error: reject });
+        }),
+      ).rejects.toThrow(message);
+    }
   });
 
   it('debe traducir errores y fallar sin apiUrl', () => {

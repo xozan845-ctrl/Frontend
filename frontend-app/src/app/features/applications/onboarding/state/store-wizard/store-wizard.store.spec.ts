@@ -328,8 +328,80 @@ describe('StoreWizardStore', () => {
     });
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 
-    expect(notification.showError).toHaveBeenCalledWith('storage caído');
+    expect(notification.showError).toHaveBeenCalledWith(expect.stringContaining('storage caído'));
+    expect(wizard.logoError()).toContain('storage caído');
     expect(repo.createStore).toHaveBeenCalled();
+  });
+
+  it('debe rechazar un logo SVG antes de pedir la subida', async () => {
+    const wizard = setup();
+    authStore.user.mockReturnValue({
+      id: 'u-1',
+      name: 'Eva',
+      email: 'eva@tienda.test',
+      role: 'empresario',
+    });
+
+    wizard.createStore({
+      name: 'Mi Tienda',
+      description: 'Demo',
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'plataforma',
+        logoFile: new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }),
+      },
+    });
+    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
+
+    expect(storageRepo.requestUpload).not.toHaveBeenCalled();
+    expect(wizard.logoError()).toContain('PNG, JPG o WebP');
+    expect(repo.createStore).toHaveBeenCalled();
+  });
+
+  it('debe mostrar el mensaje por defecto si el logo falla sin detalle', async () => {
+    const wizard = setup();
+    authStore.user.mockReturnValue({
+      id: 'u-1',
+      name: 'Eva',
+      email: 'eva@tienda.test',
+      role: 'empresario',
+    });
+    vi.mocked(storageRepo.requestUpload).mockReturnValue(throwError(() => new Error('')));
+
+    wizard.createStore({
+      name: 'Mi Tienda',
+      description: 'Demo',
+      company: {
+        name: 'Mi Empresa',
+        verticalId: 'retail',
+        packCode: 'pack_retail',
+        packVersion: 1,
+        region: 'NI',
+        logisticsMode: 'plataforma',
+        logoFile: new File(['logo'], 'logo.png', { type: 'image/png' }),
+      },
+    });
+    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
+
+    expect(wizard.logoError()).toContain('La empresa se creó, pero el logo no se pudo subir.');
+    expect(repo.createStore).toHaveBeenCalled();
+  });
+
+  it('no debe cargar el catálogo compartido cuando el propietario crea productos propios', async () => {
+    const wizard = setup();
+
+    wizard.createStore({
+      name: 'Mi Tienda',
+      description: 'Demo',
+      loadCatalog: false,
+    });
+    await vi.waitFor(() => expect(wizard.store()).toEqual(store));
+
+    expect(catalogRepo.listCatalog).not.toHaveBeenCalled();
   });
 
   it('no debe crear la tienda si falla el alta de la empresa', async () => {

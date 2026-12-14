@@ -11,11 +11,12 @@ import {
   WIZARD_STEPS,
 } from '../../models/store-wizard.model';
 import { CreateStoreStepperComponent } from '../../components/create-store-stepper/create-store-stepper.component';
+import { CreateStoreProductModalComponent } from '../../components/create-store-product-modal/create-store-product-modal.component';
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { ImageDropzoneComponent } from '@shared/ui/image-dropzone/image-dropzone.component';
 import { injectSeoPage } from '@core/services/seo/seo.service';
-import type { NewProductRow, ProductRow } from './create-store.types';
+import type { ProductRow } from './create-store.types';
 
 const MIN_INITIAL_PRODUCTS = 5;
 
@@ -31,6 +32,7 @@ const MIN_INITIAL_PRODUCTS = 5;
     ReactiveFormsModule,
     RouterLink,
     CreateStoreStepperComponent,
+    CreateStoreProductModalComponent,
     EmptyStateComponent,
     SkeletonLoaderComponent,
     ImageDropzoneComponent,
@@ -156,8 +158,21 @@ export default class CreateStoreComponent {
 
   // Paso 3 — productos a ofertar (margen por producto, 0–90)
   readonly productRows = this.fb.array<ProductRow>([]);
-  readonly newProductRows = this.fb.array<NewProductRow>(
-    Array.from({ length: MIN_INITIAL_PRODUCTS }, () => this.createNewProductRow()),
+  /** Productos iniciales creados por el empresario; se capturan uno a uno. */
+  readonly products = signal<CreateStoreProductDraft[]>([]);
+  readonly productModalOpen = signal(false);
+  readonly editingProductIndex = signal<number | null>(null);
+  readonly editingProduct = computed(() => {
+    const index = this.editingProductIndex();
+    return index === null ? null : (this.products()[index] ?? null);
+  });
+  readonly newProductCount = computed(() => this.products().length);
+  readonly hasMinimumNewProducts = computed(() => this.newProductCount() >= this.minimumProducts);
+  readonly remainingNewProducts = computed(() =>
+    Math.max(this.minimumProducts - this.newProductCount(), 0),
+  );
+  readonly addProductLabel = computed(() =>
+    this.newProductCount() === 0 ? 'Agregar producto' : 'Agregar más',
   );
   /** Señal de apoyo para derivar `hasSelection` de un `FormArray` (R-PF-4/R-ST-3). */
   private readonly selectionRevision = signal(0);
@@ -177,6 +192,7 @@ export default class CreateStoreComponent {
 
   /** Prepara el formulario de productos cuando llega el catálogo (estado de UI). */
   private readonly prepareProductRows = effect(() => {
+    if (this.isCompanyOwner()) return;
     const catalog = this.wizard.catalog();
     if (this.wizard.step() === 3 && catalog.length > 0 && this.productRows.length === 0) {
       this.buildProductRows(catalog);
@@ -237,7 +253,12 @@ export default class CreateStoreComponent {
           ...(this.companyLogoFile ? { logoFile: this.companyLogoFile } : {}),
         }
       : undefined;
-    this.wizard.createStore({ name, description, ...(company ? { company } : {}) });
+    this.wizard.createStore({
+      name,
+      description,
+      ...(company ? { company } : {}),
+      loadCatalog: !this.isCompanyOwner(),
+    });
   }
 
   onCompanyLogoSelected(file: File): void {
@@ -297,15 +318,34 @@ export default class CreateStoreComponent {
     this.companyLogoPreview.set(null);
   }
 
+  openProductModal(index: number | null = null): void {
+    this.editingProductIndex.set(index);
+    this.productModalOpen.set(true);
+  }
+
+  closeProductModal(): void {
+    this.productModalOpen.set(false);
+    this.editingProductIndex.set(null);
+  }
+
+  saveProduct(product: CreateStoreProductDraft): void {
+    const index = this.editingProductIndex();
+    this.products.update((products) =>
+      index === null
+        ? [...products, product]
+        : products.map((item, i) => (i === index ? product : item)),
+    );
+    this.closeProductModal();
+  }
+
+  removeProduct(index: number): void {
+    this.products.update((products) => products.filter((_, i) => i !== index));
+  }
+
   publish(): void {
     if (this.isCompanyOwner()) {
-      if (this.newProductRows.invalid) {
-        this.newProductRows.markAllAsTouched();
-        return;
-      }
-
-      const drafts: CreateStoreProductDraft[] = this.newProductRows.getRawValue();
-      this.wizard.createAndPublishProducts(drafts);
+      if (!this.hasMinimumNewProducts()) return;
+      this.wizard.createAndPublishProducts(this.products());
       return;
     }
 
@@ -319,24 +359,6 @@ export default class CreateStoreComponent {
       }));
 
     this.wizard.publishOffers(offers);
-  }
-
-  private createNewProductRow(): NewProductRow {
-    return this.fb.group({
-      sku: this.fb.nonNullable.control('', [
-        Validators.required,
-        Validators.pattern(/^[A-Za-z0-9-]{2,32}$/),
-      ]),
-      name: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(2)]),
-      description: this.fb.nonNullable.control(''),
-      category: this.fb.nonNullable.control(''),
-      basePrice: this.fb.nonNullable.control('', [
-        Validators.required,
-        Validators.pattern(/^\d+(\.\d{1,2})?$/),
-      ]),
-      stock: this.fb.nonNullable.control(0, [Validators.required, Validators.min(0)]),
-      margin: this.fb.nonNullable.control(15, [Validators.min(0), Validators.max(90)]),
-    });
   }
 
   skipProducts(): void {

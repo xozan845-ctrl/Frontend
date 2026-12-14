@@ -30,8 +30,11 @@ modalidad logística, tiendas e invitaciones de vendedores.
 
 ### Logo
 
-El logo no se sube a identity-service. `CompanyLogoStore` ejecuta el flujo de
-storage-service y luego asocia el objeto confirmado:
+El logo no se sube a identity-service. Solo se aceptan **PNG, JPG o WebP** de
+hasta 5 MB: storage-service rechaza SVG y otros tipos con `400`. Si el `PUT`
+prefirmado falla, la empresa se conserva y la UI muestra el error para poder
+agregar el logo después. `CompanyLogoStore` ejecuta el flujo de storage-service
+y luego asocia el objeto confirmado:
 
 1. `POST /storage/subidas` para obtener la URL prefirmada.
 2. `PUT` del archivo a `url_subida`.

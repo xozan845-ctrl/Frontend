@@ -509,8 +509,8 @@ describe('CreateStoreComponent', () => {
     fixture.componentInstance.wizard.goToProductsStep();
     fixture.detectChanges();
 
-    for (const [index, row] of fixture.componentInstance.newProductRows.controls.entries()) {
-      row.setValue({
+    for (let index = 0; index < 5; index += 1) {
+      fixture.componentInstance.saveProduct({
         sku: `SKU-${index + 1}`,
         name: `Producto ${index + 1}`,
         description: 'Descripción',
@@ -522,7 +522,7 @@ describe('CreateStoreComponent', () => {
     }
 
     expect(fixture.componentInstance.isCompanyOwner()).toBe(true);
-    expect(fixture.componentInstance.newProductRows.valid).toBe(true);
+    expect(fixture.componentInstance.hasMinimumNewProducts()).toBe(true);
     fixture.componentInstance.publish();
     await vi.waitFor(() => expect(catalogProductRepo.create).toHaveBeenCalledTimes(5));
     await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(4));
@@ -530,6 +530,71 @@ describe('CreateStoreComponent', () => {
     expect(catalogProductRepo.create).toHaveBeenCalledTimes(5);
     expect(repo.publishOffer).toHaveBeenCalledTimes(5);
     expect(fixture.componentInstance.wizard.publishedCount()).toBe(5);
+  });
+
+  it('debe mostrar tarjetas y abrir el formulario de producto desde Agregar más', async () => {
+    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario', tenantId: 'c-1' };
+    const fixture = await setup();
+    fixture.componentInstance.wizard.goToProductsStep();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="new-products-grid"]')).not.toBeNull();
+    expect(fixture.componentInstance.addProductLabel()).toBe('Agregar producto');
+    (
+      fixture.nativeElement.querySelector('[data-testid="add-new-product"]') as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="new-product-modal"]')).not.toBeNull();
+
+    fixture.componentInstance.saveProduct({
+      sku: 'SKU-1',
+      name: 'Producto 1',
+      description: '',
+      category: 'General',
+      basePrice: '100.00',
+      stock: 5,
+      margin: 15,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.newProductCount()).toBe(1);
+    expect(fixture.componentInstance.addProductLabel()).toBe('Agregar más');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="new-product-card-0"]'),
+    ).not.toBeNull();
+  });
+
+  it('debe editar y quitar una tarjeta de producto', async () => {
+    currentUser = { id: 2, email: 'e@e.com', name: 'Eva', role: 'empresario', tenantId: 'c-1' };
+    const fixture = await setup();
+    fixture.componentInstance.wizard.goToProductsStep();
+    fixture.componentInstance.saveProduct({
+      sku: 'SKU-1',
+      name: 'Producto 1',
+      description: '',
+      category: 'General',
+      basePrice: '100.00',
+      stock: 5,
+      margin: 15,
+    });
+    fixture.componentInstance.openProductModal(0);
+    fixture.componentInstance.saveProduct({
+      sku: 'SKU-1',
+      name: 'Producto editado',
+      description: '',
+      category: 'General',
+      basePrice: '120.00',
+      stock: 8,
+      margin: 20,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.products()[0].name).toBe('Producto editado');
+    fixture.componentInstance.removeProduct(0);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.newProductCount()).toBe(0);
   });
 
   it('redirige al panel cuando un empresario termina el onboarding', async () => {
