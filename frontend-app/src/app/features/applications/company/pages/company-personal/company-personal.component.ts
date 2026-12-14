@@ -74,6 +74,7 @@ export default class CompanyPersonalComponent {
   readonly saving = this.store.saving;
   readonly error = this.store.error;
   readonly saveError = this.store.saveError;
+  readonly canManage = this.store.canManage;
 
   readonly creatingRole = signal(false);
   readonly creatingPosition = signal(false);

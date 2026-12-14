@@ -83,6 +83,17 @@ incorporación se acepta en la ruta pública `/incorporacion/:token`
 servicio se proveen en la ruta lazy. El flujo legacy de vendedores con
 participación vive en la pestaña **Participación**.
 
+## Workspace y acceso del personal
+
+`companyGuard` y `workspaceLanding` permiten entrar al workspace de empresa al
+personal con `tenantId`, `negocioId` y `rolEmpresaId` o permisos delegados en el
+JWT. `hasPermission` traduce las acciones del backend (`catalogo.leer`,
+`ordenes.leer`, `personal.gestionar`, etc.) a los módulos de navegación; el
+backend sigue validando la acción fina. El sidebar agrupa los módulos por
+alcance **Empresa** y **Negocio**, y `/app/empresa/inicio` es un lanzador de
+módulos filtrado por sesión (`company-dashboard`). La configuración de la
+empresa vive en `/app/empresa/configuracion`.
+
 ## Decisión
 
 La página y los modales de **Ventas** se componen en

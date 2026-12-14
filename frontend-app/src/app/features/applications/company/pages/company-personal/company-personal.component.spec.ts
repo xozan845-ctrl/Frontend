@@ -79,6 +79,7 @@ describe('CompanyPersonalComponent', () => {
   const saving = signal(false);
   const error = signal<string | null>(null);
   const saveError = signal<string | null>(null);
+  const canManage = signal(true);
   const store = {
     roles: roles.asReadonly(),
     positions: positions.asReadonly(),
@@ -89,6 +90,7 @@ describe('CompanyPersonalComponent', () => {
     saving: saving.asReadonly(),
     error: error.asReadonly(),
     saveError: saveError.asReadonly(),
+    canManage: canManage.asReadonly(),
     load: vi.fn(() => of(undefined)),
     createRole: vi.fn(() => of(role)),
     toggleRole: vi.fn(() => of(role)),
@@ -146,6 +148,7 @@ describe('CompanyPersonalComponent', () => {
     saving.set(false);
     error.set(null);
     saveError.set(null);
+    canManage.set(true);
     TestBed.resetTestingModule();
   });
 
@@ -240,6 +243,20 @@ describe('CompanyPersonalComponent', () => {
       .click();
 
     expect(store.revokeInvitation).toHaveBeenCalledWith('e-1', 'inv-1');
+  });
+
+  it('no debe mostrar acciones de gestión sin permiso', async () => {
+    canManage.set(false);
+    const fixture = await setup();
+    fixture.componentInstance.setTab('roles');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="personal-role-create"]')).toBeNull();
+
+    fixture.componentInstance.setTab('invitaciones');
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="personal-invitation-create"]'),
+    ).toBeNull();
   });
 
   it('debe cambiar de pestaña y reflejarlo en la URL', async () => {

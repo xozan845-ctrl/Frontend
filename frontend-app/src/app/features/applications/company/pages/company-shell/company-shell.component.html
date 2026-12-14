@@ -19,10 +19,10 @@
 
 <app-workspace-shell
   [groups]="navGroups()"
-  sidebarLabel="Navegación de la empresa"
-  eyebrow="Empresa"
-  title="Workspace empresarial"
-  contextLabel="Empresa"
+  [sidebarLabel]="workspaceSidebarLabel()"
+  [eyebrow]="workspaceEyebrow()"
+  [title]="workspaceTitle()"
+  [contextLabel]="workspaceContext()"
   [wide]="true"
   sidebarId="company-sidebar"
   toggleTestId="company-sidebar-toggle"

@@ -31,6 +31,7 @@ describe('CompanyShellComponent', () => {
   const businessContext = {
     options: businessOptionsSignal,
     activeBusinessId: activeBusinessSignal,
+    activeBusinessName: signal(''),
     businesses: businessesSignal,
     defaultBusiness: () =>
       businessesSignal().find((item) => item.isDefault) ?? businessesSignal()[0],
@@ -54,6 +55,7 @@ describe('CompanyShellComponent', () => {
           provide: AuthStore,
           useValue: {
             user: userSignal,
+            isCompanyOwner: () => userSignal()?.role === 'empresario',
             refreshToken: () => 'refresh-1',
             setSession: vi.fn(),
           },

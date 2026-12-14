@@ -28,9 +28,11 @@
         >.
       </p>
       <p class="mt-2 text-xs text-slate-400">
-        El acceso al workspace de personal se habilitará en la siguiente fase.
+        Ya puedes entrar a tu workspace con los módulos asignados a tu rol.
       </p>
-      <button type="button" class="btn btn-primary mt-5" (click)="goHome()">Ir al inicio</button>
+      <button type="button" class="btn btn-primary mt-5" (click)="goHome()">
+        Ir a mi workspace
+      </button>
     </div>
   } @else if (invitation(); as data) {
     <section class="card p-6" data-testid="incorporation-card">

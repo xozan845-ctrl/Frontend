@@ -28,7 +28,7 @@
       </div>
     }
 
-    @for (group of groups(); track group.section) {
+    @for (group of groups(); track $index) {
       <div [class]="groupClass(group.section)">
         @if (group.label) {
           <p

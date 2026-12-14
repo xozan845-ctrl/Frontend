@@ -59,7 +59,7 @@ export default class IncorporationComponent {
   }
 
   goHome(): void {
-    void this.router.navigateByUrl('/');
+    void this.router.navigateByUrl('/app');
   }
 
   invalid(field: string): boolean {

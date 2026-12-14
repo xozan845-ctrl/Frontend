@@ -5,6 +5,7 @@ import {
   hasPermission,
   isPlatformRole,
   isSuperAdminRole,
+  workspaceLanding,
 } from './authorization.model';
 import type { User } from './auth.model';
 
@@ -38,6 +39,26 @@ describe('authorization policy', () => {
     expect(hasPermission(seller, 'company:manage-businesses')).toBe(false);
     expect(hasPermission(owner, 'company:manage-personal')).toBe(true);
     expect(hasPermission(seller, 'company:manage-personal')).toBe(false);
+  });
+
+  it('permite al personal aceptado entrar al negocio con sus acciones delegadas', () => {
+    const staff = user({
+      role: 'operativo',
+      tenantId: 'company-1',
+      negocioId: 'business-1',
+      rolEmpresaId: 'role-1',
+      permissions: ['catalogo.leer', 'ordenes.leer', 'personal.gestionar'],
+    });
+
+    expect(canEnterWorkspace(staff, 'company')).toBe(true);
+    expect(workspaceLanding(staff)).toBe('/app/empresa/inicio');
+    expect(hasPermission(staff, 'company:read')).toBe(true);
+    expect(hasPermission(staff, 'company:sales:read')).toBe(true);
+    expect(hasPermission(staff, 'company:catalog:manage')).toBe(true);
+    expect(hasPermission(staff, 'company:manage-personal')).toBe(true);
+    expect(hasPermission(staff, 'company:settings:manage')).toBe(false);
+    expect(hasPermission(staff, 'company:manage-businesses')).toBe(false);
+    expect(canEnterWorkspace(staff, 'store')).toBe(false);
   });
 
   it('mantiene la logística dentro de empresa o tienda, nunca de plataforma', () => {

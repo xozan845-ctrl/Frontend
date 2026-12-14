@@ -125,18 +125,20 @@
                 Define qué acciones puede ejecutar cada rol del negocio o de toda la empresa.
               </p>
             </div>
-            <button
-              type="button"
-              class="btn btn-primary btn-sm"
-              data-testid="personal-role-create"
-              (click)="openRole()"
-            >
-              <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
-              Nuevo rol
-            </button>
+            @if (canManage()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-testid="personal-role-create"
+                (click)="openRole()"
+              >
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                Nuevo rol
+              </button>
+            }
           </div>
 
-          @if (creatingRole()) {
+          @if (canManage() && creatingRole()) {
             <section class="card p-5" data-testid="personal-role-form-card">
               <h3 class="font-heading text-base font-black uppercase">Nuevo rol</h3>
               <form
@@ -274,15 +276,17 @@
                     {{ role.permissions.length }} acciones ·
                     {{ role.businessId ? 'Negocio' : 'Toda la empresa' }}
                   </p>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm self-start"
-                    [disabled]="saving()"
-                    [attr.data-testid]="'personal-role-toggle-' + role.id"
-                    (click)="toggleRole(role)"
-                  >
-                    {{ role.active ? 'Desactivar' : 'Activar' }}
-                  </button>
+                  @if (canManage()) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm self-start"
+                      [disabled]="saving()"
+                      [attr.data-testid]="'personal-role-toggle-' + role.id"
+                      (click)="toggleRole(role)"
+                    >
+                      {{ role.active ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  }
                 </article>
               }
             </div>
@@ -301,18 +305,20 @@
                 Puestos operativos que se asignan al personal, opcionalmente en una tienda.
               </p>
             </div>
-            <button
-              type="button"
-              class="btn btn-primary btn-sm"
-              data-testid="personal-position-create"
-              (click)="openPosition()"
-            >
-              <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
-              Nuevo puesto
-            </button>
+            @if (canManage()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-testid="personal-position-create"
+                (click)="openPosition()"
+              >
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                Nuevo puesto
+              </button>
+            }
           </div>
 
-          @if (creatingPosition()) {
+          @if (canManage() && creatingPosition()) {
             <section class="card p-5" data-testid="personal-position-form-card">
               <h3 class="font-heading text-base font-black uppercase">Nuevo puesto</h3>
               <form
@@ -426,18 +432,20 @@
                 Invita a una persona con un rol, tienda y puesto. El enlace es de un solo uso.
               </p>
             </div>
-            <button
-              type="button"
-              class="btn btn-primary btn-sm"
-              data-testid="personal-invitation-create"
-              (click)="openInvitation()"
-            >
-              <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
-              Nueva invitación
-            </button>
+            @if (canManage()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-testid="personal-invitation-create"
+                (click)="openInvitation()"
+              >
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                Nueva invitación
+              </button>
+            }
           </div>
 
-          @if (creatingInvitation()) {
+          @if (canManage() && creatingInvitation()) {
             <section class="card p-5" data-testid="personal-invitation-form-card">
               <h3 class="font-heading text-base font-black uppercase">Nueva invitación</h3>
               @if (roles().length === 0) {
@@ -609,7 +617,7 @@
                         {{ invitation.expiresAt ? (invitation.expiresAt | date: 'short') : '—' }}
                       </td>
                       <td class="px-3 py-3 text-right">
-                        @if (invitation.status === 'pendiente') {
+                        @if (canManage() && invitation.status === 'pendiente') {
                           @if (pendingRevoke() === invitation.id) {
                             <div class="flex justify-end gap-2">
                               <button
