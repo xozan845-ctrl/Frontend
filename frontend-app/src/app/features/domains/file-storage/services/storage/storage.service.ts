@@ -160,9 +160,21 @@ export class StorageService implements StorageRepository {
 
   private async putFile(url: string, headers: Record<string, string>, file: File): Promise<void> {
     const response = await fetch(url, { method: 'PUT', headers, body: file });
-    if (!response.ok) {
-      throw new Error(`La subida falló con estado ${response.status}.`);
+    if (response.ok) return;
+
+    if (response.status === 400) {
+      throw new Error('El archivo no cumple el formato o el tamaño permitido.');
     }
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('La URL de subida expiró. Inténtalo de nuevo.');
+    }
+    if (response.status === 413) {
+      throw new Error('El archivo es demasiado grande.');
+    }
+    if (response.status >= 500) {
+      throw new Error('El servicio de almacenamiento no respondió. Inténtalo de nuevo.');
+    }
+    throw new Error(`No se pudo subir el archivo (estado ${response.status}).`);
   }
 
   private missingApiUrl<T>(): Observable<T> {

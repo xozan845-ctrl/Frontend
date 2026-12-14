@@ -101,7 +101,8 @@
 
     <app-image-dropzone
       label="Logo de la empresa (opcional)"
-      hint="Podrás cambiarlo después. Se sube al almacenamiento del tenant al crear la empresa."
+      hint="PNG, JPG o WebP · máximo 5 MB. Podrás cambiarlo después."
+      accept="image/png,image/jpeg,image/webp"
       variant="square"
       [previewUrl]="logoPreviewUrl()"
       [uploading]="uploadingLogo()"

@@ -1,0 +1,172 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    role="presentation"
+    (click)="closed.emit()"
+  >
+    <div
+      class="card max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-store-product-title"
+      [appFocusTrap]="true"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closed.emit()"
+      data-testid="new-product-modal"
+    >
+      <header
+        class="flex items-center justify-between border-b border-slate-100 px-6 py-5 dark:border-surface-700"
+      >
+        <div>
+          <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Onboarding</p>
+          <h2
+            id="create-store-product-title"
+            class="font-heading text-xl font-black tracking-tight uppercase"
+          >
+            {{ isEditing() ? 'Editar producto' : 'Nuevo producto' }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-surface-700"
+          aria-label="Cerrar"
+          (click)="closed.emit()"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <form class="flex flex-col gap-4 px-6 py-5" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-1">
+            <label for="new-product-sku" class="text-xs font-bold">SKU</label>
+            <input
+              id="new-product-sku"
+              type="text"
+              formControlName="sku"
+              class="input"
+              placeholder="SKU-001"
+              autocomplete="off"
+              data-testid="new-product-sku"
+              [class.input-error]="invalid('sku')"
+            />
+            @if (invalid('sku')) {
+              <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
+                Usa entre 2 y 32 caracteres: letras, números y guiones
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="new-product-name" class="text-xs font-bold">Nombre</label>
+            <input
+              id="new-product-name"
+              type="text"
+              formControlName="name"
+              class="input"
+              placeholder="Nombre del producto"
+              data-testid="new-product-name"
+              [class.input-error]="invalid('name')"
+            />
+            @if (invalid('name')) {
+              <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
+                El nombre debe tener al menos 2 caracteres
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="new-product-category" class="text-xs font-bold">Categoría</label>
+            <input
+              id="new-product-category"
+              type="text"
+              formControlName="category"
+              class="input"
+              placeholder="Categoría"
+              data-testid="new-product-category"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="new-product-price" class="text-xs font-bold">Precio base (C$)</label>
+            <input
+              id="new-product-price"
+              type="text"
+              inputmode="decimal"
+              formControlName="basePrice"
+              class="input"
+              placeholder="1000.00"
+              data-testid="new-product-price"
+              [class.input-error]="invalid('basePrice')"
+            />
+            @if (invalid('basePrice')) {
+              <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
+                Usa un precio con hasta dos decimales
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="new-product-stock" class="text-xs font-bold">Stock inicial</label>
+            <input
+              id="new-product-stock"
+              type="number"
+              min="0"
+              step="1"
+              formControlName="stock"
+              class="input"
+              data-testid="new-product-stock"
+              [class.input-error]="invalid('stock')"
+            />
+            @if (invalid('stock')) {
+              <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
+                El stock debe ser mayor o igual a 0
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="new-product-margin" class="text-xs font-bold">Margen (%)</label>
+            <input
+              id="new-product-margin"
+              type="number"
+              min="0"
+              max="90"
+              formControlName="margin"
+              class="input"
+              data-testid="new-product-margin"
+              [class.input-error]="invalid('margin')"
+            />
+            @if (invalid('margin')) {
+              <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
+                El margen debe estar entre 0 y 90
+              </span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1 sm:col-span-2">
+            <label for="new-product-description" class="text-xs font-bold">
+              Descripción <span class="text-slate-400">(opcional)</span>
+            </label>
+            <textarea
+              id="new-product-description"
+              rows="3"
+              formControlName="description"
+              class="input resize-none"
+              placeholder="Describe brevemente el producto"
+              data-testid="new-product-description"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+          <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" data-testid="save-new-product">
+            <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+            {{ isEditing() ? 'Guardar cambios' : 'Agregar producto' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

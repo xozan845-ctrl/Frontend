@@ -20,10 +20,13 @@ import { CATALOG_REPOSITORY } from '../../repositories/catalog.repository';
 import { NotificationService } from '@core/services/notification/notification.service';
 import type { StoreWizardState } from './store-wizard.state';
 
+const LOGO_CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
 const initialState: StoreWizardState = {
   step: 1,
   loading: false,
   error: null,
+  logoError: null,
   store: null,
   catalog: [],
   catalogLoading: false,
@@ -63,8 +66,11 @@ export const StoreWizardStore = signalStore(
       notificationService = inject(NotificationService),
     ) => {
       /** Sube y asocia el logo de la empresa recién creada. */
-      const uploadCompanyLogo = (companyId: string, file: File): Observable<void> =>
-        storageRepo
+      const uploadCompanyLogo = (companyId: string, file: File): Observable<void> => {
+        if (!LOGO_CONTENT_TYPES.has(file.type.toLowerCase())) {
+          return throwError(() => new Error('El logo debe ser una imagen PNG, JPG o WebP.'));
+        }
+        return storageRepo
           .requestUpload({
             name: file.name,
             contentType: file.type,
@@ -85,6 +91,7 @@ export const StoreWizardStore = signalStore(
             ),
             map(() => undefined),
           );
+      };
 
       /**
        * Crea la empresa del empresario y renueva la sesión para que el JWT
@@ -120,8 +127,11 @@ export const StoreWizardStore = signalStore(
               company.logoFile
                 ? uploadCompanyLogo(created.id, company.logoFile).pipe(
                     catchError((err: Error) => {
+                      const message =
+                        err.message || 'La empresa se creó, pero el logo no se pudo subir.';
+                      patchState(store, { logoError: message });
                       notificationService.showError(
-                        err.message || 'La empresa se creó, pero el logo no se pudo subir.',
+                        `${message} Puedes agregarlo después desde Configuración → Empresa.`,
                       );
                       return of(undefined);
                     }),
@@ -250,7 +260,7 @@ export const StoreWizardStore = signalStore(
         /** Crea la empresa (si falta) y la tienda, y avanza al paso de productos. */
         createStore: rxMethod<StoreDraft>(
           pipe(
-            tap(() => patchState(store, { loading: true, error: null })),
+            tap(() => patchState(store, { loading: true, error: null, logoError: null })),
             switchMap((draft) => {
               const needsCompany = !!draft.company && !untracked(() => authStore.user()?.tenantId);
               const company$: Observable<void> =
@@ -263,7 +273,7 @@ export const StoreWizardStore = signalStore(
                 tap((created) => {
                   patchState(store, { store: created, loading: false, step: 3, error: null });
                   notificationService.showSuccess(`Tienda "${created.name}" creada.`);
-                  loadCatalog();
+                  if (draft.loadCatalog !== false) loadCatalog();
                 }),
                 catchError((err: Error) => {
                   const message = err.message || 'No se pudo crear la tienda.';

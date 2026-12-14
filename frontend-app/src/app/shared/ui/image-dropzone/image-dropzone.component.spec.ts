@@ -56,6 +56,22 @@ describe('ImageDropzoneComponent', () => {
     expect(component.error()).toBe('El archivo debe ser una imagen.');
   });
 
+  it('debe rechazar SVG y otros formatos que el almacenamiento no acepta', async () => {
+    await setup();
+    const selected = vi.fn();
+    component.fileSelected.subscribe(selected);
+
+    component.onInputChange({
+      target: {
+        files: [new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' })],
+        value: '',
+      },
+    } as unknown as Event);
+
+    expect(selected).not.toHaveBeenCalled();
+    expect(component.error()).toBe('El archivo debe ser una imagen.');
+  });
+
   it('debe rechazar imágenes por encima del límite', async () => {
     await setup();
     fixture.componentRef.setInput('maxBytes', 2);

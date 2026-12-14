@@ -88,7 +88,8 @@
       @if (isEmpresario()) {
         <app-image-dropzone
           label="Logo de la empresa"
-          hint="PNG, JPG, WebP o SVG · máximo 5 MB. Se sube al almacenamiento del tenant y identity-service lo valida como imagen pública."
+          hint="PNG, JPG o WebP · máximo 5 MB. Se sube al almacenamiento del tenant y identity-service lo valida como imagen pública."
+          accept="image/png,image/jpeg,image/webp"
           variant="square"
           [previewUrl]="logoUrl()"
           [alt]="'Logo de ' + company()!.name"

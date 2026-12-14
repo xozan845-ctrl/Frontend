@@ -50,6 +50,8 @@ export interface StoreDraft {
   description: string;
   /** Solo se envía si el empresario aún no tiene empresa (`POST /empresas`). */
   company?: StoreCompanySetup;
+  /** El propietario crea productos propios y no necesita el catálogo compartido. */
+  loadCatalog?: boolean;
 }
 
 /** Oferta a publicar (`POST /vendedores/productos`): margen en enteros 0–90. */

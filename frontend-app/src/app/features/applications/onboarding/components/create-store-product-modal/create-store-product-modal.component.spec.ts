@@ -1,0 +1,94 @@
+import { TestBed } from '@angular/core/testing';
+import { CreateStoreProductModalComponent } from './create-store-product-modal.component';
+import type { CreateStoreProductDraft } from '../../models/store-wizard.model';
+
+const draft: CreateStoreProductDraft = {
+  sku: 'SKU-001',
+  name: 'Producto demo',
+  description: 'Descripción',
+  category: 'General',
+  basePrice: '100.00',
+  stock: 5,
+  margin: 15,
+};
+
+describe('CreateStoreProductModalComponent', () => {
+  const setup = async (open = true, product: CreateStoreProductDraft | null = null) => {
+    await TestBed.configureTestingModule({
+      imports: [CreateStoreProductModalComponent],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CreateStoreProductModalComponent);
+    fixture.componentRef.setInput('open', open);
+    fixture.componentRef.setInput('product', product);
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('no debe renderizar el diálogo cerrado', async () => {
+    const fixture = await setup(false);
+
+    expect(fixture.nativeElement.querySelector('[data-testid="new-product-modal"]')).toBeNull();
+  });
+
+  it('debe emitir el producto con los campos normalizados', async () => {
+    const fixture = await setup();
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+
+    fixture.componentInstance.form.setValue({
+      sku: 'SKU-001',
+      name: '  Producto demo  ',
+      description: '  Descripción  ',
+      category: '  General  ',
+      basePrice: '100.00',
+      stock: 5,
+      margin: 15,
+    });
+    fixture.componentInstance.submit();
+
+    expect(saved).toHaveBeenCalledWith({
+      sku: 'SKU-001',
+      name: 'Producto demo',
+      description: 'Descripción',
+      category: 'General',
+      basePrice: '100.00',
+      stock: 5,
+      margin: 15,
+    });
+  });
+
+  it('no debe emitir un producto inválido', async () => {
+    const fixture = await setup();
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+
+    fixture.componentInstance.form.patchValue({ sku: '', name: '', basePrice: 'abc' });
+    fixture.componentInstance.submit();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.form.invalid).toBe(true);
+  });
+
+  it('debe precargar el producto al editar', async () => {
+    const fixture = await setup(true, draft);
+
+    expect(fixture.componentInstance.isEditing()).toBe(true);
+    expect(fixture.componentInstance.form.getRawValue()).toEqual(draft);
+    expect(fixture.nativeElement.textContent).toContain('Editar producto');
+  });
+
+  it('debe cerrar con el botón y con Escape', async () => {
+    const fixture = await setup();
+    const closed = vi.fn();
+    fixture.componentInstance.closed.subscribe(closed);
+
+    (
+      fixture.nativeElement.querySelector('button[aria-label="Cerrar"]') as HTMLButtonElement
+    ).click();
+    fixture.componentInstance.onEscape();
+
+    expect(closed).toHaveBeenCalledTimes(2);
+  });
+});

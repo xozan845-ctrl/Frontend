@@ -6,6 +6,8 @@ export interface StoreWizardState {
   step: number;
   loading: boolean;
   error: string | null;
+  /** Fallo al subir el logo después de crear la empresa; la tienda sigue su curso. */
+  logoError: string | null;
   store: Store | null;
   catalog: CatalogProductOption[];
   catalogLoading: boolean;

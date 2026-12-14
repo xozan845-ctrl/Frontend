@@ -30,7 +30,7 @@ export class ImageDropzoneComponent {
   readonly showHint = input(true);
   readonly hint = input('Arrastra una imagen o haz clic para seleccionarla.');
   readonly pickLabel = input<string | null>(null);
-  readonly accept = input('image/*');
+  readonly accept = input('image/png,image/jpeg,image/webp');
   readonly maxBytes = input(DEFAULT_MAX_BYTES);
   readonly previewUrl = input<string | null>(null);
   readonly previewType = input<'imagen' | 'video' | null>(null);
