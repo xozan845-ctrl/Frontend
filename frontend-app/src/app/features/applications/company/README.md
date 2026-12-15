@@ -84,10 +84,13 @@ la tienda siempre pertenece al negocio activo.
 invitaciones y la pestaña de participación. Consume `/empresas/:id/roles`,
 `/puestos`, `/asignaciones-personal` y `/invitaciones/personal`; el enlace de
 incorporación se acepta en la ruta pública `/incorporacion/:token`
-(`GET/POST /incorporaciones/:token`). El módulo del sidebar es
-`company.personal` con permiso `company:manage-personal`; el store y el
-servicio se proveen en la ruta lazy. El flujo legacy de vendedores con
-participación vive en la pestaña **Participación**.
+(`GET/POST /incorporaciones/:token`). Las invitaciones permiten elegir canal
+**correo** o **WhatsApp**; con WhatsApp se comparte un mensaje con el enlace
+personalizado por `wa.me` y los orígenes loopback del backend se normalizan al
+frontend público. El módulo del sidebar es `company.personal` con permiso
+`company:manage-personal`; el store y el servicio se proveen en la ruta lazy.
+El flujo legacy de vendedores con participación vive en la pestaña
+**Participación**.
 
 ## Workspace y acceso del personal
 

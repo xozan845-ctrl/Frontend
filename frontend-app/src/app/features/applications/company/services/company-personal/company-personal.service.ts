@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { normalizeInvitationUrl } from '../company-invitation/company-invitation.service';
 import { adaptAuthResponseFromBackend, type AuthResponse } from '@domains/session/public-api';
 import {
   adaptAssignmentListFromBackend,
@@ -270,7 +271,10 @@ export class CompanyPersonalService {
         map((response) => {
           const invitation = adaptInvitationFromBackend(response);
           if (!invitation) throw new Error('No se pudo interpretar la invitación creada.');
-          return invitation;
+          const url = invitation.url
+            ? normalizeInvitationUrl(invitation.url, environment.frontendUrl)
+            : undefined;
+          return url ? { ...invitation, url } : invitation;
         }),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo crear la invitación.'))),
