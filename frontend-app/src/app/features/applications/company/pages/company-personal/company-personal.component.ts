@@ -14,7 +14,6 @@ import { NotificationService } from '@core/services/notification/notification.se
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { CompanyPortalStore } from '@domains/company-sales/public-api';
 import { AuthStore } from '../../../auth/public-api';
-import CompanyVendorsComponent from '../company-vendors/company-vendors.component';
 import {
   PERSONAL_PERMISSION_MODULES,
   PERSONAL_PERMISSIONS,
@@ -54,20 +53,15 @@ function whatsappPhoneValidator(control: AbstractControl): ValidationErrors | nu
 }
 
 /**
- * Personal de la empresa (ADR-0021): equipo, roles, puestos, invitaciones y el
- * flujo legacy de participación de vendedores. La autorización fina vive en
- * identity-service; esta página consume el store lazy de la ruta.
+ * Personal de la empresa (ADR-0021): equipo, roles, puestos e invitaciones.
+ * La pestaña Participación conserva un aviso del flujo legacy retirado que
+ * redirige a Invitaciones. La autorización fina vive en identity-service; esta
+ * página consume el store lazy de la ruta.
  */
 @Component({
   selector: 'app-company-personal',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    DatePipe,
-    RouterLink,
-    SkeletonLoaderComponent,
-    CompanyVendorsComponent,
-  ],
+  imports: [ReactiveFormsModule, DatePipe, RouterLink, SkeletonLoaderComponent],
   templateUrl: './company-personal.component.html',
 })
 export default class CompanyPersonalComponent {
