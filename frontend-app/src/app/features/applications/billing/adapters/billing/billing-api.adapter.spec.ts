@@ -32,6 +32,14 @@ describe('billing-api.adapter', () => {
     });
   });
 
+  it('desempaqueta el envelope { data, meta } del contrato público', () => {
+    expect(adaptInvoiceFromBackend({ data: BACKEND, meta: {} })).toMatchObject({
+      id: 'inv-1',
+      total: 1150,
+    });
+    expect(adaptInvoicesFromBackend({ data: [BACKEND], meta: {} })).toHaveLength(1);
+  });
+
   it('tolera estados, cliente ausente y listas', () => {
     expect(adaptInvoiceFromBackend({ ...BACKEND, estado: 'anulada' })?.status).toBe('anulada');
     expect(adaptInvoiceFromBackend({ ...BACKEND, datos_cliente: null })?.clientName).toBe(

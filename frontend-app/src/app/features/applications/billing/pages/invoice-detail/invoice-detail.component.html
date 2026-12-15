@@ -6,10 +6,7 @@
           aria-label="Ruta de navegación"
           class="mb-2 flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase"
         >
-          <a
-            routerLink="/app/tienda/facturacion/facturas"
-            class="transition-colors hover:text-accent-600"
-          >
+          <a [routerLink]="invoicesRoute" class="transition-colors hover:text-accent-600">
             Facturas
           </a>
           <i class="fa-solid fa-chevron-right text-[8px]" aria-hidden="true"></i>
@@ -56,7 +53,7 @@
           Descargar PDF
         </button>
         <a
-          routerLink="/app/tienda/facturacion/facturas"
+          [routerLink]="invoicesRoute"
           class="btn btn-primary btn-sm shrink-0"
           data-testid="billing-back-invoices"
         >
@@ -212,7 +209,7 @@
       title="No encontramos esa factura"
       subtitle="Revisa el enlace o vuelve al listado de facturas."
       actionLabel="Ver facturas"
-      actionRoute="/app/tienda/facturacion/facturas"
+      [actionRoute]="invoicesRoute"
     />
   }
 </div>

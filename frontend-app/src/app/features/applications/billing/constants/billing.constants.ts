@@ -36,3 +36,8 @@ export const BILLING_STORE_NAME = 'Mi tienda';
 
 /** Prefijo de los identificadores estables de prueba (`R-CP-2`). */
 export const BILLING_TEST_ID_PREFIX = 'billing';
+
+/** Ruta base de facturación según el workspace activo (empresa o tienda). */
+export function billingWorkspaceBaseRoute(url: string): string {
+  return url.startsWith('/app/empresa/') ? '/app/empresa/facturacion' : '/app/tienda/facturacion';
+}

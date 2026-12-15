@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { billingWorkspaceBaseRoute } from '../../constants/billing.constants';
 import { BILLING_INVOICES } from '../../constants/billing.fixtures';
 import { InvoiceListTableComponent } from './invoice-list-table.component';
 
@@ -38,6 +39,15 @@ describe('InvoiceListTableComponent', () => {
     ) as HTMLAnchorElement;
 
     expect(link.getAttribute('href')).toBe('/app/tienda/facturacion/facturas/fac-2');
+  });
+
+  it('debe resolver la ruta base de facturación según el workspace', () => {
+    expect(billingWorkspaceBaseRoute('/app/empresa/facturacion/facturas')).toBe(
+      '/app/empresa/facturacion',
+    );
+    expect(billingWorkspaceBaseRoute('/app/tienda/facturacion/nueva')).toBe(
+      '/app/tienda/facturacion',
+    );
   });
 
   it('debe mostrar el estado vacío', async () => {

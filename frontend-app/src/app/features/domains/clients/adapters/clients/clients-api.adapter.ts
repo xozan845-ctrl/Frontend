@@ -1,3 +1,4 @@
+import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import type { ClientImportRow, ClientRecord, CreateClientPayload } from '../../models/client.model';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -16,29 +17,29 @@ function toIso(value: unknown): string {
 
 /** Normaliza un cliente de `/comercio/clientes`. */
 export function adaptClientFromBackend(raw: unknown): ClientRecord | null {
-  if (!isRecord(raw)) return null;
-  const id = toText(raw['id']);
-  const name = toText(raw['name']);
+  const unwrapped = unwrapApiSingleResponse<Record<string, unknown>>(raw);
+  if (!isRecord(unwrapped)) return null;
+  const id = toText(unwrapped['id']);
+  const name = toText(unwrapped['name']);
   if (!id || !name) return null;
-  const source = raw['source'];
+  const source = unwrapped['source'];
   const record: ClientRecord = {
     id,
     name,
-    phone: toText(raw['phone']),
-    email: toText(raw['email']).toLowerCase(),
-    company: toText(raw['company']),
+    phone: toText(unwrapped['phone']),
+    email: toText(unwrapped['email']).toLowerCase(),
+    company: toText(unwrapped['company']),
     source: source === 'import' || source === 'order' ? source : 'manual',
-    createdAt: toIso(raw['createdAt']),
+    createdAt: toIso(unwrapped['createdAt']),
   };
-  const buyerId = toText(raw['buyerId']);
+  const buyerId = toText(unwrapped['buyerId']);
   if (buyerId) record.buyerId = buyerId;
   return record;
 }
 
-/** Normaliza una lista de clientes. */
+/** Normaliza una lista de clientes (array o envelope `{ data }`). */
 export function adaptClientsFromBackend(response: unknown): ClientRecord[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptClientFromBackend(raw))
     .filter((client): client is ClientRecord => client !== null);
 }

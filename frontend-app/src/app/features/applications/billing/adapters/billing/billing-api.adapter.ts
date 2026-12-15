@@ -1,3 +1,4 @@
+import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import type {
   EmitInvoicePayload,
   Invoice,
@@ -40,38 +41,38 @@ function toPaymentTerm(value: unknown): PaymentTerm {
 
 /** Normaliza un comprobante de `/finanzas/comprobantes`. */
 export function adaptInvoiceFromBackend(raw: unknown): Invoice | null {
-  if (!isRecord(raw)) return null;
-  const id = toText(raw['id']);
-  const numero = toText(raw['numero']);
-  const serie = toText(raw['serie']);
-  const issuedAt = toText(raw['emitido_en']) || toText(raw['creado_en']);
+  const record = unwrapApiSingleResponse<Record<string, unknown>>(raw);
+  if (!isRecord(record)) return null;
+  const id = toText(record['id']);
+  const numero = toText(record['numero']);
+  const serie = toText(record['serie']);
+  const issuedAt = toText(record['emitido_en']) || toText(record['creado_en']);
   if (!id || !issuedAt) return null;
-  const cliente = isRecord(raw['datos_cliente']) ? raw['datos_cliente'] : {};
+  const cliente = isRecord(record['datos_cliente']) ? record['datos_cliente'] : {};
   const number = serie && numero ? `${serie}-${numero}` : numero || serie;
   return {
     id,
     number,
-    clientId: toText(raw['parte_id']),
+    clientId: toText(record['parte_id']),
     clientName: toText(cliente['razon_social']) || toText(cliente['nombre'], 'Consumidor final'),
     clientCode: toText(cliente['ruc']),
     issuedAt,
     dueAt: null,
     paymentTerm: toPaymentTerm(cliente['condicion_pago']),
-    status: toStatus(raw['estado']),
+    status: toStatus(record['estado']),
     lines: [],
-    subtotal: fromCents(raw['base_gravada_cents']),
+    subtotal: fromCents(record['base_gravada_cents']),
     discountPercent: 0,
     discountAmount: 0,
-    taxAmount: fromCents(raw['iva_cents']),
-    total: fromCents(raw['total_cents']),
+    taxAmount: fromCents(record['iva_cents']),
+    total: fromCents(record['total_cents']),
     notes: '',
   };
 }
 
-/** Normaliza una lista de comprobantes. */
+/** Normaliza una lista de comprobantes (array o envelope `{ data }`). */
 export function adaptInvoicesFromBackend(response: unknown): Invoice[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptInvoiceFromBackend(raw))
     .filter((invoice): invoice is Invoice => invoice !== null);
 }

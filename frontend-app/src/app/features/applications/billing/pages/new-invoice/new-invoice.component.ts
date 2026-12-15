@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { formatCurrency } from '@core/config/currency.config';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { CatalogPickerCardComponent } from '../../components/catalog-picker-card/catalog-picker-card.component';
@@ -8,7 +8,11 @@ import { InvoiceDraftPanelComponent } from '../../components/invoice-draft-panel
 import type { InvoiceLineQuantityChange } from '../../components/invoice-draft-panel/invoice-draft-panel.types';
 import { InvoiceInfoCardComponent } from '../../components/invoice-info-card/invoice-info-card.component';
 import { InvoiceListTableComponent } from '../../components/invoice-list-table/invoice-list-table.component';
-import { BILLING_STORE_NAME, BILLING_TAX_RATE } from '../../constants/billing.constants';
+import {
+  BILLING_STORE_NAME,
+  BILLING_TAX_RATE,
+  billingWorkspaceBaseRoute,
+} from '../../constants/billing.constants';
 import {
   BillingClient,
   BillingProduct,
@@ -53,6 +57,8 @@ export default class NewInvoiceComponent {
     viewChild<ElementRef<HTMLElement>>('recentInvoicesSection');
 
   readonly billing = inject(BillingStore);
+  private readonly router = inject(Router);
+  readonly invoicesRoute = `${billingWorkspaceBaseRoute(this.router.url)}/facturas`;
 
   readonly products = this.billing.products;
   readonly recentInvoices = this.billing.recentInvoices;

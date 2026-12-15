@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptClientFromBackend,
   adaptClientsFromBackend,
@@ -52,10 +53,10 @@ export class ClientsService implements ClientsRepository {
   }
 
   private requireImport(response: unknown): ClientImportResult {
-    if (!response || typeof response !== 'object') {
+    const payload = unwrapApiSingleResponse<Record<string, unknown>>(response);
+    if (!payload) {
       throw new Error('No se pudo interpretar la importación.');
     }
-    const payload = response as Record<string, unknown>;
     return {
       imported: Number(payload['imported']) || 0,
       skipped: Number(payload['skipped']) || 0,

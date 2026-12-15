@@ -1,8 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
+import { billingWorkspaceBaseRoute } from '../../constants/billing.constants';
 import { Invoice } from '../../models/billing.model';
 import { InvoiceStatusBadgeComponent } from '../invoice-status-badge/invoice-status-badge.component';
 
@@ -24,6 +25,8 @@ import { InvoiceStatusBadgeComponent } from '../invoice-status-badge/invoice-sta
   templateUrl: './invoice-list-table.component.html',
 })
 export class InvoiceListTableComponent {
+  private readonly router = inject(Router);
+  protected readonly invoicesRoute = `${billingWorkspaceBaseRoute(this.router.url)}/facturas`;
   readonly invoices = input.required<readonly Invoice[]>();
   readonly loading = input(false);
   readonly error = input<string | null>(null);
