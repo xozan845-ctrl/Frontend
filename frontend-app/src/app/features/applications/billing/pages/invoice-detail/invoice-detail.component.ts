@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { injectSeoCleanup } from '@core/services/seo/seo.service';
 import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
@@ -7,7 +7,7 @@ import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.componen
 import { InvoiceLinesTableComponent } from '../../components/invoice-lines-table/invoice-lines-table.component';
 import { InvoiceStatusBadgeComponent } from '../../components/invoice-status-badge/invoice-status-badge.component';
 import { InvoiceTotalsPanelComponent } from '../../components/invoice-totals-panel/invoice-totals-panel.component';
-import { BILLING_STORE_NAME } from '../../constants/billing.constants';
+import { BILLING_STORE_NAME, billingWorkspaceBaseRoute } from '../../constants/billing.constants';
 import { BillingStore } from '../../state/billing/billing.store';
 
 /**
@@ -34,6 +34,8 @@ export default class InvoiceDetailComponent {
 
   private readonly seoService = injectSeoCleanup();
   readonly billing = inject(BillingStore);
+  private readonly router = inject(Router);
+  readonly invoicesRoute = `${billingWorkspaceBaseRoute(this.router.url)}/facturas`;
   private readonly capabilities = inject(CapabilitiesStore);
   readonly downloading = signal(false);
   readonly canDownloadPdf = computed(

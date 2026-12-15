@@ -30,6 +30,14 @@ describe('clients-api.adapter', () => {
     });
   });
 
+  it('desempaqueta el envelope { data, meta } del API', () => {
+    expect(adaptClientFromBackend({ data: BACKEND, meta: {} })).toMatchObject({
+      id: 'client-1',
+      name: 'Carla',
+    });
+    expect(adaptClientsFromBackend({ data: [BACKEND], meta: {} })).toHaveLength(1);
+  });
+
   it('descarta clientes inválidos y tolera listas', () => {
     expect(adaptClientFromBackend({ id: 'client-1' })).toBeNull();
     expect(adaptClientsFromBackend([null, BACKEND])).toHaveLength(1);

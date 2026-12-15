@@ -41,22 +41,30 @@ describe('ClientsService', () => {
   it('debe listar, crear e importar clientes', () => {
     build();
 
-    service.listClients().subscribe();
-    httpMock.expectOne(`${BASE}/comercio/clientes`).flush([CLIENT]);
+    let listed = 0;
+    service.listClients().subscribe((items) => (listed = items.length));
+    httpMock.expectOne(`${BASE}/comercio/clientes`).flush({ data: [CLIENT], meta: {} });
 
-    service.createClient({ name: ' Carla ', email: ' CARLA@CORREO.COM ' }).subscribe();
+    let createdId = '';
+    service.createClient({ name: ' Carla ', email: ' CARLA@CORREO.COM ' }).subscribe((client) => {
+      createdId = client.id;
+    });
     const create = httpMock.expectOne(`${BASE}/comercio/clientes`);
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toMatchObject({ name: 'Carla', email: 'carla@correo.com' });
-    create.flush(CLIENT);
+    create.flush({ data: CLIENT, meta: {} });
 
-    service.importClients([{ name: 'Carla' }]).subscribe();
+    let imported = 0;
+    service.importClients([{ name: 'Carla' }]).subscribe((result) => {
+      imported = result.imported;
+    });
     const importRequest = httpMock.expectOne(`${BASE}/comercio/clientes/importar`);
     expect(importRequest.request.method).toBe('POST');
     expect(importRequest.request.body).toEqual({
       clientes: [{ name: 'Carla', phone: '', email: '', company: '', buyerId: '' }],
     });
-    importRequest.flush({ imported: 1, skipped: 0, errors: [] });
+    importRequest.flush({ data: { imported: 1, skipped: 0, errors: [] }, meta: {} });
+    expect([listed, createdId, imported]).toEqual([1, 'client-1', 1]);
   });
 
   it('debe traducir errores y rechazar respuestas inválidas', () => {

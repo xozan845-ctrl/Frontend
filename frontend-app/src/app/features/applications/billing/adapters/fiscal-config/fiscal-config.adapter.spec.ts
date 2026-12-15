@@ -33,6 +33,20 @@ describe('fiscal-config.adapter', () => {
     });
   });
 
+  it('desempaqueta el envelope { data, meta } de la configuración fiscal', () => {
+    expect(
+      adaptFiscalConfigFromBackend({
+        data: {
+          empresa_id: 'e-1',
+          jurisdiccion: 'NI',
+          tasa_iva: 0.15,
+          facturacion_electronica: true,
+        },
+        meta: {},
+      }),
+    ).toMatchObject({ companyId: 'e-1', jurisdiction: 'NI', eInvoicing: true, vatRate: 0.15 });
+  });
+
   it('tolera respuestas inválidas y normaliza el payload', () => {
     expect(adaptFiscalConfigFromBackend(null)).toBeNull();
     expect(adaptFiscalConfigFromBackend('x')).toBeNull();
