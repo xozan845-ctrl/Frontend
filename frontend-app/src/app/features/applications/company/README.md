@@ -93,8 +93,8 @@ sin emojis (para evitar caracteres corruptos) y la vista previa de
 `/incorporacion/**` usa una tarjeta Open Graph propia de invitación de equipo.
 El módulo del sidebar es `company.personal` con permiso
 `company:manage-personal`; el store y el servicio se proveen en la ruta lazy.
-El flujo legacy de vendedores con participación vive en la pestaña
-**Participación**.
+El flujo legacy de vendedores con participación fue retirado del backend y de
+la UI; la pestaña **Participación** muestra un aviso que lleva a **Invitaciones**.
 
 ## Workspace y acceso del personal
 

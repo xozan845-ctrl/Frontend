@@ -821,11 +821,33 @@
               Participación
             </h2>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Flujo legacy de vendedores con participación en una tienda. El personal con roles y
-              puestos se gestiona en las otras pestañas.
+              La invitación de vendedores con participación ahora forma parte del flujo de Personal.
             </p>
           </div>
-          <app-company-vendors [embedded]="true" />
+          <div class="card p-8 text-center" data-testid="personal-participation-info">
+            <span
+              class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
+            >
+              <i class="fa-solid fa-user-plus text-lg" aria-hidden="true"></i>
+            </span>
+            <h3 class="font-heading text-lg font-black uppercase">
+              Invita a tu equipo desde Invitaciones
+            </h3>
+            <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
+              El flujo anterior de participación fue retirado. Ahora puedes invitar personas desde
+              la pestaña <b>Invitaciones</b>, eligiendo su rol, tienda, puesto y el canal de envío
+              por correo o WhatsApp.
+            </p>
+            <button
+              type="button"
+              class="btn btn-primary mt-5"
+              data-testid="personal-participation-go-invitations"
+              (click)="setTab('invitaciones')"
+            >
+              <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
+              Ir a Invitaciones
+            </button>
+          </div>
         </section>
       }
     }

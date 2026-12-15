@@ -341,6 +341,25 @@ describe('CompanyPersonalComponent', () => {
     ).toBeNull();
   });
 
+  it('debe mostrar el aviso de participación retirada y llevar a Invitaciones', async () => {
+    const fixture = await setup();
+    fixture.componentInstance.setTab('participacion');
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="personal-participation-info"]')).not.toBeNull();
+    expect(host.textContent).toContain('Ir a Invitaciones');
+
+    (
+      host.querySelector(
+        '[data-testid="personal-participation-go-invitations"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.tab()).toBe('invitaciones');
+  });
+
   it('debe cambiar de pestaña y reflejarlo en la URL', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;
