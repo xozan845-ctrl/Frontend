@@ -39,9 +39,10 @@ gratuito.
   - `public`: `dist/frontend-app/browser` (`R-CD-4`).
   - **Fallback SPA** (`rewrites: ** → /index.html`): refrescar `/tienda/<id>/shop`,
     `/carrito`, etc. devuelve 200 en lugar de 404 (equivalente al `try_files` de
-    `nginx.conf`). Las rutas de invitación (`/i/**` y `/registro/vendedor`) se
-    sirven desde `invitacion.html`, una copia del shell con metadatos Open Graph
-    propios; se genera en el `postbuild`.
+    `nginx.conf`). Las rutas de invitación se sirven desde copias del shell con
+    metadatos Open Graph propios: `/i/**` y `/registro/vendedor` usan
+    `invitacion.html`, y `/incorporacion/**` usa `incorporacion.html`; ambas se
+    generan en el `postbuild`.
   - **Caché**: `index.html`, `ngsw-worker.js`, `ngsw.json`, `manifest.webmanifest`
     y `config.json` sin cache; assets con hash (`outputHashing: all`) con cache
     larga (`max-age=31536000, immutable`).
@@ -88,15 +89,16 @@ devuelve Hosting. Como la SPA reescribe todo a `index.html`, una invitación
 compartida mostraba el host y la URL cruda, sin imagen.
 
 - `scripts/commands/generate-invitation-html.mjs` corre como `postbuild`: copia el
-  `index.html` compilado, le cambia el título y los metadatos OG/Twitter y lo
-  escribe como `invitacion.html`.
-- `firebase.json` sirve ese archivo en `/i/**` y `/registro/vendedor`; el resto
-  sigue usando `index.html`.
-- `public/og-invitacion.png` (1200 × 630) se genera con `npm run og-image` desde
-  `docs/assets/og-invitacion.html`.
-- La tarjeta es **genérica** (no incluye empresa/tienda): el crawler no puede
+  `index.html` compilado, le cambia el título y los metadatos OG/Twitter y escribe
+  `invitacion.html` (vendedores) e `incorporacion.html` (personal).
+- `firebase.json` sirve `invitacion.html` en `/i/**` y `/registro/vendedor`, y
+  `incorporacion.html` en `/incorporacion/**`; el resto sigue usando `index.html`.
+- `public/og-invitacion.png` y `public/og-incorporacion.png` (1200 × 630) se
+  generan con `npm run og-image` desde `docs/assets/og-invitacion.html` y
+  `docs/assets/og-incorporacion.html`.
+- Las tarjetas son **genéricas** (no incluyen empresa/rol): el crawler no puede
   leer el token. La personalización viaja en el mensaje de WhatsApp que arma el
-  panel del empresario.
+  panel del empresario y en la pantalla de incorporación.
 - Si cambia el dominio público, actualiza las URLs absolutas de `src/index.html`
   y el valor por defecto de `PUBLIC_ORIGIN` en
   `scripts/commands/generate-invitation-html.mjs`. También puedes definir
@@ -108,7 +110,7 @@ Para regenerar la imagen y comprobar el HTML:
 cd frontend-app
 npm run og-image
 npm run build
-grep -E 'og:(title|image)|twitter:card' dist/frontend-app/browser/invitacion.html
+grep -E 'og:(title|image)|twitter:card' dist/frontend-app/browser/invitacion.html dist/frontend-app/browser/incorporacion.html
 ```
 
 ### CSP y el script inline de Angular (crítico)

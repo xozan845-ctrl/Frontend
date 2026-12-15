@@ -284,6 +284,18 @@ describe('CompanyPersonalComponent', () => {
     expect(
       host.querySelector('[data-testid="personal-invitation-channel-badge"]')?.textContent,
     ).toContain('WhatsApp');
+    const message = decodeURIComponent(link.getAttribute('href')?.split('text=')[1] ?? '');
+    expect(message).toContain('Hola, Nuevo.');
+    expect(message).toContain('Empresa Demo te invita a formar parte de su equipo como Cajero.');
+    expect(message).toContain('- Empresa: Empresa Demo');
+    expect(message).toContain('- Rol: Cajero');
+    expect(message).toContain('- Vence:');
+    expect(message).toContain('Invitación personal de un solo uso.');
+    expect(message).not.toMatch(/[\uFFFD\u{1F300}-\u{1FAFF}]/u);
+    expect(host.querySelector('[data-testid="personal-invitation-preview"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="personal-invitation-company-avatar"]')?.textContent,
+    ).toContain('E');
   });
 
   it('no debe crear invitación por WhatsApp sin número válido', async () => {

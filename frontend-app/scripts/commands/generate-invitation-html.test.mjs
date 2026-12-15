@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildInvitationHtml } from './generate-invitation-html.mjs';
+import { buildIncorporationHtml, buildInvitationHtml } from './generate-invitation-html.mjs';
 
 const INDEX = `<!doctype html>
 <html lang="es">
@@ -34,6 +34,28 @@ test('genera metadatos de invitación y conserva el shell de Angular', () => {
   assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
   assert.doesNotMatch(html, /og:image" content="https:\/\/app\.test\/og-image\.png"/);
   assert.doesNotMatch(html, /og:title" content="Quantum Store — Hardware Premium"/);
+});
+
+test('genera metadatos propios para la invitación de personal', () => {
+  const html = buildIncorporationHtml(INDEX, 'https://app.test');
+
+  assert.match(html, /<title>Invitación de equipo \| Quantum Store<\/title>/);
+  assert.match(html, /<meta property="og:title" content="Invitación para unirte a un equipo" \/>/);
+  assert.match(
+    html,
+    /<meta property="og:description" content="Abre tu invitación para ver la empresa, el rol y crear tu cuenta\." \/>/,
+  );
+  assert.match(
+    html,
+    /<meta property="og:image" content="https:\/\/app\.test\/og-incorporacion\.png" \/>/,
+  );
+  assert.match(
+    html,
+    /<meta property="og:image:alt" content="Invitación de equipo — Quantum Store" \/>/,
+  );
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
+  assert.doesNotMatch(html, /og:title" content="Quantum Store — Hardware Premium"/);
+  assert.doesNotMatch(html, /og-invitacion\.png/);
 });
 
 test('rechaza un HTML sin el punto de montaje de Angular', () => {

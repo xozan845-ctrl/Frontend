@@ -69,8 +69,16 @@ describe('IncorporationComponent', () => {
   it('debe mostrar la invitación y aceptarla', async () => {
     const fixture = await setup();
 
-    expect(fixture.nativeElement.textContent).toContain('Empresa Demo');
-    expect(fixture.nativeElement.textContent).toContain('Cajero');
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Empresa Demo');
+    expect(host.textContent).toContain('Cajero');
+    expect(host.textContent).toContain('nuevo@empresa.test');
+    expect(host.textContent).toContain('Revisa tus datos');
+    expect(host.textContent).toContain('Crea tu contraseña');
+    expect(host.textContent).toContain('Activa tu cuenta');
+    expect(
+      host.querySelector('[data-testid="incorporation-company-avatar"]')?.textContent,
+    ).toContain('E');
 
     fixture.componentInstance.form.patchValue({ name: 'Nuevo', password: 'secreto123' });
     fixture.componentInstance.submit();

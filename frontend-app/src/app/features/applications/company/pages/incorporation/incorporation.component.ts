@@ -1,10 +1,9 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
-import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { IncorporationStore } from '../../state/incorporation/incorporation.store';
 
 /**
@@ -14,7 +13,7 @@ import { IncorporationStore } from '../../state/incorporation/incorporation.stor
 @Component({
   selector: 'app-incorporation',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, SkeletonLoaderComponent],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './incorporation.component.html',
 })
 export default class IncorporationComponent {
@@ -34,6 +33,23 @@ export default class IncorporationComponent {
   readonly accepting = this.store.accepting;
   readonly accepted = this.store.accepted;
   readonly error = this.store.error;
+
+  readonly companyName = computed(() => this.invitation()?.companyName?.trim() || 'tu equipo');
+  readonly companyInitial = computed(() => this.companyName().charAt(0).toUpperCase() || 'E');
+  readonly invitationTypeLabel = computed(() =>
+    this.invitation()?.type === 'contratacion' ? 'Contratación' : 'Invitación',
+  );
+  readonly expiresInLabel = computed(() => {
+    const raw = this.invitation()?.expiresAt;
+    if (!raw) return 'Sin vencimiento';
+    const diff = new Date(raw).getTime() - Date.now();
+    if (Number.isNaN(diff)) return 'Fecha por confirmar';
+    if (diff <= 0) return 'Invitación vencida';
+    const hours = Math.floor(diff / 3_600_000);
+    if (hours < 24) return hours <= 1 ? 'Vence en menos de 1 hora' : `Vence en ${hours} horas`;
+    const days = Math.ceil(diff / 86_400_000);
+    return `Vence en ${days} ${days === 1 ? 'día' : 'días'}`;
+  });
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],

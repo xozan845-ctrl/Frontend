@@ -651,6 +651,38 @@
                 </span>
               </div>
               @if (invitation.url) {
+                <div class="glass-subtle mt-4 p-4" data-testid="personal-invitation-preview">
+                  <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                    Así se verá el mensaje
+                  </p>
+                  <div class="mt-3 flex items-start gap-3">
+                    <span
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-600 font-heading text-base font-black text-white shadow-sm"
+                      data-testid="personal-invitation-company-avatar"
+                    >
+                      {{ sharedCompanyInitial() }}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <p class="font-heading text-sm font-black uppercase">
+                        {{ sharedCompanyName() }}
+                      </p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Invitación para unirte como <b>{{ sharedRoleName() }}</b>
+                      </p>
+                      @if (invitation.expiresAt) {
+                        <p class="mt-1 text-[11px] text-slate-400">
+                          Vigente hasta {{ invitation.expiresAt | date: 'medium' }}
+                        </p>
+                      }
+                    </div>
+                  </div>
+                  <p
+                    class="mt-3 border-t border-slate-200/70 pt-3 text-xs leading-relaxed whitespace-pre-line text-slate-600 dark:border-surface-700 dark:text-slate-300"
+                    data-testid="personal-invitation-message-preview"
+                  >
+                    {{ shareMessage() }}
+                  </p>
+                </div>
                 <div class="mt-3 flex flex-wrap gap-2">
                   <input
                     class="input min-w-0 flex-1 font-mono text-xs"
