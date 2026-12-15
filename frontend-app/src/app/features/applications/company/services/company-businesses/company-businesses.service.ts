@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
-import { toUserMessage } from '@core/models/api-error';
+import { isSubscriptionRequiredError, toUserMessage } from '@core/models/api-error';
 import {
   adaptBusinessAdminFromBackend,
   adaptBusinessAdminListFromBackend,
@@ -87,9 +87,13 @@ export class CompanyBusinessesService {
           if (!business) throw new Error('No se pudo interpretar el negocio creado.');
           return business;
         }),
-        catchError((error) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudo crear el negocio.'))),
-        ),
+        catchError((error) => {
+          const failure = new Error(
+            toUserMessage(error, 'No se pudo crear el negocio.'),
+          ) as Error & { requiresPlan?: boolean };
+          if (isSubscriptionRequiredError(error)) failure.requiresPlan = true;
+          return throwError(() => failure);
+        }),
       );
   }
 

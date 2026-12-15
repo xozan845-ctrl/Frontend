@@ -279,8 +279,24 @@
           </div>
 
           @if (saveError(); as message) {
-            <div class="alert alert-danger p-3 text-sm" role="alert">
-              {{ message }}
+            <div
+              class="alert flex flex-col gap-3 p-3 text-sm"
+              [class.alert-warning]="saveErrorRequiresPlan()"
+              [class.alert-danger]="!saveErrorRequiresPlan()"
+              role="alert"
+              data-testid="company-business-save-error"
+            >
+              <p class="font-bold">{{ message }}</p>
+              @if (saveErrorRequiresPlan()) {
+                <a
+                  routerLink="/plans"
+                  class="btn btn-primary btn-sm self-start"
+                  data-testid="company-business-plans-link"
+                >
+                  <i class="fa-solid fa-layer-group text-xs" aria-hidden="true"></i>
+                  Ver planes
+                </a>
+              }
             </div>
           }
 

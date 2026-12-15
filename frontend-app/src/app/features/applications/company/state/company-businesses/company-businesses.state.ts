@@ -10,4 +10,5 @@ export interface CompanyBusinessesState {
   saving: boolean;
   error: string | null;
   saveError: string | null;
+  saveErrorRequiresPlan: boolean;
 }
