@@ -1,95 +1,352 @@
-<div class="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-6 p-4">
-  <div class="text-center">
-    <h1 class="font-heading text-2xl font-black uppercase">Incorporación</h1>
-    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-      Acepta la invitación para unirte al equipo.
-    </p>
+<div class="relative min-h-screen overflow-hidden app-page-bg">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div
+      class="absolute -top-48 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-accent-600/10 blur-3xl dark:bg-accent-600/15"
+    ></div>
+    <div
+      class="absolute -right-40 -bottom-52 h-[30rem] w-[30rem] rounded-full bg-emerald-400/10 blur-3xl dark:bg-emerald-500/10"
+    ></div>
   </div>
 
-  @if (loading()) {
-    <div class="card flex flex-col gap-3 p-6" role="status" aria-live="polite">
-      <span class="sr-only">Cargando invitación…</span>
-      <app-skeleton-loader height="28px" width="60%" />
-      <app-skeleton-loader height="80px" customClass="rounded-xl" />
-    </div>
-  } @else if (error(); as message) {
-    <div class="card p-6 text-center" role="alert" data-testid="incorporation-error">
-      <i class="fa-solid fa-circle-exclamation mb-3 text-2xl text-red-500" aria-hidden="true"></i>
-      <p class="text-sm font-bold">{{ message }}</p>
-      <a routerLink="/login" class="btn btn-secondary mt-4">Ir a iniciar sesión</a>
-    </div>
-  } @else if (accepted()) {
-    <div class="card p-6 text-center" data-testid="incorporation-accepted">
-      <i class="fa-solid fa-circle-check mb-3 text-3xl text-emerald-500" aria-hidden="true"></i>
-      <h2 class="font-heading text-xl font-black uppercase">Tu cuenta está lista</h2>
-      <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        Ya formas parte de <b>{{ invitation()?.companyName }}</b> como
-        <b>{{ invitation()?.roleName }}</b
-        >.
-      </p>
-      <p class="mt-2 text-xs text-slate-400">
-        Ya puedes entrar a tu workspace con los módulos asignados a tu rol.
-      </p>
-      <button type="button" class="btn btn-primary mt-5" (click)="goHome()">
-        Ir a mi workspace
-      </button>
-    </div>
-  } @else if (invitation(); as data) {
-    <section class="card p-6" data-testid="incorporation-card">
-      <div class="flex flex-col gap-1 border-b border-slate-100 pb-4 dark:border-surface-700">
-        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Invitación</p>
-        <h2 class="font-heading text-xl font-black uppercase">{{ data.companyName }}</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">
-          Rol: <b>{{ data.roleName }}</b> · Correo: <b>{{ data.email }}</b>
-        </p>
-        @if (data.expiresAt) {
-          <p class="text-xs text-slate-400">Válida hasta {{ data.expiresAt | date: 'medium' }}</p>
-        }
+  <div
+    class="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-6 sm:px-6 lg:px-8"
+  >
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-sm text-white shadow-lg shadow-accent-600/25"
+        >
+          <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+        </span>
+        <span class="font-heading text-sm font-black tracking-[0.18em] uppercase">
+          Incorporación de equipo
+        </span>
       </div>
 
-      <form
-        [formGroup]="form"
-        (ngSubmit)="submit()"
-        class="mt-5 grid gap-4"
-        novalidate
-        data-testid="incorporation-form"
-      >
-        <div class="flex flex-col gap-1">
-          <label for="incorporation-name" class="text-xs font-bold">Nombre completo</label>
-          <input
-            id="incorporation-name"
-            class="input"
-            formControlName="name"
-            autocomplete="name"
-            data-testid="incorporation-name"
-          />
-          @if (invalid('name')) {
-            <p class="text-xs font-bold text-red-600">Escribe un nombre de 2 a 120 caracteres.</p>
-          }
-        </div>
-        <div class="flex flex-col gap-1">
-          <label for="incorporation-password" class="text-xs font-bold">Contraseña</label>
-          <input
-            id="incorporation-password"
-            class="input"
-            type="password"
-            formControlName="password"
-            autocomplete="new-password"
-            data-testid="incorporation-password"
-          />
-          @if (invalid('password')) {
-            <p class="text-xs font-bold text-red-600">Usa al menos 8 caracteres.</p>
-          }
-        </div>
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="accepting()"
-          data-testid="incorporation-submit"
+      @if (invitation()) {
+        <span
+          class="badge badge-success inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-black tracking-widest uppercase"
         >
-          {{ accepting() ? 'Aceptando…' : 'Aceptar incorporación' }}
-        </button>
-      </form>
-    </section>
-  }
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Invitación verificada
+        </span>
+      }
+    </header>
+
+    <main class="flex flex-1 items-center py-8 lg:py-12">
+      @if (loading()) {
+        <div
+          class="grid w-full gap-10 lg:grid-cols-[1.05fr_0.95fr]"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="sr-only">Validando invitación…</span>
+          <div class="flex flex-col gap-5">
+            <div
+              class="h-4 w-36 animate-pulse rounded bg-current text-slate-300 opacity-40 dark:text-surface-600"
+            ></div>
+            <div
+              class="h-14 w-4/5 animate-pulse rounded bg-current text-slate-300 opacity-40 dark:text-surface-600"
+            ></div>
+            <div
+              class="h-4 w-full animate-pulse rounded bg-current text-slate-300 opacity-40 dark:text-surface-600"
+            ></div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              @for (item of [1, 2, 3, 4]; track item) {
+                <div
+                  class="h-20 animate-pulse rounded-2xl bg-current text-slate-300 opacity-40 dark:text-surface-600"
+                ></div>
+              }
+            </div>
+          </div>
+          <div class="card h-[26rem] animate-pulse bg-slate-100 dark:bg-surface-800"></div>
+        </div>
+      } @else if (error(); as message) {
+        <div
+          class="card mx-auto w-full max-w-lg p-8 text-center"
+          role="alert"
+          data-testid="incorporation-error"
+        >
+          <i
+            class="fa-solid fa-circle-exclamation mb-3 text-3xl text-red-500"
+            aria-hidden="true"
+          ></i>
+          <h1 class="font-heading text-xl font-black uppercase">No pudimos abrir tu invitación</h1>
+          <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">{{ message }}</p>
+          <p class="mt-2 text-xs text-slate-400">
+            Pide a la empresa que te comparta un enlace nuevo o inicia sesión si ya tienes cuenta.
+          </p>
+          <a routerLink="/login" class="btn btn-secondary mt-5">Ir a iniciar sesión</a>
+        </div>
+      } @else if (accepted()) {
+        <div
+          class="card mx-auto w-full max-w-lg p-8 text-center"
+          data-testid="incorporation-accepted"
+        >
+          <i class="fa-solid fa-circle-check mb-3 text-4xl text-emerald-500" aria-hidden="true"></i>
+          <h2 class="font-heading text-2xl font-black uppercase">Tu cuenta está lista</h2>
+          <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            Ya formas parte de <b>{{ invitation()?.companyName }}</b> como
+            <b>{{ invitation()?.roleName }}</b
+            >.
+          </p>
+          <p class="mt-2 text-xs text-slate-400">
+            Ya puedes entrar a tu workspace con los módulos asignados a tu rol.
+          </p>
+          <button type="button" class="btn btn-primary mt-6" (click)="goHome()">
+            Ir a mi workspace
+          </button>
+        </div>
+      } @else if (invitation(); as data) {
+        <div class="grid w-full gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
+          <section class="flex flex-col gap-6" data-testid="incorporation-details">
+            <div>
+              <p
+                class="flex items-center gap-2 text-[10px] font-black tracking-[0.25em] text-accent-600 uppercase dark:text-accent-400"
+              >
+                <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+                Invitación de equipo
+              </p>
+              <div class="mt-4 flex items-center gap-3">
+                <span
+                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-600 font-heading text-lg font-black text-white shadow-lg shadow-accent-600/25"
+                  data-testid="incorporation-company-avatar"
+                >
+                  {{ companyInitial() }}
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                    Empresa
+                  </p>
+                  <p class="font-heading text-lg font-black tracking-tight uppercase">
+                    {{ data.companyName }}
+                  </p>
+                </div>
+              </div>
+              <h1
+                class="mt-5 max-w-2xl font-heading text-4xl leading-[0.95] font-black tracking-tighter text-slate-900 uppercase sm:text-5xl dark:text-white"
+              >
+                Te damos la bienvenida a
+                <span class="block text-accent-600 dark:text-accent-400">{{
+                  data.companyName
+                }}</span>
+              </h1>
+              <p class="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {{ data.name ? data.name + ', ' : '' }}fuiste invitado a unirte al equipo como
+                <b class="text-slate-900 dark:text-white">{{ data.roleName }}</b
+                >. Revisa tus datos y crea tu contraseña para activar tu cuenta.
+              </p>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-3">
+              <div class="glass-subtle p-4">
+                <dt
+                  class="text-[10px] font-black tracking-widest text-slate-400 uppercase dark:text-slate-500"
+                >
+                  Rol asignado
+                </dt>
+                <dd
+                  class="mt-1 text-sm leading-tight font-black break-words text-slate-900 dark:text-white"
+                >
+                  {{ data.roleName }}
+                </dd>
+              </div>
+              <div class="glass-subtle p-4">
+                <dt
+                  class="text-[10px] font-black tracking-widest text-slate-400 uppercase dark:text-slate-500"
+                >
+                  Correo invitado
+                </dt>
+                <dd
+                  class="mt-1 text-sm leading-tight font-black break-all text-slate-900 dark:text-white"
+                >
+                  {{ data.email }}
+                </dd>
+              </div>
+              <div class="glass-subtle p-4">
+                <dt
+                  class="text-[10px] font-black tracking-widest text-slate-400 uppercase dark:text-slate-500"
+                >
+                  Tipo de acceso
+                </dt>
+                <dd class="mt-1 text-sm font-black text-slate-900 dark:text-white">
+                  {{ invitationTypeLabel() }}
+                </dd>
+              </div>
+              <div class="glass-subtle p-4">
+                <dt
+                  class="text-[10px] font-black tracking-widest text-slate-400 uppercase dark:text-slate-500"
+                >
+                  Vigencia
+                </dt>
+                <dd class="mt-1 text-sm leading-tight font-black text-slate-900 dark:text-white">
+                  {{ expiresInLabel() }}
+                </dd>
+                @if (data.expiresAt) {
+                  <dd class="mt-0.5 text-[10px] text-slate-400">
+                    Hasta {{ data.expiresAt | date: 'medium' }}
+                  </dd>
+                }
+              </div>
+            </dl>
+
+            <ol class="flex flex-col gap-4">
+              <li class="flex gap-3">
+                <span
+                  class="glass-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs text-emerald-700 dark:text-emerald-300"
+                >
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-black text-slate-900 dark:text-white">Revisa tus datos</p>
+                  <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    La invitación está reservada para
+                    <b class="text-slate-700 dark:text-slate-200">{{ data.email }}</b
+                    >.
+                  </p>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-100 text-xs text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
+                >
+                  2
+                </span>
+                <div>
+                  <p class="text-sm font-black text-slate-900 dark:text-white">
+                    Crea tu contraseña
+                  </p>
+                  <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Usa al menos 8 caracteres. Con ella entrarás a tu cuenta.
+                  </p>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span
+                  class="glass-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs text-slate-600 dark:text-slate-300"
+                >
+                  3
+                </span>
+                <div>
+                  <p class="text-sm font-black text-slate-900 dark:text-white">
+                    Entra a tu espacio
+                  </p>
+                  <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    Al aceptar, accederás al workspace con el rol
+                    <b class="text-slate-700 dark:text-slate-200">{{ data.roleName }}</b
+                    >.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-bold text-slate-400">
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                Invitación personal
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                Un solo uso
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                Contraseña cifrada
+              </span>
+            </div>
+          </section>
+
+          <section
+            class="card relative overflow-hidden p-6 sm:p-8"
+            aria-labelledby="incorporation-form-title"
+            data-testid="incorporation-card"
+          >
+            <div
+              class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-accent-600 via-emerald-500 to-accent-400"
+              aria-hidden="true"
+            ></div>
+
+            <div class="flex items-start gap-4">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
+              >
+                <i class="fa-solid fa-user-check text-lg" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h2
+                  id="incorporation-form-title"
+                  class="font-heading text-xl font-black tracking-tight uppercase"
+                >
+                  Activa tu cuenta
+                </h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Completa tus datos para aceptar la invitación de
+                  <b>{{ data.companyName }}</b
+                  >.
+                </p>
+              </div>
+            </div>
+
+            <form
+              [formGroup]="form"
+              (ngSubmit)="submit()"
+              class="mt-6 grid gap-4"
+              novalidate
+              data-testid="incorporation-form"
+            >
+              <div class="flex flex-col gap-1">
+                <label for="incorporation-name" class="text-xs font-bold">Nombre completo</label>
+                <input
+                  id="incorporation-name"
+                  class="input"
+                  formControlName="name"
+                  autocomplete="name"
+                  placeholder="Nombre y apellido"
+                  data-testid="incorporation-name"
+                />
+                @if (invalid('name')) {
+                  <p class="text-xs font-bold text-red-600">
+                    Escribe un nombre de 2 a 120 caracteres.
+                  </p>
+                }
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="incorporation-password" class="text-xs font-bold">Contraseña</label>
+                <input
+                  id="incorporation-password"
+                  class="input"
+                  type="password"
+                  formControlName="password"
+                  autocomplete="new-password"
+                  placeholder="Mínimo 8 caracteres"
+                  data-testid="incorporation-password"
+                />
+                @if (invalid('password')) {
+                  <p class="text-xs font-bold text-red-600">Usa al menos 8 caracteres.</p>
+                } @else {
+                  <p class="text-[11px] text-slate-400">
+                    La usarás para iniciar sesión en tu cuenta.
+                  </p>
+                }
+              </div>
+              <button
+                type="submit"
+                class="btn btn-primary mt-1"
+                [disabled]="accepting()"
+                data-testid="incorporation-submit"
+              >
+                {{ accepting() ? 'Aceptando…' : 'Crear mi cuenta y entrar' }}
+              </button>
+              <p class="text-center text-[11px] text-slate-400">
+                ¿Ya tienes una cuenta?
+                <a routerLink="/login" class="font-bold text-accent-600 hover:underline"
+                  >Inicia sesión</a
+                >
+              </p>
+            </form>
+          </section>
+        </div>
+      }
+    </main>
+  </div>
 </div>

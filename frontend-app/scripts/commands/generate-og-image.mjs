@@ -2,8 +2,9 @@
 /**
  * Genera las imágenes Open Graph (1200 × 630) a partir de sus fuentes HTML:
  *
- * - `docs/assets/og-image.html`       → `public/og-image.png` (sitio)
- * - `docs/assets/og-invitacion.html`  → `public/og-invitacion.png` (invitación)
+ * - `docs/assets/og-image.html`        → `public/og-image.png` (sitio)
+ * - `docs/assets/og-invitacion.html`   → `public/og-invitacion.png` (vendedor)
+ * - `docs/assets/og-incorporacion.html` → `public/og-incorporacion.png` (personal)
  *
  * Uso: npm run og-image
  * Requiere los navegadores de Playwright: npx playwright install chromium
@@ -25,6 +26,10 @@ const images = [
   {
     source: join(root, 'docs/assets/og-invitacion.html'),
     output: join(root, 'public/og-invitacion.png'),
+  },
+  {
+    source: join(root, 'docs/assets/og-incorporacion.html'),
+    output: join(root, 'public/og-incorporacion.png'),
   },
 ];
 

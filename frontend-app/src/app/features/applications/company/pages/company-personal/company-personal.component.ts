@@ -149,19 +149,37 @@ export default class CompanyPersonalComponent {
   readonly shareMessage = computed(() => {
     const invitation = this.lastInvitation();
     if (!invitation?.url) return '';
-    const greeting = invitation.name ? `¡Hola, ${invitation.name}! 👋` : '¡Hola! 👋';
-    const company = invitation.companyName?.trim();
+    const company = invitation.companyName?.trim() || 'Nuestro equipo';
     const role = invitation.roleName?.trim();
-    const intro = company
-      ? `*${company}* te invita a unirte al equipo${role ? ` como *${role}*` : ''}.`
-      : `Te invitaron a unirte al equipo${role ? ` como *${role}*` : ''}.`;
-    const lines = [greeting, '', intro];
-    if (invitation.expiresAt) {
-      lines.push(`⏳ Invitación válida hasta: *${this.formatExpiry(invitation.expiresAt)}*`);
-    }
-    lines.push('', 'Completa tu incorporación aquí:', invitation.url, '', '¡Te esperamos! 🚀');
+    const name = invitation.name?.trim();
+    const greeting = name ? `Hola, ${name}.` : 'Hola.';
+    const intro = `${company} te invita a formar parte de su equipo${role ? ` como ${role}` : ''}.`;
+    const details = [`- Empresa: ${company}`];
+    if (role) details.push(`- Rol: ${role}`);
+    if (invitation.expiresAt) details.push(`- Vence: ${this.formatExpiry(invitation.expiresAt)}`);
+    const lines = [
+      greeting,
+      '',
+      intro,
+      '',
+      'Resumen de la invitación:',
+      ...details,
+      '',
+      'Para aceptar, crea tu cuenta en este enlace seguro:',
+      invitation.url,
+      '',
+      'Invitación personal de un solo uso. Si no esperabas recibirla, puedes ignorar este mensaje.',
+    ];
     return lines.join('\n');
   });
+
+  readonly sharedCompanyName = computed(
+    () => this.lastInvitation()?.companyName?.trim() || 'Empresa',
+  );
+  readonly sharedCompanyInitial = computed(
+    () => this.sharedCompanyName().charAt(0).toUpperCase() || 'E',
+  );
+  readonly sharedRoleName = computed(() => this.lastInvitation()?.roleName?.trim() || 'Equipo');
 
   readonly whatsappShareUrl = computed(() => {
     const message = this.shareMessage();

@@ -3,6 +3,7 @@
     "public": "dist/frontend-app/browser",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
+      { "source": "/incorporacion/**", "destination": "/incorporacion.html" },
       { "source": "/i/**", "destination": "/invitacion.html" },
       { "source": "/registro/vendedor", "destination": "/invitacion.html" },
       { "source": "**", "destination": "/index.html" }

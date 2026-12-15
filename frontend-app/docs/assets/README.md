@@ -1,9 +1,11 @@
 # Assets de documentación
 
-## `og-image.html`
+## `og-image.html`, `og-invitacion.html` y `og-incorporacion.html`
 
-Fuente de [`public/og-image.png`](../../public/og-image.png): la imagen Open Graph
-por defecto (1200 × 630). El [`SeoService`](../../src/app/core/services/seo.service.ts)
+Fuentes de [`public/og-image.png`](../../public/og-image.png) (sitio),
+[`public/og-invitacion.png`](../../public/og-invitacion.png) (vendedores) y
+[`public/og-incorporacion.png`](../../public/og-incorporacion.png) (personal):
+imágenes Open Graph de 1200 × 630. El [`SeoService`](../../src/app/core/services/seo.service.ts)
 la publica como `og:image` y `twitter:image` en las páginas genéricas, y también
 la restaura en `reset()`.
 
