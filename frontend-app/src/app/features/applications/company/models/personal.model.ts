@@ -55,6 +55,9 @@ export interface CompanyAssignment {
   endAt: string | null;
 }
 
+/** Canal de entrega elegido al crear una invitación de personal. */
+export type InvitationChannel = 'email' | 'whatsapp';
+
 /** Invitación de personal (`/empresas/:id/invitaciones/personal`). */
 export interface CompanyInvitation {
   id: string;
@@ -63,6 +66,7 @@ export interface CompanyInvitation {
   type: string;
   roleId: string;
   roleName: string;
+  companyName?: string;
   storeId: string | null;
   positionId: string | null;
   businessId: string | null;
@@ -80,6 +84,7 @@ export interface CreateCompanyInvitationData {
   storeId?: string | null;
   positionId?: string | null;
   businessId?: string | null;
+  channel?: InvitationChannel;
 }
 
 /** Datos públicos de una incorporación (`GET /incorporaciones/:token`). */

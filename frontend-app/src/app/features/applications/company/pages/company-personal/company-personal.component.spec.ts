@@ -228,7 +228,77 @@ describe('CompanyPersonalComponent', () => {
       storeId: 'tienda-1',
       positionId: null,
       businessId: 'negocio-1',
+      channel: 'email',
     });
+  });
+
+  it('debe crear una invitación para WhatsApp y generar el enlace personalizado', async () => {
+    const fixture = await setup();
+    const withUrl: CompanyInvitation = {
+      ...invitation,
+      url: 'https://app.test/incorporacion/token-1',
+      companyName: 'Empresa Demo',
+      roleName: 'Cajero',
+      expiresAt: '2026-12-16T10:00:00.000Z',
+    };
+    lastInvitation.set(withUrl);
+    fixture.componentInstance.setTab('invitaciones');
+    fixture.componentInstance.openInvitation();
+    fixture.detectChanges();
+
+    fixture.componentInstance.invitationForm.patchValue({
+      channel: 'whatsapp',
+      whatsappPhone: '+505 8888-0000',
+      email: 'nuevo@empresa.test',
+      name: 'Nuevo',
+      type: 'contratacion',
+      roleId: 'rol-1',
+    });
+    fixture.componentInstance.onChannelChange();
+    fixture.detectChanges();
+    fixture.componentInstance.submitInvitation();
+    fixture.detectChanges();
+
+    expect(store.createInvitation).toHaveBeenCalledWith('e-1', {
+      email: 'nuevo@empresa.test',
+      name: 'Nuevo',
+      type: 'contratacion',
+      roleId: 'rol-1',
+      storeId: null,
+      positionId: null,
+      businessId: 'negocio-1',
+      channel: 'whatsapp',
+    });
+
+    const host = fixture.nativeElement as HTMLElement;
+    const link = host.querySelector(
+      '[data-testid="personal-invitation-share-whatsapp"]',
+    ) as HTMLAnchorElement;
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toContain('https://wa.me/50588880000?text=');
+    expect(decodeURIComponent(link.getAttribute('href')?.split('text=')[1] ?? '')).toContain(
+      'https://app.test/incorporacion/token-1',
+    );
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(
+      host.querySelector('[data-testid="personal-invitation-channel-badge"]')?.textContent,
+    ).toContain('WhatsApp');
+  });
+
+  it('no debe crear invitación por WhatsApp sin número válido', async () => {
+    const fixture = await setup();
+    fixture.componentInstance.openInvitation();
+    fixture.componentInstance.invitationForm.patchValue({
+      channel: 'whatsapp',
+      whatsappPhone: '123',
+      email: 'nuevo@empresa.test',
+      roleId: 'rol-1',
+    });
+    fixture.componentInstance.onChannelChange();
+    fixture.componentInstance.submitInvitation();
+
+    expect(store.createInvitation).not.toHaveBeenCalled();
   });
 
   it('debe revocar una invitación con confirmación', async () => {

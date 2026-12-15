@@ -58,6 +58,7 @@ export const PERSONAL_INVITATIONS_FIXTURE = {
       tipo: 'contratacion',
       rol_empresa_id: 'rol-1',
       rol_nombre: 'Cajero',
+      empresa_nombre: 'Empresa Demo',
       tienda_id: 'tienda-1',
       puesto_id: 'puesto-1',
       negocio_id: 'negocio-1',

@@ -1,3 +1,4 @@
+import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import type {
   CompanyAssignment,
   CompanyInvitation,
@@ -7,8 +8,9 @@ import type {
 } from '../../models/personal.model';
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
+  const unwrapped = unwrapApiSingleResponse<Record<string, unknown>>(value);
+  return unwrapped && typeof unwrapped === 'object' && !Array.isArray(unwrapped)
+    ? (unwrapped as Record<string, unknown>)
     : null;
 }
 
@@ -21,9 +23,7 @@ function text(record: Record<string, unknown>, keys: readonly string[], fallback
 }
 
 function list(raw: unknown): unknown[] {
-  const record = asRecord(raw);
-  const data = record?.['data'] ?? raw;
-  return Array.isArray(data) ? data : [];
+  return unwrapApiListResponse<unknown>(raw);
 }
 
 function permissions(raw: unknown): string[] {
@@ -120,6 +120,7 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
     type: text(record, ['tipo', 'type'], 'invitacion'),
     roleId: text(record, ['rol_empresa_id', 'rolEmpresaId']),
     roleName: text(record, ['rol_nombre', 'rolNombre']),
+    companyName: text(record, ['empresa_nombre', 'empresaNombre']) || undefined,
     storeId: text(record, ['tienda_id', 'tiendaId']) || null,
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,

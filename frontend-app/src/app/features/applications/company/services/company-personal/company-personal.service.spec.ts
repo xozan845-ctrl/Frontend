@@ -139,6 +139,7 @@ describe('CompanyPersonalService', () => {
         storeId: 'tienda-1',
         positionId: 'puesto-1',
         businessId: 'n-1',
+        channel: 'whatsapp',
       })
       .subscribe((invitation) => (created = invitation));
     const createReq = httpMock.expectOne(`${base}/invitaciones/personal`);
@@ -147,6 +148,7 @@ describe('CompanyPersonalService', () => {
       correo: 'nuevo@empresa.test',
       nombre: 'Nuevo',
       tipo: 'contratacion',
+      canal: 'whatsapp',
       rol_empresa_id: 'rol-1',
       tienda_id: 'tienda-1',
       puesto_id: 'puesto-1',
