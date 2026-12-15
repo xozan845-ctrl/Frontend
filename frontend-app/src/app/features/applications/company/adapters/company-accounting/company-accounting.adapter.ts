@@ -13,6 +13,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+/** Desempaqueta el envelope público `{ data, meta }` (R-C-1). */
+function unwrapData(value: unknown): unknown {
+  if (!isRecord(value) || !('data' in value)) return value;
+  return value['data'];
+}
+
 function toText(value: unknown, fallback = ''): string {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
@@ -27,23 +33,25 @@ function fromCents(value: unknown): number {
 }
 
 export function adaptAccountFromBackend(raw: unknown): LedgerAccount | null {
-  if (!isRecord(raw)) return null;
-  const code = toText(raw['codigo']);
-  const name = toText(raw['nombre']);
+  const record = unwrapData(raw);
+  if (!isRecord(record)) return null;
+  const code = toText(record['codigo']);
+  const name = toText(record['nombre']);
   if (!code || !name) return null;
   return {
     code,
     name,
-    type: toText(raw['tipo']),
-    nature: toText(raw['naturaleza']),
-    level: toNumber(raw['nivel']),
-    status: toText(raw['estado'], 'activa'),
+    type: toText(record['tipo']),
+    nature: toText(record['naturaleza']),
+    level: toNumber(record['nivel']),
+    status: toText(record['estado'], 'activa'),
   };
 }
 
 export function adaptAccountsFromBackend(response: unknown): LedgerAccount[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  const list = unwrapData(response);
+  if (!Array.isArray(list)) return [];
+  return list
     .map((raw) => adaptAccountFromBackend(raw))
     .filter((item): item is LedgerAccount => item !== null);
 }
@@ -61,32 +69,34 @@ function adaptJournalLine(raw: unknown): JournalLine | null {
 }
 
 export function adaptJournalFromBackend(raw: unknown): JournalEntry | null {
-  if (!isRecord(raw)) return null;
-  const id = toText(raw['id']);
-  const concept = toText(raw['concepto']);
+  const record = unwrapData(raw);
+  if (!isRecord(record)) return null;
+  const id = toText(record['id']);
+  const concept = toText(record['concepto']);
   if (!id || !concept) return null;
-  const lines = Array.isArray(raw['detalles'])
-    ? raw['detalles'].map(adaptJournalLine).filter((line): line is JournalLine => line !== null)
+  const lines = Array.isArray(record['detalles'])
+    ? record['detalles'].map(adaptJournalLine).filter((line): line is JournalLine => line !== null)
     : [];
   return {
     id,
-    date: toText(raw['fecha']),
+    date: toText(record['fecha']),
     concept,
-    type: toText(raw['tipo'], 'MANUAL'),
-    currency: toText(raw['moneda'], 'NIO'),
-    status: toText(raw['estado'], 'registrado'),
-    createdBy: toText(raw['creado_por']),
-    createdAt: toText(raw['creado_en']),
-    debit: fromCents(raw['debe_cents']),
-    credit: fromCents(raw['haber_cents']),
+    type: toText(record['tipo'], 'MANUAL'),
+    currency: toText(record['moneda'], 'NIO'),
+    status: toText(record['estado'], 'registrado'),
+    createdBy: toText(record['creado_por']),
+    createdAt: toText(record['creado_en']),
+    debit: fromCents(record['debe_cents']),
+    credit: fromCents(record['haber_cents']),
     lines,
   };
 }
 
 export function adaptJournalsFromBackend(response: unknown): JournalEntry[] {
-  if (!Array.isArray(response)) return [];
-  return response
-    .map(adaptJournalFromBackend)
+  const list = unwrapData(response);
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((raw) => adaptJournalFromBackend(raw))
     .filter((item): item is JournalEntry => item !== null);
 }
 
@@ -101,27 +111,29 @@ function adaptMovement(raw: unknown): LedgerMovement | null {
 }
 
 export function adaptLedgerBookFromBackend(response: unknown): LedgerBook {
-  if (!isRecord(response)) {
+  const record = unwrapData(response);
+  if (!isRecord(record)) {
     return { account: null, openingBalance: 0, closingBalance: 0, movements: [] };
   }
-  const movements = Array.isArray(response['movimientos'])
-    ? response['movimientos']
+  const movements = Array.isArray(record['movimientos'])
+    ? record['movimientos']
         .map(adaptMovement)
         .filter((item): item is LedgerMovement => item !== null)
     : [];
   return {
-    account: adaptAccountFromBackend(response['cuenta']),
-    openingBalance: fromCents(response['saldo_inicial_cents']),
-    closingBalance: fromCents(response['saldo_final_cents']),
+    account: adaptAccountFromBackend(record['cuenta']),
+    openingBalance: fromCents(record['saldo_inicial_cents']),
+    closingBalance: fromCents(record['saldo_final_cents']),
     movements,
   };
 }
 
 export function adaptDashboardFromBackend(response: unknown): FinancialDashboard | null {
-  if (!isRecord(response) || !isRecord(response['kpis'])) return null;
-  const kpis = response['kpis'];
-  const alerts = Array.isArray(response['alertas'])
-    ? response['alertas'].filter(isRecord).map((alert) => ({
+  const record = unwrapData(response);
+  if (!isRecord(record) || !isRecord(record['kpis'])) return null;
+  const kpis = record['kpis'];
+  const alerts = Array.isArray(record['alertas'])
+    ? record['alertas'].filter(isRecord).map((alert) => ({
         layer: toText(alert['capa']),
         frequency: toText(alert['frecuencia']),
         indicator: toText(alert['indicador']),
@@ -133,7 +145,7 @@ export function adaptDashboardFromBackend(response: unknown): FinancialDashboard
       }))
     : [];
   return {
-    period: toText(response['periodo']),
+    period: toText(record['periodo']),
     kpis: {
       period: toText(kpis['periodo']),
       gmv: fromCents(kpis['gmv_cents']),
@@ -148,8 +160,9 @@ export function adaptDashboardFromBackend(response: unknown): FinancialDashboard
 }
 
 export function adaptProjectionsFromBackend(response: unknown): ProjectionSummary[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  const list = unwrapData(response);
+  if (!Array.isArray(list)) return [];
+  return list
     .filter(isRecord)
     .map((raw) => ({
       id: toText(raw['id']),
@@ -161,13 +174,16 @@ export function adaptProjectionsFromBackend(response: unknown): ProjectionSummar
 }
 
 export function adaptBreakEvenFromBackend(response: unknown): BreakEven {
-  if (!isRecord(response)) return { cashBreakEven: 0, ordersBreakEven: 0, safetyMargin: [] };
-  const margin = Array.isArray(response['margen_seguridad_por_mes'])
-    ? response['margen_seguridad_por_mes'].map(toNumber)
+  const record = unwrapData(response);
+  if (!isRecord(record)) return { cashBreakEven: 0, ordersBreakEven: 0, safetyMargin: [] };
+  const margin = Array.isArray(record['margen_seguridad_por_mes'])
+    ? record['margen_seguridad_por_mes'].map((item) =>
+        isRecord(item) ? toNumber(item['margen_seguridad']) : toNumber(item),
+      )
     : [];
   return {
-    cashBreakEven: fromCents(response['punto_equilibrio_caja_cents']),
-    ordersBreakEven: toNumber(response['pedidos_equilibrio_caja']),
+    cashBreakEven: fromCents(record['punto_equilibrio_caja_cents']),
+    ordersBreakEven: toNumber(record['pedidos_equilibrio_caja']),
     safetyMargin: margin,
   };
 }
