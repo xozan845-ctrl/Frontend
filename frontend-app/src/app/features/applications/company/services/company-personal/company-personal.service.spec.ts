@@ -19,6 +19,7 @@ describe('CompanyPersonalService', () => {
   let httpMock: HttpTestingController;
   const originalApiUrl = environment.apiUrl;
   const originalDataSource = environment.apiConfig.dataSource;
+  const originalFrontendUrl = environment.frontendUrl;
 
   const build = () => {
     TestBed.configureTestingModule({
@@ -33,6 +34,7 @@ describe('CompanyPersonalService', () => {
   afterEach(() => {
     environment.apiUrl = originalApiUrl;
     environment.apiConfig.dataSource = originalDataSource;
+    environment.frontendUrl = originalFrontendUrl;
     httpMock.verify();
   });
 
@@ -163,6 +165,33 @@ describe('CompanyPersonalService', () => {
 
     expect(created).toMatchObject({ id: 'invitacion-1' });
     expect(revoked).toBe(true);
+  });
+
+  it('debe normalizar el enlace de incorporación devuelto con origen local', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    environment.frontendUrl = 'https://app.test';
+    build();
+    let url = '';
+
+    service
+      .createInvitation('e-1', {
+        email: 'nuevo@empresa.test',
+        type: 'invitacion',
+        roleId: 'rol-1',
+        channel: 'whatsapp',
+      })
+      .subscribe((invitation) => (url = invitation.url ?? ''));
+
+    httpMock.expectOne(`${base}/invitaciones/personal`).flush({
+      data: {
+        ...PERSONAL_INVITATIONS_FIXTURE.data[0],
+        url_invitacion: 'http://localhost:5173/incorporacion/token-1',
+      },
+      meta: {},
+    });
+
+    expect(url).toBe('https://app.test/incorporacion/token-1');
   });
 
   it('debe consultar y aceptar una incorporación', () => {
