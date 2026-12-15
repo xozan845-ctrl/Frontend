@@ -49,6 +49,7 @@ export default class CompanyBusinessesComponent {
   readonly saving = this.store.saving;
   readonly error = this.store.error;
   readonly saveError = this.store.saveError;
+  readonly saveErrorRequiresPlan = this.store.saveErrorRequiresPlan;
 
   readonly form = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/)]],

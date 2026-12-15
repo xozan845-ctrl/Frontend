@@ -22,6 +22,7 @@ const initialState: CompanyBusinessesState = {
   saving: false,
   error: null,
   saveError: null,
+  saveErrorRequiresPlan: false,
 };
 
 function statusLabel(business: Business): string {
@@ -125,15 +126,22 @@ export const CompanyBusinessesStore = signalStore(
 
         /** Crea un negocio y refresca la lista y el selector del shell. */
         create(companyId: string, data: CreateBusinessData): Observable<Business | null> {
-          patchState(store, { saving: true, saveError: null });
+          patchState(store, { saving: true, saveError: null, saveErrorRequiresPlan: false });
           return service.create(companyId, data).pipe(
             switchMap((created) =>
               forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => created)),
             ),
-            tap(() => patchState(store, { saving: false, saveError: null })),
+            tap(() =>
+              patchState(store, { saving: false, saveError: null, saveErrorRequiresPlan: false }),
+            ),
             catchError((error: Error) => {
-              const message = error.message || 'No se pudo crear el negocio.';
-              patchState(store, { saving: false, saveError: message });
+              const failure = error as Error & { requiresPlan?: boolean };
+              const message = failure.message || 'No se pudo crear el negocio.';
+              patchState(store, {
+                saving: false,
+                saveError: message,
+                saveErrorRequiresPlan: failure.requiresPlan === true,
+              });
               return of(null);
             }),
           );
@@ -141,7 +149,7 @@ export const CompanyBusinessesStore = signalStore(
 
         /** Renombra un negocio y refresca lista y selector. */
         rename(companyId: string, businessId: string, name: string): Observable<Business | null> {
-          patchState(store, { saving: true, saveError: null });
+          patchState(store, { saving: true, saveError: null, saveErrorRequiresPlan: false });
           return service.rename(companyId, businessId, name).pipe(
             switchMap((updated) =>
               forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => updated)),
@@ -149,7 +157,11 @@ export const CompanyBusinessesStore = signalStore(
             tap(() => patchState(store, { saving: false, saveError: null })),
             catchError((error: Error) => {
               const message = error.message || 'No se pudo renombrar el negocio.';
-              patchState(store, { saving: false, saveError: message });
+              patchState(store, {
+                saving: false,
+                saveError: message,
+                saveErrorRequiresPlan: false,
+              });
               return of(null);
             }),
           );
@@ -161,7 +173,7 @@ export const CompanyBusinessesStore = signalStore(
           businessId: string,
           status: BusinessStatus,
         ): Observable<Business | null> {
-          patchState(store, { saving: true, saveError: null });
+          patchState(store, { saving: true, saveError: null, saveErrorRequiresPlan: false });
           return service.changeStatus(companyId, businessId, status).pipe(
             switchMap((updated) =>
               forkJoin([load(companyId), businessContext.reload()]).pipe(map(() => updated)),
@@ -169,14 +181,18 @@ export const CompanyBusinessesStore = signalStore(
             tap(() => patchState(store, { saving: false, saveError: null })),
             catchError((error: Error) => {
               const message = error.message || 'No se pudo actualizar el negocio.';
-              patchState(store, { saving: false, saveError: message });
+              patchState(store, {
+                saving: false,
+                saveError: message,
+                saveErrorRequiresPlan: false,
+              });
               return of(null);
             }),
           );
         },
 
         clearSaveError(): void {
-          patchState(store, { saveError: null });
+          patchState(store, { saveError: null, saveErrorRequiresPlan: false });
         },
 
         reset(): void {

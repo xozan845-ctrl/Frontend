@@ -35,3 +35,16 @@ function extractBackendMessage(body: unknown): string | null {
   const message = payload['mensaje'] ?? payload['message'];
   return typeof message === 'string' && message.trim() ? message : null;
 }
+
+/** Extrae el código de dominio del cuerpo de error del backend, si lo trae. */
+function extractBackendCode(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return null;
+  const code = (body as Record<string, unknown>)['codigo'];
+  return typeof code === 'string' && code.trim() ? code : null;
+}
+
+/** `true` cuando el backend rechaza la acción por falta de plan/suscripción. */
+export function isSubscriptionRequiredError(error: unknown): boolean {
+  if (!(error instanceof HttpErrorResponse)) return false;
+  return error.status === 402 || extractBackendCode(error.error) === 'SUSCRIPCION_REQUERIDA';
+}

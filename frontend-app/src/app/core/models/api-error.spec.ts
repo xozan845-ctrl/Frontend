@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { toUserMessage } from './api-error';
+import { isSubscriptionRequiredError, toUserMessage } from './api-error';
 
 describe('toUserMessage', () => {
   it('debe traducir el 409 a un mensaje de negocio', () => {
@@ -66,5 +66,25 @@ describe('toUserMessage', () => {
     );
 
     expect(message).toBe('Ya tienes una tienda creada.');
+  });
+});
+
+describe('isSubscriptionRequiredError', () => {
+  it('debe detectar el 402 y el código SUSCRIPCION_REQUERIDA', () => {
+    expect(
+      isSubscriptionRequiredError(
+        new HttpErrorResponse({
+          status: 402,
+          error: { codigo: 'SUSCRIPCION_REQUERIDA', mensaje: 'Requiere plan.' },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isSubscriptionRequiredError(
+        new HttpErrorResponse({ status: 400, error: { codigo: 'SUSCRIPCION_REQUERIDA' } }),
+      ),
+    ).toBe(true);
+    expect(isSubscriptionRequiredError(new HttpErrorResponse({ status: 500 }))).toBe(false);
+    expect(isSubscriptionRequiredError(new Error('plan'))).toBe(false);
   });
 });

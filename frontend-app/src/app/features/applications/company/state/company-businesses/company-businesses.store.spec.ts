@@ -229,6 +229,22 @@ describe('CompanyBusinessesStore', () => {
       }),
     );
     expect(store.saveError()).toBe('alta');
+    expect(store.saveErrorRequiresPlan()).toBe(false);
+
+    service.create.mockReturnValueOnce(
+      throwError(() => Object.assign(new Error('plan'), { requiresPlan: true })),
+    );
+    await firstValueFrom(
+      store.create('e-1', {
+        code: 'otro',
+        name: 'Otro',
+        verticalId: 'retail',
+        packCode: 'pack_retail_ecommerce',
+        packVersion: 1,
+      }),
+    );
+    expect(store.saveError()).toBe('plan');
+    expect(store.saveErrorRequiresPlan()).toBe(true);
 
     service.rename.mockReturnValueOnce(throwError(() => new Error('renombre')));
     await firstValueFrom(store.rename('e-1', 'n-1', 'X'));

@@ -67,6 +67,7 @@ describe('CompanyBusinessesComponent', () => {
   const error = signal<string | null>(null);
   const saving = signal(false);
   const saveError = signal<string | null>(null);
+  const saveErrorRequiresPlan = signal(false);
 
   const businessRows = computed(() =>
     businesses().map((item) => ({
@@ -97,6 +98,7 @@ describe('CompanyBusinessesComponent', () => {
     saving: saving.asReadonly(),
     error: error.asReadonly(),
     saveError: saveError.asReadonly(),
+    saveErrorRequiresPlan: saveErrorRequiresPlan.asReadonly(),
     load: vi.fn(() => of(businesses())),
     loadVerticals: vi.fn(),
     loadPacks: vi.fn(),
@@ -144,6 +146,7 @@ describe('CompanyBusinessesComponent', () => {
     error.set(null);
     saving.set(false);
     saveError.set(null);
+    saveErrorRequiresPlan.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -188,6 +191,25 @@ describe('CompanyBusinessesComponent', () => {
     });
     expect(fixture.componentInstance.creating()).toBe(false);
     expect(notifications.showSuccess).toHaveBeenCalled();
+  });
+
+  it('debe mostrar el enlace a planes cuando el alta requiere suscripción', async () => {
+    const fixture = await setup();
+    fixture.componentInstance.openCreate();
+    saveError.set('Para operar más de un negocio se requiere la suscripción mensual.');
+    saveErrorRequiresPlan.set(true);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const alert = host.querySelector('[data-testid="company-business-save-error"]');
+    const link = host.querySelector(
+      '[data-testid="company-business-plans-link"]',
+    ) as HTMLAnchorElement;
+
+    expect(alert?.classList.contains('alert-warning')).toBe(true);
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('/plans');
+    expect(link.textContent).toContain('Ver planes');
   });
 
   it('no debe crear un negocio con formulario inválido', async () => {

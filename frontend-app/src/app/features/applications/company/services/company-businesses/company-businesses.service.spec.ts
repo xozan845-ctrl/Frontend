@@ -226,6 +226,34 @@ describe('CompanyBusinessesService', () => {
     await expect(renamed).rejects.toThrow('No se pudo interpretar el negocio actualizado.');
   });
 
+  it('debe marcar el alta rechazada por suscripción requerida', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+
+    const created = firstValueFrom(
+      service.create('e-1', {
+        code: 'segundo',
+        name: 'Segundo negocio',
+        verticalId: 'retail',
+        packCode: 'pack_retail_ecommerce',
+        packVersion: 1,
+      }),
+    );
+    httpMock.expectOne('https://api.test/empresas/e-1/negocios').flush(
+      {
+        codigo: 'SUSCRIPCION_REQUERIDA',
+        mensaje: 'Para operar más de un negocio se requiere la suscripción mensual.',
+      },
+      { status: 402, statusText: 'Payment Required' },
+    );
+
+    await expect(created).rejects.toMatchObject({
+      message: 'Para operar más de un negocio se requiere la suscripción mensual.',
+      requiresPlan: true,
+    });
+  });
+
   it('debe traducir los errores de alta y estado', async () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
