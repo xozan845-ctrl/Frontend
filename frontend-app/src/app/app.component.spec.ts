@@ -28,6 +28,7 @@ describe('App', () => {
       providers: [
         provideRouter([
           { path: 'i/:token', component: StubPageComponent },
+          { path: 'incorporacion/:token', component: StubPageComponent },
           { path: 'registro/vendedor', component: StubPageComponent },
         ]),
         provideHttpClient(),
@@ -76,6 +77,18 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/i/token-demo');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-header')).toBeNull();
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('oculta el chrome del storefront en la incorporación de personal', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/incorporacion/token-demo');
     await fixture.whenStable();
     fixture.detectChanges();
 
