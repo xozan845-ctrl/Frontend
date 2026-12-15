@@ -70,6 +70,54 @@ describe('company-accounting.adapter', () => {
     });
   });
 
+  it('desempaqueta el envelope { data, meta } del contrato público', () => {
+    const ledger = {
+      cuenta: ACCOUNT,
+      saldo_inicial_cents: 0,
+      saldo_final_cents: 10000,
+      movimientos: [{ fecha: '2026-12-09', concepto: 'Aporte', debe_cents: 10000 }],
+    };
+    const dashboard = {
+      periodo: '2026-12',
+      kpis: { periodo: '2026-12', gmv_cents: 230000, pedidos_pagados: 1 },
+      alertas: [],
+    };
+
+    expect(adaptAccountFromBackend({ data: ACCOUNT, meta: {} })).toMatchObject({
+      code: '1101',
+    });
+    expect(adaptAccountsFromBackend({ data: [ACCOUNT], meta: {} })).toHaveLength(1);
+    expect(adaptJournalFromBackend({ data: JOURNAL, meta: {} })).toMatchObject({ id: 'j-1' });
+    expect(adaptJournalsFromBackend({ data: [JOURNAL], meta: {} })).toHaveLength(1);
+    expect(adaptLedgerBookFromBackend({ data: ledger, meta: {} })).toMatchObject({
+      closingBalance: 100,
+    });
+    expect(adaptDashboardFromBackend({ data: dashboard, meta: {} })).toMatchObject({
+      period: '2026-12',
+      kpis: { gmv: 2300 },
+    });
+    expect(
+      adaptProjectionsFromBackend({
+        data: [{ id: 'p-1', nombre: 'Plan', horizonte_meses: 12 }],
+        meta: {},
+      }),
+    ).toHaveLength(1);
+    expect(
+      adaptBreakEvenFromBackend({
+        data: {
+          punto_equilibrio_caja_cents: 100000,
+          pedidos_equilibrio_caja: 20,
+          margen_seguridad_por_mes: [{ mes: 1, margen_seguridad: -5.68 }],
+        },
+        meta: {},
+      }),
+    ).toEqual({
+      cashBreakEven: 1000,
+      ordersBreakEven: 20,
+      safetyMargin: [-5.68],
+    });
+  });
+
   it('tolera inválidos y listas', () => {
     expect(adaptAccountFromBackend({ codigo: '1101' })).toBeNull();
     expect(adaptJournalFromBackend({ id: 'j-1' })).toBeNull();
