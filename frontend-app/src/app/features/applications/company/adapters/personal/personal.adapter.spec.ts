@@ -44,6 +44,21 @@ describe('personal.adapter', () => {
     });
   });
 
+  it('debe desempaquetar el envelope { data, meta } de las respuestas del API', () => {
+    expect(
+      adaptInvitationFromBackend({ data: PERSONAL_INVITATIONS_FIXTURE.data[0], meta: {} }),
+    ).toMatchObject({
+      id: 'invitacion-1',
+      email: 'nuevo@empresa.test',
+      companyName: 'Empresa Demo',
+      url: 'https://app.test/incorporacion/token-1',
+    });
+    expect(adaptIncorporationFromBackend({ data: INCORPORATION_FIXTURE, meta: {} })).toMatchObject({
+      valid: true,
+      companyName: 'Empresa Demo',
+    });
+  });
+
   it('debe devolver null sin id y tolerar respuestas vacías', () => {
     expect(adaptRoleFromBackend({ nombre: 'Sin id' })).toBeNull();
     expect(adaptPositionFromBackend(null)).toBeNull();

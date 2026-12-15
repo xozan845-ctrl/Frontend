@@ -259,6 +259,7 @@ export class CompanyPersonalService {
           correo: data.email,
           ...(data.name ? { nombre: data.name } : {}),
           tipo: data.type,
+          canal: data.channel ?? 'email',
           rol_empresa_id: data.roleId,
           ...(data.storeId ? { tienda_id: data.storeId } : {}),
           ...(data.positionId ? { puesto_id: data.positionId } : {}),

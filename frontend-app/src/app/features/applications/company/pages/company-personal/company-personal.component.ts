@@ -1,7 +1,13 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { NotificationService } from '@core/services/notification/notification.service';
@@ -13,7 +19,12 @@ import {
   PERSONAL_PERMISSION_MODULES,
   PERSONAL_PERMISSIONS,
 } from '../../constants/personal-permissions.constants';
-import type { CompanyInvitation, CompanyRole, PersonalTab } from '../../models/personal.model';
+import type {
+  CompanyInvitation,
+  CompanyRole,
+  InvitationChannel,
+  PersonalTab,
+} from '../../models/personal.model';
 import { BusinessContextStore } from '../../state/business-context/business-context.store';
 import { CompanyPersonalStore } from '../../state/company-personal/company-personal.store';
 
@@ -26,6 +37,21 @@ const TABS: readonly { id: PersonalTab; label: string; icon: string }[] = [
 ];
 
 const TAB_IDS = new Set<PersonalTab>(TABS.map((tab) => tab.id));
+
+const WHATSAPP_PHONE_CHARS = /^\+?[0-9\s-]+$/;
+
+function digitsOnly(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
+function whatsappPhoneValidator(control: AbstractControl): ValidationErrors | null {
+  const raw = String(control.value ?? '').trim();
+  const digits = digitsOnly(raw);
+  if (!raw || !WHATSAPP_PHONE_CHARS.test(raw) || digits.length < 7 || digits.length > 15) {
+    return { whatsappPhone: true };
+  }
+  return null;
+}
 
 /**
  * Personal de la empresa (ADR-0021): equipo, roles, puestos, invitaciones y el
@@ -79,6 +105,9 @@ export default class CompanyPersonalComponent {
   readonly creatingRole = signal(false);
   readonly creatingPosition = signal(false);
   readonly creatingInvitation = signal(false);
+  readonly invitationChannel = signal<InvitationChannel>('email');
+  readonly lastInvitationChannel = signal<InvitationChannel>('email');
+  readonly lastInvitationPhone = signal('');
   readonly pendingRevoke = signal<string | null>(null);
 
   readonly permissionRows = PERSONAL_PERMISSIONS.map((permission) => ({
@@ -107,12 +136,48 @@ export default class CompanyPersonalComponent {
   });
 
   readonly invitationForm = this.fb.nonNullable.group({
+    channel: ['email' as InvitationChannel, Validators.required],
     email: ['', [Validators.required, Validators.email]],
+    whatsappPhone: [''],
     name: ['', [Validators.maxLength(120)]],
     type: ['invitacion', Validators.required],
     roleId: ['', Validators.required],
     storeId: [''],
     positionId: [''],
+  });
+
+  readonly shareMessage = computed(() => {
+    const invitation = this.lastInvitation();
+    if (!invitation?.url) return '';
+    const greeting = invitation.name ? `¡Hola, ${invitation.name}! 👋` : '¡Hola! 👋';
+    const company = invitation.companyName?.trim();
+    const role = invitation.roleName?.trim();
+    const intro = company
+      ? `*${company}* te invita a unirte al equipo${role ? ` como *${role}*` : ''}.`
+      : `Te invitaron a unirte al equipo${role ? ` como *${role}*` : ''}.`;
+    const lines = [greeting, '', intro];
+    if (invitation.expiresAt) {
+      lines.push(`⏳ Invitación válida hasta: *${this.formatExpiry(invitation.expiresAt)}*`);
+    }
+    lines.push('', 'Completa tu incorporación aquí:', invitation.url, '', '¡Te esperamos! 🚀');
+    return lines.join('\n');
+  });
+
+  readonly whatsappShareUrl = computed(() => {
+    const message = this.shareMessage();
+    if (!message) return '';
+    const phone = digitsOnly(this.lastInvitationPhone());
+    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  });
+
+  readonly emailShareUrl = computed(() => {
+    const invitation = this.lastInvitation();
+    const message = this.shareMessage();
+    if (!invitation || !message) return '';
+    const subject = invitation.companyName?.trim()
+      ? `Invitación a ${invitation.companyName.trim()}`
+      : 'Invitación para unirte al equipo';
+    return `mailto:${encodeURIComponent(invitation.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
   });
 
   private loadedCompanyId = '';
@@ -218,16 +283,29 @@ export default class CompanyPersonalComponent {
 
   openInvitation(): void {
     this.invitationForm.reset({
+      channel: 'email',
       email: '',
+      whatsappPhone: '',
       name: '',
       type: 'invitacion',
       roleId: this.roles()[0]?.id ?? '',
       storeId: '',
       positionId: '',
     });
+    this.invitationChannel.set('email');
+    this.syncWhatsappPhoneValidator();
+    this.lastInvitationChannel.set('email');
+    this.lastInvitationPhone.set('');
     this.store.clearSaveError();
     this.store.clearLastInvitation();
     this.creatingInvitation.set(true);
+  }
+
+  onChannelChange(): void {
+    const channel: InvitationChannel =
+      this.invitationForm.controls.channel.value === 'whatsapp' ? 'whatsapp' : 'email';
+    this.invitationChannel.set(channel);
+    this.syncWhatsappPhoneValidator();
   }
 
   closeInvitation(): void {
@@ -238,11 +316,25 @@ export default class CompanyPersonalComponent {
 
   submitInvitation(): void {
     const companyId = this.companyId();
+    const {
+      channel: channelRaw,
+      email,
+      whatsappPhone,
+      name,
+      type,
+      roleId,
+      storeId,
+      positionId,
+    } = this.invitationForm.getRawValue();
+    const channel: InvitationChannel = channelRaw === 'whatsapp' ? 'whatsapp' : 'email';
+    if (this.invitationChannel() !== channel) {
+      this.invitationChannel.set(channel);
+      this.syncWhatsappPhoneValidator();
+    }
     if (!companyId || this.invitationForm.invalid || this.saving()) {
       this.invitationForm.markAllAsTouched();
       return;
     }
-    const { email, name, type, roleId, storeId, positionId } = this.invitationForm.getRawValue();
     this.store
       .createInvitation(companyId, {
         email,
@@ -252,10 +344,14 @@ export default class CompanyPersonalComponent {
         storeId: storeId || null,
         positionId: positionId || null,
         businessId: this.activeBusinessId() || null,
+        channel,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((invitation) => {
-        if (invitation) this.creatingInvitation.set(false);
+        if (!invitation) return;
+        this.lastInvitationChannel.set(channel);
+        this.lastInvitationPhone.set(channel === 'whatsapp' ? whatsappPhone.trim() : '');
+        this.creatingInvitation.set(false);
       });
   }
 
@@ -295,6 +391,24 @@ export default class CompanyPersonalComponent {
           ? this.positionForm.get(field)
           : this.invitationForm.get(field);
     return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  private syncWhatsappPhoneValidator(): void {
+    const control = this.invitationForm.controls.whatsappPhone;
+    control.setValidators(
+      this.invitationChannel() === 'whatsapp' ? [Validators.required, whatsappPhoneValidator] : [],
+    );
+    control.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private formatExpiry(raw: string): string {
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime())) return 'la fecha indicada';
+    return new Intl.DateTimeFormat('es-NI', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
   }
 
   private initialTab(): PersonalTab {
