@@ -214,7 +214,7 @@ describe('CompanyNewSaleModalComponent', () => {
 
     expect(emitted?.client).toMatchObject({
       mode: 'existing',
-      clientId: 'buyer-buyer-1',
+      clientId: 'buyer-1',
       name: 'Carla López',
     });
   });

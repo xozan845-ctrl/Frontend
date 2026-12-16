@@ -70,6 +70,8 @@ function adaptOrder(raw: unknown): Order | null {
     data['cliente_id'] ??
     data['clienteId'];
   const buyerId = data['comprador_id'] ?? data['compradorId'] ?? data['buyerId'];
+  const paymentMethod =
+    data['metodo_pago'] ?? data['metodoPago'] ?? data['payment_method'] ?? data['paymentMethod'];
   const clientName = toText(
     cliente?.['nombre'] ?? cliente?.['name'],
     toText(
@@ -112,6 +114,9 @@ function adaptOrder(raw: unknown): Order | null {
     total,
     lines,
     notes: toText(data['observaciones'] ?? data['notas'] ?? data['notes']),
+    ...(typeof paymentMethod === 'string' && paymentMethod.trim()
+      ? { paymentMethod: paymentMethod.trim() }
+      : {}),
     ...(hasId(data['tienda_id'] ?? data['storeId'])
       ? { storeId: String(data['tienda_id'] ?? data['storeId']) }
       : {}),

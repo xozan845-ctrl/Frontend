@@ -14,6 +14,7 @@ function toCompanyOrder(order: Order): OrderResponse {
     createdAt: order.createdAt,
     ...(order.storeId ? { storeId: order.storeId } : {}),
     ...(order.buyerId ? { buyerId: order.buyerId } : {}),
+    ...(order.paymentMethod ? { paymentMethod: order.paymentMethod } : {}),
     ...(order.commission !== undefined ? { commission: order.commission } : {}),
     ...(order.lines.length > 0
       ? {
