@@ -273,7 +273,15 @@ function orderPaymentInfo(
   status: string,
 ): { label: string; group: CompanySalePaymentGroup } {
   const normalized = (method ?? '').trim().toLowerCase();
-  const group = orderPaymentGroup(status);
+  const statusGroup = orderPaymentGroup(status);
+  const cancelled = CANCELED_ORDER_STATUSES.has(status.toLowerCase());
+  const cashMethods = new Set(['efectivo', 'tarjeta', 'transferencia', 'paypal']);
+  const group: CompanySalePaymentGroup =
+    normalized === 'credito' || normalized === 'crédito' || normalized === 'separado'
+      ? 'credit'
+      : !cancelled && cashMethods.has(normalized)
+        ? 'cash'
+        : statusGroup;
   switch (normalized) {
     case 'efectivo':
       return { label: 'Efectivo', group };
