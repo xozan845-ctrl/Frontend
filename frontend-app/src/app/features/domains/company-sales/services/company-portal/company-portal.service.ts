@@ -99,17 +99,13 @@ export class CompanyPortalService implements CompanyPortalRepository {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     const metodoPago =
-      payload.paymentMethod === 'separado'
-        ? payload.clientPartId
-          ? 'credito'
-          : 'otro'
-        : payload.paymentMethod === 'paypal'
-          ? 'otro'
-          : payload.paymentMethod;
+      payload.paymentMethod === 'tarjeta' ? 'tarjeta_presencial' : payload.paymentMethod;
     const body = {
       cliente_parte_id: payload.clientPartId ?? null,
       metodo_pago: metodoPago,
       descuento_porcentaje: payload.discountPercent,
+      notas: payload.notes.trim(),
+      fecha: payload.date,
       items: payload.items.map((item) => ({
         item_id: item.itemId,
         cantidad: item.quantity,

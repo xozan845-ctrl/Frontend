@@ -276,7 +276,7 @@ describe('company-sale.adapter', () => {
         total: 180,
         notes: 'Entregar mañana',
         providerName: 'Tienda Norte',
-        createdAt: '2026-10-20T00:00:00.000Z',
+        createdAt: new Date(2026, 9, 20, 12, 0, 0).toISOString(),
       });
     });
 
@@ -455,6 +455,12 @@ describe('company-sale.adapter', () => {
         orders: [
           order({ id: 'o-1', orderNumber: 'ORD-1', paymentMethod: 'tarjeta' }),
           order({ id: 'o-2', orderNumber: 'ORD-2', paymentMethod: 'credito' }),
+          order({
+            id: 'o-3',
+            orderNumber: 'ORD-3',
+            paymentMethod: 'tarjeta_presencial',
+            status: 'creada',
+          }),
         ],
         clients: [],
         stores: [],
@@ -469,6 +475,10 @@ describe('company-sale.adapter', () => {
       expect(rows.find((item) => item.number === 'ORD-2')).toMatchObject({
         paymentLabel: 'A crédito',
         paymentGroup: 'credit',
+      });
+      expect(rows.find((item) => item.number === 'ORD-3')).toMatchObject({
+        paymentLabel: 'Tarjeta',
+        paymentGroup: 'cash',
       });
     });
   });

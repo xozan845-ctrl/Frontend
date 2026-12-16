@@ -19,9 +19,13 @@ export interface Order {
   number: string;
   clientId?: string;
   buyerId?: string;
+  /** Parte universal del comprador (`parte_id`) cuando el backend la expone. */
+  parteId?: string;
   clientName: string;
   /** ISO 8601 UTC; cadena vacía si el backend no la envía. */
   createdAt: string;
+  /** Fecha calendario de venta (`fecha_venta`) para el historial del POS. */
+  saleDate?: string;
   status: string;
   total: number;
   lines: OrderLine[];

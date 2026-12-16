@@ -173,6 +173,8 @@ describe('BillingStore', () => {
       clientPartId: null,
       paymentMethod: 'efectivo',
       discountPercent: 10,
+      notes: '',
+      date: expect.any(String),
     });
     expect(billingRepo.emitInvoice).toHaveBeenCalledWith({
       tipo: 'factura',

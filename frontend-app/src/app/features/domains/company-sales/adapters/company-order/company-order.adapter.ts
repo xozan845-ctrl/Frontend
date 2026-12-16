@@ -5,15 +5,21 @@ import {
 } from '@domains/orders/public-api';
 import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 
+function companyOrderDate(order: Order): string {
+  const saleDate = order.saleDate?.trim();
+  if (!saleDate) return order.createdAt;
+  return /^\d{4}-\d{2}-\d{2}$/.test(saleDate) ? `${saleDate}T12:00:00` : saleDate;
+}
+
 function toCompanyOrder(order: Order): OrderResponse {
   return {
     id: order.id,
     orderNumber: order.number,
     status: order.status,
     total: order.total,
-    createdAt: order.createdAt,
+    createdAt: companyOrderDate(order),
     ...(order.storeId ? { storeId: order.storeId } : {}),
-    ...(order.buyerId ? { buyerId: order.buyerId } : {}),
+    ...(order.parteId ? { buyerId: order.parteId } : {}),
     ...(order.paymentMethod ? { paymentMethod: order.paymentMethod } : {}),
     ...(order.commission !== undefined ? { commission: order.commission } : {}),
     ...(order.lines.length > 0

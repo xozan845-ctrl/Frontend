@@ -49,6 +49,28 @@ describe('company-order.adapter', () => {
     expect(order?.items?.[0]).toMatchObject({ name: 'Teclado' });
   });
 
+  it('debe usar parte_id y fecha_venta para el historial de la empresa', () => {
+    const order = adaptCompanyOrderFromBackend({
+      data: {
+        ...ORDERS_FIXTURE[0],
+        parte_id: '33333333-3333-4333-8333-333333333333',
+        fecha_venta: '2026-10-20',
+        notas: 'Entrega en tienda',
+      },
+    });
+
+    expect(order).toMatchObject({
+      buyerId: '33333333-3333-4333-8333-333333333333',
+      createdAt: '2026-10-20T12:00:00',
+    });
+  });
+
+  it('debe omitir buyerId cuando la venta no tiene parte asociada', () => {
+    const order = adaptCompanyOrderFromBackend({ data: ORDERS_FIXTURE[0] });
+
+    expect(order?.buyerId).toBeUndefined();
+  });
+
   it('debe tolerar envelopes y listas vacías', () => {
     expect(adaptCompanyOrdersFromBackend({ data: ORDERS_FIXTURE })).toHaveLength(1);
     expect(adaptCompanyOrdersFromBackend(null)).toEqual([]);

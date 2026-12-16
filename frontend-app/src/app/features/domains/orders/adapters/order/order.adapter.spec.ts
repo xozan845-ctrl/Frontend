@@ -65,6 +65,21 @@ describe('order.adapter', () => {
     });
   });
 
+  it('debe exponer parte_id, fecha_venta y notas de la venta de empresa', () => {
+    expect(
+      adaptOrderFromBackend({
+        ...COMPANY_ORDER,
+        parte_id: '33333333-3333-4333-8333-333333333333',
+        fecha_venta: '2026-10-20',
+        notas: 'Entrega en tienda',
+      }),
+    ).toMatchObject({
+      parteId: '33333333-3333-4333-8333-333333333333',
+      saleDate: '2026-10-20',
+      notes: 'Entrega en tienda',
+    });
+  });
+
   it('debe normalizar una orden de vendedor, cliente anidado y notas', () => {
     const order = adaptOrderFromBackend(VENDOR_ORDER);
 
