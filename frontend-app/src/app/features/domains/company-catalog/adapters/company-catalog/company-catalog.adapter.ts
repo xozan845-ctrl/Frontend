@@ -164,9 +164,12 @@ export function formToProductCreate(form: CompanyCatalogFormValue): CreateCatalo
   };
 }
 
-/** Datos del API para editar un producto (el SKU no se modifica). */
+/** Datos del API para editar un producto (el SKU y el stock no se modifican). */
 export function formToProductUpdate(form: CompanyCatalogFormValue): UpdateCatalogProductData {
-  return productPayloadFromForm(form);
+  const payload: UpdateCatalogProductData = productPayloadFromForm(form);
+  // El stock pertenece a inventory-service; se ajusta desde movimientos.
+  delete payload.stock;
+  return payload;
 }
 
 function productPayloadFromForm(

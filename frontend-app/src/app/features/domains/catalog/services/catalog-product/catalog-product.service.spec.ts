@@ -180,12 +180,11 @@ describe('CatalogProductService', () => {
       descripcion: undefined,
       categoria: undefined,
       precio: '120.00',
-      stock: 8,
       motivo: 'ajuste',
     });
     request.flush({ item_id: 'p-1', codigo: 'SKU-1', nombre: 'Nuevo' });
 
-    expect(result).toMatchObject({ name: 'Nuevo', basePrice: 120, stock: 8 });
+    expect(result).toMatchObject({ name: 'Nuevo', basePrice: 120 });
   });
 
   it('debe traducir el 409 al crear (sku duplicado)', () => {

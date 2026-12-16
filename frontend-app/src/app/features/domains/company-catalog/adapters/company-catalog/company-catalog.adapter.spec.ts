@@ -171,6 +171,7 @@ describe('company-catalog adapter', () => {
       operationalStatus: 'activo',
     });
     expect(formToProductUpdate(makeForm())).not.toHaveProperty('sku');
+    expect(formToProductUpdate(makeForm())).not.toHaveProperty('stock');
     expect(formToProductCreate(makeForm({ cost: '' }))).toMatchObject({ cost: undefined });
     expect(formToServiceCreate(makeForm({ type: 'servicio', durationMinutes: 90 }))).toMatchObject({
       code: 'CAM-1',

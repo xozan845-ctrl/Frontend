@@ -206,17 +206,25 @@ export const CompanyProductsStore = signalStore(
                 return EMPTY;
               }
 
+              const previous = store.products().find((current) => current.id === id);
               return repo.update(id, formToProductUpdate(data)).pipe(
                 tap((product) => {
+                  const updated = previous
+                    ? {
+                        ...product,
+                        stock: previous.stock,
+                        status: previous.stock > 0 ? ('disponible' as const) : ('agotado' as const),
+                      }
+                    : product;
                   patchState(store, {
                     products: store
                       .products()
-                      .map((current) => (current.id === id ? product : current)),
+                      .map((current) => (current.id === id ? updated : current)),
                     saving: false,
                     error: null,
-                    lastSaved: product,
+                    lastSaved: updated,
                   });
-                  notificationService.showSuccess(`Producto "${product.name}" actualizado.`);
+                  notificationService.showSuccess(`Producto "${updated.name}" actualizado.`);
                 }),
                 catchError((err: Error) => {
                   const message = err.message || 'No se pudo actualizar el producto.';
