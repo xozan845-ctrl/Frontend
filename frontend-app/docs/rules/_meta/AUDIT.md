@@ -7,9 +7,9 @@
 - **Última auditoría:** 2026-12-15 — **Facturación, planes e invitaciones**: respuestas
   de facturación desempaquetadas, aviso de planes al crear otro negocio e invitaciones
   de personal con canal WhatsApp, vista previa propia y pantalla de incorporación clara.
-- **Versión de trabajo:** `1.35.4`.
+- **Versión de trabajo:** `1.35.5`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **488 archivos / 2.438 tests**, typecheck, lint, formato, build de
+  con **488 archivos / 2.443 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -48,7 +48,7 @@
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Build (G-3)         | `npm run build`                              | ✅ initial **567.67 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
-| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **488 archivos / 2.438 tests**                                                    |
+| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **488 archivos / 2.443 tests**                                                    |
 | Cobertura (G-2)     | idem                                         | ✅ 94.46 / 88.08 / 93.90 / 95.79 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **96 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
@@ -58,7 +58,7 @@
 | CI                  | `gh pr checks`                               | ✅ 14 checks obligatorios en verde (incluye Lighthouse, Gitleaks y CodeQL)           |
 | `main` protegida    | `gh api .../protection`                      | ✅ PR obligatorio + checks obligatorios                                              |
 | Firebase smoke      | `npm run hosting:smoke`                      | ✅ script + tests herméticos; workflow manual/dispatch (`R-CD-9`)                    |
-| Release             | `git tag`                                    | ✅ `v1.35.4` sobre `main` (`R-CD-3`)                                                 |
+| Release             | `git tag`                                    | ✅ `v1.35.5` sobre `main` (`R-CD-3`)                                                 |
 
 ### Cobertura del motor de reglas (`R-DO-9`)
 
