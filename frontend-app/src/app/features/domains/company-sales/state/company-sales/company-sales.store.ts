@@ -245,6 +245,8 @@ export const CompanySalesStore = signalStore(
           clientPartId,
           paymentMethod: payload.paymentMethod,
           discountPercent: payload.discountPercent,
+          notes: payload.notes.trim(),
+          date: payload.date,
         };
         try {
           await firstValueFrom(portalRepo.createSale(order));

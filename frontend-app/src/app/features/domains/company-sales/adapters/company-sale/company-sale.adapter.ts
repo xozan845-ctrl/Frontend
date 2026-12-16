@@ -52,9 +52,11 @@ function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 function parseTimestamp(value: string | null | undefined): number | null {
   if (!value) return null;
-  const parsed = Date.parse(value);
+  const parsed = Date.parse(DATE_ONLY.test(value) ? `${value}T12:00:00` : value);
   return Number.isNaN(parsed) ? null : parsed;
 }
 
@@ -275,7 +277,14 @@ function orderPaymentInfo(
   const normalized = (method ?? '').trim().toLowerCase();
   const statusGroup = orderPaymentGroup(status);
   const cancelled = CANCELED_ORDER_STATUSES.has(status.toLowerCase());
-  const cashMethods = new Set(['efectivo', 'tarjeta', 'transferencia', 'paypal']);
+  const cashMethods = new Set([
+    'efectivo',
+    'tarjeta',
+    'tarjeta_presencial',
+    'transferencia',
+    'paypal',
+    'otro',
+  ]);
   const group: CompanySalePaymentGroup =
     normalized === 'credito' || normalized === 'crédito' || normalized === 'separado'
       ? 'credit'
@@ -286,6 +295,7 @@ function orderPaymentInfo(
     case 'efectivo':
       return { label: 'Efectivo', group };
     case 'tarjeta':
+    case 'tarjeta_presencial':
       return { label: 'Tarjeta', group };
     case 'transferencia':
       return { label: 'Transferencia', group };

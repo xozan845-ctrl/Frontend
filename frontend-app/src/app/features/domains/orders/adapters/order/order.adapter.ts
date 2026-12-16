@@ -70,6 +70,8 @@ function adaptOrder(raw: unknown): Order | null {
     data['cliente_id'] ??
     data['clienteId'];
   const buyerId = data['comprador_id'] ?? data['compradorId'] ?? data['buyerId'];
+  const parteId = data['parte_id'] ?? data['parteId'];
+  const saleDate = data['fecha_venta'] ?? data['fechaVenta'];
   const paymentMethod =
     data['metodo_pago'] ?? data['metodoPago'] ?? data['payment_method'] ?? data['paymentMethod'];
   const clientName = toText(
@@ -106,10 +108,12 @@ function adaptOrder(raw: unknown): Order | null {
     ),
     ...(hasId(clientId) ? { clientId: String(clientId) } : {}),
     ...(hasId(buyerId) ? { buyerId: String(buyerId) } : {}),
+    ...(hasId(parteId) ? { parteId: String(parteId) } : {}),
     clientName,
     createdAt: toText(
       data['creado_en'] ?? data['createdAt'] ?? data['created_at'] ?? data['fecha'],
     ),
+    ...(hasId(saleDate) ? { saleDate: String(saleDate) } : {}),
     status: toText(data['estado'] ?? data['status'], 'pendiente'),
     total,
     lines,

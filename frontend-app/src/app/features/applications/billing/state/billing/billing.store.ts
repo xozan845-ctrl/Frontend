@@ -136,6 +136,8 @@ export const BillingStore = signalStore(
               clientPartId: null,
               paymentMethod: 'efectivo',
               discountPercent: payload.discountPercent,
+              notes: '',
+              date: new Date().toISOString().slice(0, 10),
             }),
           );
           const invoice = await firstValueFrom(

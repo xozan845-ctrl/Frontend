@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CompanyPortalService } from './company-portal.service';
 import { environment } from '../../../../../../environments/environment';
+import type { CompanySalePaymentMethod } from '../../models/company-sale.model';
 import {
   COMPANY_SALES_FIXTURE,
   COMPANY_STORES_FIXTURE,
@@ -117,6 +118,8 @@ describe('CompanyPortalService', () => {
         clientPartId: null,
         paymentMethod: 'efectivo',
         discountPercent: 10,
+        notes: '  Entregar mañana  ',
+        date: '2026-10-22',
       })
       .subscribe((order) => (result = order));
 
@@ -126,6 +129,8 @@ describe('CompanyPortalService', () => {
       cliente_parte_id: null,
       metodo_pago: 'efectivo',
       descuento_porcentaje: 10,
+      notas: 'Entregar mañana',
+      fecha: '2026-10-22',
       items: [{ item_id: '11111111-1111-1111-1111-111111111111', cantidad: 2 }],
     });
     request.flush({
@@ -140,47 +145,39 @@ describe('CompanyPortalService', () => {
     expect(result).toMatchObject({ id: 'o-created', total: 2300 });
   });
 
-  it('debe mapear separado a crédito solo con comprador', () => {
+  it('debe enviar los métodos de pago del POS con su código de backend', () => {
     environment.apiUrl = 'https://api.test';
     build();
 
-    service
-      .createSale({
-        items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 1 }],
-        clientPartId: null,
-        paymentMethod: 'separado',
-        discountPercent: 0,
-      })
-      .subscribe();
-    const withoutBuyer = httpMock.expectOne('https://api.test/orders/empresa');
-    expect(withoutBuyer.request.body.metodo_pago).toBe('otro');
-    withoutBuyer.flush({
-      data: {
-        id: 'o-1',
-        estado: 'pendiente',
-        total_cents: 100,
-        creado_en: '2026-10-22T15:00:00.000Z',
-      },
-    });
-
-    service
-      .createSale({
-        items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 1 }],
-        clientPartId: '22222222-2222-2222-2222-222222222222',
-        paymentMethod: 'separado',
-        discountPercent: 0,
-      })
-      .subscribe();
-    const withBuyer = httpMock.expectOne('https://api.test/orders/empresa');
-    expect(withBuyer.request.body.metodo_pago).toBe('credito');
-    withBuyer.flush({
-      data: {
-        id: 'o-2',
-        estado: 'pendiente',
-        total_cents: 100,
-        creado_en: '2026-10-22T15:00:00.000Z',
-      },
-    });
+    const cases: readonly [CompanySalePaymentMethod, string | null, string][] = [
+      ['separado', null, 'separado'],
+      ['separado', '22222222-2222-2222-2222-222222222222', 'separado'],
+      ['paypal', null, 'paypal'],
+      ['tarjeta', null, 'tarjeta_presencial'],
+      ['otro', null, 'otro'],
+    ];
+    for (const [method, clientPartId, expected] of cases) {
+      service
+        .createSale({
+          items: [{ itemId: '11111111-1111-1111-1111-111111111111', quantity: 1 }],
+          clientPartId,
+          paymentMethod: method,
+          discountPercent: 0,
+          notes: '',
+          date: '2026-10-22',
+        })
+        .subscribe();
+      const request = httpMock.expectOne('https://api.test/orders/empresa');
+      expect(request.request.body.metodo_pago).toBe(expected);
+      request.flush({
+        data: {
+          id: `o-${expected}`,
+          estado: 'creada',
+          total_cents: 100,
+          creado_en: '2026-10-22T15:00:00.000Z',
+        },
+      });
+    }
   });
 
   it('debe rechazar una respuesta de venta inválida y traducir errores', () => {
@@ -194,6 +191,8 @@ describe('CompanyPortalService', () => {
         clientPartId: null,
         paymentMethod: 'efectivo',
         discountPercent: 0,
+        notes: '',
+        date: '2026-10-22',
       })
       .subscribe({ error: (error: Error) => errors.push(error) });
     httpMock.expectOne('https://api.test/orders/empresa').flush({ data: { sin: 'id' } });
@@ -205,6 +204,8 @@ describe('CompanyPortalService', () => {
         clientPartId: null,
         paymentMethod: 'efectivo',
         discountPercent: 0,
+        notes: '',
+        date: '2026-10-22',
       })
       .subscribe({ error: (error: Error) => errors.push(error) });
     httpMock
@@ -219,6 +220,8 @@ describe('CompanyPortalService', () => {
         clientPartId: null,
         paymentMethod: 'efectivo',
         discountPercent: 0,
+        notes: '',
+        date: '2026-10-22',
       })
       .subscribe({ error: (error: Error) => errors.push(error) });
     expect(errors[2].message).toContain('apiUrl no configurado');

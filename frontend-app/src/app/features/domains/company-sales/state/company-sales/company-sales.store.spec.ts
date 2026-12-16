@@ -273,6 +273,8 @@ describe('CompanySalesStore', () => {
       clientPartId: null,
       paymentMethod: 'efectivo',
       discountPercent: 0,
+      notes: '',
+      date: expect.any(String),
     });
     expect(notification.showSuccess).toHaveBeenCalledWith('Venta registrada.');
   });

@@ -67,6 +67,8 @@ export interface CreateCompanyOrderPayload {
   clientPartId?: string | null;
   paymentMethod: CompanySalePaymentMethod;
   discountPercent: number;
+  notes: string;
+  date: string;
 }
 
 /**
