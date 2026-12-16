@@ -131,7 +131,6 @@ export class CatalogProductService implements CatalogProductRepository {
         descripcion: data.description,
         categoria: data.category,
         precio: data.basePrice,
-        stock: data.stock,
         motivo: data.reason,
         ...metadataPayload(data),
       })
@@ -139,7 +138,6 @@ export class CatalogProductService implements CatalogProductRepository {
         map((response) => ({
           ...this.requireProduct(response),
           ...(data.basePrice !== undefined ? { basePrice: Number(data.basePrice) || 0 } : {}),
-          ...(data.stock !== undefined ? { stock: data.stock } : {}),
         })),
         catchError((error: unknown) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el producto.'))),

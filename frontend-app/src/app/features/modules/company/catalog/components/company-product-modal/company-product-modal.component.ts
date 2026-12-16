@@ -94,8 +94,13 @@ export class CompanyProductModalComponent {
     const type = item?.kind ?? this.initialType();
     this.type.set(type);
     this.form.reset(item ? this.fromRow(item) : this.emptyForm(type));
-    if (item) this.form.controls.code.disable();
-    else this.form.controls.code.enable();
+    if (item) {
+      this.form.controls.code.disable();
+      this.form.controls.stock.disable();
+    } else {
+      this.form.controls.code.enable();
+      this.form.controls.stock.enable();
+    }
   });
 
   /** En modo edición el tipo no se migra para no romper el registro. */

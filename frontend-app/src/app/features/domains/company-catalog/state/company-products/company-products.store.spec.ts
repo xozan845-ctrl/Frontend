@@ -158,10 +158,13 @@ describe('CompanyProductsStore', () => {
     expect(notification.showSuccess).toHaveBeenCalledWith('Producto "Camisa" creado.');
   });
 
-  it('debe actualizar un producto con la respuesta del servidor', async () => {
+  it('debe actualizar un producto y conservar el stock del inventario', async () => {
     const store = setup();
     store.load();
     await vi.waitFor(() => expect(store.total()).toBe(2));
+    repo.update.mockReturnValueOnce(
+      of(makeProduct({ id: 'p-1', name: 'Teclado actualizado', cost: 150, stock: 0 })),
+    );
 
     store.update({ id: 'p-1', data: makeForm({ name: 'Teclado actualizado' }) });
 
@@ -170,8 +173,16 @@ describe('CompanyProductsStore', () => {
     );
     expect(repo.update).toHaveBeenCalledWith(
       'p-1',
+      expect.not.objectContaining({ stock: expect.anything() }),
+    );
+    expect(repo.update).toHaveBeenCalledWith(
+      'p-1',
       expect.objectContaining({ name: 'Teclado actualizado', cost: '150.00' }),
     );
+    expect(store.rows().find((row) => row.id === 'p-1')).toMatchObject({
+      stock: 10,
+      status: 'activo',
+    });
     expect(store.lastSaved()?.id).toBe('p-1');
   });
 

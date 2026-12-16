@@ -83,6 +83,7 @@ describe('CompanyProductModalComponent', () => {
     expect(fixture.componentInstance.form.controls.code.value).toBe('SKU-1');
     expect(fixture.componentInstance.form.controls.code.disabled).toBe(true);
     expect(fixture.componentInstance.form.controls.stock.value).toBe(10);
+    expect(fixture.componentInstance.form.controls.stock.disabled).toBe(true);
   });
 
   it('debe emitir el payload del producto', async () => {
