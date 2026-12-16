@@ -59,6 +59,12 @@ describe('order.adapter', () => {
     });
   });
 
+  it('debe exponer el método de pago cuando el backend lo envía', () => {
+    expect(adaptOrderFromBackend({ ...COMPANY_ORDER, metodo_pago: 'tarjeta' })).toMatchObject({
+      paymentMethod: 'tarjeta',
+    });
+  });
+
   it('debe normalizar una orden de vendedor, cliente anidado y notas', () => {
     const order = adaptOrderFromBackend(VENDOR_ORDER);
 

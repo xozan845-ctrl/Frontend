@@ -20,6 +20,7 @@ export interface OrderResponse {
   storeId?: string;
   buyerId?: string;
   sellerId?: string;
+  paymentMethod?: string;
   /** Comisión de plataforma en córdobas (`comision_cents / 100`). */
   commission?: number;
   currency?: string;

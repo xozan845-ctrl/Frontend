@@ -346,7 +346,7 @@ export class CompanyNewSaleModalComponent {
         this.clientMode() === 'existing' && selected
           ? {
               mode: 'existing',
-              clientId: selected.id,
+              clientId: selected.buyerId ?? selected.id,
               name: selected.name,
               phone: selected.phone,
               email: selected.email,

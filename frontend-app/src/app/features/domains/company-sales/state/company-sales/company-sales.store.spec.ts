@@ -121,7 +121,10 @@ function payload(overrides: Partial<CreateCompanySalePayload> = {}): CreateCompa
 describe('CompanySalesStore', () => {
   let portalRepo: CompanyPortalRepository;
   let catalogRepo: CatalogProductRepository;
-  let clientsRepo: { listClients: ReturnType<typeof vi.fn> };
+  let clientsRepo: {
+    listClients: ReturnType<typeof vi.fn>;
+    createClient: ReturnType<typeof vi.fn>;
+  };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
 
   const configure = () => {
@@ -183,6 +186,7 @@ describe('CompanySalesStore', () => {
     };
     clientsRepo = {
       listClients: vi.fn(() => of([client({ buyerId: 'buyer-1', name: 'Cliente BUYER-1' })])),
+      createClient: vi.fn(() => of(client({ id: '22222222-2222-4222-8222-222222222222' }))),
     };
     return configure();
   };
@@ -245,7 +249,7 @@ describe('CompanySalesStore', () => {
       create: vi.fn(),
       update: vi.fn(),
     };
-    clientsRepo = { listClients: vi.fn(() => of([])) };
+    clientsRepo = { listClients: vi.fn(() => of([])), createClient: vi.fn() };
     const store = configure();
 
     store.loadOrders();
@@ -298,7 +302,7 @@ describe('CompanySalesStore', () => {
   it('debe ignorar un cliente local sin buyerId de parte', async () => {
     const store = setup();
     await store.createSale(
-      payload({ client: { mode: 'quick', clientId: 'cc-local', name: 'Pedro' } }),
+      payload({ client: { mode: 'existing', clientId: 'cc-local', name: 'Pedro' } }),
     );
 
     expect(portalRepo.createSale).toHaveBeenCalledWith(
@@ -306,8 +310,51 @@ describe('CompanySalesStore', () => {
     );
   });
 
+  it('debe registrar el cliente rápido y usarlo como parte de la venta', async () => {
+    const store = setup();
+    clientsRepo.createClient.mockReturnValueOnce(
+      of(client({ id: '33333333-3333-4333-8333-333333333333', name: 'Pedro' })),
+    );
+    const result = await store.createSale(
+      payload({
+        client: {
+          mode: 'quick',
+          name: 'Pedro',
+          phone: '8888',
+          email: 'PEDRO@CORREO.COM',
+          company: 'Norte',
+        },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(clientsRepo.createClient).toHaveBeenCalledWith({
+      name: 'Pedro',
+      phone: '8888',
+      email: 'pedro@correo.com',
+      company: 'Norte',
+    });
+    expect(portalRepo.createSale).toHaveBeenCalledWith(
+      expect.objectContaining({ clientPartId: '33333333-3333-4333-8333-333333333333' }),
+    );
+    expect(store.localClients().some((item) => item.name === 'Pedro')).toBe(true);
+  });
+
+  it('debe abortar la venta si falla el alta del cliente rápido', async () => {
+    const store = setup();
+    clientsRepo.createClient.mockReturnValueOnce(throwError(() => new Error('teléfono duplicado')));
+    const result = await store.createSale(payload({ client: { mode: 'quick', name: 'Pedro' } }));
+
+    expect(result).toEqual({ ok: false, message: 'teléfono duplicado' });
+    expect(portalRepo.createSale).not.toHaveBeenCalled();
+    expect(notification.showError).toHaveBeenCalledWith('teléfono duplicado');
+  });
+
   it('debe tolerar errores al cargar la cartera de clientes', async () => {
-    clientsRepo = { listClients: vi.fn(() => throwError(() => new Error('sin clientes'))) };
+    clientsRepo = {
+      listClients: vi.fn(() => throwError(() => new Error('sin clientes'))),
+      createClient: vi.fn(),
+    };
     const store = configure();
 
     store.loadClients();
@@ -365,7 +412,7 @@ describe('CompanySalesStore', () => {
       create: vi.fn(),
       update: vi.fn(),
     };
-    clientsRepo = { listClients: vi.fn(() => of([])) };
+    clientsRepo = { listClients: vi.fn(() => of([])), createClient: vi.fn() };
     const store = configure();
 
     store.loadOrders();
@@ -397,7 +444,7 @@ describe('CompanySalesStore', () => {
       createSale: vi.fn(),
     };
     catalogRepo = { list: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn() };
-    clientsRepo = { listClients: vi.fn(() => of([])) };
+    clientsRepo = { listClients: vi.fn(() => of([])), createClient: vi.fn() };
     const store = configure();
 
     store.loadStores();
@@ -439,6 +486,7 @@ describe('CompanySalesStore', () => {
           ),
         ),
       ),
+      createClient: vi.fn(),
     };
     const store = configure();
 

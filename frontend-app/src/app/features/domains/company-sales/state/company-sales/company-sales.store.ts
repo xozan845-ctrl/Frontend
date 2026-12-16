@@ -211,9 +211,35 @@ export const CompanySalesStore = signalStore(
             message: 'La venta requiere productos o servicios con oferta activa.',
           };
         }
-        const clientPartId = isUuid(payload.client.clientId)
+        let clientPartId = isUuid(payload.client.clientId)
           ? (payload.client.clientId as string)
           : null;
+        if (payload.client.mode === 'quick') {
+          const name = payload.client.name.trim();
+          if (!name) {
+            return { ok: false, message: 'Escribe el nombre del cliente.' };
+          }
+          try {
+            const record = await firstValueFrom(
+              clientsRepo.createClient({
+                name,
+                phone: payload.client.phone?.trim() ?? '',
+                email: payload.client.email?.trim().toLowerCase() ?? '',
+                company: payload.client.company?.trim() ?? '',
+              }),
+            );
+            clientPartId = isUuid(record.buyerId)
+              ? (record.buyerId as string)
+              : isUuid(record.id)
+                ? record.id
+                : null;
+            patchState(store, { localClients: [...store.localClients(), record] });
+          } catch (error) {
+            const message = (error as Error)?.message || 'No se pudo registrar el cliente.';
+            notificationService.showError(message);
+            return { ok: false, message };
+          }
+        }
         const order: CreateCompanyOrderPayload = {
           items,
           clientPartId,

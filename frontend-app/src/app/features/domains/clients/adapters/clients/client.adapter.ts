@@ -197,9 +197,11 @@ export function buildClients(
   const localByBuyer = new Map<string, ClientRecord>();
   const standaloneLocal: ClientRecord[] = [];
   for (const record of localClients) {
-    const buyerId = record.buyerId?.trim();
-    if (buyerId) {
-      if (!localByBuyer.has(buyerId)) localByBuyer.set(buyerId, record);
+    // La venta de empresa usa el id del registro local como `cliente_parte_id`
+    // cuando el cliente no tiene un `buyerId` externo; ambos deben cruzar.
+    const key = record.buyerId?.trim() || record.id.trim();
+    if (key) {
+      if (!localByBuyer.has(key)) localByBuyer.set(key, record);
     } else {
       standaloneLocal.push(record);
     }

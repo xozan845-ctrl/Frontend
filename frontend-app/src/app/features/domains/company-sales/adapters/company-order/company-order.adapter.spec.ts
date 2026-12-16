@@ -12,6 +12,7 @@ const ORDERS_FIXTURE = [
     moneda: 'C$',
     tienda_id: 'tienda-1',
     comprador_id: 'comprador-1',
+    metodo_pago: 'tarjeta',
     creado_en: '2026-10-22T15:00:00.000Z',
     items: [
       {
@@ -36,6 +37,7 @@ describe('company-order.adapter', () => {
       status: 'pagada',
       total: 2300,
       storeId: 'tienda-1',
+      paymentMethod: 'tarjeta',
     });
     expect(orders[0].items?.[0]).toMatchObject({ name: 'Teclado', quantity: 2 });
   });

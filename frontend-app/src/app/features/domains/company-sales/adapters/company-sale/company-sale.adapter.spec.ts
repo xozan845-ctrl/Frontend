@@ -449,6 +449,28 @@ describe('company-sale.adapter', () => {
       expect(rows.find((item) => item.number === 'ORD-1')?.productsLabel).toBe('2 producto(s)');
       expect(rows.find((item) => item.number === 'ORD-1')?.paymentLabel).toBe('No registrado');
     });
+
+    it('debe mostrar y clasificar el método de pago de las órdenes', () => {
+      const rows = buildCompanySaleRows({
+        orders: [
+          order({ id: 'o-1', orderNumber: 'ORD-1', paymentMethod: 'tarjeta' }),
+          order({ id: 'o-2', orderNumber: 'ORD-2', paymentMethod: 'credito' }),
+        ],
+        clients: [],
+        stores: [],
+        salesAccount: null,
+        localSales: [],
+      });
+
+      expect(rows.find((item) => item.number === 'ORD-1')).toMatchObject({
+        paymentLabel: 'Tarjeta',
+        paymentGroup: 'cash',
+      });
+      expect(rows.find((item) => item.number === 'ORD-2')).toMatchObject({
+        paymentLabel: 'A crédito',
+        paymentGroup: 'credit',
+      });
+    });
   });
 
   describe('filterCompanySaleRows', () => {

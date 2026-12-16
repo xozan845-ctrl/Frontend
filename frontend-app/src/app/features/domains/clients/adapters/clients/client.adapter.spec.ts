@@ -167,6 +167,22 @@ describe('client.adapter', () => {
       expect(clientFallbackName('abc')).toBe('Cliente ABC');
     });
 
+    it('debe cruzar una orden con el id del cliente local cuando no tiene buyerId', () => {
+      const [client] = buildClients(
+        [order({ buyerId: 'local-1', total: 120 })],
+        [localRecord({ id: 'local-1', name: 'Carla López' })],
+        NOW,
+      );
+
+      expect(client).toMatchObject({
+        id: 'local-1',
+        buyerId: 'local-1',
+        name: 'Carla López',
+        ordersCount: 1,
+        totalSpent: 120,
+      });
+    });
+
     it('debe ordenar la cartera por nombre y respetar el registro local más antiguo', () => {
       const clients = buildClients(
         [order({ buyerId: 'b-2' }), order({ buyerId: 'b-1' })],

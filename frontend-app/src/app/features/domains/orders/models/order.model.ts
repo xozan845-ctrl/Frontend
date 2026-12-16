@@ -26,6 +26,8 @@ export interface Order {
   total: number;
   lines: OrderLine[];
   notes: string;
+  /** Forma de pago del contrato (`metodo_pago`), si el backend la expone. */
+  paymentMethod?: string;
   storeId?: string;
   commission?: number;
 }

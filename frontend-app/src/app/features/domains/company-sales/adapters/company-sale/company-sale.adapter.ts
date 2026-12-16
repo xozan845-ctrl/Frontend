@@ -268,6 +268,33 @@ function orderPaymentGroup(status: string): CompanySalePaymentGroup {
   return 'pending';
 }
 
+function orderPaymentInfo(
+  method: string | undefined,
+  status: string,
+): { label: string; group: CompanySalePaymentGroup } {
+  const normalized = (method ?? '').trim().toLowerCase();
+  const group = orderPaymentGroup(status);
+  switch (normalized) {
+    case 'efectivo':
+      return { label: 'Efectivo', group };
+    case 'tarjeta':
+      return { label: 'Tarjeta', group };
+    case 'transferencia':
+      return { label: 'Transferencia', group };
+    case 'paypal':
+      return { label: 'PayPal', group };
+    case 'credito':
+    case 'crédito':
+      return { label: 'A crédito', group: 'credit' };
+    case 'separado':
+      return { label: 'Pago separado', group: 'credit' };
+    case 'otro':
+      return { label: 'Otro', group };
+    default:
+      return { label: 'No registrado', group };
+  }
+}
+
 function localPaymentGroup(
   method: CompanySalePaymentMethod,
   status: CompanySaleStatus,
@@ -305,14 +332,15 @@ export function buildCompanySaleRows(input: BuildCompanySaleRowsInput): CompanyS
     const buyerId = order.buyerId?.trim() ?? '';
     const client = buyerId ? clientsByBuyer.get(buyerId) : undefined;
     const store = order.storeId ? storesById.get(order.storeId) : undefined;
+    const payment = orderPaymentInfo(order.paymentMethod, order.status);
 
     return {
       id: `order-${order.id}`,
       number: order.orderNumber,
       date: order.createdAt,
       clientName: client?.name ?? (buyerId ? clientFallbackName(buyerId) : 'Consumidor final'),
-      paymentLabel: 'No registrado',
-      paymentGroup: orderPaymentGroup(order.status),
+      paymentLabel: payment.label,
+      paymentGroup: payment.group,
       productsLabel: orderProductsLabel(order),
       providerName: store?.name ?? COMPANY_SALE_DEFAULT_PROVIDER,
       total: roundMoney(order.total),
