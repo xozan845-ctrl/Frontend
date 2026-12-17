@@ -12,6 +12,10 @@ import type {
   CreateCompanyInvitationData,
   CreateCompanyPositionData,
   CreateCompanyRoleData,
+  UpdateCompanyAssignmentData,
+  UpdateCompanyInvitationData,
+  UpdateCompanyPositionData,
+  UpdateCompanyRoleData,
 } from '../../models/personal.model';
 import { CompanyPersonalService } from '../../services/company-personal/company-personal.service';
 import type { CompanyPersonalState } from './company-personal.state';
@@ -35,7 +39,7 @@ const initialState: CompanyPersonalState = {
  */
 export const CompanyPersonalStore = signalStore(
   withState(initialState),
-  withComputed(() => {
+  withComputed((store) => {
     const auth = inject(AuthStore);
     return {
       canManage: computed(() => {
@@ -45,6 +49,10 @@ export const CompanyPersonalStore = signalStore(
           (isCompanyOwnerRole(user.role) || !!user.permissions?.includes('personal.gestionar'))
         );
       }),
+      currentUserId: computed(() => String(auth.user()?.id ?? '')),
+      activeAssignments: computed(() =>
+        store.assignments().filter((assignment) => assignment.status !== 'finalizada'),
+      ),
     };
   }),
   withMethods(
@@ -117,13 +125,39 @@ export const CompanyPersonalStore = signalStore(
           );
         },
 
+        updateRole(
+          companyId: string,
+          roleId: string,
+          data: UpdateCompanyRoleData,
+        ): Observable<CompanyRole | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.updateRole(companyId, roleId, data).pipe(
+            switchMap((role) =>
+              reloadRoles(companyId).pipe(
+                tap((roles) => patchState(store, { roles })),
+                map(() => role),
+              ),
+            ),
+            tap((role) => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess(`Rol "${role.name}" actualizado.`);
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar el rol.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
         toggleRole(
           companyId: string,
           roleId: string,
           active: boolean,
         ): Observable<CompanyRole | null> {
           patchState(store, { saving: true, saveError: null });
-          return service.updateRole(companyId, roleId, active).pipe(
+          return service.updateRole(companyId, roleId, { active }).pipe(
             switchMap((role) =>
               reloadRoles(companyId).pipe(
                 tap((roles) => patchState(store, { roles })),
@@ -136,6 +170,28 @@ export const CompanyPersonalStore = signalStore(
               patchState(store, { saving: false, saveError: message });
               notifications.showError(message);
               return of(null);
+            }),
+          );
+        },
+
+        deleteRole(companyId: string, roleId: string): Observable<boolean> {
+          patchState(store, { saving: true, saveError: null });
+          return service.deleteRole(companyId, roleId).pipe(
+            switchMap(() =>
+              reloadRoles(companyId).pipe(
+                tap((roles) => patchState(store, { roles })),
+                map(() => true),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Rol eliminado.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo eliminar el rol.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
             }),
           );
         },
@@ -161,6 +217,102 @@ export const CompanyPersonalStore = signalStore(
               patchState(store, { saving: false, saveError: message });
               notifications.showError(message);
               return of(null);
+            }),
+          );
+        },
+
+        updatePosition(
+          companyId: string,
+          positionId: string,
+          data: UpdateCompanyPositionData,
+        ): Observable<CompanyPosition | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.updatePosition(companyId, positionId, data).pipe(
+            switchMap((position) =>
+              reloadPositions(companyId).pipe(
+                tap((positions) => patchState(store, { positions })),
+                map(() => position),
+              ),
+            ),
+            tap((position) => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess(`Puesto "${position.name}" actualizado.`);
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar el puesto.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
+        deletePosition(companyId: string, positionId: string): Observable<boolean> {
+          patchState(store, { saving: true, saveError: null });
+          return service.deletePosition(companyId, positionId).pipe(
+            switchMap(() =>
+              reloadPositions(companyId).pipe(
+                tap((positions) => patchState(store, { positions })),
+                map(() => true),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Puesto eliminado.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo eliminar el puesto.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
+            }),
+          );
+        },
+
+        updateAssignment(
+          companyId: string,
+          assignmentId: string,
+          data: UpdateCompanyAssignmentData,
+        ): Observable<CompanyAssignment | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.updateAssignment(companyId, assignmentId, data).pipe(
+            switchMap((assignment) =>
+              reloadAssignments(companyId).pipe(
+                tap((assignments) => patchState(store, { assignments })),
+                map(() => assignment),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Asignación actualizada.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar la asignación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
+        deleteAssignment(companyId: string, assignmentId: string): Observable<boolean> {
+          patchState(store, { saving: true, saveError: null });
+          return service.deleteAssignment(companyId, assignmentId).pipe(
+            switchMap(() =>
+              reloadAssignments(companyId).pipe(
+                tap((assignments) => patchState(store, { assignments })),
+                map(() => true),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Asignación finalizada.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo finalizar la asignación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
             }),
           );
         },
@@ -192,6 +344,54 @@ export const CompanyPersonalStore = signalStore(
               patchState(store, { saving: false, saveError: message });
               notifications.showError(message);
               return of(null);
+            }),
+          );
+        },
+
+        updateInvitation(
+          companyId: string,
+          invitationId: string,
+          data: UpdateCompanyInvitationData,
+        ): Observable<CompanyInvitation | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.updateInvitation(companyId, invitationId, data).pipe(
+            switchMap((invitation) =>
+              reloadInvitations(companyId).pipe(
+                tap((invitations) => patchState(store, { invitations })),
+                map(() => invitation),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Invitación actualizada.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar la invitación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
+        deleteInvitation(companyId: string, invitationId: string): Observable<boolean> {
+          patchState(store, { saving: true, saveError: null });
+          return service.deleteInvitation(companyId, invitationId).pipe(
+            switchMap(() =>
+              reloadInvitations(companyId).pipe(
+                tap((invitations) => patchState(store, { invitations })),
+                map(() => true),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Invitación eliminada.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo eliminar la invitación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
             }),
           );
         },

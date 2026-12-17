@@ -81,20 +81,23 @@ la tienda siempre pertenece al negocio activo.
 ## Personal
 
 `pages/company-personal` concentra el equipo, los roles, los puestos, las
-invitaciones y la pestaña de participación. Consume `/empresas/:id/roles`,
-`/puestos`, `/asignaciones-personal` y `/invitaciones/personal`; el enlace de
-incorporación se acepta en la ruta pública `/incorporacion/:token`
-(`GET/POST /incorporaciones/:token`). Las invitaciones permiten elegir canal
-**correo** o **WhatsApp**; con WhatsApp se comparte un mensaje con el enlace
-personalizado por `wa.me` y los orígenes loopback del backend se normalizan al
-frontend público. La pantalla pública de incorporación muestra empresa, rol,
-correo, vigencia y pasos de activación; el mensaje de WhatsApp resume esos datos
-sin emojis (para evitar caracteres corruptos) y la vista previa de
-`/incorporacion/**` usa una tarjeta Open Graph propia de invitación de equipo.
-El módulo del sidebar es `company.personal` con permiso
+invitaciones y la participación sobre ventas. Consume `/empresas/:id/roles`,
+`/puestos`, `/asignaciones-personal` y `/invitaciones/personal`; roles, puestos,
+asignaciones e invitaciones permiten alta, edición y baja/revocación. El rol
+base **Empresario** y la propia asignación del usuario quedan protegidos frente
+a edición o borrado para evitar que la empresa pierda a su último propietario.
+La pestaña **Participación** actualiza el porcentaje sobre ventas de cada
+asignación, que también puede indicarse al invitar y se aplica al aceptar la
+incorporación. El enlace de incorporación se acepta en la ruta pública
+`/incorporacion/:token` (`GET/POST /incorporaciones/:token`). Las invitaciones
+permiten elegir canal **correo** o **WhatsApp**; con WhatsApp se comparte un
+mensaje con el enlace personalizado por `wa.me` y los orígenes loopback del
+backend se normalizan al frontend público. La pantalla pública de incorporación
+muestra empresa, rol, correo, vigencia y pasos de activación; el mensaje de
+WhatsApp resume esos datos sin emojis (para evitar caracteres corruptos) y la
+vista previa de `/incorporacion/**` usa una tarjeta Open Graph propia de
+invitación de equipo. El módulo del sidebar es `company.personal` con permiso
 `company:manage-personal`; el store y el servicio se proveen en la ruta lazy.
-El flujo legacy de vendedores con participación fue retirado del backend y de
-la UI; la pestaña **Participación** muestra un aviso que lleva a **Invitaciones**.
 
 ## Workspace y acceso del personal
 

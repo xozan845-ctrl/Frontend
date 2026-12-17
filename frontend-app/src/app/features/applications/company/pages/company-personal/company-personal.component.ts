@@ -19,7 +19,9 @@ import {
   PERSONAL_PERMISSIONS,
 } from '../../constants/personal-permissions.constants';
 import type {
+  CompanyAssignment,
   CompanyInvitation,
+  CompanyPosition,
   CompanyRole,
   InvitationChannel,
   PersonalTab,
@@ -53,10 +55,9 @@ function whatsappPhoneValidator(control: AbstractControl): ValidationErrors | nu
 }
 
 /**
- * Personal de la empresa (ADR-0021): equipo, roles, puestos e invitaciones.
- * La pestaña Participación conserva un aviso del flujo legacy retirado que
- * redirige a Invitaciones. La autorización fina vive en identity-service; esta
- * página consume el store lazy de la ruta.
+ * Personal de la empresa (ADR-0021): equipo, roles, puestos, invitaciones y
+ * participación sobre ventas. La autorización fina vive en identity-service;
+ * esta página consume el store lazy de la ruta.
  */
 @Component({
   selector: 'app-company-personal',
@@ -82,12 +83,14 @@ export default class CompanyPersonalComponent {
   readonly tabs = TABS;
   readonly tab = signal<PersonalTab>(this.initialTab());
   readonly companyId = computed(() => this.auth.user()?.tenantId ?? '');
+  readonly currentUserId = this.store.currentUserId;
   readonly activeBusinessId = this.businessContext.activeBusinessId;
   readonly stores = this.portal.stores;
 
   readonly roles = this.store.roles;
   readonly positions = this.store.positions;
   readonly assignments = this.store.assignments;
+  readonly activeAssignments = this.store.activeAssignments;
   readonly invitations = this.store.invitations;
   readonly lastInvitation = this.store.lastInvitation;
   readonly loading = this.store.loading;
@@ -99,10 +102,18 @@ export default class CompanyPersonalComponent {
   readonly creatingRole = signal(false);
   readonly creatingPosition = signal(false);
   readonly creatingInvitation = signal(false);
+  readonly editingRole = signal<CompanyRole | null>(null);
+  readonly editingPosition = signal<CompanyPosition | null>(null);
+  readonly editingAssignment = signal<CompanyAssignment | null>(null);
+  readonly editingInvitation = signal<CompanyInvitation | null>(null);
   readonly invitationChannel = signal<InvitationChannel>('email');
   readonly lastInvitationChannel = signal<InvitationChannel>('email');
   readonly lastInvitationPhone = signal('');
   readonly pendingRevoke = signal<string | null>(null);
+  readonly pendingDeleteRoleId = signal<string | null>(null);
+  readonly pendingDeletePositionId = signal<string | null>(null);
+  readonly pendingRemoveAssignmentId = signal<string | null>(null);
+  readonly pendingDeleteInvitationId = signal<string | null>(null);
 
   readonly permissionRows = PERSONAL_PERMISSIONS.map((permission) => ({
     ...permission,
@@ -113,31 +124,62 @@ export default class CompanyPersonalComponent {
     rows: this.permissionRows.filter((row) => row.module === module),
   }));
 
-  readonly roleForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/)]],
-    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    description: ['', [Validators.maxLength(500)]],
-    permissions: this.fb.nonNullable.group(
+  readonly roleForm = this.fb.group({
+    code: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/),
+    ]),
+    name: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(120),
+    ]),
+    description: this.fb.nonNullable.control('', [Validators.maxLength(500)]),
+    permissions: this.fb.group(
       Object.fromEntries(this.permissionRows.map((row) => [row.code, row.control])),
     ),
   });
 
-  readonly positionForm = this.fb.nonNullable.group({
-    code: ['', [Validators.required, Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/)]],
-    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    type: ['operativo', [Validators.required, Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/)]],
-    storeId: [''],
+  readonly positionForm = this.fb.group({
+    code: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/),
+    ]),
+    name: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(120),
+    ]),
+    type: this.fb.nonNullable.control('operativo', [
+      Validators.required,
+      Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/),
+    ]),
+    storeId: this.fb.nonNullable.control(''),
   });
 
-  readonly invitationForm = this.fb.nonNullable.group({
-    channel: ['email' as InvitationChannel, Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    whatsappPhone: [''],
-    name: ['', [Validators.maxLength(120)]],
-    type: ['invitacion', Validators.required],
-    roleId: ['', Validators.required],
-    storeId: [''],
-    positionId: [''],
+  readonly assignmentForm = this.fb.group({
+    roleId: this.fb.nonNullable.control('', [Validators.required]),
+    storeId: this.fb.nonNullable.control(''),
+    positionId: this.fb.nonNullable.control(''),
+    participationPercentage: this.fb.control<number | null>(null, [
+      Validators.min(0),
+      Validators.max(100),
+    ]),
+  });
+
+  readonly invitationForm = this.fb.group({
+    channel: this.fb.nonNullable.control<InvitationChannel>('email', [Validators.required]),
+    email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
+    whatsappPhone: this.fb.nonNullable.control(''),
+    name: this.fb.nonNullable.control('', [Validators.maxLength(120)]),
+    type: this.fb.nonNullable.control('invitacion', [Validators.required]),
+    roleId: this.fb.nonNullable.control('', [Validators.required]),
+    storeId: this.fb.nonNullable.control(''),
+    positionId: this.fb.nonNullable.control(''),
+    participationPercentage: this.fb.control<number | null>(null, [
+      Validators.min(0),
+      Validators.max(100),
+    ]),
   });
 
   readonly shareMessage = computed(() => {
@@ -211,9 +253,34 @@ export default class CompanyPersonalComponent {
     });
   }
 
+  isRoleProtected(role: CompanyRole): boolean {
+    return role.code === 'empresario';
+  }
+
+  isAssignmentProtected(assignment: CompanyAssignment): boolean {
+    return (
+      assignment.userId === this.currentUserId() ||
+      (assignment.roleCode === 'empresario' && assignment.businessId === null)
+    );
+  }
+
   openRole(): void {
+    this.editingRole.set(null);
     this.roleForm.reset({ code: '', name: '', description: '' });
-    this.permissionRows.forEach((row) => row.control.setValue(false));
+    this.setRolePermissions([]);
+    this.store.clearSaveError();
+    this.creatingRole.set(true);
+  }
+
+  editRole(role: CompanyRole): void {
+    if (this.isRoleProtected(role)) return;
+    this.editingRole.set(role);
+    this.roleForm.reset({
+      code: role.code,
+      name: role.name,
+      description: role.description,
+    });
+    this.setRolePermissions(role.permissions);
     this.store.clearSaveError();
     this.creatingRole.set(true);
   }
@@ -221,6 +288,7 @@ export default class CompanyPersonalComponent {
   closeRole(): void {
     if (this.saving()) return;
     this.creatingRole.set(false);
+    this.editingRole.set(null);
     this.store.clearSaveError();
   }
 
@@ -237,31 +305,72 @@ export default class CompanyPersonalComponent {
       return;
     }
     const { code, name, description } = this.roleForm.getRawValue();
-    this.store
-      .createRole(companyId, {
-        code,
-        name,
-        description,
-        permissions,
-        businessId: this.activeBusinessId() || null,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((role) => {
-        if (role) this.creatingRole.set(false);
-      });
+    const editing = this.editingRole();
+    const request = editing
+      ? this.store.updateRole(companyId, editing.id, {
+          code,
+          name,
+          description,
+          permissions,
+        })
+      : this.store.createRole(companyId, {
+          code,
+          name,
+          description,
+          permissions,
+          businessId: this.activeBusinessId() || null,
+        });
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((role) => {
+      if (!role) return;
+      this.creatingRole.set(false);
+      this.editingRole.set(null);
+    });
   }
 
   toggleRole(role: CompanyRole): void {
     const companyId = this.companyId();
-    if (!companyId) return;
+    if (!companyId || this.isRoleProtected(role)) return;
     this.store
       .toggleRole(companyId, role.id, !role.active)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe();
   }
 
+  requestDeleteRole(role: CompanyRole): void {
+    if (this.isRoleProtected(role)) return;
+    this.pendingDeleteRoleId.set(role.id);
+  }
+
+  cancelDeleteRole(): void {
+    this.pendingDeleteRoleId.set(null);
+  }
+
+  confirmDeleteRole(role: CompanyRole): void {
+    const companyId = this.companyId();
+    if (!companyId || this.isRoleProtected(role)) return;
+    this.store
+      .deleteRole(companyId, role.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((deleted) => {
+        if (deleted) this.pendingDeleteRoleId.set(null);
+      });
+  }
+
   openPosition(): void {
+    this.editingPosition.set(null);
     this.positionForm.reset({ code: '', name: '', type: 'operativo', storeId: '' });
+    this.store.clearSaveError();
+    this.creatingPosition.set(true);
+  }
+
+  editPosition(position: CompanyPosition): void {
+    this.editingPosition.set(position);
+    this.positionForm.reset({
+      code: position.code,
+      name: position.name,
+      type: position.type || 'operativo',
+      storeId: position.storeId ?? '',
+    });
     this.store.clearSaveError();
     this.creatingPosition.set(true);
   }
@@ -269,6 +378,7 @@ export default class CompanyPersonalComponent {
   closePosition(): void {
     if (this.saving()) return;
     this.creatingPosition.set(false);
+    this.editingPosition.set(null);
     this.store.clearSaveError();
   }
 
@@ -279,21 +389,123 @@ export default class CompanyPersonalComponent {
       return;
     }
     const { code, name, type, storeId } = this.positionForm.getRawValue();
+    const editing = this.editingPosition();
+    const request = editing
+      ? this.store.updatePosition(companyId, editing.id, {
+          code,
+          name,
+          type,
+          storeId: storeId || null,
+        })
+      : this.store.createPosition(companyId, {
+          code,
+          name,
+          type,
+          storeId: storeId || null,
+          businessId: this.activeBusinessId() || null,
+        });
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((position) => {
+      if (!position) return;
+      this.creatingPosition.set(false);
+      this.editingPosition.set(null);
+    });
+  }
+
+  togglePosition(position: CompanyPosition): void {
+    const companyId = this.companyId();
+    if (!companyId || this.saving()) return;
     this.store
-      .createPosition(companyId, {
-        code,
-        name,
-        type,
+      .updatePosition(companyId, position.id, { active: !position.active })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+
+  requestDeletePosition(position: CompanyPosition): void {
+    this.pendingDeletePositionId.set(position.id);
+  }
+
+  cancelDeletePosition(): void {
+    this.pendingDeletePositionId.set(null);
+  }
+
+  confirmDeletePosition(position: CompanyPosition): void {
+    const companyId = this.companyId();
+    if (!companyId) return;
+    this.store
+      .deletePosition(companyId, position.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((deleted) => {
+        if (deleted) this.pendingDeletePositionId.set(null);
+      });
+  }
+
+  openEditAssignment(assignment: CompanyAssignment): void {
+    if (this.isAssignmentProtected(assignment) || assignment.status === 'finalizada') return;
+    this.editingAssignment.set(assignment);
+    this.assignmentForm.reset({
+      roleId: assignment.roleId,
+      storeId: assignment.storeId ?? '',
+      positionId: assignment.positionId ?? '',
+      participationPercentage: assignment.participationPercentage,
+    });
+    this.store.clearSaveError();
+  }
+
+  closeAssignment(): void {
+    if (this.saving()) return;
+    this.editingAssignment.set(null);
+    this.store.clearSaveError();
+  }
+
+  submitAssignment(): void {
+    const companyId = this.companyId();
+    const editing = this.editingAssignment();
+    if (!companyId || !editing || this.assignmentForm.invalid || this.saving()) {
+      this.assignmentForm.markAllAsTouched();
+      return;
+    }
+    const parsed = this.parsePercentage(this.assignmentForm.controls.participationPercentage.value);
+    if (parsed === undefined) {
+      this.assignmentForm.controls.participationPercentage.markAsTouched();
+      this.notifications.showError('La participación debe ser un número entero entre 0 y 100.');
+      return;
+    }
+    const { roleId, storeId, positionId } = this.assignmentForm.getRawValue();
+    this.store
+      .updateAssignment(companyId, editing.id, {
+        roleId,
         storeId: storeId || null,
-        businessId: this.activeBusinessId() || null,
+        positionId: positionId || null,
+        participationPercentage: parsed,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((position) => {
-        if (position) this.creatingPosition.set(false);
+      .subscribe((updated) => {
+        if (updated) this.editingAssignment.set(null);
+      });
+  }
+
+  requestRemoveAssignment(assignment: CompanyAssignment): void {
+    if (this.isAssignmentProtected(assignment)) return;
+    this.pendingRemoveAssignmentId.set(assignment.id);
+  }
+
+  cancelRemoveAssignment(): void {
+    this.pendingRemoveAssignmentId.set(null);
+  }
+
+  confirmRemoveAssignment(assignment: CompanyAssignment): void {
+    const companyId = this.companyId();
+    if (!companyId || this.isAssignmentProtected(assignment)) return;
+    this.store
+      .deleteAssignment(companyId, assignment.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((deleted) => {
+        if (deleted) this.pendingRemoveAssignmentId.set(null);
       });
   }
 
   openInvitation(): void {
+    this.editingInvitation.set(null);
     this.invitationForm.reset({
       channel: 'email',
       email: '',
@@ -303,6 +515,7 @@ export default class CompanyPersonalComponent {
       roleId: this.roles()[0]?.id ?? '',
       storeId: '',
       positionId: '',
+      participationPercentage: null,
     });
     this.invitationChannel.set('email');
     this.syncWhatsappPhoneValidator();
@@ -310,6 +523,26 @@ export default class CompanyPersonalComponent {
     this.lastInvitationPhone.set('');
     this.store.clearSaveError();
     this.store.clearLastInvitation();
+    this.creatingInvitation.set(true);
+  }
+
+  editInvitation(invitation: CompanyInvitation): void {
+    if (invitation.status !== 'pendiente') return;
+    this.editingInvitation.set(invitation);
+    this.invitationForm.reset({
+      channel: 'email',
+      email: invitation.email,
+      whatsappPhone: '',
+      name: invitation.name,
+      type: invitation.type === 'contratacion' ? 'contratacion' : 'invitacion',
+      roleId: invitation.roleId,
+      storeId: invitation.storeId ?? '',
+      positionId: invitation.positionId ?? '',
+      participationPercentage: invitation.participationPercentage,
+    });
+    this.invitationChannel.set('email');
+    this.syncWhatsappPhoneValidator();
+    this.store.clearSaveError();
     this.creatingInvitation.set(true);
   }
 
@@ -323,11 +556,13 @@ export default class CompanyPersonalComponent {
   closeInvitation(): void {
     if (this.saving()) return;
     this.creatingInvitation.set(false);
+    this.editingInvitation.set(null);
     this.store.clearSaveError();
   }
 
   submitInvitation(): void {
     const companyId = this.companyId();
+    const editing = this.editingInvitation();
     const {
       channel: channelRaw,
       email,
@@ -347,16 +582,44 @@ export default class CompanyPersonalComponent {
       this.invitationForm.markAllAsTouched();
       return;
     }
+    const parsed = this.parsePercentage(this.invitationForm.controls.participationPercentage.value);
+    if (parsed === undefined) {
+      this.invitationForm.controls.participationPercentage.markAsTouched();
+      this.notifications.showError('La participación debe ser un número entero entre 0 y 100.');
+      return;
+    }
+    const normalizedName = name.trim();
+    const normalizedType: 'invitacion' | 'contratacion' =
+      type === 'contratacion' ? 'contratacion' : 'invitacion';
+    if (editing) {
+      this.store
+        .updateInvitation(companyId, editing.id, {
+          name: normalizedName || null,
+          type: normalizedType,
+          roleId,
+          storeId: storeId || null,
+          positionId: positionId || null,
+          participationPercentage: parsed,
+        })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((invitation) => {
+          if (!invitation) return;
+          this.creatingInvitation.set(false);
+          this.editingInvitation.set(null);
+        });
+      return;
+    }
     this.store
       .createInvitation(companyId, {
         email,
-        ...(name.trim() ? { name: name.trim() } : {}),
-        type: type === 'contratacion' ? 'contratacion' : 'invitacion',
+        ...(normalizedName ? { name: normalizedName } : {}),
+        type: normalizedType,
         roleId,
         storeId: storeId || null,
         positionId: positionId || null,
         businessId: this.activeBusinessId() || null,
         channel,
+        ...(parsed !== null ? { participationPercentage: parsed } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((invitation) => {
@@ -386,6 +649,25 @@ export default class CompanyPersonalComponent {
       });
   }
 
+  requestDeleteInvitation(invitation: CompanyInvitation): void {
+    this.pendingDeleteInvitationId.set(invitation.id);
+  }
+
+  cancelDeleteInvitation(): void {
+    this.pendingDeleteInvitationId.set(null);
+  }
+
+  confirmDeleteInvitation(invitation: CompanyInvitation): void {
+    const companyId = this.companyId();
+    if (!companyId) return;
+    this.store
+      .deleteInvitation(companyId, invitation.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((deleted) => {
+        if (deleted) this.pendingDeleteInvitationId.set(null);
+      });
+  }
+
   async copyInvitationUrl(url: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(url);
@@ -395,14 +677,28 @@ export default class CompanyPersonalComponent {
     }
   }
 
-  invalid(form: 'role' | 'position' | 'invitation', field: string): boolean {
+  invalid(form: 'role' | 'position' | 'invitation' | 'assignment', field: string): boolean {
     const control =
       form === 'role'
         ? this.roleForm.get(field)
         : form === 'position'
           ? this.positionForm.get(field)
-          : this.invitationForm.get(field);
+          : form === 'assignment'
+            ? this.assignmentForm.get(field)
+            : this.invitationForm.get(field);
     return !!control && control.invalid && (control.dirty || control.touched);
+  }
+
+  private parsePercentage(raw: number | string | null | undefined): number | null | undefined {
+    if (raw === null || raw === undefined || `${raw}`.trim() === '') return null;
+    const parsed = Number(raw);
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) return undefined;
+    return parsed;
+  }
+
+  private setRolePermissions(codes: readonly string[]): void {
+    const enabled = new Set(codes);
+    this.permissionRows.forEach((row) => row.control.setValue(enabled.has(row.code)));
   }
 
   private syncWhatsappPhoneValidator(): void {

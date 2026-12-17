@@ -44,6 +44,12 @@
     </div>
   }
 
+  @if (saveError(); as message) {
+    <div class="alert alert-danger p-4" role="alert" data-testid="company-personal-save-error">
+      <p class="text-sm font-bold">{{ message }}</p>
+    </div>
+  }
+
   @if (loading()) {
     <div class="grid gap-4" role="status" aria-live="polite">
       <span class="sr-only">Cargando personal…</span>
@@ -59,11 +65,116 @@
               Equipo
             </h2>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Personas con una asignación activa en la empresa.
+              Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto,
+              tienda y participación, o retirarlas del equipo.
             </p>
           </div>
 
-          @if (assignments().length === 0) {
+          @if (canManage() && editingAssignment()) {
+            @if (editingAssignment(); as assignment) {
+              <section class="card p-5" data-testid="personal-assignment-form-card">
+                <h3 class="font-heading text-base font-black uppercase">Editar asignación</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  {{ assignment.userName || assignment.userEmail || assignment.userId }} ·
+                  {{ assignment.roleName || assignment.roleCode || 'Sin rol' }}
+                </p>
+                <form
+                  [formGroup]="assignmentForm"
+                  (ngSubmit)="submitAssignment()"
+                  class="mt-4 grid gap-4 sm:grid-cols-2"
+                  novalidate
+                  data-testid="personal-assignment-form"
+                >
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-role" class="text-xs font-bold">Rol</label>
+                    <select id="assignment-role" class="input" formControlName="roleId">
+                      <option value="">Selecciona un rol</option>
+                      @for (role of roles(); track role.id) {
+                        <option
+                          [value]="role.id"
+                          [disabled]="!role.active && role.id !== assignment.roleId"
+                        >
+                          {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
+                        </option>
+                      }
+                    </select>
+                    @if (invalid('assignment', 'roleId')) {
+                      <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-store" class="text-xs font-bold"
+                      >Tienda (opcional)</label
+                    >
+                    <select id="assignment-store" class="input" formControlName="storeId">
+                      <option value="">Sin tienda</option>
+                      @for (store of stores(); track store.id) {
+                        <option [value]="store.id">{{ store.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-position" class="text-xs font-bold"
+                      >Puesto (opcional)</label
+                    >
+                    <select id="assignment-position" class="input" formControlName="positionId">
+                      <option value="">Sin puesto</option>
+                      @for (position of positions(); track position.id) {
+                        <option
+                          [value]="position.id"
+                          [disabled]="!position.active && position.id !== assignment.positionId"
+                        >
+                          {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-participation" class="text-xs font-bold">
+                      Participación sobre ventas (%)
+                    </label>
+                    <input
+                      id="assignment-participation"
+                      class="input"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      formControlName="participationPercentage"
+                      placeholder="Sin definir"
+                      data-testid="personal-assignment-participation"
+                    />
+                    <p class="text-[11px] text-slate-400">
+                      Déjalo vacío si el rol no recibe participación sobre ventas.
+                    </p>
+                    @if (invalid('assignment', 'participationPercentage')) {
+                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
+                    }
+                  </div>
+                  <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      [disabled]="saving()"
+                      (click)="closeAssignment()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      [disabled]="saving()"
+                      data-testid="personal-assignment-submit"
+                    >
+                      {{ saving() ? 'Guardando…' : 'Guardar asignación' }}
+                    </button>
+                  </footer>
+                </form>
+              </section>
+            }
+          }
+
+          @if (activeAssignments().length === 0) {
             <div class="card p-8 text-center" data-testid="personal-team-empty">
               <i class="fa-solid fa-users mb-3 text-2xl text-slate-300" aria-hidden="true"></i>
               <p class="text-sm text-slate-500 dark:text-slate-400">
@@ -80,10 +191,11 @@
                     <th class="px-3 py-2">Puesto</th>
                     <th class="px-3 py-2">Tienda</th>
                     <th class="px-3 py-2">Estado</th>
+                    <th class="px-3 py-2 text-right">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (assignment of assignments(); track assignment.id) {
+                  @for (assignment of activeAssignments(); track assignment.id) {
                     <tr class="border-t border-slate-100 dark:border-surface-700">
                       <td class="px-3 py-3">
                         <b>{{
@@ -104,6 +216,68 @@
                         >
                           {{ assignment.status }}
                         </span>
+                      </td>
+                      <td class="px-3 py-3 text-right">
+                        @if (canManage()) {
+                          @if (isAssignmentProtected(assignment)) {
+                            <span
+                              class="text-xs font-bold text-slate-400"
+                              [attr.data-testid]="'personal-assignment-protected-' + assignment.id"
+                              title="Tu propia asignación está protegida para evitar bloquearte a ti mismo."
+                            >
+                              Cuenta protegida
+                            </span>
+                          } @else if (assignment.status !== 'finalizada') {
+                            @if (pendingRemoveAssignmentId() === assignment.id) {
+                              <div class="flex flex-wrap items-center justify-end gap-2">
+                                <span class="text-xs font-bold text-red-600">
+                                  ¿Quitar del equipo?
+                                </span>
+                                <button
+                                  type="button"
+                                  class="btn btn-ghost btn-sm"
+                                  (click)="cancelRemoveAssignment()"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="btn btn-primary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="
+                                    'personal-assignment-remove-confirm-' + assignment.id
+                                  "
+                                  (click)="confirmRemoveAssignment(assignment)"
+                                >
+                                  Quitar
+                                </button>
+                              </div>
+                            } @else {
+                              <div class="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  class="btn btn-secondary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="'personal-assignment-edit-' + assignment.id"
+                                  (click)="openEditAssignment(assignment)"
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="btn btn-ghost btn-sm text-red-600"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="'personal-assignment-remove-' + assignment.id"
+                                  (click)="requestRemoveAssignment(assignment)"
+                                >
+                                  Quitar
+                                </button>
+                              </div>
+                            }
+                          } @else {
+                            <span class="text-xs text-slate-400">Finalizada</span>
+                          }
+                        }
                       </td>
                     </tr>
                   }
@@ -140,7 +314,9 @@
 
           @if (canManage() && creatingRole()) {
             <section class="card p-5" data-testid="personal-role-form-card">
-              <h3 class="font-heading text-base font-black uppercase">Nuevo rol</h3>
+              <h3 class="font-heading text-base font-black uppercase">
+                {{ editingRole() ? 'Editar rol' : 'Nuevo rol' }}
+              </h3>
               <form
                 [formGroup]="roleForm"
                 (ngSubmit)="submitRole()"
@@ -220,10 +396,6 @@
                   }
                 </fieldset>
 
-                @if (saveError(); as message) {
-                  <div class="alert alert-danger p-3 text-sm" role="alert">{{ message }}</div>
-                }
-
                 <footer class="flex flex-wrap justify-end gap-2">
                   <button
                     type="button"
@@ -239,7 +411,15 @@
                     [disabled]="saving()"
                     data-testid="personal-role-submit"
                   >
-                    {{ saving() ? 'Creando…' : 'Crear rol' }}
+                    {{
+                      saving()
+                        ? editingRole()
+                          ? 'Guardando…'
+                          : 'Creando…'
+                        : editingRole()
+                          ? 'Guardar cambios'
+                          : 'Crear rol'
+                    }}
                   </button>
                 </footer>
               </form>
@@ -277,15 +457,64 @@
                     {{ role.businessId ? 'Negocio' : 'Toda la empresa' }}
                   </p>
                   @if (canManage()) {
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm self-start"
-                      [disabled]="saving()"
-                      [attr.data-testid]="'personal-role-toggle-' + role.id"
-                      (click)="toggleRole(role)"
-                    >
-                      {{ role.active ? 'Desactivar' : 'Activar' }}
-                    </button>
+                    @if (isRoleProtected(role)) {
+                      <span
+                        class="text-xs font-bold text-slate-400"
+                        [attr.data-testid]="'personal-role-protected-' + role.id"
+                      >
+                        Rol base de la empresa · protegido
+                      </span>
+                    } @else if (pendingDeleteRoleId() === role.id) {
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-red-600">¿Eliminar este rol?</span>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm"
+                          (click)="cancelDeleteRole()"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-role-confirm-' + role.id"
+                          (click)="confirmDeleteRole(role)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="flex flex-wrap gap-2 self-start">
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-role-edit-' + role.id"
+                          (click)="editRole(role)"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-role-toggle-' + role.id"
+                          (click)="toggleRole(role)"
+                        >
+                          {{ role.active ? 'Desactivar' : 'Activar' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm text-red-600"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-role-delete-' + role.id"
+                          (click)="requestDeleteRole(role)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    }
                   }
                 </article>
               }
@@ -320,7 +549,9 @@
 
           @if (canManage() && creatingPosition()) {
             <section class="card p-5" data-testid="personal-position-form-card">
-              <h3 class="font-heading text-base font-black uppercase">Nuevo puesto</h3>
+              <h3 class="font-heading text-base font-black uppercase">
+                {{ editingPosition() ? 'Editar puesto' : 'Nuevo puesto' }}
+              </h3>
               <form
                 [formGroup]="positionForm"
                 (ngSubmit)="submitPosition()"
@@ -372,11 +603,6 @@
                     }
                   </select>
                 </div>
-                @if (saveError(); as message) {
-                  <div class="alert alert-danger p-3 text-sm sm:col-span-2" role="alert">
-                    {{ message }}
-                  </div>
-                }
                 <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                   <button
                     type="button"
@@ -392,7 +618,15 @@
                     [disabled]="saving()"
                     data-testid="personal-position-submit"
                   >
-                    {{ saving() ? 'Creando…' : 'Crear puesto' }}
+                    {{
+                      saving()
+                        ? editingPosition()
+                          ? 'Guardando…'
+                          : 'Creando…'
+                        : editingPosition()
+                          ? 'Guardar cambios'
+                          : 'Crear puesto'
+                    }}
                   </button>
                 </footer>
               </form>
@@ -409,11 +643,77 @@
             <div class="grid gap-3 sm:grid-cols-2">
               @for (position of positions(); track position.id) {
                 <article class="card flex flex-col gap-2 p-4" data-testid="personal-position-row">
-                  <h3 class="font-heading text-base font-black uppercase">{{ position.name }}</h3>
-                  <p class="font-mono text-[11px] text-slate-400">{{ position.code }}</p>
+                  <header class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="font-heading text-base font-black uppercase">
+                        {{ position.name }}
+                      </h3>
+                      <p class="font-mono text-[11px] text-slate-400">{{ position.code }}</p>
+                    </div>
+                    <span
+                      class="badge"
+                      [class.badge-success]="position.active"
+                      [class.badge-warning]="!position.active"
+                    >
+                      {{ position.active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </header>
                   <p class="text-xs text-slate-500 dark:text-slate-400">
                     {{ position.type }} · {{ position.storeId ? 'Tienda asignada' : 'Sin tienda' }}
                   </p>
+                  @if (canManage()) {
+                    @if (pendingDeletePositionId() === position.id) {
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold text-red-600">¿Eliminar este puesto?</span>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm"
+                          (click)="cancelDeletePosition()"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-position-confirm-' + position.id"
+                          (click)="confirmDeletePosition(position)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-position-edit-' + position.id"
+                          (click)="editPosition(position)"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-position-toggle-' + position.id"
+                          (click)="togglePosition(position)"
+                        >
+                          {{ position.active ? 'Desactivar' : 'Activar' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm text-red-600"
+                          [disabled]="saving()"
+                          [attr.data-testid]="'personal-position-delete-' + position.id"
+                          (click)="requestDeletePosition(position)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    }
+                  }
                 </article>
               }
             </div>
@@ -447,7 +747,9 @@
 
           @if (canManage() && creatingInvitation()) {
             <section class="card p-5" data-testid="personal-invitation-form-card">
-              <h3 class="font-heading text-base font-black uppercase">Nueva invitación</h3>
+              <h3 class="font-heading text-base font-black uppercase">
+                {{ editingInvitation() ? 'Editar invitación' : 'Nueva invitación' }}
+              </h3>
               @if (roles().length === 0) {
                 <div class="alert alert-warning mt-3 p-3 text-sm">
                   Primero crea un rol para poder invitar personal.
@@ -460,49 +762,51 @@
                   novalidate
                   data-testid="personal-invitation-form"
                 >
-                  <div class="flex flex-col gap-2 sm:col-span-2">
-                    <span class="text-xs font-bold">Canal de envío</span>
-                    <div
-                      class="flex flex-wrap gap-2"
-                      role="radiogroup"
-                      aria-label="Canal de envío de la invitación"
-                    >
-                      <label
-                        class="glass-subtle flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold"
+                  @if (!editingInvitation()) {
+                    <div class="flex flex-col gap-2 sm:col-span-2">
+                      <span class="text-xs font-bold">Canal de envío</span>
+                      <div
+                        class="flex flex-wrap gap-2"
+                        role="radiogroup"
+                        aria-label="Canal de envío de la invitación"
                       >
-                        <input
-                          type="radio"
-                          formControlName="channel"
-                          value="email"
-                          (change)="onChannelChange()"
-                          data-testid="personal-invitation-channel-email"
-                        />
-                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                        Correo electrónico
-                      </label>
-                      <label
-                        class="glass-subtle flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold"
-                      >
-                        <input
-                          type="radio"
-                          formControlName="channel"
-                          value="whatsapp"
-                          (change)="onChannelChange()"
-                          data-testid="personal-invitation-channel-whatsapp"
-                        />
-                        <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-                        WhatsApp
-                      </label>
+                        <label
+                          class="glass-subtle flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold"
+                        >
+                          <input
+                            type="radio"
+                            formControlName="channel"
+                            value="email"
+                            (change)="onChannelChange()"
+                            data-testid="personal-invitation-channel-email"
+                          />
+                          <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                          Correo electrónico
+                        </label>
+                        <label
+                          class="glass-subtle flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold"
+                        >
+                          <input
+                            type="radio"
+                            formControlName="channel"
+                            value="whatsapp"
+                            (change)="onChannelChange()"
+                            data-testid="personal-invitation-channel-whatsapp"
+                          />
+                          <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+                          WhatsApp
+                        </label>
+                      </div>
+                      <p class="text-[11px] text-slate-400">
+                        @if (invitationChannel() === 'whatsapp') {
+                          Generaremos el enlace personalizado y el mensaje listo para enviarlo por
+                          WhatsApp.
+                        } @else {
+                          El enlace se enviará automáticamente al correo indicado.
+                        }
+                      </p>
                     </div>
-                    <p class="text-[11px] text-slate-400">
-                      @if (invitationChannel() === 'whatsapp') {
-                        Generaremos el enlace personalizado y el mensaje listo para enviarlo por
-                        WhatsApp.
-                      } @else {
-                        El enlace se enviará automáticamente al correo indicado.
-                      }
-                    </p>
-                  </div>
+                  }
                   <div class="flex flex-col gap-1">
                     <label for="invitation-email" class="text-xs font-bold">Correo</label>
                     <input
@@ -511,12 +815,18 @@
                       type="email"
                       formControlName="email"
                       placeholder="persona@empresa.com"
+                      [readonly]="!!editingInvitation()"
                       data-testid="personal-invitation-email"
                     />
                     @if (invalid('invitation', 'email')) {
                       <p class="text-xs font-bold text-red-600">Correo inválido.</p>
                     }
-                    @if (invitationChannel() === 'whatsapp') {
+                    @if (editingInvitation()) {
+                      <p class="text-[11px] text-slate-400">
+                        El correo identifica la invitación; para cambiarlo revócala y crea una
+                        nueva.
+                      </p>
+                    } @else if (invitationChannel() === 'whatsapp') {
                       <p class="text-[11px] text-slate-400">
                         Se usa para identificar la cuenta; el enlace se compartirá por WhatsApp.
                       </p>
@@ -526,7 +836,7 @@
                     <label for="invitation-name" class="text-xs font-bold">Nombre (opcional)</label>
                     <input id="invitation-name" class="input" formControlName="name" />
                   </div>
-                  @if (invitationChannel() === 'whatsapp') {
+                  @if (!editingInvitation() && invitationChannel() === 'whatsapp') {
                     <div class="flex flex-col gap-1 sm:col-span-2">
                       <label for="invitation-whatsapp-phone" class="text-xs font-bold"
                         >Número de WhatsApp</label
@@ -589,11 +899,28 @@
                       }
                     </select>
                   </div>
-                  @if (saveError(); as message) {
-                    <div class="alert alert-danger p-3 text-sm sm:col-span-2" role="alert">
-                      {{ message }}
-                    </div>
-                  }
+                  <div class="flex flex-col gap-1">
+                    <label for="invitation-participation" class="text-xs font-bold">
+                      Participación sobre ventas (%) (opcional)
+                    </label>
+                    <input
+                      id="invitation-participation"
+                      class="input"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      formControlName="participationPercentage"
+                      placeholder="Ej. 20"
+                      data-testid="personal-invitation-participation"
+                    />
+                    <p class="text-[11px] text-slate-400">
+                      Se aplica al incorporar a la persona y puedes ajustarla luego.
+                    </p>
+                    @if (invalid('invitation', 'participationPercentage')) {
+                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
+                    }
+                  </div>
                   <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                     <button
                       type="button"
@@ -611,10 +938,14 @@
                     >
                       {{
                         saving()
-                          ? 'Creando…'
-                          : invitationChannel() === 'whatsapp'
-                            ? 'Crear invitación para WhatsApp'
-                            : 'Crear y enviar invitación'
+                          ? editingInvitation()
+                            ? 'Guardando…'
+                            : 'Creando…'
+                          : editingInvitation()
+                            ? 'Guardar cambios'
+                            : invitationChannel() === 'whatsapp'
+                              ? 'Crear invitación para WhatsApp'
+                              : 'Crear y enviar invitación'
                       }}
                     </button>
                   </footer>
@@ -755,7 +1086,14 @@
                   @for (invitation of invitations(); track invitation.id) {
                     <tr class="border-t border-slate-100 dark:border-surface-700">
                       <td class="px-3 py-3">{{ invitation.email }}</td>
-                      <td class="px-3 py-3">{{ invitation.roleName || '—' }}</td>
+                      <td class="px-3 py-3">
+                        {{ invitation.roleName || '—' }}
+                        @if (invitation.participationPercentage !== null) {
+                          <p class="text-xs text-slate-400">
+                            {{ invitation.participationPercentage }}% participación
+                          </p>
+                        }
+                      </td>
                       <td class="px-3 py-3">{{ invitation.type }}</td>
                       <td class="px-3 py-3">
                         <span
@@ -773,13 +1111,57 @@
                         {{ invitation.expiresAt ? (invitation.expiresAt | date: 'short') : '—' }}
                       </td>
                       <td class="px-3 py-3 text-right">
-                        @if (canManage() && invitation.status === 'pendiente') {
-                          @if (pendingRevoke() === invitation.id) {
+                        @if (canManage()) {
+                          @if (invitation.status === 'pendiente') {
+                            @if (pendingRevoke() === invitation.id) {
+                              <div class="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  class="btn btn-ghost btn-sm"
+                                  (click)="cancelRevoke()"
+                                >
+                                  Cancelar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="btn btn-primary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="
+                                    'personal-invitation-confirm-' + invitation.id
+                                  "
+                                  (click)="confirmRevoke(invitation)"
+                                >
+                                  Revocar
+                                </button>
+                              </div>
+                            } @else {
+                              <div class="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  class="btn btn-secondary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="'personal-invitation-edit-' + invitation.id"
+                                  (click)="editInvitation(invitation)"
+                                >
+                                  Editar
+                                </button>
+                                <button
+                                  type="button"
+                                  class="btn btn-ghost btn-sm text-red-600"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="'personal-invitation-revoke-' + invitation.id"
+                                  (click)="requestRevoke(invitation)"
+                                >
+                                  Revocar
+                                </button>
+                              </div>
+                            }
+                          } @else if (pendingDeleteInvitationId() === invitation.id) {
                             <div class="flex justify-end gap-2">
                               <button
                                 type="button"
                                 class="btn btn-ghost btn-sm"
-                                (click)="cancelRevoke()"
+                                (click)="cancelDeleteInvitation()"
                               >
                                 Cancelar
                               </button>
@@ -787,20 +1169,23 @@
                                 type="button"
                                 class="btn btn-primary btn-sm"
                                 [disabled]="saving()"
-                                [attr.data-testid]="'personal-invitation-confirm-' + invitation.id"
-                                (click)="confirmRevoke(invitation)"
+                                [attr.data-testid]="
+                                  'personal-invitation-delete-confirm-' + invitation.id
+                                "
+                                (click)="confirmDeleteInvitation(invitation)"
                               >
-                                Revocar
+                                Eliminar
                               </button>
                             </div>
                           } @else {
                             <button
                               type="button"
                               class="btn btn-ghost btn-sm text-red-600"
-                              [attr.data-testid]="'personal-invitation-revoke-' + invitation.id"
-                              (click)="requestRevoke(invitation)"
+                              [disabled]="saving()"
+                              [attr.data-testid]="'personal-invitation-delete-' + invitation.id"
+                              (click)="requestDeleteInvitation(invitation)"
                             >
-                              Revocar
+                              Eliminar
                             </button>
                           }
                         }
@@ -821,33 +1206,208 @@
               Participación
             </h2>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              La invitación de vendedores con participación ahora forma parte del flujo de Personal.
+              Define el porcentaje de participación sobre ventas de cada integrante. Los cambios
+              aplican a ventas futuras y no modifican ventas ya registradas.
             </p>
           </div>
-          <div class="card p-8 text-center" data-testid="personal-participation-info">
-            <span
-              class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
-            >
-              <i class="fa-solid fa-user-plus text-lg" aria-hidden="true"></i>
-            </span>
-            <h3 class="font-heading text-lg font-black uppercase">
-              Invita a tu equipo desde Invitaciones
-            </h3>
-            <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-              El flujo anterior de participación fue retirado. Ahora puedes invitar personas desde
-              la pestaña <b>Invitaciones</b>, eligiendo su rol, tienda, puesto y el canal de envío
-              por correo o WhatsApp.
+
+          @if (canManage() && editingAssignment()) {
+            @if (editingAssignment(); as assignment) {
+              <section class="card p-5" data-testid="personal-assignment-form-card">
+                <h3 class="font-heading text-base font-black uppercase">Editar asignación</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  {{ assignment.userName || assignment.userEmail || assignment.userId }} ·
+                  {{ assignment.roleName || assignment.roleCode || 'Sin rol' }}
+                </p>
+                <form
+                  [formGroup]="assignmentForm"
+                  (ngSubmit)="submitAssignment()"
+                  class="mt-4 grid gap-4 sm:grid-cols-2"
+                  novalidate
+                  data-testid="personal-assignment-form"
+                >
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-role" class="text-xs font-bold">Rol</label>
+                    <select id="assignment-role" class="input" formControlName="roleId">
+                      <option value="">Selecciona un rol</option>
+                      @for (role of roles(); track role.id) {
+                        <option
+                          [value]="role.id"
+                          [disabled]="!role.active && role.id !== assignment.roleId"
+                        >
+                          {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
+                        </option>
+                      }
+                    </select>
+                    @if (invalid('assignment', 'roleId')) {
+                      <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-store" class="text-xs font-bold"
+                      >Tienda (opcional)</label
+                    >
+                    <select id="assignment-store" class="input" formControlName="storeId">
+                      <option value="">Sin tienda</option>
+                      @for (store of stores(); track store.id) {
+                        <option [value]="store.id">{{ store.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-position" class="text-xs font-bold"
+                      >Puesto (opcional)</label
+                    >
+                    <select id="assignment-position" class="input" formControlName="positionId">
+                      <option value="">Sin puesto</option>
+                      @for (position of positions(); track position.id) {
+                        <option
+                          [value]="position.id"
+                          [disabled]="!position.active && position.id !== assignment.positionId"
+                        >
+                          {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-participation" class="text-xs font-bold">
+                      Participación sobre ventas (%)
+                    </label>
+                    <input
+                      id="assignment-participation"
+                      class="input"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      formControlName="participationPercentage"
+                      placeholder="Sin definir"
+                      data-testid="personal-assignment-participation"
+                    />
+                    <p class="text-[11px] text-slate-400">
+                      Déjalo vacío si el rol no recibe participación sobre ventas.
+                    </p>
+                    @if (invalid('assignment', 'participationPercentage')) {
+                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
+                    }
+                  </div>
+                  <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      [disabled]="saving()"
+                      (click)="closeAssignment()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      [disabled]="saving()"
+                      data-testid="personal-assignment-submit"
+                    >
+                      {{ saving() ? 'Guardando…' : 'Guardar asignación' }}
+                    </button>
+                  </footer>
+                </form>
+              </section>
+            }
+          }
+
+          @if (activeAssignments().length === 0) {
+            <div class="card p-8 text-center" data-testid="personal-participation-empty">
+              <span
+                class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
+              >
+                <i class="fa-solid fa-user-plus text-lg" aria-hidden="true"></i>
+              </span>
+              <h3 class="font-heading text-lg font-black uppercase">
+                Invita a tu equipo desde Invitaciones
+              </h3>
+              <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
+                Cuando incorpores personas podrás asignarles su porcentaje de participación desde
+                esta pestaña.
+              </p>
+              <button
+                type="button"
+                class="btn btn-primary mt-5"
+                data-testid="personal-participation-go-invitations"
+                (click)="setTab('invitaciones')"
+              >
+                <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
+                Ir a Invitaciones
+              </button>
+            </div>
+          } @else {
+            <div class="card overflow-x-auto p-2">
+              <table class="w-full min-w-[680px] text-left text-sm">
+                <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+                  <tr>
+                    <th class="px-3 py-2">Persona</th>
+                    <th class="px-3 py-2">Rol</th>
+                    <th class="px-3 py-2">Estado</th>
+                    <th class="px-3 py-2">Participación</th>
+                    <th class="px-3 py-2 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (assignment of activeAssignments(); track assignment.id) {
+                    <tr class="border-t border-slate-100 dark:border-surface-700">
+                      <td class="px-3 py-3">
+                        <b>{{
+                          assignment.userName || assignment.userEmail || assignment.userId
+                        }}</b>
+                        <p class="text-xs text-slate-400">{{ assignment.userEmail }}</p>
+                      </td>
+                      <td class="px-3 py-3">
+                        {{ assignment.roleName || assignment.roleCode || '—' }}
+                      </td>
+                      <td class="px-3 py-3">
+                        <span
+                          class="badge"
+                          [class.badge-success]="assignment.status === 'activa'"
+                          [class.badge-warning]="assignment.status !== 'activa'"
+                        >
+                          {{ assignment.status }}
+                        </span>
+                      </td>
+                      <td class="px-3 py-3" data-testid="personal-participation-value">
+                        {{
+                          assignment.participationPercentage !== null
+                            ? assignment.participationPercentage + '%'
+                            : 'Sin definir'
+                        }}
+                      </td>
+                      <td class="px-3 py-3 text-right">
+                        @if (canManage()) {
+                          @if (
+                            isAssignmentProtected(assignment) || assignment.status === 'finalizada'
+                          ) {
+                            <span class="text-xs text-slate-400">—</span>
+                          } @else {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              [disabled]="saving()"
+                              [attr.data-testid]="'personal-participation-edit-' + assignment.id"
+                              (click)="openEditAssignment(assignment)"
+                            >
+                              Editar
+                            </button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-slate-400">
+              La participación del propietario no aplica. El porcentaje queda congelado en cada
+              venta al momento de registrarla.
             </p>
-            <button
-              type="button"
-              class="btn btn-primary mt-5"
-              data-testid="personal-participation-go-invitations"
-              (click)="setTab('invitaciones')"
-            >
-              <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
-              Ir a Invitaciones
-            </button>
-          </div>
+          }
         </section>
       }
     }

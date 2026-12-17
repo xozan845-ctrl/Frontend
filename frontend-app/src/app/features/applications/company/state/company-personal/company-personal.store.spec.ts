@@ -46,6 +46,7 @@ const assignment: CompanyAssignment = {
   positionName: null,
   businessId: null,
   status: 'activa',
+  participationPercentage: 20,
   startAt: null,
   endAt: null,
 };
@@ -61,6 +62,7 @@ const invitation: CompanyInvitation = {
   positionId: null,
   businessId: null,
   status: 'pendiente',
+  participationPercentage: 20,
   expiresAt: null,
   createdAt: null,
   url: 'https://app.test/incorporacion/token',
@@ -74,8 +76,15 @@ describe('CompanyPersonalStore', () => {
     listInvitations: vi.fn(() => of([invitation])),
     createRole: vi.fn(() => of(role)),
     updateRole: vi.fn(() => of({ ...role, active: false })),
+    deleteRole: vi.fn(() => of(true)),
     createPosition: vi.fn(() => of(position)),
+    updatePosition: vi.fn(() => of(position)),
+    deletePosition: vi.fn(() => of(true)),
+    updateAssignment: vi.fn(() => of({ ...assignment, participationPercentage: 35 })),
+    deleteAssignment: vi.fn(() => of(true)),
     createInvitation: vi.fn(() => of(invitation)),
+    updateInvitation: vi.fn(() => of(invitation)),
+    deleteInvitation: vi.fn(() => of(true)),
     revokeInvitation: vi.fn(() => of(true)),
   };
   const notifications = { showSuccess: vi.fn(), showError: vi.fn() };
@@ -147,9 +156,43 @@ describe('CompanyPersonalStore', () => {
 
     const updated = await firstValueFrom(store.toggleRole('e-1', 'rol-1', false));
 
-    expect(service.updateRole).toHaveBeenCalledWith('e-1', 'rol-1', false);
+    expect(service.updateRole).toHaveBeenCalledWith('e-1', 'rol-1', { active: false });
     expect(updated?.active).toBe(false);
     expect(store.saving()).toBe(false);
+  });
+
+  it('debe editar y eliminar roles, puestos, asignaciones e invitaciones', async () => {
+    const store = setup();
+
+    const editedRole = await firstValueFrom(
+      store.updateRole('e-1', 'rol-1', { name: 'Supervisor', permissions: ['catalogo.leer'] }),
+    );
+    expect(service.updateRole).toHaveBeenCalledWith('e-1', 'rol-1', {
+      name: 'Supervisor',
+      permissions: ['catalogo.leer'],
+    });
+    expect(editedRole?.id).toBe('rol-1');
+
+    expect(await firstValueFrom(store.deleteRole('e-1', 'rol-1'))).toBe(true);
+    expect(service.listRoles).toHaveBeenCalled();
+
+    const editedPosition = await firstValueFrom(
+      store.updatePosition('e-1', 'puesto-1', { name: 'Caja 2' }),
+    );
+    expect(editedPosition?.id).toBe('puesto-1');
+    expect(await firstValueFrom(store.deletePosition('e-1', 'puesto-1'))).toBe(true);
+
+    const updatedAssignment = await firstValueFrom(
+      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 35 }),
+    );
+    expect(updatedAssignment?.participationPercentage).toBe(35);
+    expect(await firstValueFrom(store.deleteAssignment('e-1', 'asignacion-1'))).toBe(true);
+
+    const updatedInvitation = await firstValueFrom(
+      store.updateInvitation('e-1', 'inv-1', { participationPercentage: 40 }),
+    );
+    expect(updatedInvitation?.id).toBe('inv-1');
+    expect(await firstValueFrom(store.deleteInvitation('e-1', 'inv-1'))).toBe(true);
   });
 
   it('debe crear un puesto y una invitación', async () => {
@@ -204,9 +247,33 @@ describe('CompanyPersonalStore', () => {
     await firstValueFrom(store.toggleRole('e-1', 'rol-1', false));
     expect(store.saveError()).toBe('estado');
 
+    service.deleteRole.mockReturnValueOnce(throwError(() => new Error('eliminar rol')));
+    await firstValueFrom(store.deleteRole('e-1', 'rol-1'));
+    expect(store.saveError()).toBe('eliminar rol');
+
     service.createPosition.mockReturnValueOnce(throwError(() => new Error('puesto')));
     await firstValueFrom(store.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }));
     expect(store.saveError()).toBe('puesto');
+
+    service.updatePosition.mockReturnValueOnce(throwError(() => new Error('editar puesto')));
+    await firstValueFrom(store.updatePosition('e-1', 'puesto-1', { name: 'Caja 2' }));
+    expect(store.saveError()).toBe('editar puesto');
+
+    service.deletePosition.mockReturnValueOnce(throwError(() => new Error('eliminar puesto')));
+    await firstValueFrom(store.deletePosition('e-1', 'puesto-1'));
+    expect(store.saveError()).toBe('eliminar puesto');
+
+    service.updateAssignment.mockReturnValueOnce(throwError(() => new Error('editar asignación')));
+    await firstValueFrom(
+      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+    );
+    expect(store.saveError()).toBe('editar asignación');
+
+    service.deleteAssignment.mockReturnValueOnce(
+      throwError(() => new Error('finalizar asignación')),
+    );
+    await firstValueFrom(store.deleteAssignment('e-1', 'asignacion-1'));
+    expect(store.saveError()).toBe('finalizar asignación');
 
     service.createInvitation.mockReturnValueOnce(throwError(() => new Error('invitacion')));
     await firstValueFrom(
@@ -218,9 +285,31 @@ describe('CompanyPersonalStore', () => {
     );
     expect(store.saveError()).toBe('invitacion');
 
+    service.updateInvitation.mockReturnValueOnce(
+      throwError(() => new Error('actualizar invitación')),
+    );
+    await firstValueFrom(store.updateInvitation('e-1', 'inv-1', { name: 'Otro' }));
+    expect(store.saveError()).toBe('actualizar invitación');
+
+    service.deleteInvitation.mockReturnValueOnce(
+      throwError(() => new Error('eliminar invitación')),
+    );
+    await firstValueFrom(store.deleteInvitation('e-1', 'inv-1'));
+    expect(store.saveError()).toBe('eliminar invitación');
+
     service.revokeInvitation.mockReturnValueOnce(throwError(() => new Error('revocar')));
     await firstValueFrom(store.revokeInvitation('e-1', 'inv-1'));
     expect(store.saveError()).toBe('revocar');
+
+    service.deleteRole.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.deleteRole('e-1', 'rol-1'));
+    expect(store.saveError()).toBe('No se pudo eliminar el rol.');
+
+    service.updateAssignment.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(
+      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+    );
+    expect(store.saveError()).toBe('No se pudo actualizar la asignación.');
   });
 
   it('debe permitir gestionar solo al empresario o a un rol con personal.gestionar', () => {
