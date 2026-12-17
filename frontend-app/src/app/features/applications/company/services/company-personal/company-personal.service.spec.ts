@@ -87,7 +87,7 @@ describe('CompanyPersonalService', () => {
     });
     createReq.flush(PERSONAL_ROLES_FIXTURE.data[0]);
 
-    service.updateRole('e-1', 'rol-1', false).subscribe((role) => (updated = role));
+    service.updateRole('e-1', 'rol-1', { active: false }).subscribe((role) => (updated = role));
     const updateReq = httpMock.expectOne(`${base}/roles/rol-1`);
     expect(updateReq.request.method).toBe('PATCH');
     expect(updateReq.request.body).toEqual({ activo: false });
@@ -95,6 +95,33 @@ describe('CompanyPersonalService', () => {
 
     expect(created).toMatchObject({ id: 'rol-1' });
     expect(updated).toMatchObject({ active: false });
+
+    service
+      .updateRole('e-1', 'rol-1', {
+        code: 'supervisor',
+        name: 'Supervisor',
+        description: 'Encargado',
+        permissions: ['catalogo.leer', 'ordenes.leer'],
+      })
+      .subscribe();
+    const fullReq = httpMock.expectOne(`${base}/roles/rol-1`);
+    expect(fullReq.request.body).toEqual({
+      codigo: 'supervisor',
+      nombre: 'Supervisor',
+      descripcion: 'Encargado',
+      permisos: { acciones: ['catalogo.leer', 'ordenes.leer'] },
+    });
+    fullReq.flush({
+      ...PERSONAL_ROLES_FIXTURE.data[0],
+      codigo: 'supervisor',
+      nombre: 'Supervisor',
+    });
+
+    service.deleteRole('e-1', 'rol-1').subscribe((ok) => (updated = ok));
+    const deleteReq = httpMock.expectOne(`${base}/roles/rol-1`);
+    expect(deleteReq.request.method).toBe('DELETE');
+    deleteReq.flush({ ok: true });
+    expect(updated).toBe(true);
   });
 
   it('debe crear un puesto con tienda y negocio', () => {
@@ -123,6 +150,71 @@ describe('CompanyPersonalService', () => {
     request.flush(PERSONAL_POSITIONS_FIXTURE.data[0]);
 
     expect(result).toMatchObject({ id: 'puesto-1' });
+
+    let updated: unknown;
+    service
+      .updatePosition('e-1', 'puesto-1', {
+        code: 'caja_2',
+        name: 'Caja 2',
+        type: 'operativo',
+        storeId: null,
+        active: false,
+      })
+      .subscribe((position) => (updated = position));
+    const updateReq = httpMock.expectOne(`${base}/puestos/puesto-1`);
+    expect(updateReq.request.method).toBe('PATCH');
+    expect(updateReq.request.body).toEqual({
+      codigo: 'caja_2',
+      nombre: 'Caja 2',
+      tipo: 'operativo',
+      tienda_id: null,
+      activo: false,
+    });
+    updateReq.flush({ ...PERSONAL_POSITIONS_FIXTURE.data[0], nombre: 'Caja 2', activo: false });
+    expect(updated).toMatchObject({ id: 'puesto-1', name: 'Caja 2', active: false });
+
+    let deleted = false;
+    service.deletePosition('e-1', 'puesto-1').subscribe((ok) => (deleted = ok));
+    const deleteReq = httpMock.expectOne(`${base}/puestos/puesto-1`);
+    expect(deleteReq.request.method).toBe('DELETE');
+    deleteReq.flush({ ok: true });
+    expect(deleted).toBe(true);
+  });
+
+  it('debe actualizar y finalizar asignaciones', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let updated: unknown;
+    let deleted = false;
+
+    service
+      .updateAssignment('e-1', 'asignacion-1', {
+        roleId: 'rol-1',
+        storeId: 'tienda-1',
+        positionId: null,
+        participationPercentage: 35,
+      })
+      .subscribe((assignment) => (updated = assignment));
+    const updateReq = httpMock.expectOne(`${base}/asignaciones-personal/asignacion-1`);
+    expect(updateReq.request.method).toBe('PATCH');
+    expect(updateReq.request.body).toEqual({
+      rol_empresa_id: 'rol-1',
+      tienda_id: 'tienda-1',
+      puesto_id: null,
+      participacion_porcentaje: 35,
+    });
+    updateReq.flush({
+      ...PERSONAL_ASSIGNMENTS_FIXTURE.data[0],
+      participacion_porcentaje: 35,
+    });
+    expect(updated).toMatchObject({ id: 'asignacion-1', participationPercentage: 35 });
+
+    service.deleteAssignment('e-1', 'asignacion-1').subscribe((ok) => (deleted = ok));
+    const deleteReq = httpMock.expectOne(`${base}/asignaciones-personal/asignacion-1`);
+    expect(deleteReq.request.method).toBe('DELETE');
+    deleteReq.flush({ ok: true });
+    expect(deleted).toBe(true);
   });
 
   it('debe crear y revocar una invitación', () => {
@@ -142,6 +234,7 @@ describe('CompanyPersonalService', () => {
         positionId: 'puesto-1',
         businessId: 'n-1',
         channel: 'whatsapp',
+        participationPercentage: 25,
       })
       .subscribe((invitation) => (created = invitation));
     const createReq = httpMock.expectOne(`${base}/invitaciones/personal`);
@@ -155,8 +248,48 @@ describe('CompanyPersonalService', () => {
       tienda_id: 'tienda-1',
       puesto_id: 'puesto-1',
       negocio_id: 'n-1',
+      participacion_porcentaje: 25,
     });
     createReq.flush(PERSONAL_INVITATIONS_FIXTURE.data[0]);
+
+    let updatedInvitation: unknown;
+    service
+      .updateInvitation('e-1', 'invitacion-1', {
+        name: 'Actualizado',
+        type: 'invitacion',
+        roleId: 'rol-1',
+        storeId: null,
+        positionId: 'puesto-1',
+        participationPercentage: null,
+      })
+      .subscribe((invitation) => (updatedInvitation = invitation));
+    const updateInvitationReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1`);
+    expect(updateInvitationReq.request.method).toBe('PATCH');
+    expect(updateInvitationReq.request.body).toEqual({
+      nombre: 'Actualizado',
+      tipo: 'invitacion',
+      rol_empresa_id: 'rol-1',
+      tienda_id: null,
+      puesto_id: 'puesto-1',
+      participacion_porcentaje: null,
+    });
+    updateInvitationReq.flush({
+      ...PERSONAL_INVITATIONS_FIXTURE.data[0],
+      nombre: 'Actualizado',
+      participacion_porcentaje: null,
+    });
+    expect(updatedInvitation).toMatchObject({
+      id: 'invitacion-1',
+      name: 'Actualizado',
+      participationPercentage: null,
+    });
+
+    let deletedInvitation = false;
+    service.deleteInvitation('e-1', 'invitacion-1').subscribe((ok) => (deletedInvitation = ok));
+    const deleteInvitationReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1`);
+    expect(deleteInvitationReq.request.method).toBe('DELETE');
+    deleteInvitationReq.flush({ ok: true });
+    expect(deletedInvitation).toBe(true);
 
     service.revokeInvitation('e-1', 'invitacion-1').subscribe((ok) => (revoked = ok));
     const revokeReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1/revocar`);
@@ -246,11 +379,30 @@ describe('CompanyPersonalService', () => {
         )
       ).code,
     ).toBe('cajero');
-    expect((await firstValueFrom(service.updateRole('e-1', 'rol-1', false))).active).toBe(false);
+    expect(
+      (await firstValueFrom(service.updateRole('e-1', 'rol-1', { active: false }))).active,
+    ).toBe(false);
+    expect(await firstValueFrom(service.deleteRole('e-1', 'rol-1'))).toBe(true);
     expect(
       (await firstValueFrom(service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' })))
         .code,
     ).toBe('caja_1');
+    expect(
+      (
+        await firstValueFrom(
+          service.updatePosition('e-1', 'puesto-1', { name: 'Caja 2', active: false }),
+        )
+      ).name,
+    ).toBe('Caja 2');
+    expect(await firstValueFrom(service.deletePosition('e-1', 'puesto-1'))).toBe(true);
+    expect(
+      (
+        await firstValueFrom(
+          service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 20 }),
+        )
+      ).participationPercentage,
+    ).toBe(20);
+    expect(await firstValueFrom(service.deleteAssignment('e-1', 'asignacion-1'))).toBe(true);
     expect(
       (
         await firstValueFrom(
@@ -262,6 +414,10 @@ describe('CompanyPersonalService', () => {
         )
       ).email,
     ).toBe('nuevo@empresa.test');
+    expect(
+      (await firstValueFrom(service.updateInvitation('e-1', 'i-1', { name: 'Otro' }))).name,
+    ).toBe('Otro');
+    expect(await firstValueFrom(service.deleteInvitation('e-1', 'i-1'))).toBe(true);
     expect(await firstValueFrom(service.revokeInvitation('e-1', 'i-1'))).toBe(true);
     expect((await firstValueFrom(service.getIncorporation('token'))).valid).toBe(true);
     expect(
@@ -289,14 +445,21 @@ describe('CompanyPersonalService', () => {
           name: 'Cajero',
           permissions: ['catalogo.leer'],
         }),
-      () => service.updateRole('e-1', 'rol-1', true),
+      () => service.updateRole('e-1', 'rol-1', { active: true }),
+      () => service.deleteRole('e-1', 'rol-1'),
       () => service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
+      () => service.updatePosition('e-1', 'puesto-1', { name: 'Caja 2' }),
+      () => service.deletePosition('e-1', 'puesto-1'),
+      () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+      () => service.deleteAssignment('e-1', 'asignacion-1'),
       () =>
         service.createInvitation('e-1', {
           email: 'nuevo@empresa.test',
           type: 'invitacion',
           roleId: 'rol-1',
         }),
+      () => service.updateInvitation('e-1', 'i-1', { name: 'Otro' }),
+      () => service.deleteInvitation('e-1', 'i-1'),
       () => service.revokeInvitation('e-1', 'i-1'),
       () => service.getIncorporation('token'),
       () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
@@ -367,14 +530,39 @@ describe('CompanyPersonalService', () => {
         'No se pudo crear el rol.',
       ],
       [
-        () => service.updateRole('e-1', 'rol-1', true),
+        () => service.updateRole('e-1', 'rol-1', { active: true }),
         `${base}/roles/rol-1`,
         'No se pudo actualizar el rol.',
+      ],
+      [
+        () => service.deleteRole('e-1', 'rol-1'),
+        `${base}/roles/rol-1`,
+        'No se pudo eliminar el rol.',
       ],
       [
         () => service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
         `${base}/puestos`,
         'No se pudo crear el puesto.',
+      ],
+      [
+        () => service.updatePosition('e-1', 'puesto-1', { name: 'Caja 2' }),
+        `${base}/puestos/puesto-1`,
+        'No se pudo actualizar el puesto.',
+      ],
+      [
+        () => service.deletePosition('e-1', 'puesto-1'),
+        `${base}/puestos/puesto-1`,
+        'No se pudo eliminar el puesto.',
+      ],
+      [
+        () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+        `${base}/asignaciones-personal/asignacion-1`,
+        'No se pudo actualizar la asignación.',
+      ],
+      [
+        () => service.deleteAssignment('e-1', 'asignacion-1'),
+        `${base}/asignaciones-personal/asignacion-1`,
+        'No se pudo finalizar la asignación.',
       ],
       [
         () =>
@@ -385,6 +573,16 @@ describe('CompanyPersonalService', () => {
           }),
         `${base}/invitaciones/personal`,
         'No se pudo crear la invitación.',
+      ],
+      [
+        () => service.updateInvitation('e-1', 'i-1', { name: 'Otro' }),
+        `${base}/invitaciones/personal/i-1`,
+        'No se pudo actualizar la invitación.',
+      ],
+      [
+        () => service.deleteInvitation('e-1', 'i-1'),
+        `${base}/invitaciones/personal/i-1`,
+        'No se pudo eliminar la invitación.',
       ],
       [
         () => service.revokeInvitation('e-1', 'i-1'),

@@ -17,6 +17,14 @@ export interface CreateCompanyRoleData {
   businessId?: string | null;
 }
 
+export interface UpdateCompanyRoleData {
+  code?: string;
+  name?: string;
+  description?: string;
+  permissions?: string[];
+  active?: boolean;
+}
+
 /** Puesto operativo (`/empresas/:id/puestos`). */
 export interface CompanyPosition {
   id: string;
@@ -36,6 +44,14 @@ export interface CreateCompanyPositionData {
   businessId?: string | null;
 }
 
+export interface UpdateCompanyPositionData {
+  code?: string;
+  name?: string;
+  type?: string;
+  storeId?: string | null;
+  active?: boolean;
+}
+
 /** Asignación activa de una persona a un rol/puesto/tienda. */
 export interface CompanyAssignment {
   id: string;
@@ -51,8 +67,17 @@ export interface CompanyAssignment {
   positionName: string | null;
   businessId: string | null;
   status: string;
+  participationPercentage: number | null;
   startAt: string | null;
   endAt: string | null;
+}
+
+export interface UpdateCompanyAssignmentData {
+  roleId?: string;
+  storeId?: string | null;
+  positionId?: string | null;
+  participationPercentage?: number | null;
+  status?: 'activa' | 'suspendida' | 'finalizada';
 }
 
 /** Canal de entrega elegido al crear una invitación de personal. */
@@ -71,6 +96,7 @@ export interface CompanyInvitation {
   positionId: string | null;
   businessId: string | null;
   status: string;
+  participationPercentage: number | null;
   expiresAt: string | null;
   createdAt: string | null;
   url?: string;
@@ -85,6 +111,16 @@ export interface CreateCompanyInvitationData {
   positionId?: string | null;
   businessId?: string | null;
   channel?: InvitationChannel;
+  participationPercentage?: number | null;
+}
+
+export interface UpdateCompanyInvitationData {
+  name?: string | null;
+  type?: 'invitacion' | 'contratacion';
+  roleId?: string;
+  storeId?: string | null;
+  positionId?: string | null;
+  participationPercentage?: number | null;
 }
 
 /** Datos públicos de una incorporación (`GET /incorporaciones/:token`). */

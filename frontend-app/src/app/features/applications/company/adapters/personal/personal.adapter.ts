@@ -34,6 +34,16 @@ function permissions(raw: unknown): string[] {
     : [];
 }
 
+function percentage(record: Record<string, unknown>, keys: readonly string[]): number | null {
+  for (const key of keys) {
+    const value = record[key];
+    if (value === null || value === undefined || value === '') continue;
+    const parsed = typeof value === 'number' ? value : Number(value);
+    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100) return parsed;
+  }
+  return null;
+}
+
 export function adaptRoleFromBackend(raw: unknown): CompanyRole | null {
   const record = asRecord(raw);
   if (!record) return null;
@@ -97,6 +107,10 @@ export function adaptAssignmentFromBackend(raw: unknown): CompanyAssignment | nu
     positionName: text(record, ['puesto_nombre', 'puestoNombre']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,
     status: text(record, ['estado', 'status'], 'activa'),
+    participationPercentage: percentage(record, [
+      'participacion_porcentaje',
+      'participationPercentage',
+    ]),
     startAt: text(record, ['inicia_en', 'iniciaEn']) || null,
     endAt: text(record, ['termina_en', 'terminaEn']) || null,
   };
@@ -125,6 +139,10 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,
     status: text(record, ['estado', 'status'], 'pendiente'),
+    participationPercentage: percentage(record, [
+      'participacion_porcentaje',
+      'participationPercentage',
+    ]),
     expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
     createdAt: text(record, ['creada_en', 'creadaEn']) || null,
     ...(text(record, ['url_invitacion', 'urlInvitacion'])

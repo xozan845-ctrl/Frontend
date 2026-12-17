@@ -7,6 +7,7 @@ import { toUserMessage } from '@core/models/api-error';
 import { normalizeInvitationUrl } from '../company-invitation/company-invitation.service';
 import { adaptAuthResponseFromBackend, type AuthResponse } from '@domains/session/public-api';
 import {
+  adaptAssignmentFromBackend,
   adaptAssignmentListFromBackend,
   adaptIncorporationFromBackend,
   adaptInvitationFromBackend,
@@ -26,6 +27,10 @@ import type {
   CreateCompanyPositionData,
   CreateCompanyRoleData,
   IncorporationInvitation,
+  UpdateCompanyAssignmentData,
+  UpdateCompanyInvitationData,
+  UpdateCompanyPositionData,
+  UpdateCompanyRoleData,
 } from '../../models/personal.model';
 
 /**
@@ -109,23 +114,33 @@ export class CompanyPersonalService {
       );
   }
 
-  updateRole(companyId: string, roleId: string, active: boolean): Observable<CompanyRole> {
+  updateRole(
+    companyId: string,
+    roleId: string,
+    data: UpdateCompanyRoleData,
+  ): Observable<CompanyRole> {
     if (this.isMock()) {
       return of({
         id: roleId,
-        code: roleId,
-        name: roleId,
-        description: '',
-        permissions: [],
+        code: data.code ?? roleId,
+        name: data.name ?? roleId,
+        description: data.description ?? '',
+        permissions: data.permissions ?? [],
         businessId: null,
-        active,
+        active: data.active ?? true,
       }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
+    const body: Record<string, unknown> = {};
+    if (data.code !== undefined) body['codigo'] = data.code;
+    if (data.name !== undefined) body['nombre'] = data.name;
+    if (data.description !== undefined) body['descripcion'] = data.description;
+    if (data.permissions !== undefined) body['permisos'] = { acciones: data.permissions };
+    if (data.active !== undefined) body['activo'] = data.active;
     return this.http
       .patch<unknown>(
         `${this.companiesUrl}/${encodeURIComponent(companyId)}/roles/${encodeURIComponent(roleId)}`,
-        { activo: active },
+        body,
       )
       .pipe(
         map((response) => {
@@ -135,6 +150,21 @@ export class CompanyPersonalService {
         }),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el rol.'))),
+        ),
+      );
+  }
+
+  deleteRole(companyId: string, roleId: string): Observable<boolean> {
+    if (this.isMock()) return of(true).pipe(delay(100));
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .delete<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/roles/${encodeURIComponent(roleId)}`,
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo eliminar el rol.'))),
         ),
       );
   }
@@ -197,6 +227,61 @@ export class CompanyPersonalService {
       );
   }
 
+  updatePosition(
+    companyId: string,
+    positionId: string,
+    data: UpdateCompanyPositionData,
+  ): Observable<CompanyPosition> {
+    if (this.isMock()) {
+      return of({
+        id: positionId,
+        code: data.code ?? positionId,
+        name: data.name ?? positionId,
+        type: data.type ?? 'operativo',
+        storeId: data.storeId ?? null,
+        businessId: null,
+        active: data.active ?? true,
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    const body: Record<string, unknown> = {};
+    if (data.code !== undefined) body['codigo'] = data.code;
+    if (data.name !== undefined) body['nombre'] = data.name;
+    if (data.type !== undefined) body['tipo'] = data.type;
+    if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
+    if (data.active !== undefined) body['activo'] = data.active;
+    return this.http
+      .patch<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/puestos/${encodeURIComponent(positionId)}`,
+        body,
+      )
+      .pipe(
+        map((response) => {
+          const position = adaptPositionFromBackend(response);
+          if (!position) throw new Error('No se pudo interpretar el puesto actualizado.');
+          return position;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el puesto.'))),
+        ),
+      );
+  }
+
+  deletePosition(companyId: string, positionId: string): Observable<boolean> {
+    if (this.isMock()) return of(true).pipe(delay(100));
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .delete<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/puestos/${encodeURIComponent(positionId)}`,
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo eliminar el puesto.'))),
+        ),
+      );
+  }
+
   listAssignments(companyId: string): Observable<CompanyAssignment[]> {
     if (this.isMock()) {
       return of([]).pipe(delay(100));
@@ -210,6 +295,72 @@ export class CompanyPersonalService {
           throwError(
             () => new Error(toUserMessage(error, 'No se pudieron cargar las asignaciones.')),
           ),
+        ),
+      );
+  }
+
+  updateAssignment(
+    companyId: string,
+    assignmentId: string,
+    data: UpdateCompanyAssignmentData,
+  ): Observable<CompanyAssignment> {
+    if (this.isMock()) {
+      return of({
+        id: assignmentId,
+        userId: 'staff-demo',
+        userName: 'Persona Demo',
+        userEmail: 'persona@demo.test',
+        roleId: data.roleId ?? 'rol-demo',
+        roleCode: 'vendedor',
+        roleName: 'Vendedor',
+        storeId: data.storeId ?? null,
+        storeName: null,
+        positionId: data.positionId ?? null,
+        positionName: null,
+        businessId: null,
+        status: data.status ?? 'activa',
+        participationPercentage: data.participationPercentage ?? null,
+        startAt: null,
+        endAt: null,
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    const body: Record<string, unknown> = {};
+    if (data.roleId !== undefined) body['rol_empresa_id'] = data.roleId;
+    if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
+    if (data.positionId !== undefined) body['puesto_id'] = data.positionId;
+    if (data.participationPercentage !== undefined) {
+      body['participacion_porcentaje'] = data.participationPercentage;
+    }
+    if (data.status !== undefined) body['estado'] = data.status;
+    return this.http
+      .patch<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/asignaciones-personal/${encodeURIComponent(assignmentId)}`,
+        body,
+      )
+      .pipe(
+        map((response) => {
+          const assignment = adaptAssignmentFromBackend(response);
+          if (!assignment) throw new Error('No se pudo interpretar la asignación actualizada.');
+          return assignment;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar la asignación.'))),
+        ),
+      );
+  }
+
+  deleteAssignment(companyId: string, assignmentId: string): Observable<boolean> {
+    if (this.isMock()) return of(true).pipe(delay(100));
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .delete<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/asignaciones-personal/${encodeURIComponent(assignmentId)}`,
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo finalizar la asignación.'))),
         ),
       );
   }
@@ -247,6 +398,7 @@ export class CompanyPersonalService {
         positionId: data.positionId ?? null,
         businessId: data.businessId ?? null,
         status: 'pendiente',
+        participationPercentage: data.participationPercentage ?? null,
         expiresAt: null,
         createdAt: null,
         url: `${environment.frontendUrl}/incorporacion/mock-token`,
@@ -265,6 +417,9 @@ export class CompanyPersonalService {
           ...(data.storeId ? { tienda_id: data.storeId } : {}),
           ...(data.positionId ? { puesto_id: data.positionId } : {}),
           ...(data.businessId ? { negocio_id: data.businessId } : {}),
+          ...(data.participationPercentage !== undefined && data.participationPercentage !== null
+            ? { participacion_porcentaje: data.participationPercentage }
+            : {}),
         },
       )
       .pipe(
@@ -278,6 +433,70 @@ export class CompanyPersonalService {
         }),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo crear la invitación.'))),
+        ),
+      );
+  }
+
+  updateInvitation(
+    companyId: string,
+    invitationId: string,
+    data: UpdateCompanyInvitationData,
+  ): Observable<CompanyInvitation> {
+    if (this.isMock()) {
+      return of({
+        id: invitationId,
+        email: 'nuevo@empresa.test',
+        name: data.name ?? '',
+        type: data.type ?? 'invitacion',
+        roleId: data.roleId ?? 'rol-demo',
+        roleName: 'Rol demo',
+        storeId: data.storeId ?? null,
+        positionId: data.positionId ?? null,
+        businessId: null,
+        status: 'pendiente',
+        participationPercentage: data.participationPercentage ?? null,
+        expiresAt: null,
+        createdAt: null,
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    const body: Record<string, unknown> = {};
+    if (data.name !== undefined) body['nombre'] = data.name;
+    if (data.type !== undefined) body['tipo'] = data.type;
+    if (data.roleId !== undefined) body['rol_empresa_id'] = data.roleId;
+    if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
+    if (data.positionId !== undefined) body['puesto_id'] = data.positionId;
+    if (data.participationPercentage !== undefined) {
+      body['participacion_porcentaje'] = data.participationPercentage;
+    }
+    return this.http
+      .patch<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/personal/${encodeURIComponent(invitationId)}`,
+        body,
+      )
+      .pipe(
+        map((response) => {
+          const invitation = adaptInvitationFromBackend(response);
+          if (!invitation) throw new Error('No se pudo interpretar la invitación actualizada.');
+          return invitation;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar la invitación.'))),
+        ),
+      );
+  }
+
+  deleteInvitation(companyId: string, invitationId: string): Observable<boolean> {
+    if (this.isMock()) return of(true).pipe(delay(100));
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .delete<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/personal/${encodeURIComponent(invitationId)}`,
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo eliminar la invitación.'))),
         ),
       );
   }

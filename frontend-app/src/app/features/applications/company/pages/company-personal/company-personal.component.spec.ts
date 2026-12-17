@@ -50,6 +50,7 @@ const assignment: CompanyAssignment = {
   positionName: null,
   businessId: null,
   status: 'activa',
+  participationPercentage: 20,
   startAt: null,
   endAt: null,
 };
@@ -65,6 +66,7 @@ const invitation: CompanyInvitation = {
   positionId: null,
   businessId: null,
   status: 'pendiente',
+  participationPercentage: 20,
   expiresAt: null,
   createdAt: null,
 };
@@ -80,10 +82,14 @@ describe('CompanyPersonalComponent', () => {
   const error = signal<string | null>(null);
   const saveError = signal<string | null>(null);
   const canManage = signal(true);
+  const currentUserId = signal('owner-1');
+  const activeAssignments = signal<CompanyAssignment[]>([assignment]);
   const store = {
     roles: roles.asReadonly(),
     positions: positions.asReadonly(),
     assignments: assignments.asReadonly(),
+    activeAssignments: activeAssignments.asReadonly(),
+    currentUserId: currentUserId.asReadonly(),
     invitations: invitations.asReadonly(),
     lastInvitation: lastInvitation.asReadonly(),
     loading: loading.asReadonly(),
@@ -93,9 +99,17 @@ describe('CompanyPersonalComponent', () => {
     canManage: canManage.asReadonly(),
     load: vi.fn(() => of(undefined)),
     createRole: vi.fn(() => of(role)),
+    updateRole: vi.fn(() => of(role)),
     toggleRole: vi.fn(() => of(role)),
+    deleteRole: vi.fn(() => of(true)),
     createPosition: vi.fn(() => of(position)),
+    updatePosition: vi.fn(() => of(position)),
+    deletePosition: vi.fn(() => of(true)),
+    updateAssignment: vi.fn(() => of(assignment)),
+    deleteAssignment: vi.fn(() => of(true)),
     createInvitation: vi.fn(() => of(invitation)),
+    updateInvitation: vi.fn(() => of(invitation)),
+    deleteInvitation: vi.fn(() => of(true)),
     revokeInvitation: vi.fn(() => of(true)),
     clearSaveError: vi.fn(),
     clearLastInvitation: vi.fn(),
@@ -107,7 +121,7 @@ describe('CompanyPersonalComponent', () => {
   const businessContext = { activeBusinessId: signal('negocio-1').asReadonly() };
   const auth = {
     user: signal({
-      id: 'u-1',
+      id: 'owner-1',
       name: 'Eva',
       email: 'eva@test',
       role: 'empresario',
@@ -142,6 +156,8 @@ describe('CompanyPersonalComponent', () => {
     roles.set([role]);
     positions.set([position]);
     assignments.set([assignment]);
+    activeAssignments.set([assignment]);
+    currentUserId.set('owner-1');
     invitations.set([invitation]);
     lastInvitation.set(null);
     loading.set(false);
@@ -341,23 +357,126 @@ describe('CompanyPersonalComponent', () => {
     ).toBeNull();
   });
 
-  it('debe mostrar el aviso de participación retirada y llevar a Invitaciones', async () => {
+  it('debe mostrar y actualizar la participación desde su pestaña', async () => {
     const fixture = await setup();
     fixture.componentInstance.setTab('participacion');
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[data-testid="personal-participation-info"]')).not.toBeNull();
-    expect(host.textContent).toContain('Ir a Invitaciones');
-
+    expect(
+      host.querySelector('[data-testid="personal-participation-value"]')?.textContent,
+    ).toContain('20%');
     (
-      host.querySelector(
-        '[data-testid="personal-participation-go-invitations"]',
-      ) as HTMLButtonElement
+      host.querySelector('[data-testid="personal-participation-edit-asignacion-1"]') as HTMLElement
     ).click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.tab()).toBe('invitaciones');
+    const component = fixture.componentInstance;
+    component.assignmentForm.patchValue({
+      roleId: 'rol-1',
+      storeId: '',
+      positionId: '',
+      participationPercentage: 35,
+    });
+    component.submitAssignment();
+
+    expect(store.updateAssignment).toHaveBeenCalledWith('e-1', 'asignacion-1', {
+      roleId: 'rol-1',
+      storeId: null,
+      positionId: null,
+      participationPercentage: 35,
+    });
+  });
+
+  it('debe proteger la propia asignación del usuario', async () => {
+    const own = { ...assignment, id: 'asignacion-own', userId: 'owner-1' };
+    assignments.set([own]);
+    activeAssignments.set([own]);
+    const fixture = await setup();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(
+      host.querySelector('[data-testid="personal-assignment-protected-asignacion-own"]'),
+    ).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="personal-assignment-remove-asignacion-own"]'),
+    ).toBeNull();
+  });
+
+  it('debe editar y eliminar roles y puestos con confirmación', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.setTab('roles');
+    component.editRole(role);
+    fixture.detectChanges();
+    component.roleForm.patchValue({ name: 'Cajero Senior' });
+    component.permissionRows[0].control.setValue(true);
+    component.submitRole();
+    expect(store.updateRole).toHaveBeenCalledWith('e-1', 'rol-1', {
+      code: 'cajero',
+      name: 'Cajero Senior',
+      description: '',
+      permissions: ['catalogo.leer'],
+    });
+    component.confirmDeleteRole(role);
+    expect(store.deleteRole).toHaveBeenCalledWith('e-1', 'rol-1');
+
+    component.setTab('puestos');
+    component.editPosition(position);
+    fixture.detectChanges();
+    component.positionForm.patchValue({ name: 'Caja Principal' });
+    component.submitPosition();
+    expect(store.updatePosition).toHaveBeenCalledWith('e-1', 'puesto-1', {
+      code: 'caja_1',
+      name: 'Caja Principal',
+      type: 'operativo',
+      storeId: null,
+    });
+    component.confirmDeletePosition(position);
+    expect(store.deletePosition).toHaveBeenCalledWith('e-1', 'puesto-1');
+  });
+
+  it('debe proteger el rol empresario y editar o eliminar invitaciones', async () => {
+    const protectedRole: CompanyRole = {
+      ...role,
+      id: 'rol-owner',
+      code: 'empresario',
+      name: 'Empresario',
+      permissions: [],
+    };
+    roles.set([protectedRole]);
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.setTab('roles');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="personal-role-protected-rol-owner"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="personal-role-edit-rol-owner"]')).toBeNull();
+
+    component.setTab('invitaciones');
+    component.editInvitation(invitation);
+    fixture.detectChanges();
+    component.invitationForm.patchValue({
+      name: 'Actualizado',
+      roleId: 'rol-1',
+      participationPercentage: 40,
+    });
+    component.submitInvitation();
+    expect(store.updateInvitation).toHaveBeenCalledWith('e-1', 'inv-1', {
+      name: 'Actualizado',
+      type: 'invitacion',
+      roleId: 'rol-1',
+      storeId: null,
+      positionId: null,
+      participationPercentage: 40,
+    });
+
+    invitations.set([{ ...invitation, id: 'inv-revocada', status: 'revocada' }]);
+    fixture.detectChanges();
+    component.confirmDeleteInvitation({ ...invitation, id: 'inv-revocada', status: 'revocada' });
+    expect(store.deleteInvitation).toHaveBeenCalledWith('e-1', 'inv-revocada');
   });
 
   it('debe cambiar de pestaña y reflejarlo en la URL', async () => {
