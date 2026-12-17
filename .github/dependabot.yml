@@ -30,6 +30,10 @@ updates:
     labels: [ci, deps]
     commit-message:
       prefix: ci(deps)
+    groups:
+      # R-CI-8: init y analyze de CodeQL deben actualizarse en el mismo PR.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
 
   - package-ecosystem: docker
     directory: /
