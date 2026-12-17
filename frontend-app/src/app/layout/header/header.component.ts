@@ -12,6 +12,11 @@ import { StoreConfigService } from '../../core/services/store-config/store-confi
   imports: [RouterLink, RouterLinkActive, CommonModule, UpperCasePipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
+  host: {
+    '(window:scroll)': 'onScroll()',
+    '[class.header-hidden]': 'isScrolled()',
+    '[attr.inert]': "isScrolled() ? '' : null",
+  },
 })
 export class Header {
   readonly authStore = inject(AuthStore);
@@ -23,7 +28,6 @@ export class Header {
 
   /** Tienda activa (de la URL); los enlaces del storefront la incluyen. */
   readonly storeId = computed(() => this.productStore.storeId() ?? '');
-  readonly storeName = computed(() => this.productStore.store()?.name ?? '');
   readonly isCompanyOwner = computed(() => isCompanyOwnerRole(this.authStore.user()?.role));
   readonly homeLink = computed(() =>
     this.isCompanyOwner()
@@ -43,22 +47,17 @@ export class Header {
     return this.storeConfig.companyInfo();
   }
   isMobileMenuOpen = signal(false);
-  isDarkMode = signal(this.initialDarkMode());
+  // main.ts ya resolvió la preferencia antes del bootstrap (R-UX-3).
+  isDarkMode = signal(
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
+  );
+  readonly isScrolled = signal(typeof window !== 'undefined' && window.scrollY > 1);
 
-  /** Tema inicial: preferencia guardada o del sistema, aplicada al `<html>`. */
-  private initialDarkMode(): boolean {
-    const savedTheme =
-      typeof localStorage !== 'undefined' ? localStorage.getItem('ecom_theme') : null;
-    const systemPrefersDark =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        : false;
-    const dark = savedTheme === 'dark' || (!savedTheme && systemPrefersDark);
-
-    if (dark && typeof document !== 'undefined') {
-      document.documentElement.classList.add('dark');
-    }
-    return dark;
+  onScroll(): void {
+    // La tolerancia evita parpadeos por redondeo y rebote en el borde superior.
+    const scrolled = window.scrollY > 1;
+    this.isScrolled.set(scrolled);
+    if (scrolled) this.isMobileMenuOpen.set(false);
   }
 
   toggleTheme() {

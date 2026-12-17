@@ -98,6 +98,8 @@ test('R-E-5: login habilita el checkout', async ({ page }) => {
 
   // Navegación intra-app (SPA) hasta el checkout, protegido pero con sesión.
   await page.getByRole('button', { name: 'Añadir al Carrito' }).first().click();
+  // La navegación pública reaparece únicamente al regresar al inicio.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByLabel('Carrito').first().click();
   await page.getByRole('button', { name: 'Procesar Orden' }).click();
 
@@ -111,6 +113,8 @@ test('R-E-6: la wishlist persiste entre recargas', async ({ page }) => {
   await page.locator('app-product-card h3').first().click();
   await page.waitForURL(/\/producto\//, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Añadir a favoritos' }).click();
+
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   await expect(page.getByLabel('Lista de deseos').first()).toContainText('1');
 
@@ -203,6 +207,7 @@ test('R-E-28: el comprador confirma su orden', async ({ page }) => {
   await login(page, `${STORE}/shop`);
 
   await page.getByRole('button', { name: 'Añadir al Carrito' }).first().click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByLabel('Carrito').first().click();
   await page.getByRole('button', { name: 'Procesar Orden' }).click();
   await expect(page).toHaveURL(/\/checkout/);

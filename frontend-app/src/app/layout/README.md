@@ -11,6 +11,21 @@ pero no sus capas internas (`R-AR-2`).
 
 ## Reglas
 
+El header público conserva su material `.glass-bar` y su altura al hacer scroll.
+Solo está visible en el inicio (`scrollY <= 1`, con tolerancia al redondeo); al
+desplazarse se oculta completo y vuelve al regresar arriba, incluso tras restaurar
+la página. El estado oculto usa `visibility: hidden` e `inert`, y cierra el menú móvil
+para retirar su backdrop. Los listeners declarados en `host` se liberan con el
+ciclo de vida de Angular (`R-AR-10`, `R-AR-15`). La ocultación es inmediata, sin
+animaciones ni cambios en los tokens Glass (`R-AC-6`, `R-UX-7`).
+El indicador de tema lee la clase `dark` que `main.ts` aplica antes del bootstrap,
+sin volver a resolver la preferencia en el header (`R-UX-3`).
+
+Este comportamiento se comparte entre las rutas que montan `app-header`:
+autenticación, planes, alta de empresa, cuenta y storefront. Los workspaces,
+IA e invitaciones excluyen el chrome público desde `App`; sus cabeceras internas
+no dependen de este componente.
+
 - Sin reglas de negocio ni acceso a red.
 - No inyectar stores de feature si la información puede llegar por inputs
   (`R-AR-2`); cuando el chrome necesita estado global, usa la API pública.
