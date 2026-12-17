@@ -4,3 +4,8 @@
   top: 0;
   z-index: 40;
 }
+
+/* Se conserva la altura del host y el material Glass al volver al inicio. */
+:host(.header-hidden) {
+  visibility: hidden;
+}
