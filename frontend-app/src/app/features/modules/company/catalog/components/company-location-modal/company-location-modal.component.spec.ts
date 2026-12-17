@@ -41,6 +41,26 @@ describe('CompanyLocationModalComponent', () => {
     expect(form.controls.code.value).toBe('BOD-01');
     expect(form.controls.name.value).toBe('Bodega central');
     expect(form.controls.isDefault.value).toBe(true);
+
+    form.controls.name.setValue('Bodega editada');
+    expect(form.controls.code.value).toBe('BOD-01');
+  });
+
+  it('debe autogenerar el código desde el nombre y respetar edición manual', () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Bodega Central');
+    fixture.detectChanges();
+    expect(component.form.controls.code.value).toBe('BODEGA-CENTRAL');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="location-code"]') as HTMLInputElement)
+        .value,
+    ).toBe('BODEGA-CENTRAL');
+
+    component.form.controls.code.setValue('BOD-99');
+    component.form.controls.name.setValue('Otra bodega');
+    expect(component.form.controls.code.value).toBe('BOD-99');
   });
 
   it('debe emitir la ubicación normalizada', () => {

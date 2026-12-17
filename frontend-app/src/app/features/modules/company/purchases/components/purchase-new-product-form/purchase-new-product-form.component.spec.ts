@@ -48,4 +48,20 @@ describe('PurchaseNewProductFormComponent', () => {
       }),
     );
   });
+
+  it('autogenera el SKU desde el nombre y respeta edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Taladro Inalámbrico');
+    fixture.detectChanges();
+    expect(component.form.controls.sku.value).toBe('TALADRO-INALAMBRICO');
+    expect(
+      (fixture.nativeElement.querySelector('#purchase-new-product-sku') as HTMLInputElement).value,
+    ).toBe('TALADRO-INALAMBRICO');
+
+    component.form.controls.sku.setValue('TAL-MANUAL');
+    component.form.controls.name.setValue('Otro taladro');
+    expect(component.form.controls.sku.value).toBe('TAL-MANUAL');
+  });
 });

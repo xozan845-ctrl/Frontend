@@ -1,6 +1,10 @@
 import { Component, HostListener, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
+import {
+  bindAutoCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
 import type { CreateStoreProductDraft } from '../../models/store-wizard.model';
 
 /**
@@ -31,6 +35,13 @@ export class CreateStoreProductModalComponent {
     basePrice: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
     stock: [0, [Validators.required, Validators.min(0)]],
     margin: [15, [Validators.min(0), Validators.max(90)]],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.sku,
+    generate: () => generateSkuCode(this.form.controls.name.value, 32),
+    isEnabled: () => !this.isEditing(),
   });
 
   private readonly syncForm = effect(() => {

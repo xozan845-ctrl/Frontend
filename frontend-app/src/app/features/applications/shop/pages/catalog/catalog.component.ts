@@ -1,6 +1,10 @@
 import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SeoService } from '@core/services/seo/seo.service';
+import {
+  bindAutoCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { AuthStore } from '../../../auth/public-api';
@@ -57,6 +61,13 @@ export default class CatalogComponent {
     category: [''],
     basePrice: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
     stock: [0, [Validators.required, Validators.min(0)]],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.productForm.controls.name],
+    code: this.productForm.controls.sku,
+    generate: () => generateSkuCode(this.productForm.controls.name.value, 32),
+    isEnabled: () => this.editing() === null,
   });
 
   private readonly loadCatalog = this.catalog.load();

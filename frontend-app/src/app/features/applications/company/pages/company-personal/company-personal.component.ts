@@ -11,6 +11,10 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { NotificationService } from '@core/services/notification/notification.service';
+import {
+  bindAutoCode,
+  generateLowerCode,
+} from '@core/services/code-generation/code-generation.functions';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { CompanyPortalStore } from '@domains/company-sales/public-api';
 import { AuthStore } from '../../../auth/public-api';
@@ -155,6 +159,20 @@ export default class CompanyPersonalComponent {
       Validators.pattern(/^[a-z][a-z0-9_]{1,39}$/),
     ]),
     storeId: this.fb.nonNullable.control(''),
+  });
+
+  private readonly roleAutoCode = bindAutoCode({
+    triggers: [this.roleForm.controls.name],
+    code: this.roleForm.controls.code,
+    generate: () => generateLowerCode(this.roleForm.controls.name.value, 40),
+    isEnabled: () => this.editingRole() === null,
+  });
+
+  private readonly positionAutoCode = bindAutoCode({
+    triggers: [this.positionForm.controls.name],
+    code: this.positionForm.controls.code,
+    generate: () => generateLowerCode(this.positionForm.controls.name.value, 40),
+    isEnabled: () => this.editingPosition() === null,
   });
 
   readonly assignmentForm = this.fb.group({

@@ -2,6 +2,10 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import {
+  bindAutoCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
+import {
   PURCHASE_PAYMENT_METHODS,
   type CreateNewProductPurchaseInput,
   type PurchasePaymentMethod,
@@ -37,6 +41,12 @@ export default class PurchaseNewProductFormComponent {
     unitCost: [0, [Validators.required, Validators.min(0.01)]],
     salePrice: [0, [Validators.required, Validators.min(0.01)]],
     quantity: [1, [Validators.required, Validators.min(1)]],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.sku,
+    generate: () => generateSkuCode(this.form.controls.name.value, 60),
   });
 
   readonly total = computed(() => {

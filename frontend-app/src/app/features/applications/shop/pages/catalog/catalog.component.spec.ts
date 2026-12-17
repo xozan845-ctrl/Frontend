@@ -228,6 +228,30 @@ describe('CatalogComponent', () => {
     expect(seo.reset).not.toHaveBeenCalled();
   });
 
+  it('debe autogenerar el SKU al crear y respetar edición manual y existente', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openCreate();
+    fixture.detectChanges();
+    component.productForm.controls.name.setValue('Teclado Inalámbrico');
+    fixture.detectChanges();
+    expect(component.productForm.controls.sku.value).toBe('TECLADO-INALAMBRICO');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="catalog-sku"]') as HTMLInputElement)
+        .value,
+    ).toBe('TECLADO-INALAMBRICO');
+
+    component.productForm.controls.sku.setValue('TEC-MANUAL');
+    component.productForm.controls.name.setValue('Otro Teclado');
+    expect(component.productForm.controls.sku.value).toBe('TEC-MANUAL');
+
+    component.openEdit(product);
+    fixture.detectChanges();
+    component.productForm.controls.name.setValue('Teclado editado');
+    expect(component.productForm.controls.sku.value).toBe('SKU-1');
+  });
+
   it('debe mostrar el estado vacío', async () => {
     const fixture = await setup();
 
