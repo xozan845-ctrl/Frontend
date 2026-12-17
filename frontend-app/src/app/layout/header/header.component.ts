@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { UpperCasePipe, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AuthStore, isCompanyOwnerRole } from '../../features/domains/session/public-api';
 import { CartStore, CartUiStore } from '../../features/applications/cart/public-api';
 import { ProductStore } from '../../features/applications/shop/public-api';
@@ -9,11 +9,11 @@ import { StoreConfigService } from '../../core/services/store-config/store-confi
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, CommonModule, UpperCasePipe],
+  imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
   host: {
-    '(window:scroll)': 'onScroll()',
+    '(window:scroll)': 'scroll()',
     '[class.header-hidden]': 'isScrolled()',
     '[attr.inert]': "isScrolled() ? '' : null",
   },
@@ -53,7 +53,7 @@ export class Header {
   );
   readonly isScrolled = signal(typeof window !== 'undefined' && window.scrollY > 1);
 
-  onScroll(): void {
+  scroll(): void {
     // La tolerancia evita parpadeos por redondeo y rebote en el borde superior.
     const scrolled = window.scrollY > 1;
     this.isScrolled.set(scrolled);
@@ -62,12 +62,7 @@ export class Header {
 
   toggleTheme() {
     this.isDarkMode.update((prev) => !prev);
-    if (this.isDarkMode()) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('ecom_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('ecom_theme', 'light');
-    }
+    document.documentElement.classList.toggle('dark', this.isDarkMode());
+    localStorage.setItem('ecom_theme', this.isDarkMode() ? 'dark' : 'light');
   }
 }
