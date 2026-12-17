@@ -3,9 +3,12 @@
   position: sticky;
   top: 0;
   z-index: 40;
+  transition: all var(--motion-duration-md);
 }
 
-/* Se conserva la altura del host y el material Glass al volver al inicio. */
+/* La opacidad agrupa también los descendientes que definen su propia visibilidad. */
 :host(.header-hidden) {
+  opacity: 0;
+  transform: translateY(-100%);
   visibility: hidden;
 }

@@ -133,6 +133,16 @@ describe('Header', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(dark);
   });
 
+  it('alterna y guarda el tema claro y oscuro', () => {
+    component.toggleTheme();
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('ecom_theme')).toBe('dark');
+    component.toggleTheme();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('ecom_theme')).toBe('light');
+    localStorage.removeItem('ecom_theme');
+  });
+
   it('expone un header con navegación principal semántica', () => {
     const element = fixture.nativeElement as HTMLElement;
 

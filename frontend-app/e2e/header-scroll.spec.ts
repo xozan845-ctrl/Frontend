@@ -5,6 +5,31 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
+// regression: header-scroll-logo — toda la cabecera sale de forma conjunta.
+test('desliza la cabecera completa y no deja el logo visible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 760, height: 844 });
+  await page.goto('/crear-empresa');
+  const header = page.locator('app-header');
+  const logo = header.locator('a').first();
+  await expect(header).toBeVisible();
+  const duration = await header.evaluate((node) => getComputedStyle(node).transitionDuration);
+  expect(duration.split(',').some((value) => parseFloat(value) > 0)).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 5));
+  await expect(header).toHaveAttribute('inert', '');
+  await expect
+    .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
+    .toBe(0);
+  const bounds = await header.evaluate((node) => node.getBoundingClientRect().bottom);
+  expect(bounds).toBeLessThanOrEqual(0);
+  await expect(logo).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect
+    .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
+    .toBe(1);
+  await expect(logo).toBeVisible();
+});
+
 const routes = [
   '/crear-empresa?vertical=retail&pack=pack_retail&intent=create',
   '/login',
