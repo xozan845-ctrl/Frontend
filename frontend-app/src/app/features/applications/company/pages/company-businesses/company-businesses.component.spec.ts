@@ -287,6 +287,29 @@ describe('CompanyBusinessesComponent', () => {
     expect(adminStore.loadPacks).toHaveBeenCalledWith('retail');
   });
 
+  it('debe autogenerar el código del negocio desde el nombre y respetar edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.openCreate();
+    fixture.detectChanges();
+    component.form.controls.name.setValue('Restaurante Centro');
+    fixture.detectChanges();
+
+    expect(component.form.controls.code.value).toBe('restaurante_centro');
+    expect(
+      (
+        fixture.nativeElement.querySelector(
+          '[data-testid="company-business-code"]',
+        ) as HTMLInputElement
+      ).value,
+    ).toBe('restaurante_centro');
+
+    component.form.controls.code.setValue('mi_negocio');
+    component.form.controls.name.setValue('Otro negocio');
+    expect(component.form.controls.code.value).toBe('mi_negocio');
+  });
+
   it('debe mostrar vacío y error', async () => {
     businesses.set([]);
     const fixture = await setup();

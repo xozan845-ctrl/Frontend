@@ -157,6 +157,24 @@ describe('CompanyAccountingComponent', () => {
     expect(store.createJournal).not.toHaveBeenCalled();
   });
 
+  it('debe autogenerar el código de cuenta desde el nombre y respetar edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+
+    component.accountForm.controls.name.setValue('Caja General');
+    fixture.detectChanges();
+    const generated = component.accountForm.controls.code.value;
+    expect(generated).toMatch(/^\d{6}$/);
+    expect((host.querySelector('[data-testid="account-code"]') as HTMLInputElement).value).toBe(
+      generated,
+    );
+
+    component.accountForm.controls.code.setValue('1101');
+    component.accountForm.controls.name.setValue('Banco');
+    expect(component.accountForm.controls.code.value).toBe('1101');
+  });
+
   it('debe mostrar el libro mayor y las proyecciones', async () => {
     const fixture = await setup();
     const host = fixture.nativeElement as HTMLElement;

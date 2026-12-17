@@ -4,6 +4,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { NotificationService } from '@core/services/notification/notification.service';
+import {
+  bindAutoCode,
+  generateLowerCode,
+} from '@core/services/code-generation/code-generation.functions';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { AuthStore } from '../../../auth/public-api';
@@ -60,6 +64,12 @@ export default class CompanyBusinessesComponent {
 
   readonly renameForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.code,
+    generate: () => generateLowerCode(this.form.controls.name.value, 40),
   });
 
   private loadedCompanyId = '';

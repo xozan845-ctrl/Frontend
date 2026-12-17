@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CompanyComboModalComponent } from './company-combo-modal.component';
 import type { CatalogProduct } from '@domains/catalog/public-api';
+import type { CompanyCombo } from '@domains/company-catalog/public-api';
 
 const product: CatalogProduct = {
   id: 'p-1',
@@ -32,13 +33,31 @@ const product: CatalogProduct = {
   updatedAt: '',
 };
 
+const combo: CompanyCombo = {
+  id: 'combo-1',
+  companyId: 'e-1',
+  sku: 'COMBO-1',
+  name: 'Desayuno',
+  description: '',
+  barcode: '7500000000001',
+  price: 100,
+  totalCost: 50,
+  margin: 50,
+  status: 'activo',
+  components: [],
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
 describe('CompanyComboModalComponent', () => {
-  const setup = async () => {
+  const setup = async (mode: 'create' | 'edit' = 'create', item: CompanyCombo | null = null) => {
     await TestBed.configureTestingModule({
       imports: [CompanyComboModalComponent],
     }).compileComponents();
     const fixture = TestBed.createComponent(CompanyComboModalComponent);
     fixture.componentRef.setInput('open', true);
+    fixture.componentRef.setInput('mode', mode);
+    fixture.componentRef.setInput('item', item);
     fixture.componentRef.setInput('products', [product]);
     fixture.detectChanges();
     return fixture;
@@ -66,6 +85,35 @@ describe('CompanyComboModalComponent', () => {
         components: [{ productId: 'p-1', sku: 'SKU-1', name: 'Café', quantity: 2 }],
       }),
     );
+  });
+
+  it('debe autogenerar SKU y código de barras desde el nombre y respetar edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Desayuno Familiar');
+    fixture.detectChanges();
+    expect(component.form.controls.sku.value).toBe('DESAYUNO-FAMILIAR');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="combo-sku"]') as HTMLInputElement).value,
+    ).toBe('DESAYUNO-FAMILIAR');
+    expect(component.form.controls.barcode.value).toMatch(/^\d{13}$/);
+
+    component.form.controls.sku.setValue('COMBO-X');
+    component.form.controls.name.setValue('Otro combo');
+    expect(component.form.controls.sku.value).toBe('COMBO-X');
+  });
+
+  it('debe conservar SKU y código de barras al editar', async () => {
+    const fixture = await setup('edit', combo);
+    const component = fixture.componentInstance;
+
+    expect(component.form.controls.sku.value).toBe('COMBO-1');
+    expect(component.form.controls.sku.disabled).toBe(true);
+    component.form.controls.name.setValue('Otro combo');
+    fixture.detectChanges();
+    expect(component.form.controls.sku.value).toBe('COMBO-1');
+    expect(component.form.controls.barcode.value).toBe('7500000000001');
   });
 
   it('debe agregar, quitar y cerrar', async () => {

@@ -71,12 +71,32 @@ describe('CreateStoreProductModalComponent', () => {
     expect(fixture.componentInstance.form.invalid).toBe(true);
   });
 
+  it('debe autogenerar el SKU desde el nombre y respetar edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Producto Nuevo');
+    fixture.detectChanges();
+    expect(component.form.controls.sku.value).toBe('PRODUCTO-NUEVO');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="new-product-sku"]') as HTMLInputElement)
+        .value,
+    ).toBe('PRODUCTO-NUEVO');
+
+    component.form.controls.sku.setValue('SKU-MANUAL');
+    component.form.controls.name.setValue('Otro nombre');
+    expect(component.form.controls.sku.value).toBe('SKU-MANUAL');
+  });
+
   it('debe precargar el producto al editar', async () => {
     const fixture = await setup(true, draft);
 
     expect(fixture.componentInstance.isEditing()).toBe(true);
     expect(fixture.componentInstance.form.getRawValue()).toEqual(draft);
     expect(fixture.nativeElement.textContent).toContain('Editar producto');
+
+    fixture.componentInstance.form.controls.name.setValue('Producto editado');
+    expect(fixture.componentInstance.form.controls.sku.value).toBe('SKU-001');
   });
 
   it('debe cerrar con el botón y con Escape', async () => {

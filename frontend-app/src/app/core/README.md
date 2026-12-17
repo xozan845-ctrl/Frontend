@@ -19,6 +19,9 @@ Contiene infraestructura sin UI ni reglas de negocio (`R-AR-13`). No importa
 - `services/branding/` — favicon reactivo de la pestaña según la empresa o
   tienda activa; restaura el icono de la plataforma al salir del workspace.
 - `services/notification.service.ts` — avisos de éxito, error e información.
+- `services/code-generation/` — generadores puros de códigos/SKU/números desde
+  el nombre y `bindAutoCode` para autocompletar formularios reactivos sin pisar
+  la edición manual ni los registros existentes.
 - `models/api-error.ts` — traducción de errores HTTP a mensajes de dominio y detección de `SUSCRIPCION_REQUERIDA`/402 para derivar al plan.
 
 ## Reglas

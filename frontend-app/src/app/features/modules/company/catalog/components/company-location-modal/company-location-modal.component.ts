@@ -1,6 +1,10 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
+import {
+  bindAutoCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
 import type {
   CompanyLocation,
   CompanyLocationFormValue,
@@ -37,6 +41,13 @@ export class CompanyLocationModalComponent {
     address: ['', [Validators.maxLength(240)]],
     isDefault: [false],
     active: [true],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.code,
+    generate: () => generateSkuCode(this.form.controls.name.value, 40),
+    isEnabled: () => !this.isEdit(),
   });
 
   private readonly syncForm = effect(() => {

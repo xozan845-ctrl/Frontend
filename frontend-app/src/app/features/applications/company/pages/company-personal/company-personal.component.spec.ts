@@ -479,6 +479,57 @@ describe('CompanyPersonalComponent', () => {
     expect(store.deleteInvitation).toHaveBeenCalledWith('e-1', 'inv-revocada');
   });
 
+  it('debe autogenerar códigos de rol y puesto desde el nombre sin pisar ediciones manuales', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.setTab('roles');
+    component.openRole();
+    fixture.detectChanges();
+    component.roleForm.controls.name.setValue('Cajero Ñandú');
+    fixture.detectChanges();
+    expect(component.roleForm.controls.code.value).toBe('cajero_nandu');
+    expect(
+      (
+        fixture.nativeElement.querySelector(
+          '[data-testid="personal-role-code"]',
+        ) as HTMLInputElement
+      ).value,
+    ).toBe('cajero_nandu');
+
+    component.roleForm.controls.code.setValue('mi_rol');
+    component.roleForm.controls.name.setValue('Otro nombre');
+    expect(component.roleForm.controls.code.value).toBe('mi_rol');
+
+    component.editRole(role);
+    fixture.detectChanges();
+    component.roleForm.controls.name.setValue('Cajero editado');
+    expect(component.roleForm.controls.code.value).toBe('cajero');
+
+    component.setTab('puestos');
+    component.openPosition();
+    fixture.detectChanges();
+    component.positionForm.controls.name.setValue('Caja Principal 2');
+    fixture.detectChanges();
+    expect(component.positionForm.controls.code.value).toBe('caja_principal_2');
+    expect(
+      (
+        fixture.nativeElement.querySelector(
+          '[data-testid="personal-position-code"]',
+        ) as HTMLInputElement
+      ).value,
+    ).toBe('caja_principal_2');
+
+    component.positionForm.controls.code.setValue('caja_manual');
+    component.positionForm.controls.name.setValue('Otra caja');
+    expect(component.positionForm.controls.code.value).toBe('caja_manual');
+
+    component.editPosition(position);
+    fixture.detectChanges();
+    component.positionForm.controls.name.setValue('Caja 2');
+    expect(component.positionForm.controls.code.value).toBe('caja_1');
+  });
+
   it('debe cambiar de pestaña y reflejarlo en la URL', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;

@@ -2,6 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import {
+  bindAutoCode,
+  generateNumericCode,
+} from '@core/services/code-generation/code-generation.functions';
 import { CompanyAccountingStore } from '../../state/company-accounting/company-accounting.store';
 import type { AccountingTab } from '../../models/company-accounting.model';
 
@@ -29,6 +33,12 @@ export default class CompanyAccountingComponent {
     name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]],
     type: ['ACTIVO', Validators.required],
     nature: ['DEUDORA', Validators.required],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.accountForm.controls.name],
+    code: this.accountForm.controls.code,
+    generate: () => generateNumericCode(this.accountForm.controls.name.value, 6),
   });
 
   readonly journalForm = this.fb.nonNullable.group({

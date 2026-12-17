@@ -1,6 +1,12 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
+import {
+  bindAutoCode,
+  generateNumericCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
+import { generateEan13 } from '@domains/barcodes/public-api';
 import CompanyProductStatusFieldsComponent from '../company-product-status-fields/company-product-status-fields.component';
 import {
   COMPANY_PRODUCT_CONTENT_UNITS,
@@ -85,6 +91,23 @@ export class CompanyProductModalComponent {
         Validators.max(COMPANY_SERVICE_MAX_DURATION_MINUTES),
       ],
     ],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.code,
+    generate: () => generateSkuCode(this.form.controls.name.value, 32),
+    isEnabled: () => !this.isEdit(),
+  });
+
+  private readonly barcodeAutoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.barcode,
+    generate: () => {
+      const sku = generateSkuCode(this.form.controls.name.value, 32);
+      return sku ? generateEan13(generateNumericCode(sku, 10)) : '';
+    },
+    isEnabled: () => !this.isEdit(),
   });
 
   /** Reinicia el formulario al abrirse o cambiar la fila editada. */

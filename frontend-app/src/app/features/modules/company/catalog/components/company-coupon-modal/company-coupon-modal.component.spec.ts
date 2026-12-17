@@ -43,6 +43,26 @@ describe('CompanyCouponModalComponent', () => {
     expect(form.controls.value.value).toBe('10');
     expect(form.controls.minPurchase.value).toBe('500.00');
     expect(form.controls.maxUses.value).toBe('100');
+
+    form.controls.name.setValue('Verano Plus');
+    expect(form.controls.code.value).toBe('VERANO-25');
+  });
+
+  it('debe autogenerar el código desde el nombre y respetar edición manual', () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Verano 2026');
+    fixture.detectChanges();
+    expect(component.form.controls.code.value).toBe('VERANO-2026');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="coupon-code"]') as HTMLInputElement)
+        .value,
+    ).toBe('VERANO-2026');
+
+    component.form.controls.code.setValue('MANUAL');
+    component.form.controls.name.setValue('Otro cupón');
+    expect(component.form.controls.code.value).toBe('MANUAL');
   });
 
   it('debe emitir el cupón normalizado', () => {

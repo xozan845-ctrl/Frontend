@@ -150,6 +150,44 @@ describe('CompanyProductModalComponent', () => {
     expect(fixture.componentInstance.form.controls.name.touched).toBe(true);
   });
 
+  it('debe conservar el código y el código de barras al editar aunque cambie el nombre', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('open', true);
+    fixture.componentRef.setInput('mode', 'edit');
+    fixture.componentRef.setInput('item', makeRow());
+    fixture.detectChanges();
+
+    fixture.componentInstance.form.controls.name.setValue('Teclado editado');
+    expect(fixture.componentInstance.form.controls.code.value).toBe('SKU-1');
+    expect(fixture.componentInstance.form.controls.barcode.value).toBe('750123');
+  });
+
+  it('debe autogenerar SKU y código de barras desde el nombre en creación', async () => {
+    const fixture = await setup();
+    const emit = vi.fn();
+    fixture.componentInstance.save.subscribe(emit);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.form.controls.name.setValue('Camisa Polo');
+    fixture.detectChanges();
+
+    expect(component.form.controls.code.value).toBe('CAMISA-POLO');
+    expect(
+      (
+        fixture.nativeElement.querySelector(
+          '[data-testid="product-modal-code"]',
+        ) as HTMLInputElement
+      ).value,
+    ).toBe('CAMISA-POLO');
+    expect(component.form.controls.barcode.value).toMatch(/^\d{13}$/);
+
+    component.form.controls.code.setValue('MANUAL-1');
+    component.form.controls.name.setValue('Pantalón');
+    expect(component.form.controls.code.value).toBe('MANUAL-1');
+  });
+
   it('debe mostrar el escaneo como próximamente y cerrar', async () => {
     const fixture = await setup();
     const dismissed = vi.fn();

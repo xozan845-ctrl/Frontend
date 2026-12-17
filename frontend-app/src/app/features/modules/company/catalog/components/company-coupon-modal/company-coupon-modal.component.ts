@@ -1,6 +1,10 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
+import {
+  bindAutoCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
 import type {
   CompanyCoupon,
   CompanyCouponFormValue,
@@ -42,6 +46,13 @@ export class CompanyCouponModalComponent {
     from: ['', [Validators.required]],
     to: ['', [Validators.required]],
     active: [true],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.code,
+    generate: () => generateSkuCode(this.form.controls.name.value, 40),
+    isEnabled: () => !this.isEdit(),
   });
 
   private readonly syncForm = effect(() => {

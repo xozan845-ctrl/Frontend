@@ -1,8 +1,15 @@
 import { Component, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
+  bindAutoCode,
+  generateNumericCode,
+  generateSkuCode,
+} from '@core/services/code-generation/code-generation.functions';
+import {
   BARCODE_MAX_COPIES,
   BARCODE_SYMBOLOGIES,
+  generateCode128,
+  generateEan13,
   type BarcodeSymbology,
   type CreateBarcodeLabelPayload,
 } from '@domains/barcodes/public-api';
@@ -28,6 +35,25 @@ export class BarcodeFormComponent {
     symbology: ['EAN13' as BarcodeSymbology, Validators.required],
     code: ['', Validators.maxLength(40)],
     copies: [1, [Validators.required, Validators.min(1), Validators.max(BARCODE_MAX_COPIES)]],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.productName],
+    code: this.form.controls.sku,
+    generate: () => generateSkuCode(this.form.controls.productName.value, 60),
+  });
+
+  private readonly barcodeAutoCode = bindAutoCode({
+    triggers: [this.form.controls.productName, this.form.controls.symbology],
+    code: this.form.controls.code,
+    generate: () => {
+      const name = this.form.controls.productName.value;
+      const sku = generateSkuCode(name, 60);
+      if (!sku) return '';
+      return this.form.controls.symbology.value === 'EAN13'
+        ? generateEan13(generateNumericCode(sku, 10))
+        : generateCode128(sku);
+    },
   });
 
   submit(): void {

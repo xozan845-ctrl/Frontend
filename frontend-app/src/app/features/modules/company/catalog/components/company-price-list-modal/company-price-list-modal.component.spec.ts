@@ -41,6 +41,26 @@ describe('CompanyPriceListModalComponent', () => {
     expect(form.controls.code.value).toBe('mayorista');
     expect(form.controls.name.value).toBe('Mayorista');
     expect(form.controls.isDefault.value).toBe(true);
+
+    form.controls.name.setValue('Mayorista Plus');
+    expect(form.controls.code.value).toBe('mayorista');
+  });
+
+  it('debe autogenerar el código desde el nombre y respetar edición manual', () => {
+    const fixture = setup(true, null);
+    const component = fixture.componentInstance;
+
+    component.form.controls.name.setValue('Precio Mayorista 2026');
+    fixture.detectChanges();
+    expect(component.form.controls.code.value).toBe('precio_mayorista_2026');
+    expect(
+      (fixture.nativeElement.querySelector('[data-testid="price-list-code"]') as HTMLInputElement)
+        .value,
+    ).toBe('precio_mayorista_2026');
+
+    component.form.controls.code.setValue('mayorista_manual');
+    component.form.controls.name.setValue('Otra lista');
+    expect(component.form.controls.code.value).toBe('mayorista_manual');
   });
 
   it('debe emitir los valores normalizados al guardar', () => {

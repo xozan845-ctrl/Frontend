@@ -49,6 +49,34 @@ describe('BarcodeFormComponent', () => {
     expect(fixture.componentInstance.form.controls.productName.touched).toBe(true);
   });
 
+  it('debe autogenerar SKU y código desde el producto y permitir edición manual', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+
+    component.form.controls.productName.setValue('Camisa Polo');
+    fixture.detectChanges();
+    expect(component.form.controls.sku.value).toBe('CAMISA-POLO');
+    expect(component.form.controls.code.value).toMatch(/^\d{13}$/);
+    expect((fixture.nativeElement.querySelector('#barcode-sku') as HTMLInputElement).value).toBe(
+      'CAMISA-POLO',
+    );
+    expect((fixture.nativeElement.querySelector('#barcode-code') as HTMLInputElement).value).toBe(
+      component.form.controls.code.value,
+    );
+
+    component.form.controls.symbology.setValue('CODE128');
+    fixture.detectChanges();
+    expect(component.form.controls.code.value).toBe('BC-CAMISAPOLO');
+
+    component.form.controls.code.setValue('BC-MANUAL');
+    component.form.controls.symbology.setValue('EAN13');
+    expect(component.form.controls.code.value).toBe('BC-MANUAL');
+
+    component.form.controls.sku.setValue('SKU-MANUAL');
+    component.form.controls.productName.setValue('Pantalón');
+    expect(component.form.controls.sku.value).toBe('SKU-MANUAL');
+  });
+
   it('debe mostrar el error de la etiqueta', async () => {
     const fixture = await setup('Código inválido');
 

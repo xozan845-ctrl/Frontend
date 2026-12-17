@@ -1,6 +1,10 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
+import {
+  bindAutoCode,
+  generateLowerCode,
+} from '@core/services/code-generation/code-generation.functions';
 import type {
   CompanyPriceList,
   CompanyPriceListFormValue,
@@ -41,6 +45,13 @@ export class CompanyPriceListModalComponent {
     segmentCode: ['', [Validators.maxLength(40)]],
     isDefault: [false],
     active: [true],
+  });
+
+  private readonly autoCode = bindAutoCode({
+    triggers: [this.form.controls.name],
+    code: this.form.controls.code,
+    generate: () => generateLowerCode(this.form.controls.name.value, 40),
+    isEnabled: () => !this.isEdit(),
   });
 
   private readonly syncForm = effect(() => {
