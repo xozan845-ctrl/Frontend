@@ -4,13 +4,14 @@
 > estado **presente** de `frontend-ecomerce`. El histórico vive en
 > [`AUDIT-HISTORY.md`](./AUDIT-HISTORY.md).
 
-- **Última auditoría:** 2026-12-17 — **Personal completo**: edición y baja de roles,
-  puestos, asignaciones e invitaciones; pestaña de Participación operativa y
-  protecciones del rol Empresario y de la propia cuenta; dependencias de build
-  actualizadas por aviso de seguridad.
-- **Versión de trabajo:** `1.36.0`.
+- **Última auditoría:** 2026-12-17 — **Códigos autogenerados**: helper
+  reutilizable en `core/services/code-generation` que completa códigos/SKU (y
+  códigos de barras) desde el nombre en todos los formularios, respetando la
+  edición manual y los registros existentes; pruebas de helper y formularios
+  ampliadas.
+- **Versión de trabajo:** `1.37.0`.
 - **Estado global:** 🟢 **CUMPLE** — `npm test -- --watch=false --coverage=false`
-  con **488 archivos / 2.452 tests**, typecheck, lint, formato, build de
+  con **489 archivos / 2.481 tests**, typecheck, lint, formato, build de
   producción y E2E en verde. El motor verifica **55/262** IDs de regla con check
   real en **24 suites**. Firebase Hosting es el destino actual y su
   configuración pública está versionada en `firebase.json` y `.firebaserc`.
@@ -49,8 +50,8 @@
 | Verificación        | Comando                                      | Resultado                                                                            |
 | ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Build (G-3)         | `npm run build`                              | ✅ initial **567.87 kB** · `check-budget.mjs` verde · SW generado (`ngsw-worker.js`) |
-| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **488 archivos / 2.452 tests**                                                    |
-| Cobertura (G-2)     | idem                                         | ✅ 94.42 / 88.00 / 93.92 / 95.74 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
+| Tests (G-1)         | `npm test -- --watch=false --coverage=false` | ✅ **489 archivos / 2.481 tests**                                                    |
+| Cobertura (G-2)     | idem                                         | ✅ 94.45 / 88.05 / 93.93 / 95.76 (umbral **94/88/93/95**) + diff **80%** (`R-COV-5`) |
 | E2E (G-6)           | `npm run e2e`                                | ✅ **96 flujos Playwright** (incluye axe autenticado en desktop y Pixel 5, `R-E-25`) |
 | Lighthouse (R-PF-8) | `npm run lighthouse`                         | ✅ 84 / 98 / 93 / 91 (mediana de 3 runs; umbral 70/95/90/85)                         |
 | Formato (G-4)       | `npx prettier --check .`                     | ✅ en CI                                                                             |
@@ -59,7 +60,7 @@
 | CI                  | `gh pr checks`                               | ✅ 14 checks obligatorios en verde (incluye Lighthouse, Gitleaks y CodeQL)           |
 | `main` protegida    | `gh api .../protection`                      | ✅ PR obligatorio + checks obligatorios                                              |
 | Firebase smoke      | `npm run hosting:smoke`                      | ✅ script + tests herméticos; workflow manual/dispatch (`R-CD-9`)                    |
-| Release             | `git tag`                                    | ✅ `v1.36.0` sobre `main` (`R-CD-3`)                                                 |
+| Release             | `git tag`                                    | ✅ `v1.37.0` sobre `main` (`R-CD-3`)                                                 |
 
 ### Cobertura del motor de reglas (`R-DO-9`)
 
