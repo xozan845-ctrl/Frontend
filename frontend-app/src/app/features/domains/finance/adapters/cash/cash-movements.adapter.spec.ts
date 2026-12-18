@@ -135,6 +135,31 @@ describe('cash-movements.adapter', () => {
     ]);
   });
 
+  it('debe ordenar un movimiento matutino antes que una venta sin hora del mismo día', () => {
+    const [sale] = salesToCashMovements([
+      {
+        id: 's2',
+        number: 'ORD-O-101',
+        date: '2026-12-17',
+        total: 100,
+        paymentMethod: 'efectivo',
+        paymentLabel: 'Efectivo',
+        source: 'local',
+      },
+    ]);
+    const manual = movement({
+      id: 'manual-2',
+      date: '2026-12-17',
+      createdAt: '2026-12-17T09:00:00.000Z',
+      concept: 'Venta de mostrador',
+    });
+
+    expect(mergeCashMovements([manual], [sale]).map((item) => item.id)).toEqual([
+      'manual-2',
+      sale.id,
+    ]);
+  });
+
   it('debe calcular KPIs del mes separando ventas de movimientos manuales', () => {
     const kpis = computeCashKpis(
       [
