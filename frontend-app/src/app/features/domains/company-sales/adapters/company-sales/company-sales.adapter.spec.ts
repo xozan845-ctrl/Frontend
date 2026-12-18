@@ -17,6 +17,16 @@ describe('company-sales.adapter', () => {
     });
   });
 
+  it('debe desenvolver el estado de cuenta de una respuesta { data }', () => {
+    const account = adaptCompanySalesAccountFromBackend({
+      data: COMPANY_SALES_FIXTURE,
+      meta: { statusCode: 200 },
+    });
+
+    expect(account.companyId).toBe('empresa-1');
+    expect(account.sales).toHaveLength(1);
+  });
+
   it('debe descartar ventas sin id y tolerar montos ausentes', () => {
     const account = adaptCompanySalesAccountFromBackend({
       empresa_id: 'e-1',

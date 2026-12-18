@@ -4,7 +4,10 @@ import { COMPANY_SALES_FIXTURE } from '../fixtures/company-portal.fixture';
 // R-C-8: contrato contra la respuesta versionada de `empresarios/me/ventas`.
 describe('company-sales.contract', () => {
   it('normaliza el estado de cuenta de empresa y sus importes', () => {
-    const account = adaptCompanySalesAccountFromBackend(COMPANY_SALES_FIXTURE);
+    const account = adaptCompanySalesAccountFromBackend({
+      data: COMPANY_SALES_FIXTURE,
+      meta: { statusCode: 200 },
+    });
 
     expect(account).toMatchObject({
       companyId: 'empresa-1',

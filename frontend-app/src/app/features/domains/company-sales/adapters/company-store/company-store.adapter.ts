@@ -1,4 +1,4 @@
-import { unwrapApiListResponse } from '@core/models/api-response.dto';
+import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import { BackendCompanyStoreDTO } from '../../models/company-store.dto';
 import { CompanyStore } from '../../models/company-store.model';
 
@@ -11,10 +11,11 @@ function toNumber(value: unknown): number {
   return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
 }
 
-/** Normaliza una tienda de la empresa; `null` sin id. */
+/** Normaliza una tienda de la empresa (directa o envuelta en `{ data }`); `null` sin id. */
 export function adaptCompanyStoreFromBackend(raw: unknown): CompanyStore | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const store = raw as BackendCompanyStoreDTO;
+  const payload = unwrapApiSingleResponse(raw);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const store = payload as BackendCompanyStoreDTO;
   if (!store.id) return null;
 
   return {
