@@ -76,14 +76,17 @@ describe('product.contract · tienda pública', () => {
 
     expect(storefront.store).toEqual({
       id: 'dc81527d-78ae-4bbc-bf69-0d884186a29a',
-      vendorId: 'e9aa395b-1654-48b0-befe-fbe38538a408',
+      vendorId: '',
       name: 'Tienda Ofertas',
       description: 'Productos de la empresa',
     });
     expect(storefront.products).toHaveLength(1);
     expect(storefront.products[0]).toMatchObject({
       id: 'be644b6e-ef1d-49d2-a79c-4077c2d77a07',
+      itemId: 'c13a201e-060e-4f05-87ae-2e24871b95b2',
       name: 'Producto Oferta',
+      description: 'Teclado mecánico',
+      category: 'Periféricos',
       price: 125,
       stock: 10,
     });

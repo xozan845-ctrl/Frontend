@@ -136,10 +136,23 @@ export function adaptOfertaListFromBackend(
   response: unknown,
   catalog?: Map<string, CatalogEntry>,
 ): Product[] {
-  const storefront = (response ?? {}) as BackendStorefrontDTO;
-  const ofertas = storefront.ofertas;
+  const ofertas = storefrontPayload(response).ofertas;
   if (!Array.isArray(ofertas)) return [];
   return ofertas.map((oferta) => adaptOfertaFromBackend(oferta, catalog));
+}
+
+function textoAtributo(atributos: Record<string, unknown>, claves: readonly string[]): string {
+  for (const clave of claves) {
+    const valor = atributos[clave];
+    if (typeof valor === 'string' && valor.trim()) return valor.trim();
+    if (valor && typeof valor === 'object' && !Array.isArray(valor)) {
+      const nombre =
+        (valor as { name?: unknown; nombre?: unknown }).name ??
+        (valor as { nombre?: unknown }).nombre;
+      if (typeof nombre === 'string' && nombre.trim()) return nombre.trim();
+    }
+  }
+  return '';
 }
 
 export function adaptOfertaFromBackend(raw: unknown, catalog?: Map<string, CatalogEntry>): Product {
@@ -147,32 +160,43 @@ export function adaptOfertaFromBackend(raw: unknown, catalog?: Map<string, Catal
   const rawPrice = oferta.precio_venta ?? oferta.precio_base ?? 0;
   const price = typeof rawPrice === 'number' ? rawPrice : parseFloat(String(rawPrice)) || 0;
   const sku = typeof oferta.sku === 'string' ? oferta.sku : '';
+  const itemId = oferta.item_id ?? oferta.producto_id;
+  const atributos =
+    oferta.atributos && typeof oferta.atributos === 'object' && !Array.isArray(oferta.atributos)
+      ? (oferta.atributos as Record<string, unknown>)
+      : {};
 
-  const entry =
-    catalog?.get(String(oferta.producto_id ?? '')) ?? (sku ? catalog?.get(sku) : undefined);
+  const entry = catalog?.get(String(itemId ?? '')) ?? (sku ? catalog?.get(sku) : undefined);
+  const descripcionAtributo = textoAtributo(atributos, ['descripcion', 'description']);
+  const categoriaAtributo = textoAtributo(atributos, ['categoria', 'category']);
 
   return {
     id: (oferta.id ?? `of-${Date.now()}`) as string | number,
     itemId:
-      oferta.producto_id !== undefined && oferta.producto_id !== null
-        ? String(oferta.producto_id)
+      itemId !== undefined && itemId !== null && String(itemId).trim() !== ''
+        ? String(itemId)
         : undefined,
     name: typeof oferta.producto_nombre === 'string' ? oferta.producto_nombre : 'Producto',
-    description: entry?.description || (sku ? `SKU ${sku}` : ''),
+    description: entry?.description || descripcionAtributo || (sku ? `SKU ${sku}` : ''),
+    imageUrl:
+      typeof oferta.imagen_url === 'string' && oferta.imagen_url
+        ? oferta.imagen_url
+        : DEFAULT_FALLBACK_IMAGE,
     price,
-    imageUrl: DEFAULT_FALLBACK_IMAGE,
-    category: entry?.category || 'General',
+    category: entry?.category || categoriaAtributo || 'General',
     stock: Number(oferta.stock ?? 0),
   };
 }
 
 /**
- * Índice de productos de catálogo (`GET /catalog/productos`) por `id` y por
- * `sku`, para enriquecer las ofertas del storefront.
+ * Índice de productos de catálogo (`GET /catalog/items`) por `id` y por
+ * `sku`, para enriquecer las ofertas del storefront. Tolera respuesta envuelta
+ * en `{ data, meta }` o `{ data: { items } }`.
  */
 export function buildCatalogLookup(response: unknown): Map<string, CatalogEntry> {
   const lookup = new Map<string, CatalogEntry>();
-  for (const raw of unwrapApiListResponse(response)) {
+  const payload = unwrapApiSingleResponse(response) ?? response;
+  for (const raw of unwrapApiListResponse(payload)) {
     if (!raw || typeof raw !== 'object') continue;
     const producto = raw as BackendProductDTO;
     const entry: CatalogEntry = {
@@ -207,9 +231,16 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
   };
 }
 
+function storefrontPayload(response: unknown): BackendStorefrontDTO {
+  const payload = unwrapApiSingleResponse(response);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};
+  return payload as BackendStorefrontDTO;
+}
+
 /**
- * Storefront completo de una tienda (`GET /tiendas/:id` → `{ tienda, ofertas }`).
- * Las ofertas se mapean a `Product` (su `id` es el `oferta_id` del checkout).
+ * Storefront completo de una tienda (`GET /tiendas/:id` → `{ data: { tienda, ofertas }, meta }`,
+ * o `{ tienda, ofertas }` sin envelope). Las ofertas se mapean a `Product`
+ * (su `id` es el `oferta_id` del checkout).
  */
 export function adaptStorefrontFromBackend(
   response: unknown,
@@ -219,7 +250,7 @@ export function adaptStorefrontFromBackend(
   products: Product[];
 } {
   const catalog = catalogResponse ? buildCatalogLookup(catalogResponse) : undefined;
-  const storefront = (response ?? {}) as BackendStorefrontDTO;
+  const storefront = storefrontPayload(response);
 
   return {
     store: adaptStoreFromBackend(storefront.tienda),
