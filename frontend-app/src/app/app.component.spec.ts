@@ -30,6 +30,15 @@ describe('App', () => {
           { path: 'i/:token', component: StubPageComponent },
           { path: 'incorporacion/:token', component: StubPageComponent },
           { path: 'registro/vendedor', component: StubPageComponent },
+          { path: 'crear-empresa', component: StubPageComponent },
+          { path: 'crear-tienda', redirectTo: 'crear-empresa', pathMatch: 'full' },
+          { path: 'login', component: StubPageComponent },
+          { path: 'register', component: StubPageComponent },
+          { path: 'login-extra', component: StubPageComponent },
+          { path: 'register-extra', component: StubPageComponent },
+          { path: 'crear-empresa-extra', component: StubPageComponent },
+          { path: 'login/otra', component: StubPageComponent },
+          { path: 'plans', component: StubPageComponent },
         ]),
         provideHttpClient(),
         { provide: AUTH_REPOSITORY, useValue: authRepoStub },
@@ -95,5 +104,197 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-header')).toBeNull();
     expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe ocultar el footer cuando navega a crear-empresa con parámetros de landing', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/crear-empresa?vertical=retail&pack=pack_retail&intent=create');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe ocultar el footer cuando navega a login con returnUrl', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login?returnUrl=%2Fapp%2Ftienda%2Finicio');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe ocultar el footer cuando navega a register con parámetros', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/register?rol=seller&returnUrl=%2Fcrear-empresa');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe ocultar el footer cuando crear-tienda redirige a crear-empresa', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/crear-tienda');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/crear-empresa');
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe ocultar el footer cuando carga directamente una ruta de acceso', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login?returnUrl=%2Fapp%2Ftienda%2Finicio');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe mostrar el footer cuando navega a una página pública', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/plans');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe ocultar el footer cuando navega de una página pública a login', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/plans');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).not.toBeNull();
+
+    await router.navigateByUrl('/login');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).toBeNull();
+  });
+
+  it('debe restaurar el footer cuando navega de login a una página pública', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).toBeNull();
+
+    await router.navigateByUrl('/plans');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe ocultar el footer cuando crear-empresa usa parámetros de matriz', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/crear-empresa;source=landing');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+    expect(compiled.querySelector('app-header')).not.toBeNull();
+  });
+
+  it('debe ocultar el footer cuando login usa parámetros de matriz', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login;source=landing');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+    expect(compiled.querySelector('app-header')).not.toBeNull();
+  });
+
+  it('debe ocultar el footer cuando register usa parámetros de matriz', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/register;source=landing');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).toBeNull();
+    expect(compiled.querySelector('app-header')).not.toBeNull();
+  });
+
+  it('debe restaurar el footer cuando navega desde login con parámetros de matriz a plans', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login;source=landing');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).toBeNull();
+
+    await router.navigateByUrl('/plans');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe mostrar el footer cuando la ruta comparte prefijo con crear-empresa', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/crear-empresa-extra');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe mostrar el footer cuando la ruta comparte prefijo con login', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login-extra');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe mostrar el footer cuando la ruta comparte prefijo con register', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/register-extra');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('debe mostrar el footer cuando login es solo el primer segmento de otra ruta', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/login/otra');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-footer')).not.toBeNull();
   });
 });

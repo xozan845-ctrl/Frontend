@@ -25,22 +25,36 @@ import { FloatingSupportComponent } from './shared/ui/floating-support/floating-
 })
 export class App {
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  /** El chrome público no debe envolver los workspaces autenticados. */
-  readonly isBackoffice = signal(this.isBackofficeUrl(this.router.url));
+  readonly isBackoffice = signal(false);
+  readonly showFooter = signal(true);
+
+  private readonly init = this.syncChrome(this.router.url);
 
   private readonly routerEvents = this.router.events
-    .pipe(takeUntilDestroyed(this.destroyRef))
+    .pipe(takeUntilDestroyed(inject(DestroyRef)))
     .subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.isBackoffice.set(this.isBackofficeUrl(event.urlAfterRedirects));
+        this.syncChrome(event.urlAfterRedirects);
       }
     });
 
-  private isBackofficeUrl(url: string): boolean {
-    // Los workspaces autenticados y las invitaciones públicas no llevan el
-    // chrome del storefront (header, footer, carrito y soporte flotante).
-    return /^\/(app|ia|i|incorporacion|registro\/vendedor)(\/|$|\?)/.test(url);
+  /**
+   * Backoffice e invitaciones ocultan todo el chrome; acceso y alta de empresa
+   * solo ocultan el footer. Los segmentos del outlet principal ignoran
+   * parámetros de matriz, query parameters y fragmentos (`Router.parseUrl`).
+   */
+  private syncChrome(url: string): void {
+    const path =
+      this.router
+        .parseUrl(url)
+        .root.children['primary']?.segments.map((segment) => segment.path)
+        .join('/') ?? '';
+    const match =
+      /^(app|ia|i|incorporacion|registro\/vendedor)(?:\/|$)|^(crear-empresa|login|register)$/.exec(
+        path,
+      );
+    this.isBackoffice.set(!!match?.[1]);
+    this.showFooter.set(!match);
   }
 }
