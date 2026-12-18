@@ -1,4 +1,7 @@
-import { adaptCompanyStoresFromBackend } from './company-store.adapter';
+import {
+  adaptCompanyStoreFromBackend,
+  adaptCompanyStoresFromBackend,
+} from './company-store.adapter';
 import { COMPANY_STORES_FIXTURE } from '../fixtures/company-portal.fixture';
 
 // R-C-8: contrato contra `TiendaResponseDto` versionado.
@@ -15,5 +18,14 @@ describe('company-store.contract', () => {
       participationPercentage: 100,
       createdAt: '2026-10-21T10:00:00.000Z',
     });
+  });
+
+  it('normaliza la tienda creada devuelta dentro de { data }', () => {
+    const store = adaptCompanyStoreFromBackend({
+      data: COMPANY_STORES_FIXTURE[0],
+      meta: { statusCode: 201 },
+    });
+
+    expect(store).toMatchObject({ id: 'tienda-1', name: 'Tienda Centro' });
   });
 });

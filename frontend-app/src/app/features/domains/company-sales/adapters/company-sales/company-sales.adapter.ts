@@ -1,4 +1,4 @@
-import { unwrapApiListResponse } from '@core/models/api-response.dto';
+import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import { BackendCompanySaleDTO, BackendCompanySalesDTO } from '../../models/company-sales.dto';
 import { CompanySale, CompanySalesAccount } from '../../models/company-sales.model';
 
@@ -29,13 +29,16 @@ export function adaptCompanySaleFromBackend(raw: unknown): CompanySale | null {
   };
 }
 
-/** Normaliza el estado de cuenta de la empresa. */
+/** Normaliza el estado de cuenta de la empresa (directo o envuelto en `{ data }`). */
 export function adaptCompanySalesAccountFromBackend(response: unknown): CompanySalesAccount {
   if (!response || typeof response !== 'object' || Array.isArray(response)) {
     return { companyId: '', sales: [], pendingCommissions: 0 };
   }
 
-  const account = response as BackendCompanySalesDTO;
+  const payload = unwrapApiSingleResponse(response);
+  const account = (
+    payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : response
+  ) as BackendCompanySalesDTO;
   const sales = (
     Array.isArray(account.ventas) ? account.ventas : unwrapApiListResponse<unknown>(response)
   )
