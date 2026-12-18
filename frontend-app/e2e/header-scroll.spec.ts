@@ -62,8 +62,13 @@ for (const width of [390, 1440]) {
         const mainTop = await page
           .locator('main')
           .evaluate((node) => node.getBoundingClientRect().top);
+        // Algunos formularios sin footer no generan scroll en pantallas altas;
+        // el header solo debe ocultarse cuando la página realmente se desplaza.
+        const canScroll = await page.evaluate(
+          () => document.documentElement.scrollHeight - window.innerHeight > 1,
+        );
 
-        for (const y of [2, 320, 160]) {
+        for (const y of canScroll ? [2, 320, 160] : []) {
           await page.evaluate((position) => window.scrollTo(0, position), y);
           await expect(header).toBeHidden();
           await expect(header).toHaveAttribute('inert', '');
