@@ -367,8 +367,13 @@ function storefrontDe(storeId: string): unknown {
     },
     ofertas: PRODUCTOS.map((producto) => ({
       id: `of-${producto.id.replace('p-', '')}`,
+      item_id: producto.id,
       producto_id: producto.id,
       producto_nombre: producto.nombre,
+      atributos: {
+        descripcion: producto.descripcion,
+        categoria: producto.categoria,
+      },
       precio_venta: producto.precio.toFixed(2),
       stock: producto.stock,
       sku: producto.sku,
