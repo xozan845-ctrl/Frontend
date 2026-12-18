@@ -198,7 +198,7 @@ export function salesToCashMovements(sales: readonly CashSaleInput[]): CashMovem
     .map((sale) => ({
       id: `sale-${sale.source}-${sale.id}`,
       date: sale.date,
-      createdAt: `${sale.date}T12:00:00.000Z`,
+      createdAt: new Date(`${sale.date}T00:00:00`).toISOString(),
       type: 'ingreso' as const,
       concept: `Venta ${sale.number}`,
       amount: round(sale.total),
