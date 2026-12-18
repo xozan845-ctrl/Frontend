@@ -9,3 +9,6 @@ export interface CreateOrderPayload {
   /** Crea la orden desde el carrito del servidor y lo vacía (RN-05). */
   usarCarrito?: boolean;
 }
+
+/** Estado de presentación de la confirmación asíncrona del pedido. */
+export type OrderConfirmationState = 'pending' | 'confirmed' | 'cancelled';

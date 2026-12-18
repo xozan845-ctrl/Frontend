@@ -5,22 +5,66 @@
   <div class="card w-full max-w-2xl rounded-[2rem] p-8 shadow-xl md:p-16">
     @if (order(); as ord) {
       <div class="mb-12 border-b border-slate-200 dark:border-surface-700 pb-10">
-        <div
-          class="inline-block bg-accent-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
-        >
-          <i class="fa-solid fa-check mr-2" aria-hidden="true"></i> Transacción Completada
-        </div>
-        <h1
-          class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
-        >
-          Orden<br />Confirmada
-        </h1>
+        @switch (confirmationState()) {
+          @case ('pending') {
+            <div
+              class="inline-block bg-accent-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
+            >
+              <i class="fa-solid fa-clock mr-2" aria-hidden="true"></i> En Proceso
+            </div>
+            <h1
+              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+            >
+              Pedido<br />Recibido
+            </h1>
+          }
+          @case ('cancelled') {
+            <div
+              class="inline-block bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
+            >
+              <i class="fa-solid fa-xmark mr-2" aria-hidden="true"></i> Sin Confirmar
+            </div>
+            <h1
+              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+            >
+              Pedido<br />Cancelado
+            </h1>
+          }
+          @default {
+            <div
+              class="inline-block bg-accent-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
+            >
+              <i class="fa-solid fa-check mr-2" aria-hidden="true"></i> Transacción Completada
+            </div>
+            <h1
+              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+            >
+              Orden<br />Confirmada
+            </h1>
+          }
+        }
       </div>
 
-      <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
-        Su solicitud ha sido ingresada al sistema. En breve recibirá un manifiesto detallado en su
-        correo electrónico con la información de rastreo.
-      </p>
+      @switch (confirmationState()) {
+        @case ('pending') {
+          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+            Tu pedido fue recibido y está pendiente de confirmación de stock y pago. Esta pantalla
+            se actualizará automáticamente cuando se confirme.
+          </p>
+        }
+        @case ('cancelled') {
+          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+            No se pudo confirmar el pedido (por ejemplo, por falta de stock). No se realizó ningún
+            cargo.
+          </p>
+        }
+        @default {
+          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+            Su solicitud ha sido ingresada al sistema. En breve recibirá un manifiesto detallado en
+            su correo electrónico con la información de rastreo.
+          </p>
+        }
+      }
 
       <div class="grid grid-cols-2 gap-6 mb-16">
         <div class="glass-subtle rounded-2xl p-6 shadow-sm">
@@ -37,7 +81,14 @@
             >Estado</span
           >
           <span
-            class="text-xl font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-tighter"
+            class="text-xl font-black uppercase tracking-tighter"
+            [class]="
+              confirmationState() === 'confirmed'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : confirmationState() === 'pending'
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-red-600 dark:text-red-400'
+            "
             >{{ statusLabel(ord.status) }}</span
           >
         </div>
