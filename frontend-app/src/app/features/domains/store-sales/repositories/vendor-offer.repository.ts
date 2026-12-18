@@ -8,11 +8,11 @@ import type {
 
 /** Puerto de ofertas del vendedor (Core Engine, `/vendedores`). */
 export interface VendorOfferRepository {
-  /** Ofertas del vendedor autenticado (`GET /vendedores/me/ofertas`). */
+  /** Ofertas del vendedor autenticado (GET /vendedores/me/ofertas). */
   listOffers(page: number, limit: number): Observable<VendorOfferPage>;
-  /** Cambia el margen de una oferta (`PATCH /vendedores/productos/:id`). */
-  updateMargin(offerId: string, margin: number): Observable<VendorOffer>;
-  /** Publica un item del catálogo como oferta (`POST /vendedores/productos`). */
+  /** Actualiza el precio de reventa (PATCH /vendedores/productos/:id). */
+  updatePrice(offerId: string, salePrice: number): Observable<VendorOffer>;
+  /** Publica un item del catálogo como oferta (POST /vendedores/productos). */
   publishOffer(input: PublishVendorOfferInput): Observable<VendorOffer>;
 }
 

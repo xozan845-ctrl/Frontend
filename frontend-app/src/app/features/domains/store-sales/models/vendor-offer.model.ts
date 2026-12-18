@@ -5,11 +5,9 @@ export interface VendorOffer {
   productId: string;
   sku: string;
   productName: string;
-  /** Margen en enteros 0–90 (RN-01). */
-  margin: number;
-  /** Precio base en córdobas. */
+  /** Precio base del negocio principal en córdobas. */
   basePrice: number;
-  /** Precio de venta final en córdobas (`base × (1 + margen/100)`). */
+  /** Precio de reventa de la tienda en córdobas. */
   salePrice: number;
   stock: number;
   status: string;
@@ -26,15 +24,15 @@ export interface VendorOfferPage {
   pages: number;
 }
 
-/** Cambio de margen (`PATCH /vendedores/productos/:id`). */
-export interface UpdateOfferMarginData {
+/** Cambio de precio de reventa (`PATCH /vendedores/productos/:id`). */
+export interface UpdateOfferPriceData {
   offerId: string;
-  margin: number;
+  salePrice: number;
 }
 
 /** Alta de oferta del vendedor (`POST /vendedores/productos`). */
 export interface PublishVendorOfferInput {
   itemId: string;
-  margin: number;
+  salePrice: number;
   currency: string;
 }

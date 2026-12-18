@@ -45,7 +45,7 @@ describe('StoreWizardStore', () => {
       updateLogo: vi.fn(),
     };
     catalogRepo = {
-      listCatalog: vi.fn(() => of([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }])),
+      listCatalog: vi.fn(() => of([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1', basePrice: 100 }])),
     };
     companyRepo = {
       create: vi.fn(() => of(company)),
@@ -480,7 +480,7 @@ describe('StoreWizardStore', () => {
   it('no debe publicar ofertas si aún no hay tienda', async () => {
     const wizard = setup();
 
-    wizard.publishOffers([{ productId: 'p-1', margin: 15 }]);
+    wizard.publishOffers([{ productId: 'p-1', salePrice: 115 }]);
     await vi.waitFor(() => expect(wizard.error()).toBe('Primero crea tu tienda.'));
 
     expect(repo.publishOffer).not.toHaveBeenCalled();
@@ -503,10 +503,10 @@ describe('StoreWizardStore', () => {
     wizard.createStore({ name: 'Mi Tienda', description: '' });
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
 
-    wizard.publishOffers([{ productId: 'p-1', margin: 15 }]);
+    wizard.publishOffers([{ productId: 'p-1', salePrice: 115 }]);
     await vi.waitFor(() => expect(wizard.step()).toBe(4));
 
-    expect(repo.publishOffer).toHaveBeenCalledWith('t-1', { productId: 'p-1', margin: 15 });
+    expect(repo.publishOffer).toHaveBeenCalledWith('t-1', { productId: 'p-1', salePrice: 115 });
     expect(wizard.publishedCount()).toBe(1);
   });
 
@@ -523,7 +523,7 @@ describe('StoreWizardStore', () => {
         category: 'General',
         basePrice: '100.00',
         stock: 10,
-        margin: 15,
+        salePrice: 115,
       },
     ]);
     await vi.waitFor(() => expect(wizard.step()).toBe(4));
@@ -538,7 +538,7 @@ describe('StoreWizardStore', () => {
     });
     expect(repo.publishOffer).toHaveBeenCalledWith('t-1', {
       productId: 'created-SKU-1',
-      margin: 15,
+      salePrice: 115,
     });
     expect(wizard.publishedCount()).toBe(1);
   });
@@ -552,7 +552,7 @@ describe('StoreWizardStore', () => {
       category: '',
       basePrice: '100.00',
       stock: 1,
-      margin: 15,
+      salePrice: 115,
     };
 
     wizard.createAndPublishProducts([draft]);
@@ -577,7 +577,7 @@ describe('StoreWizardStore', () => {
         category: '',
         basePrice: '100.00',
         stock: 1,
-        margin: 15,
+        salePrice: 115,
       },
     ]);
     await vi.waitFor(() => expect(wizard.error()).toBe('boom'));
@@ -598,7 +598,7 @@ describe('StoreWizardStore', () => {
         category: '',
         basePrice: '100.00',
         stock: 1,
-        margin: 15,
+        salePrice: 115,
       },
     ]);
     await vi.waitFor(() => expect(wizard.error()).toBe('boom'));
@@ -621,7 +621,7 @@ describe('StoreWizardStore', () => {
     await vi.waitFor(() => expect(wizard.store()).toEqual(store));
     vi.mocked(repo.publishOffer).mockReturnValue(throwError(() => new Error('boom')));
 
-    wizard.publishOffers([{ productId: 'p-1', margin: 15 }]);
+    wizard.publishOffers([{ productId: 'p-1', salePrice: 115 }]);
     await vi.waitFor(() => expect(wizard.error()).toBe('boom'));
 
     expect(notification.showError).toHaveBeenCalled();
@@ -633,7 +633,9 @@ describe('StoreWizardStore', () => {
     await vi.waitFor(() => expect(wizard.catalog()).toHaveLength(1));
     const previous = wizard.catalog();
 
-    vi.mocked(catalogRepo.listCatalog).mockReturnValue(of([{ id: 'p-2', name: 'Mouse', sku: '' }]));
+    vi.mocked(catalogRepo.listCatalog).mockReturnValue(
+      of([{ id: 'p-2', name: 'Mouse', sku: '', basePrice: 100 }]),
+    );
     wizard.loadCatalog();
     await vi.waitFor(() => expect(wizard.catalog()[0]?.id).toBe('p-2'));
 

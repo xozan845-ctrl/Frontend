@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { VendorOffer } from '@domains/store-sales/public-api';
 import { VendorOffersStore } from '@domains/store-sales/public-api';
 
 /**
- * Ofertas del vendedor (ADR-29): lista paginada y edición del margen. La
+ * Ofertas del vendedor (ADR-29): lista paginada y edición del precio de reventa. La
  * página solo orquesta el `VendorOffersStore`; el HTTP y los errores viven en
  * las capas de estado/servicio (`R-CX-3`, `R-AR-9`).
  */
@@ -20,33 +21,39 @@ export default class VendorProductsComponent {
   readonly offers = inject(VendorOffersStore);
   private readonly seoService = injectSeoPage(
     'Productos — Panel del vendedor',
-    'Consulta tus ofertas publicadas, su stock y ajusta el margen de venta.',
+    'Consulta tus ofertas publicadas, su stock y ajusta el precio de reventa.',
   );
 
-  readonly marginDrafts = signal<Partial<Record<string, number>>>({});
+  readonly priceDrafts = signal<Partial<Record<string, number>>>({});
   readonly validationError = signal<string | null>(null);
 
   private readonly loadOffers = this.offers.loadPage(1);
 
-  marginOf(offer: VendorOffer): number {
-    return this.marginDrafts()[offer.id] ?? offer.margin;
+  priceOf(offer: VendorOffer): number {
+    return this.priceDrafts()[offer.id] ?? offer.salePrice;
   }
 
-  onMarginInput(offer: VendorOffer, event: Event): void {
+  minimumPrice(offer: VendorOffer): number {
+    return minimumResalePrice(offer.basePrice);
+  }
+
+  onPriceInput(offer: VendorOffer, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isFinite(value)) return;
-    this.marginDrafts.update((drafts) => ({ ...drafts, [offer.id]: value }));
+    this.priceDrafts.update((drafts) => ({ ...drafts, [offer.id]: value }));
   }
 
-  saveMargin(offer: VendorOffer): void {
-    const margin = this.marginOf(offer);
-    if (!Number.isInteger(margin) || margin < 0 || margin > 90) {
-      this.validationError.set('El margen debe ser un entero entre 0 y 90.');
+  savePrice(offer: VendorOffer): void {
+    const salePrice = this.priceOf(offer);
+    if (!Number.isFinite(salePrice) || salePrice < this.minimumPrice(offer)) {
+      this.validationError.set(
+        `El precio de reventa debe ser al menos ${this.minimumPrice(offer).toFixed(2)}.`,
+      );
       return;
     }
 
     this.validationError.set(null);
-    this.offers.updateMargin({ offerId: offer.id, margin });
+    this.offers.updatePrice({ offerId: offer.id, salePrice });
   }
 
   previousPage(): void {

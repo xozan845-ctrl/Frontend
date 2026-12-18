@@ -27,8 +27,8 @@ export const TIENDA_DIRECT_FIXTURE = {
 /** Catálogo global envuelto en `{ data }`, con un id numérico. */
 export const CATALOGO_ENVELOPE_FIXTURE = {
   data: [
-    { id: 'p-1', nombre: 'Teclado Mecánico', sku: 'SKU-TEC' },
-    { id: 2, nombre: 'Mouse Gamer', sku: 'SKU-MOU' },
+    { id: 'p-1', nombre: 'Teclado Mecánico', sku: 'SKU-TEC', precio_base: '100.00' },
+    { id: 2, nombre: 'Mouse Gamer', sku: 'SKU-MOU', precio_base: 50 },
   ],
   meta: { total: 2 },
 } as const;

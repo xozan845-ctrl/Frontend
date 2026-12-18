@@ -34,7 +34,9 @@ describe('VendorOfferService', () => {
     const request = httpMock.expectOne('https://api.test/vendedores/me/ofertas?pagina=2&limite=10');
     expect(request.request.method).toBe('GET');
     request.flush({
-      items: [{ id: 'of-1', producto_nombre: 'Teclado', margen: 15, precio_venta: '1150.00' }],
+      items: [
+        { id: 'of-1', producto_nombre: 'Teclado', precio_base: '1000.00', precio_venta: '1150.00' },
+      ],
       total: 11,
       pagina: 2,
       limite: 10,
@@ -46,45 +48,47 @@ describe('VendorOfferService', () => {
       page: 2,
       limit: 10,
       pages: 2,
-      items: [{ id: 'of-1', productName: 'Teclado', margin: 15, salePrice: 1150 }],
+      items: [{ id: 'of-1', productName: 'Teclado', basePrice: 1000, salePrice: 1150 }],
     });
   });
 
-  it('debe cambiar el margen de una oferta', () => {
+  it('debe cambiar el precio de reventa de una oferta', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: unknown;
 
-    service.updateMargin('of-1', 25).subscribe((offer) => (result = offer));
+    service.updatePrice('of-1', 1250).subscribe((offer) => (result = offer));
 
     const request = httpMock.expectOne('https://api.test/vendedores/productos/of-1');
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ margen: 25 });
+    expect(request.request.body).toEqual({ precio_venta: '1250.00' });
     request.flush({
       id: 'of-1',
       producto_nombre: 'Teclado',
-      margen: 25,
       precio_venta: '1250.00',
     });
 
-    expect(result).toMatchObject({ id: 'of-1', margin: 25, salePrice: 1250 });
+    expect(result).toMatchObject({ id: 'of-1', basePrice: 0, salePrice: 1250 });
   });
 
   it('debe publicar una oferta desde el catálogo', () => {
     environment.apiUrl = 'https://api.test';
     build();
 
-    service.publishOffer({ itemId: 'p-1', margin: 15, currency: 'nio' }).subscribe();
+    service.publishOffer({ itemId: 'p-1', salePrice: 1150, currency: 'nio' }).subscribe();
     const request = httpMock.expectOne('https://api.test/vendedores/productos');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ item_id: 'p-1', margen: 15, moneda: 'NIO' });
+    expect(request.request.body).toEqual({
+      item_id: 'p-1',
+      precio_venta: '1150.00',
+      moneda: 'NIO',
+    });
     request.flush({
       id: 'of-2',
       tienda_id: 't-1',
       producto_id: 'p-1',
       sku: 'SKU-1',
       producto_nombre: 'Café',
-      margen: 15,
       precio_base: 100,
       precio_venta: 115,
       stock: 5,
@@ -105,20 +109,20 @@ describe('VendorOfferService', () => {
     expect(error?.message).toBe('Sesión expirada.');
   });
 
-  it('debe traducir el error al cambiar el margen', () => {
+  it('debe traducir el error al cambiar el precio de reventa', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let error: Error | undefined;
 
-    service.updateMargin('of-1', 95).subscribe({ error: (e: Error) => (error = e) });
+    service.updatePrice('of-1', 95).subscribe({ error: (e: Error) => (error = e) });
     httpMock
       .expectOne('https://api.test/vendedores/productos/of-1')
       .flush(
-        { mensaje: 'El margen debe estar entre 0 y 90.' },
+        { mensaje: 'El precio de reventa debe ser al menos el 115 % del precio base.' },
         { status: 400, statusText: 'Bad Request' },
       );
 
-    expect(error?.message).toBe('El margen debe estar entre 0 y 90.');
+    expect(error?.message).toBe('El precio de reventa debe ser al menos el 115 % del precio base.');
   });
 
   it('debe degradar cuando la oferta actualizada no se puede interpretar', () => {
@@ -126,7 +130,7 @@ describe('VendorOfferService', () => {
     build();
     let error: Error | undefined;
 
-    service.updateMargin('of-1', 10).subscribe({ error: (e: Error) => (error = e) });
+    service.updatePrice('of-1', 115).subscribe({ error: (e: Error) => (error = e) });
     httpMock.expectOne('https://api.test/vendedores/productos/of-1').flush({ sin: 'id' });
 
     expect(error?.message).toBe('No se pudo interpretar la oferta actualizada.');
@@ -138,9 +142,9 @@ describe('VendorOfferService', () => {
     const errors: Error[] = [];
 
     service.listOffers(1, 20).subscribe({ error: (e: Error) => errors.push(e) });
-    service.updateMargin('of-1', 10).subscribe({ error: (e: Error) => errors.push(e) });
+    service.updatePrice('of-1', 115).subscribe({ error: (e: Error) => errors.push(e) });
     service
-      .publishOffer({ itemId: 'p-1', margin: 10, currency: 'NIO' })
+      .publishOffer({ itemId: 'p-1', salePrice: 1150, currency: 'NIO' })
       .subscribe({ error: (e: Error) => errors.push(e) });
 
     expect(errors).toHaveLength(3);

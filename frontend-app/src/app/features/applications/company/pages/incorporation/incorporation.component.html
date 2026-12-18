@@ -87,7 +87,8 @@
           <h2 class="font-heading text-2xl font-black uppercase">Tu cuenta está lista</h2>
           <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
             Ya formas parte de <b>{{ invitation()?.companyName }}</b> como
-            <b>{{ invitation()?.roleName }}</b>.
+            <b>{{ invitation()?.roleName }}</b
+            >.
           </p>
           <p class="mt-2 text-xs text-slate-400">
             Ya puedes entrar a tu workspace con los módulos asignados a tu rol.
@@ -132,8 +133,8 @@
               </h1>
               <p class="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {{ data.name ? data.name + ', ' : '' }}fuiste invitado a unirte al equipo como
-                <b class="text-slate-900 dark:text-white">{{ data.roleName }}</b>. Revisa tus datos
-                y crea tu contraseña para activar tu cuenta.
+                <b class="text-slate-900 dark:text-white">{{ data.roleName }}</b
+                >. Revisa tus datos y crea tu contraseña para activar tu cuenta.
               </p>
             </div>
 
@@ -200,7 +201,8 @@
                   <p class="text-sm font-black text-slate-900 dark:text-white">Revisa tus datos</p>
                   <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     La invitación está reservada para
-                    <b class="text-slate-700 dark:text-slate-200">{{ data.email }}</b>.
+                    <b class="text-slate-700 dark:text-slate-200">{{ data.email }}</b
+                    >.
                   </p>
                 </div>
               </li>
@@ -231,7 +233,8 @@
                   </p>
                   <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Al aceptar, accederás al workspace con el rol
-                    <b class="text-slate-700 dark:text-slate-200">{{ data.roleName }}</b>.
+                    <b class="text-slate-700 dark:text-slate-200">{{ data.roleName }}</b
+                    >.
                   </p>
                 </div>
               </li>
@@ -278,7 +281,8 @@
                 </h2>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   Completa tus datos para aceptar la invitación de
-                  <b>{{ data.companyName }}</b>.
+                  <b>{{ data.companyName }}</b
+                  >.
                 </p>
               </div>
             </div>

@@ -965,12 +965,12 @@
                   <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     @if (lastInvitationChannel() === 'whatsapp') {
                       Enlace listo para enviar por WhatsApp a
-                      <b>{{ lastInvitationPhone() }}</b>. La cuenta quedará asociada a
-                      <b>{{ invitation.email }}</b>. Expira el
-                      {{ invitation.expiresAt | date: 'medium' }}.
+                      <b>{{ lastInvitationPhone() }}</b
+                      >. La cuenta quedará asociada a <b>{{ invitation.email }}</b
+                      >. Expira el {{ invitation.expiresAt | date: 'medium' }}.
                     } @else {
-                      Enlace enviado por correo a <b>{{ invitation.email }}</b>. Expira el
-                      {{ invitation.expiresAt | date: 'medium' }}.
+                      Enlace enviado por correo a <b>{{ invitation.email }}</b
+                      >. Expira el {{ invitation.expiresAt | date: 'medium' }}.
                     }
                   </p>
                 </div>

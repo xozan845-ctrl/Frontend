@@ -85,20 +85,26 @@ describe('store.adapter', () => {
   });
 
   describe('adaptCatalogOptionsFromBackend', () => {
-    it('debe mapear el catálogo cuando llega como array plano', () => {
+    it('debe mapear el catálogo y su precio base desde un array plano', () => {
       const options = adaptCatalogOptionsFromBackend([
-        { id: 'p-1', nombre: 'Teclado', sku: 'SKU-1' },
+        {
+          id: 'p-1',
+          nombre: 'Teclado',
+          sku: 'SKU-1',
+          precio_base_cents: null,
+          precio_base: '100.00',
+        },
       ]);
 
-      expect(options).toEqual([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }]);
+      expect(options).toEqual([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1', basePrice: 100 }]);
     });
 
     it('debe mapear el catálogo cuando llega envuelto en { data }', () => {
       const options = adaptCatalogOptionsFromBackend({
-        data: [{ id: 'p-2', nombre: 'Mouse', sku: 'SKU-2' }],
+        data: [{ id: 'p-2', nombre: 'Mouse', sku: 'SKU-2', precio: 50 }],
       });
 
-      expect(options).toEqual([{ id: 'p-2', name: 'Mouse', sku: 'SKU-2' }]);
+      expect(options).toEqual([{ id: 'p-2', name: 'Mouse', sku: 'SKU-2', basePrice: 50 }]);
     });
 
     it('debe mapear el catálogo cuando llega envuelto en { items }', () => {
@@ -106,7 +112,7 @@ describe('store.adapter', () => {
         items: [{ id: 'p-3', nombre: 'Pad', sku: 'SKU-3' }],
       });
 
-      expect(options).toEqual([{ id: 'p-3', name: 'Pad', sku: 'SKU-3' }]);
+      expect(options).toEqual([{ id: 'p-3', name: 'Pad', sku: 'SKU-3', basePrice: 0 }]);
     });
 
     it('debe mapear el catálogo cuando llega envuelto en { results }', () => {
@@ -114,25 +120,25 @@ describe('store.adapter', () => {
         results: [{ id: 'p-4', nombre: 'Cable', sku: 'SKU-4' }],
       });
 
-      expect(options).toEqual([{ id: 'p-4', name: 'Cable', sku: 'SKU-4' }]);
+      expect(options).toEqual([{ id: 'p-4', name: 'Cable', sku: 'SKU-4', basePrice: 0 }]);
     });
 
     it('debe descartar entradas sin id y normalizar el id numérico', () => {
       const options = adaptCatalogOptionsFromBackend({
         items: [
-          { id: 7, nombre: 'Siete', sku: 'SKU-7' },
+          { id: 7, nombre: 'Siete', sku: 'SKU-7', precio_base_cents: 5000 },
           { nombre: 'Sin id' },
           { id: '', nombre: 'Vacío' },
         ],
       });
 
-      expect(options).toEqual([{ id: '7', name: 'Siete', sku: 'SKU-7' }]);
+      expect(options).toEqual([{ id: '7', name: 'Siete', sku: 'SKU-7', basePrice: 50 }]);
     });
 
     it('debe aplicar fallbacks cuando faltan nombre o sku', () => {
       const options = adaptCatalogOptionsFromBackend([{ id: 'p-5' }]);
 
-      expect(options).toEqual([{ id: 'p-5', name: 'Producto', sku: '' }]);
+      expect(options).toEqual([{ id: 'p-5', name: 'Producto', sku: '', basePrice: 0 }]);
     });
 
     it('debe devolver un arreglo vacío cuando no hay datos válidos', () => {

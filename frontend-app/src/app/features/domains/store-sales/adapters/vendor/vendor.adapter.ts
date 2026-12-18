@@ -183,7 +183,6 @@ export function adaptVendorOfferFromBackend(raw: unknown): VendorOffer | null {
       : '',
     sku: toText(oferta.sku, ''),
     productName: toText(oferta.producto_nombre ?? oferta.productoNombre, 'Producto'),
-    margin: Math.min(90, toCount(oferta.margen)),
     basePrice: toAmount(oferta.precio_base ?? oferta.precioBase),
     salePrice: toAmount(oferta.precio_venta ?? oferta.precioVenta),
     stock: toCount(oferta.stock),

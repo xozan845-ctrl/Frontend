@@ -109,10 +109,12 @@ describe('vendor.adapter', () => {
   });
 
   describe('ofertas del vendedor', () => {
-    it('debe devolver null sin id y acotar el margen a 90', () => {
+    it('debe devolver null sin id y mapear el precio absoluto', () => {
       expect(adaptVendorOfferFromBackend(null)).toBeNull();
       expect(adaptVendorOfferFromBackend({ producto_nombre: 'Sin id' })).toBeNull();
-      expect(adaptVendorOfferFromBackend({ id: 'of-1', margen: 150 })?.margin).toBe(90);
+      expect(adaptVendorOfferFromBackend({ id: 'of-1', precio_venta: '115.00' })?.salePrice).toBe(
+        115,
+      );
     });
 
     it('debe usar valores por defecto cuando faltan campos', () => {
@@ -122,7 +124,6 @@ describe('vendor.adapter', () => {
         productId: '',
         sku: '',
         productName: 'Producto',
-        margin: 0,
         basePrice: 0,
         salePrice: 0,
         stock: 0,

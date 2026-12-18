@@ -19,6 +19,8 @@ export interface CatalogProductOption {
   id: string;
   name: string;
   sku: string;
+  /** Precio base en córdobas. */
+  basePrice: number;
 }
 
 /** Modalidad logística que se elige al crear la empresa en el onboarding. */
@@ -56,13 +58,13 @@ export interface StoreDraft {
   loadCatalog?: boolean;
 }
 
-/** Oferta a publicar (`POST /vendedores/productos`): margen en enteros 0–90. */
+/** Oferta publicada con un precio de reventa absoluto. */
 export interface OfferDraft {
   productId: string;
-  margin: number;
+  salePrice: number;
 }
 
-/** Producto maestro que el empresario crea durante el onboarding. */
+/** Producto que el propietario crea y publica durante el onboarding. */
 export interface CreateStoreProductDraft {
   sku: string;
   name: string;
@@ -70,5 +72,5 @@ export interface CreateStoreProductDraft {
   category: string;
   basePrice: string;
   stock: number;
-  margin: number;
+  salePrice: number;
 }

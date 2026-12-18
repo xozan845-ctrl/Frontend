@@ -3,7 +3,7 @@
     <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
     <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Inventario y ofertas</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Publica productos del catálogo y ajusta el margen de tu tienda.
+      Publica productos del catálogo y define el precio de reventa de tu tienda.
     </p>
   </header>
 
@@ -45,7 +45,7 @@
             <th class="py-2 pr-3">Producto</th>
             <th class="py-2 pr-3">SKU</th>
             <th class="py-2 pr-3 text-right">Base</th>
-            <th class="py-2 pr-3 text-right">Margen</th>
+            <th class="py-2 pr-3 text-right">Precio de reventa</th>
             <th class="py-2 pr-3 text-right">Venta</th>
             <th class="py-2 pr-3 text-right">Stock</th>
             <th class="py-2 pr-3">Estado</th>
@@ -53,7 +53,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
-          @for (offer of store.offers(); track offer.id) {
+          @for (offer of store.offersWithPricing(); track offer.id) {
             <tr data-testid="store-inventory-row">
               <td class="py-3 pr-3">{{ offer.productName }}</td>
               <td class="py-3 pr-3 font-mono text-xs">{{ offer.sku }}</td>
@@ -62,15 +62,20 @@
                 <input
                   type="number"
                   min="0"
-                  max="90"
-                  step="1"
-                  class="input w-20 px-2 py-1.5 text-right text-xs"
-                  [attr.aria-label]="'Margen de ' + offer.productName"
-                  [value]="margins()[offer.id] ?? offer.margin"
-                  (change)="setMargin(offer.id, $event)"
+                  step="0.01"
+                  class="input w-28 px-2 py-1.5 text-right text-xs"
+                  [attr.aria-label]="'Precio de reventa de ' + offer.productName"
+                  [attr.min]="offer.minimumSalePrice"
+                  [value]="salePrices()[offer.id] ?? offer.salePrice"
+                  (input)="setSalePrice(offer.id, $event)"
                 />
+                <p class="mt-1 text-[10px] text-slate-400">
+                  Mínimo {{ offer.minimumSalePrice | appCurrency }}
+                </p>
+                @if (salePriceErrors()[offer.id]; as error) {
+                  <p class="mt-1 text-[10px] text-red-600" role="alert">{{ error }}</p>
+                }
               </td>
-              <td class="py-3 pr-3 text-right tabular-nums">{{ offer.salePrice | appCurrency }}</td>
               <td class="py-3 pr-3 text-right tabular-nums">{{ offer.stock }}</td>
               <td class="py-3 pr-3">{{ offer.status }}</td>
               <td class="py-3 text-right">
@@ -78,7 +83,7 @@
                   type="button"
                   class="btn btn-secondary btn-sm"
                   [attr.data-testid]="'store-inventory-save-' + offer.id"
-                  (click)="saveMargin(offer.id, offer.margin)"
+                  (click)="savePrice(offer.id, offer.basePrice, offer.salePrice)"
                 >
                   Guardar
                 </button>
@@ -96,6 +101,7 @@
         formControlName="itemId"
         aria-label="Producto del catálogo"
         data-testid="store-inventory-product"
+        (change)="selectProduct()"
       >
         <option value="">Selecciona un producto</option>
         @for (product of store.products(); track product.id) {
@@ -103,16 +109,23 @@
         }
       </select>
       <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
-        Margen %
+        Precio de reventa
         <input
           class="input py-2 text-xs"
           type="number"
           min="0"
-          max="90"
-          formControlName="margin"
-          data-testid="store-inventory-margin"
+          step="0.01"
+          [attr.min]="publishMinimumPrice()"
+          formControlName="salePrice"
+          data-testid="store-inventory-sale-price"
         />
       </label>
+      @if (publishForm.controls.itemId.value) {
+        <p class="text-[11px] text-slate-500">
+          El precio recomendado es 15 % sobre el precio base. Mínimo:
+          {{ publishMinimumPrice() | appCurrency }}.
+        </p>
+      }
       <button type="submit" class="btn btn-primary btn-sm" data-testid="store-inventory-publish">
         Publicar oferta
       </button>

@@ -18,6 +18,7 @@ import {
 import { STORE_REPOSITORY } from '../../repositories/store.repository';
 import { CATALOG_REPOSITORY } from '../../repositories/catalog.repository';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 import type { StoreWizardState } from './store-wizard.state';
 
 const LOGO_CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
@@ -46,12 +47,18 @@ const initialState: StoreWizardState = {
  */
 export const StoreWizardStore = signalStore(
   withState(initialState),
-  withComputed(({ step, packs }) => ({
+  withComputed(({ step, packs, catalog }) => ({
     totalSteps: () => WIZARD_STEPS.length,
     isFirstStep: () => step() === 1,
     isLastStep: () => step() === WIZARD_STEPS.length,
     /** Packs ofrecidos en el alta: excluye presets legacy. */
     availablePacks: computed(() => packs().filter((pack) => pack.config['legacy'] !== true)),
+    catalogWithPricing: computed(() =>
+      catalog().map((option) => ({
+        ...option,
+        minimumSalePrice: minimumResalePrice(option.basePrice),
+      })),
+    ),
   })),
   withMethods(
     (
@@ -345,14 +352,16 @@ export const StoreWizardStore = signalStore(
               }
 
               return forkJoin(
-                drafts.map(({ margin: _margin, ...product }) => catalogProductRepo.create(product)),
+                drafts.map(({ salePrice: _salePrice, ...product }) =>
+                  catalogProductRepo.create(product),
+                ),
               ).pipe(
                 switchMap((products) =>
                   forkJoin(
                     products.map((product, index) =>
                       storeRepo.publishOffer(storeId, {
                         productId: product.id,
-                        margin: drafts[index].margin,
+                        salePrice: drafts[index].salePrice,
                       }),
                     ),
                   ).pipe(map(() => products.length)),
