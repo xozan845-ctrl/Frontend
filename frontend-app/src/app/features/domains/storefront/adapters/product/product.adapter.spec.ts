@@ -169,26 +169,50 @@ describe('product.adapter', () => {
       expect(products).toEqual([]);
     });
 
-    it('debe enriquecer las ofertas con el catálogo (por producto_id y sku)', () => {
+    it('debe enriquecer las ofertas con el catálogo (por item_id y sku)', () => {
       const catalog = buildCatalogLookup({
-        items: [
-          { id: 'p-1', sku: 'SKU-TEC', descripcion: 'Teclado RGB', categoria: 'Periféricos' },
-        ],
+        data: {
+          items: [
+            { id: 'p-1', sku: 'SKU-TEC', descripcion: 'Teclado RGB', categoria: 'Periféricos' },
+          ],
+        },
+        meta: { statusCode: 200 },
       });
 
       const { products } = adaptStorefrontFromBackend(
         {
-          tienda: { id: 't-1' },
-          ofertas: [
-            { id: 'of-1', producto_id: 'p-1', producto_nombre: 'Teclado', precio_venta: '100.00' },
-            { id: 'of-2', sku: 'SKU-TEC', producto_nombre: 'Teclado 2', precio_venta: '120.00' },
-            { id: 'of-3', producto_nombre: 'Sin catálogo', precio_venta: '10.00', sku: 'SKU-X' },
-          ],
+          data: {
+            tienda: { id: 't-1' },
+            ofertas: [
+              {
+                id: 'of-1',
+                item_id: 'p-1',
+                producto_nombre: 'Teclado',
+                precio_venta: '100.00',
+              },
+              {
+                id: 'of-2',
+                sku: 'SKU-TEC',
+                producto_nombre: 'Teclado 2',
+                precio_venta: '120.00',
+              },
+              {
+                id: 'of-3',
+                producto_nombre: 'Sin catálogo',
+                precio_venta: '10.00',
+                sku: 'SKU-X',
+              },
+            ],
+          },
+          meta: { statusCode: 200 },
         },
         {
-          items: [
-            { id: 'p-1', sku: 'SKU-TEC', descripcion: 'Teclado RGB', categoria: 'Periféricos' },
-          ],
+          data: {
+            items: [
+              { id: 'p-1', sku: 'SKU-TEC', descripcion: 'Teclado RGB', categoria: 'Periféricos' },
+            ],
+          },
+          meta: { statusCode: 200 },
         },
       );
 
@@ -196,6 +220,36 @@ describe('product.adapter', () => {
       expect(products[0]).toMatchObject({ description: 'Teclado RGB', category: 'Periféricos' });
       expect(products[1]).toMatchObject({ description: 'Teclado RGB', category: 'Periféricos' });
       expect(products[2]).toMatchObject({ description: 'SKU SKU-X', category: 'General' });
+    });
+
+    it('debe desenvolver { data } y usar atributos públicos de la oferta', () => {
+      const { store, products } = adaptStorefrontFromBackend({
+        data: {
+          tienda: { id: 't-1', nombre: 'Mi Tienda' },
+          ofertas: [
+            {
+              id: 'of-1',
+              item_id: 'p-1',
+              producto_nombre: 'Teclado',
+              precio_venta: '1380.00',
+              stock: 4,
+              sku: 'SKU-1',
+              atributos: { descripcion: 'Teclado mecánico', categoria: 'Periféricos' },
+              imagen_url: '/api/v2/storage/public/objetos/teclado.png',
+            },
+          ],
+        },
+        meta: { statusCode: 200 },
+      });
+
+      expect(store?.name).toBe('Mi Tienda');
+      expect(products[0]).toMatchObject({
+        id: 'of-1',
+        itemId: 'p-1',
+        description: 'Teclado mecánico',
+        category: 'Periféricos',
+        imageUrl: '/api/v2/storage/public/objetos/teclado.png',
+      });
     });
   });
 });

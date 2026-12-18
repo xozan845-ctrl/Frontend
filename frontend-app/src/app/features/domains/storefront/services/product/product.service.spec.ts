@@ -24,10 +24,11 @@ describe('ProductService', () => {
   });
 
   afterEach(() => {
+    httpMock?.verify();
     environment.apiUrl = originalApiUrl;
   });
 
-  it('debe pedir el storefront de la tienda y adaptar tienda + ofertas', () => {
+  it('debe desenvolver el storefront con envelope data y adaptar tienda + ofertas', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: Storefront | undefined;
@@ -38,41 +39,39 @@ describe('ProductService', () => {
     expect(storefrontRequest.request.method).toBe('GET');
 
     storefrontRequest.flush({
-      tienda: { id: 'tienda-1', nombre: 'Mi Tienda', descripcion: 'Demo' },
-      ofertas: [
-        {
-          id: 'of-1',
-          producto_id: 'p-1',
-          producto_nombre: 'Teclado',
-          precio_venta: '1380.00',
-          stock: 10,
-          sku: 'SKU-TEC',
-        },
-      ],
-    });
-    httpMock.expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true').flush({
-      items: [
-        {
-          id: 'p-1',
-          sku: 'SKU-TEC',
-          categoria: 'Electronics',
-          descripcion: 'Teclado mecánico',
-        },
-      ],
+      data: {
+        tienda: { id: 'tienda-1', nombre: 'Mi Tienda', descripcion: 'Demo' },
+        ofertas: [
+          {
+            id: 'of-1',
+            item_type: 'producto',
+            item_id: 'p-1',
+            producto_nombre: 'Teclado',
+            precio_venta: '1380.00',
+            stock: 10,
+            sku: 'SKU-TEC',
+            atributos: { descripcion: 'Teclado mecánico', categoria: 'Electronics' },
+            imagen_url: '/api/v2/storage/public/objetos/teclado.png',
+          },
+        ],
+      },
+      meta: { statusCode: 200 },
     });
 
     expect(result?.store).toMatchObject({ id: 'tienda-1', name: 'Mi Tienda' });
     expect(result?.products[0]).toMatchObject({
       id: 'of-1',
+      itemId: 'p-1',
       name: 'Teclado',
       price: 1380,
       stock: 10,
       category: 'Electronics',
       description: 'Teclado mecánico',
+      imageUrl: '/api/v2/storage/public/objetos/teclado.png',
     });
   });
 
-  it('usa el SKU como descripción cuando la oferta no trae categoría', () => {
+  it('debe usar SKU y General cuando la oferta no trae atributos públicos', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: Storefront | undefined;
@@ -80,29 +79,31 @@ describe('ProductService', () => {
     service.getStorefront('tienda-1').subscribe((storefront) => (result = storefront));
 
     httpMock.expectOne('https://api.test/tiendas/tienda-1').flush({
-      tienda: { id: 'tienda-1', nombre: 'Mi Tienda' },
-      ofertas: [
-        {
-          id: 'of-1',
-          producto_id: 'p-1',
-          producto_nombre: 'Teclado',
-          precio_venta: '1380.00',
-          stock: 10,
-          sku: 'SKU-TEC',
-        },
-      ],
+      data: {
+        tienda: { id: 'tienda-1', nombre: 'Mi Tienda' },
+        ofertas: [
+          {
+            id: 'of-1',
+            item_id: 'p-1',
+            producto_nombre: 'Teclado',
+            precio_venta: '1380.00',
+            stock: 10,
+            sku: 'SKU-TEC',
+            atributos: {},
+          },
+        ],
+      },
+      meta: { statusCode: 200 },
     });
-    httpMock
-      .expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true')
-      .flush({ items: [] });
 
     expect(result?.products[0]).toMatchObject({
+      itemId: 'p-1',
       description: 'SKU SKU-TEC',
       category: 'General',
     });
   });
 
-  it('debe cargar el storefront aunque el catálogo falle (best-effort)', () => {
+  it('no debe consultar el catálogo maestro para el comprador', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: Storefront | undefined;
@@ -110,13 +111,14 @@ describe('ProductService', () => {
     service.getStorefront('tienda-1').subscribe((storefront) => (result = storefront));
 
     httpMock.expectOne('https://api.test/tiendas/tienda-1').flush({
-      tienda: { id: 'tienda-1' },
-      ofertas: [{ id: 'of-1', producto_nombre: 'Teclado', precio_venta: '100.00', stock: 1 }],
+      data: {
+        tienda: { id: 'tienda-1' },
+        ofertas: [{ id: 'of-1', producto_nombre: 'Teclado', precio_venta: '100.00', stock: 1 }],
+      },
+      meta: { statusCode: 200 },
     });
-    httpMock
-      .expectOne('https://api.test/catalog/items?tipo=producto&enriquecido=true')
-      .flush({ mensaje: 'catálogo caído' }, { status: 500, statusText: 'Server Error' });
 
+    httpMock.expectNone((request) => request.url.includes('/catalog/items'));
     expect(result?.products[0]).toMatchObject({ name: 'Teclado', category: 'General' });
   });
 
@@ -128,7 +130,10 @@ describe('ProductService', () => {
     service.getStorefront('tienda-1').subscribe({ error: (err: Error) => (error = err) });
 
     const storefront = httpMock.expectOne('https://api.test/tiendas/tienda-1');
-    storefront.flush({ mensaje: 'Tienda no encontrada' }, { status: 404, statusText: 'Not Found' });
+    storefront.flush(
+      { codigo: 'NO_ENCONTRADO', mensaje: 'Tienda no encontrada' },
+      { status: 404, statusText: 'Not Found' },
+    );
 
     expect(error?.message).toBe('Tienda no encontrada');
   });

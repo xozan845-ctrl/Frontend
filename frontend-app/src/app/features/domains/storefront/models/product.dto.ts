@@ -59,16 +59,25 @@ export interface BackendProductDTO {
   };
 }
 
-/** Oferta de Core Engine (`GET /tiendas/:id` → `ofertas[]`). Tolerante a `snake_case`. */
+/** Oferta de Core Engine (`GET /tiendas/:id` → `data.ofertas[]`). Tolerante a `snake_case`. */
 export interface BackendOfertaDTO {
   id?: string | number | null;
+  item_id?: string | number | null;
+  /** Nombre legado de `item_id` en fixtures anteriores. */
   producto_id?: string | number | null;
+  item_type?: string | null;
   producto_nombre?: string;
   precio_venta?: number | string | null;
   precio_base?: number | string | null;
   stock?: number | string | null;
   sku?: string;
   tienda_id?: string | number | null;
+  atributos?: Record<string, unknown> | null;
+  imagen_objeto_id?: string | null;
+  imagen_url?: string | null;
+  moneda?: string | null;
+  estado?: string | null;
+  creado_en?: string | null;
 }
 
 /** Tienda de Core Engine dentro del storefront (`tienda`). */
