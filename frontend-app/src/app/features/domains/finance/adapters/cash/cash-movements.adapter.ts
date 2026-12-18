@@ -248,13 +248,16 @@ export function mergeCashMovements(
 /* Orden, libro y filtros                                                     */
 /* -------------------------------------------------------------------------- */
 
-function movementTimestamp(movement: CashMovement): string {
-  return `${movement.date}T${movement.createdAt.slice(11, 23) || '12:00:00.000'}`;
+function movementCreatedAtMs(movement: CashMovement): number {
+  const timestamp = Date.parse(movement.createdAt);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
 function compareMovementsDesc(a: CashMovement, b: CashMovement): number {
-  const byDate = movementTimestamp(b).localeCompare(movementTimestamp(a));
-  return byDate !== 0 ? byDate : b.id.localeCompare(a.id);
+  const byDate = b.date.localeCompare(a.date);
+  if (byDate !== 0) return byDate;
+  const byCreatedAt = movementCreatedAtMs(b) - movementCreatedAtMs(a);
+  return byCreatedAt !== 0 ? byCreatedAt : b.id.localeCompare(a.id);
 }
 
 function compareMovementsAsc(a: CashMovement, b: CashMovement): number {
