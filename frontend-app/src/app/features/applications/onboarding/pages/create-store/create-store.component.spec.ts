@@ -129,7 +129,7 @@ describe('CreateStoreComponent', () => {
       updateLogo: vi.fn(),
     };
     catalogRepo = {
-      listCatalog: vi.fn(() => of([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }])),
+      listCatalog: vi.fn(() => of([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1', basePrice: 100 }])),
     };
     companyRepo = {
       create: vi.fn(() =>
@@ -435,7 +435,7 @@ describe('CreateStoreComponent', () => {
     expect(loading).not.toBeNull();
     expect(loading?.getAttribute('role')).toBe('status');
 
-    pending.next([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }]);
+    pending.next([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1', basePrice: 100 }]);
     pending.complete();
   });
 
@@ -478,6 +478,7 @@ describe('CreateStoreComponent', () => {
       id: `p-${index + 1}`,
       name: `Producto ${index + 1}`,
       sku: `SKU-${index + 1}`,
+      basePrice: 100,
     }));
     const fixture = await setup();
     vi.mocked(catalogRepo.listCatalog).mockReturnValue(of(catalog));
@@ -517,7 +518,7 @@ describe('CreateStoreComponent', () => {
         category: 'General',
         basePrice: '100.00',
         stock: 10,
-        margin: 15,
+        salePrice: 115,
       });
     }
 
@@ -554,7 +555,7 @@ describe('CreateStoreComponent', () => {
       category: 'General',
       basePrice: '100.00',
       stock: 5,
-      margin: 15,
+      salePrice: 115,
     });
     fixture.detectChanges();
 
@@ -576,7 +577,7 @@ describe('CreateStoreComponent', () => {
       category: 'General',
       basePrice: '100.00',
       stock: 5,
-      margin: 15,
+      salePrice: 115,
     });
     fixture.componentInstance.openProductModal(0);
     fixture.componentInstance.saveProduct({
@@ -586,7 +587,7 @@ describe('CreateStoreComponent', () => {
       category: 'General',
       basePrice: '120.00',
       stock: 8,
-      margin: 20,
+      salePrice: 138,
     });
     fixture.detectChanges();
 

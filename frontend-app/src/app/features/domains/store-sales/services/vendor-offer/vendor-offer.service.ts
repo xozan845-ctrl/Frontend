@@ -42,13 +42,13 @@ export class VendorOfferService implements VendorOfferRepository {
       );
   }
 
-  updateMargin(offerId: string, margin: number): Observable<VendorOffer> {
+  updatePrice(offerId: string, salePrice: number): Observable<VendorOffer> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     return this.http
       .patch<unknown>(
         `${environment.apiUrl}${this.vendorEndpoint}/productos/${encodeURIComponent(offerId)}`,
-        { margen: margin },
+        { precio_venta: salePrice.toFixed(2) },
       )
       .pipe(
         map((response) => adaptVendorOfferFromBackend(response)),
@@ -57,7 +57,9 @@ export class VendorOfferService implements VendorOfferRepository {
           return offer;
         }),
         catchError((error: unknown) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudo actualizar el margen.'))),
+          throwError(
+            () => new Error(toUserMessage(error, 'No se pudo actualizar el precio de reventa.')),
+          ),
         ),
       );
   }
@@ -68,7 +70,7 @@ export class VendorOfferService implements VendorOfferRepository {
     return this.http
       .post<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/productos`, {
         item_id: input.itemId,
-        margen: input.margin,
+        precio_venta: input.salePrice.toFixed(2),
         moneda: input.currency.toUpperCase(),
       })
       .pipe(

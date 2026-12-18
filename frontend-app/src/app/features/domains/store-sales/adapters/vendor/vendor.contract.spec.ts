@@ -130,7 +130,6 @@ describe('vendor.contract', () => {
           productId: 'p-1',
           sku: 'SKU-001',
           productName: 'Teclado Mecánico',
-          margin: 15,
           basePrice: 1000,
           salePrice: 1150,
           stock: 10,
@@ -143,7 +142,6 @@ describe('vendor.contract', () => {
           productId: 'p-2',
           sku: 'SKU-002',
           productName: 'Mouse Gamer',
-          margin: 20,
           basePrice: 50,
           salePrice: 60,
           stock: 5,
@@ -158,11 +156,10 @@ describe('vendor.contract', () => {
     });
   });
 
-  it('debe normalizar la oferta devuelta al cambiar el margen', () => {
+  it('debe normalizar la oferta devuelta al cambiar el precio de reventa', () => {
     expect(adaptVendorOfferFromBackend(OFERTA_DIRECT_FIXTURE)).toMatchObject({
       id: 'of-1',
       productName: 'Teclado Mecánico',
-      margin: 25,
       salePrice: 1250,
     });
   });

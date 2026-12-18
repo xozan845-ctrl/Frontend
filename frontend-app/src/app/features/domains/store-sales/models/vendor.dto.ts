@@ -62,7 +62,6 @@ export interface BackendOfertaVendedorDTO {
   sku?: string | null;
   producto_nombre?: string | null;
   productoNombre?: string | null;
-  margen?: number | string | null;
   precio_base?: number | string | null;
   precioBase?: number | string | null;
   precio_venta?: number | string | null;

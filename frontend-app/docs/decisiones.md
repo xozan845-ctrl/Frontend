@@ -705,34 +705,37 @@ contexto y consecuencias.
     reintento omitie la empresa ya creada.
   - El nombre de la empresa es opcional en el formulario: si se deja vacío se
     usa el nombre de la tienda.
-  - `publishOffer` incluye `tienda_id` en el payload
-    (`{ tienda_id, producto_id, margen }`), conforme a `PublicarProductoRequestDto`.
+  - `publishOffer` incluye `tienda_id`, `producto_id` y `precio_venta` en el
+    payload de publicación. La oferta nueva sugiere un precio 15 % superior al
+    precio base y no permite guardar menos del 115 %, redondeado hacia arriba
+    al centavo.
 - **Consecuencias**: el recorrido cuenta → empresa → tienda → productos funciona
   con el contrato real. El wizard gana una dependencia explícita del puerto
   `COMPANY_REPOSITORY` (provisto en la ruta lazy) y el `StoreWizardStore`
   depende de `AuthStore` para renovar la sesión. Revertir es volver a un paso 2
   de solo tienda y retirar `tienda_id` del payload de ofertas.
 
-## ADR-29: Ofertas del vendedor (listado y margen)
+## ADR-29: Ofertas del vendedor (listado y precio de reventa)
 
 - **Fecha**: 2026-10-21
 - **Estado**: Aceptado
 - **Contexto**: la sección **Productos** del panel era una página "En
   construcción". Core Engine ya expone el contrato de ofertas:
   `GET /vendedores/me/ofertas` (`PaginaOfertasResponseDto`) y
-  `PATCH /vendedores/productos/:id` (`CambiarMargenRequestDto`), con el margen
-  en enteros 0–90 (RN-01).
+  `PATCH /vendedores/productos/:id`. El contrato ahora recibe el precio de
+  reventa explícito en lugar de un margen comercial.
 - **Decisión**:
   - Nuevo `VendorOffersStore` y página `pages/products` con el puerto
     `VENDOR_OFFER_REPOSITORY`/`VendorOfferService`, provistos en la ruta lazy de
     `productos`.
-  - La página lista las ofertas paginadas con stock, precio base, margen y
-    precio de venta; permite editar el margen por fila y refrescar.
+  - La página lista las ofertas paginadas con stock, precio base y precio de
+    reventa; permite editar el precio por fila y refrescar.
   - El listado y la actualización pasan por un adapter tolerante
     (`VendorOffer`) que normaliza precios string/número y la paginación
     (`items`, `total`, `pagina`, `limite`, `paginas`).
-  - La edición local valida margen entero 0–90 antes de llamar al backend y
-    reemplaza la fila con la oferta devuelta por `PATCH`.
+  - El precio sugerido es 115 % del precio base; la edición local exige como
+    mínimo ese valor, redondeado hacia arriba al centavo, antes de llamar al
+    backend y reemplaza la fila con la oferta devuelta por `PATCH`.
 - **Consecuencias**: el panel deja de tener una sección muerta y el vendedor
   puede ajustar precios sin salir de la lista. La página no consulta
   `GET /vendedores/me/productos` (endpoint asumido del POS); usa únicamente el

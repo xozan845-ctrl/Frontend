@@ -715,6 +715,12 @@ describe('CompanyProductsComponent', () => {
   it('debe abrir y guardar ubicaciones, stock y transferencias', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-testid="warehouses-shortcut"]')?.getAttribute('href')).toBe(
+      '#company-locations',
+    );
+    expect(host.querySelector('#company-locations')).not.toBeNull();
 
     component.openNewLocation();
     expect(component.locationOpen()).toBe(true);

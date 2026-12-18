@@ -2,6 +2,7 @@ import { computed, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 import { CATALOG_PRODUCT_REPOSITORY, type CatalogProduct } from '@domains/catalog/public-api';
 import { VENDOR_OFFER_REPOSITORY, type VendorOffer } from '@domains/store-sales/public-api';
 import type { StoreInventoryState } from './store-inventory.state';
@@ -23,6 +24,12 @@ export const StoreInventoryStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
     pricedOffers: computed(() => store.offers().filter((offer) => offer.salePrice > 0)),
+    offersWithPricing: computed(() =>
+      store.offers().map((offer) => ({
+        ...offer,
+        minimumSalePrice: minimumResalePrice(offer.basePrice),
+      })),
+    ),
     totalStock: computed(() => store.offers().reduce((sum, offer) => sum + offer.stock, 0)),
     activeOffers: computed(
       () => store.offers().filter((offer) => offer.status === 'activa').length,
@@ -55,10 +62,12 @@ export const StoreInventoryStore = signalStore(
         }
       },
 
-      async publish(itemId: string, margin: number, currency = 'NIO'): Promise<boolean> {
+      async publish(itemId: string, salePrice: number, currency = 'NIO'): Promise<boolean> {
         patchState(store, { saving: true, error: null });
         try {
-          const offer = await firstValueFrom(offersRepo.publishOffer({ itemId, margin, currency }));
+          const offer = await firstValueFrom(
+            offersRepo.publishOffer({ itemId, salePrice, currency }),
+          );
           patchState(store, {
             offers: [offer, ...store.offers()],
             saving: false,
@@ -74,19 +83,19 @@ export const StoreInventoryStore = signalStore(
         }
       },
 
-      async updateMargin(offerId: string, margin: number): Promise<boolean> {
+      async updatePrice(offerId: string, salePrice: number): Promise<boolean> {
         patchState(store, { saving: true, error: null });
         try {
-          const offer = await firstValueFrom(offersRepo.updateMargin(offerId, margin));
+          const offer = await firstValueFrom(offersRepo.updatePrice(offerId, salePrice));
           patchState(store, {
             offers: store.offers().map((item) => (item.id === offerId ? offer : item)),
             saving: false,
             error: null,
           });
-          notificationService.showSuccess('Margen actualizado.');
+          notificationService.showSuccess('Precio de reventa actualizado.');
           return true;
         } catch (error) {
-          const message = describeError(error, 'No se pudo actualizar el margen.');
+          const message = describeError(error, 'No se pudo actualizar el precio de reventa.');
           patchState(store, { saving: false, error: message });
           notificationService.showError(message);
           return false;

@@ -98,6 +98,7 @@
               placeholder="1000.00"
               data-testid="new-product-price"
               [class.input-error]="invalid('basePrice')"
+              (input)="refreshSuggestedSalePrice()"
             />
             @if (invalid('basePrice')) {
               <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
@@ -126,20 +127,26 @@
           </div>
 
           <div class="flex flex-col gap-1">
-            <label for="new-product-margin" class="text-xs font-bold">Margen (%)</label>
+            <label for="new-product-sale-price" class="text-xs font-bold">
+              Precio de reventa (C$)
+            </label>
             <input
-              id="new-product-margin"
+              id="new-product-sale-price"
               type="number"
               min="0"
-              max="90"
-              formControlName="margin"
+              step="0.01"
+              [attr.min]="minimumSalePrice()"
+              formControlName="salePrice"
               class="input"
-              data-testid="new-product-margin"
-              [class.input-error]="invalid('margin')"
+              data-testid="new-product-sale-price"
+              [class.input-error]="invalid('salePrice')"
             />
-            @if (invalid('margin')) {
+            <span class="text-[10px] text-slate-500">
+              Sugerido: {{ minimumSalePrice() }} (15 % sobre el precio base).
+            </span>
+            @if (invalid('salePrice')) {
               <span class="text-[10px] font-bold tracking-widest text-red-500 uppercase">
-                El margen debe estar entre 0 y 90
+                El precio de reventa debe ser al menos el 115 % del precio base
               </span>
             }
           </div>

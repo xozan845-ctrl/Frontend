@@ -76,6 +76,19 @@ export function adaptCatalogOptionsFromBackend(response: unknown): CatalogProduc
       const producto = raw as BackendProductoCatalogoDTO;
       const id = producto.item_id ?? producto.id;
       if (id === null || id === undefined || id === '') return null;
+
+      const rawPriceCents = producto.precio_base_cents;
+      const priceCents =
+        rawPriceCents === null || rawPriceCents === undefined || rawPriceCents === ''
+          ? Number.NaN
+          : Number(rawPriceCents);
+      const directPrice = Number(producto.precio_base ?? producto.precio);
+      const basePrice = Number.isFinite(priceCents)
+        ? priceCents / 100
+        : Number.isFinite(directPrice)
+          ? directPrice
+          : 0;
+
       return {
         id: String(id),
         name: typeof producto.nombre === 'string' ? producto.nombre : 'Producto',
@@ -85,6 +98,7 @@ export function adaptCatalogOptionsFromBackend(response: unknown): CatalogProduc
             : typeof producto.sku === 'string'
               ? producto.sku
               : '',
+        basePrice,
       };
     })
     .filter((option): option is CatalogProductOption => option !== null);

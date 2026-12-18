@@ -46,8 +46,8 @@ describe('store.contract', () => {
 
   it('debe normalizar el catálogo envuelto en { data } y el id numérico', () => {
     expect(adaptCatalogOptionsFromBackend(CATALOGO_ENVELOPE_FIXTURE)).toEqual([
-      { id: 'p-1', name: 'Teclado Mecánico', sku: 'SKU-TEC' },
-      { id: '2', name: 'Mouse Gamer', sku: 'SKU-MOU' },
+      { id: 'p-1', name: 'Teclado Mecánico', sku: 'SKU-TEC', basePrice: 100 },
+      { id: '2', name: 'Mouse Gamer', sku: 'SKU-MOU', basePrice: 50 },
     ]);
   });
 });

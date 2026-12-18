@@ -16,6 +16,7 @@ import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.componen
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { ImageDropzoneComponent } from '@shared/ui/image-dropzone/image-dropzone.component';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 import type { ProductRow } from './create-store.types';
 
 const MIN_INITIAL_PRODUCTS = 5;
@@ -174,7 +175,7 @@ export default class CreateStoreComponent {
     this.storeForm.controls.region.setValue(preferred.code, { emitEvent: false });
   });
 
-  // Paso 3 — productos a ofertar (margen por producto, 0–90)
+  // Paso 3 — productos a ofertar (precio de reventa por producto)
   readonly productRows = this.fb.array<ProductRow>([]);
   /** Productos iniciales creados por el empresario; se capturan uno a uno. */
   readonly products = signal<CreateStoreProductDraft[]>([]);
@@ -295,13 +296,18 @@ export default class CreateStoreComponent {
   }
 
   // ── Paso 3: productos ──────────────────────────────────────────────────────
+  minimumSalePrice(basePrice: number): number {
+    return minimumResalePrice(basePrice);
+  }
+
   private buildProductRows(catalog: CatalogProductOption[]): void {
     for (const option of catalog) {
+      const minimumPrice = minimumResalePrice(option.basePrice);
       this.productRows.push(
         this.fb.group({
           productId: this.fb.nonNullable.control(option.id, Validators.required),
           selected: this.fb.nonNullable.control(false),
-          margin: this.fb.nonNullable.control(15, [Validators.min(0), Validators.max(90)]),
+          salePrice: this.fb.nonNullable.control(minimumPrice, [Validators.min(minimumPrice)]),
         }),
       );
     }
@@ -374,10 +380,10 @@ export default class CreateStoreComponent {
     if (!this.hasMinimumProducts()) return;
 
     const offers: OfferDraft[] = this.productRows.controls
-      .filter((row) => row.controls.selected.value && row.controls.margin.valid)
+      .filter((row) => row.controls.selected.value && row.controls.salePrice.valid)
       .map((row) => ({
         productId: row.controls.productId.value,
-        margin: row.controls.margin.value,
+        salePrice: row.controls.salePrice.value,
       }));
 
     this.wizard.publishOffers(offers);

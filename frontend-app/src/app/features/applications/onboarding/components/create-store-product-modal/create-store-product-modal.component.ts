@@ -6,6 +6,7 @@ import {
   generateSkuCode,
 } from '@core/services/code-generation/code-generation.functions';
 import type { CreateStoreProductDraft } from '../../models/store-wizard.model';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 
 /**
  * Alta/edición de un producto inicial del onboarding. Presentacional: recibe
@@ -34,7 +35,7 @@ export class CreateStoreProductModalComponent {
     category: [''],
     basePrice: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
     stock: [0, [Validators.required, Validators.min(0)]],
-    margin: [15, [Validators.min(0), Validators.max(90)]],
+    salePrice: [0, [Validators.required, Validators.min(0)]],
   });
 
   private readonly autoCode = bindAutoCode({
@@ -54,8 +55,9 @@ export class CreateStoreProductModalComponent {
       category: product?.category ?? '',
       basePrice: product?.basePrice ?? '',
       stock: product?.stock ?? 0,
-      margin: product?.margin ?? 15,
+      salePrice: product?.salePrice ?? 0,
     });
+    this.updateSalePriceMinimum();
   });
 
   @HostListener('document:keydown.escape')
@@ -64,6 +66,7 @@ export class CreateStoreProductModalComponent {
   }
 
   submit(): void {
+    this.updateSalePriceMinimum();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -76,8 +79,25 @@ export class CreateStoreProductModalComponent {
       category: value.category.trim(),
       basePrice: value.basePrice.trim(),
       stock: Number(value.stock),
-      margin: Number(value.margin),
+      salePrice: Number(value.salePrice),
     });
+  }
+
+  minimumSalePrice(): number {
+    return minimumResalePrice(this.form.controls.basePrice.value);
+  }
+
+  refreshSuggestedSalePrice(): void {
+    this.updateSalePriceMinimum();
+    this.form.controls.salePrice.setValue(this.minimumSalePrice());
+  }
+
+  private updateSalePriceMinimum(): void {
+    this.form.controls.salePrice.setValidators([
+      Validators.required,
+      Validators.min(this.minimumSalePrice()),
+    ]);
+    this.form.controls.salePrice.updateValueAndValidity({ emitEvent: false });
   }
 
   invalid(field: string): boolean {
