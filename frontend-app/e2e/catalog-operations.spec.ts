@@ -103,6 +103,7 @@ test('R-PS-04: promociones', async ({ page }) => {
   await expect(page.getByTestId('promotion-row')).toContainText('15 %');
 
   await page.locator('[data-testid^="delete-promotion-"]').click();
+  await expect(page.getByTestId('promotion-delete-dialog')).toBeVisible();
   await page.getByTestId('confirm-delete-promotion').click();
   await expect(page.getByTestId('promotions-empty')).toBeVisible();
 });
