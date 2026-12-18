@@ -32,8 +32,9 @@ export class OrderService implements OrderRepository {
     }
 
     const body = payload.usarCarrito
-      ? { usar_carrito: true }
+      ? { tipo_orden: 'compra', usar_carrito: true }
       : {
+          tipo_orden: 'compra',
           items: (payload.items ?? []).map((item) => ({
             oferta_id: item.ofertaId,
             cantidad: item.quantity,
