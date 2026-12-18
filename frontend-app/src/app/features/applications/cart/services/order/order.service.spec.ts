@@ -40,7 +40,10 @@ describe('OrderService', () => {
     service.createOrder(payload).subscribe((order) => (result = order));
     const request = httpMock.expectOne('https://api.test/orders');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ items: [{ oferta_id: 'of-1', cantidad: 1 }] });
+    expect(request.request.body).toEqual({
+      tipo_orden: 'compra',
+      items: [{ oferta_id: 'of-1', cantidad: 1 }],
+    });
     request.flush({
       id: 'o-1',
       estado: 'creada',
@@ -133,7 +136,7 @@ describe('OrderService', () => {
     service.createOrder({ usarCarrito: true }).subscribe();
     const request = httpMock.expectOne('https://api.test/orders');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ usar_carrito: true });
+    expect(request.request.body).toEqual({ tipo_orden: 'compra', usar_carrito: true });
     request.flush({ id: 'o-1' });
   });
 
