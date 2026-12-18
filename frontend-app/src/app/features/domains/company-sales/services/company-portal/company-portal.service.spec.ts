@@ -63,7 +63,9 @@ describe('CompanyPortalService', () => {
     service.sales().subscribe((value) => (sales = value));
     service.stores().subscribe((value) => (stores = value));
 
-    httpMock.expectOne('https://api.test/empresarios/me/ventas').flush(COMPANY_SALES_FIXTURE);
+    httpMock
+      .expectOne('https://api.test/empresarios/me/ventas')
+      .flush({ data: COMPANY_SALES_FIXTURE, meta: { statusCode: 200 } });
     httpMock.expectOne('https://api.test/empresarios/me/tiendas').flush(COMPANY_STORES_FIXTURE);
 
     expect(sales).toMatchObject({ companyId: 'empresa-1' });
@@ -83,10 +85,27 @@ describe('CompanyPortalService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ nombre: 'Centro', descripcion: 'Principal' });
     request.flush({
+      data: {
+        id: 'tienda-3',
+        empresa_id: 'empresa-1',
+        nombre: 'Centro',
+        descripcion: 'Principal',
+      },
+      meta: { statusCode: 201 },
+    });
+
+    expect(result).toMatchObject({ id: 'tienda-3', name: 'Centro' });
+  });
+
+  it('debe aceptar la tienda creada sin envelope', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service.createStore({ name: 'Centro' }).subscribe((store) => (result = store));
+    httpMock.expectOne('https://api.test/vendedores/tienda').flush({
       id: 'tienda-3',
-      empresa_id: 'empresa-1',
       nombre: 'Centro',
-      descripcion: 'Principal',
     });
 
     expect(result).toMatchObject({ id: 'tienda-3', name: 'Centro' });

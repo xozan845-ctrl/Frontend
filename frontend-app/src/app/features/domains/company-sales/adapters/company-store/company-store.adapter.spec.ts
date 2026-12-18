@@ -36,6 +36,15 @@ describe('company-store.adapter', () => {
     });
   });
 
+  it('debe desenvolver la tienda de una respuesta con envelope { data }', () => {
+    expect(
+      adaptCompanyStoreFromBackend({
+        data: COMPANY_STORES_FIXTURE[0],
+        meta: { statusCode: 201 },
+      }),
+    ).toMatchObject({ id: 'tienda-1', name: 'Tienda Centro' });
+  });
+
   it('debe tolerar camelCase, envelopes y descartar sin id', () => {
     expect(
       adaptCompanyStoreFromBackend({
