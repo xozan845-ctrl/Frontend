@@ -31,6 +31,10 @@ export const OrderStore = signalStore(
         .createOrder(payload)
         .pipe(tap((order) => patchState(store, { lastOrder: order })));
     },
+    /** Refresca el estado de la última orden (`GET /orders/:id`). */
+    refreshOrder(id: string): Observable<OrderResponse> {
+      return orderRepo.getOrder(id).pipe(tap((order) => patchState(store, { lastOrder: order })));
+    },
   })),
   withHooks({
     onInit(store) {

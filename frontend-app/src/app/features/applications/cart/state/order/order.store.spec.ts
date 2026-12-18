@@ -13,7 +13,11 @@ const order: OrderResponse = {
 };
 
 describe('OrderStore', () => {
-  const orderRepo = { createOrder: vi.fn(() => of(order)) };
+  const refreshed: OrderResponse = { ...order, status: 'pagada' };
+  const orderRepo = {
+    createOrder: vi.fn(() => of(order)),
+    getOrder: vi.fn(() => of(refreshed)),
+  };
 
   const setup = () => {
     TestBed.configureTestingModule({
@@ -25,6 +29,7 @@ describe('OrderStore', () => {
   beforeEach(() => {
     sessionStorage.clear();
     orderRepo.createOrder.mockReturnValue(of(order));
+    orderRepo.getOrder.mockReturnValue(of(refreshed));
     TestBed.resetTestingModule();
   });
 
@@ -64,5 +69,16 @@ describe('OrderStore', () => {
     expect(orderRepo.createOrder).toHaveBeenCalledWith({ usarCarrito: true });
     expect(result).toEqual(order);
     expect(store.lastOrder()).toEqual(order);
+  });
+
+  it('debe refrescar el estado de la última orden', () => {
+    const store = setup();
+    let result: OrderResponse | undefined;
+
+    store.refreshOrder('ord-1').subscribe((updated) => (result = updated));
+
+    expect(orderRepo.getOrder).toHaveBeenCalledWith('ord-1');
+    expect(result).toEqual(refreshed);
+    expect(store.lastOrder()).toEqual(refreshed);
   });
 });
