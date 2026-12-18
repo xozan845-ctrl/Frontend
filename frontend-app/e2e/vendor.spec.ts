@@ -145,9 +145,9 @@ test('R-E-37: el vendedor crea su empresa logística independiente', async ({ pa
   await expect(page.getByTestId('logistica-dashboard')).toBeVisible();
 });
 
-// R-E-23: el vendedor consulta sus ofertas y ajusta el margen de venta
+// R-E-23: el vendedor consulta sus ofertas y ajusta el precio de reventa
 // (ADR-29). El mock devuelve la página real de `PaginaOfertasResponseDto`.
-test('R-E-23: el vendedor ajusta el margen de una oferta', async ({ page }) => {
+test('R-E-23: el vendedor ajusta el precio de reventa', async ({ page }) => {
   await login(page, '/app/tienda/productos');
 
   await expect(page.getByTestId('vendor-products-page')).toBeVisible();
@@ -158,7 +158,7 @@ test('R-E-23: el vendedor ajusta el margen de una oferta', async ({ page }) => {
   await expect(firstRow).toContainText('KPBM Shampoo Keratina');
   await expect(firstRow.getByTestId('offer-sale-price')).toContainText('207.00');
 
-  await firstRow.getByTestId('offer-margin').fill('25');
+  await firstRow.getByTestId('offer-sale-price-input').fill('225.00');
   await page.getByTestId('save-offer-of-1').click();
 
   await expect(firstRow.getByTestId('offer-sale-price')).toContainText('225.00');
