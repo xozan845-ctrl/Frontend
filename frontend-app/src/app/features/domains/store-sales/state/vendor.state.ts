@@ -66,7 +66,7 @@ export interface VendorOffersState {
   limit: number;
   pages: number;
   loading: boolean;
-  /** Oferta cuyo margen se está guardando; deshabilita solo su fila. */
+  /** Oferta cuyo precio de reventa se está guardando; deshabilita solo su fila. */
   savingId: string | null;
   error: string | null;
 }

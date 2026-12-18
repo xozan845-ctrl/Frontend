@@ -15,7 +15,7 @@
         Productos
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Tus ofertas publicadas, el stock disponible y el margen con el que vendes.
+        Tus ofertas publicadas, el stock disponible y el precio de reventa.
       </p>
     </div>
     <button
@@ -81,7 +81,7 @@
       </p>
       <p class="max-w-md text-xs text-slate-500 dark:text-slate-400">
         Publica productos desde el asistente de creación de tienda para verlos aquí y ajustar su
-        margen.
+        precio de reventa.
       </p>
     </section>
   } @else {
@@ -109,14 +109,14 @@
               <th scope="col" class="px-5 py-3 font-bold">Producto</th>
               <th scope="col" class="px-3 py-3 font-bold">Stock</th>
               <th scope="col" class="px-3 py-3 font-bold">Precio base</th>
-              <th scope="col" class="px-3 py-3 font-bold">Margen (%)</th>
-              <th scope="col" class="px-3 py-3 font-bold">Precio venta</th>
+              <th scope="col" class="px-3 py-3 font-bold">Precio de reventa</th>
+              <th scope="col" class="px-3 py-3 font-bold">Precio actual</th>
               <th scope="col" class="px-5 py-3 font-bold">Estado</th>
               <th scope="col" class="px-5 py-3 font-bold"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
-            @for (offer of offers.offers(); track offer.id) {
+            @for (offer of offers.offersWithPricing(); track offer.id) {
               <tr data-testid="offer-row" [attr.data-offer-id]="offer.id">
                 <td class="px-5 py-3">
                   <p class="font-bold text-slate-900 dark:text-white">{{ offer.productName }}</p>
@@ -129,20 +129,23 @@
                   {{ offer.basePrice | appCurrency }}
                 </td>
                 <td class="px-3 py-3">
-                  <label class="sr-only" [attr.for]="'margin-' + offer.id">
-                    Margen de {{ offer.productName }}
+                  <label class="sr-only" [attr.for]="'sale-price-' + offer.id">
+                    Precio de reventa de {{ offer.productName }}
                   </label>
                   <input
-                    [id]="'margin-' + offer.id"
+                    [id]="'sale-price-' + offer.id"
                     type="number"
                     min="0"
-                    max="90"
-                    step="1"
-                    class="input w-24 py-1.5 text-sm"
-                    [value]="marginDrafts()[offer.id] ?? offer.margin"
-                    data-testid="offer-margin"
-                    (input)="onMarginInput(offer, $event)"
+                    step="0.01"
+                    [attr.min]="offer.minimumSalePrice"
+                    class="input w-28 py-1.5 text-sm"
+                    [value]="priceDrafts()[offer.id] ?? offer.salePrice"
+                    data-testid="offer-sale-price-input"
+                    (input)="onPriceInput(offer, $event)"
                   />
+                  <p class="mt-1 text-[10px] text-slate-400">
+                    Mínimo {{ offer.minimumSalePrice | appCurrency }}
+                  </p>
                 </td>
                 <td
                   class="px-3 py-3 font-bold tabular-nums text-slate-900 dark:text-white"
@@ -164,7 +167,7 @@
                     class="btn btn-primary btn-sm"
                     [disabled]="offers.savingId() === offer.id"
                     [attr.data-testid]="'save-offer-' + offer.id"
-                    (click)="saveMargin(offer)"
+                    (click)="savePrice(offer)"
                   >
                     {{ offers.savingId() === offer.id ? 'Guardando…' : 'Guardar' }}
                   </button>

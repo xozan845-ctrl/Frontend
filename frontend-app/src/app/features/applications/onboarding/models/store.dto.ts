@@ -36,4 +36,7 @@ export interface BackendProductoCatalogoDTO {
   codigo?: string | null;
   nombre?: string;
   sku?: string;
+  precio_base?: number | string | null;
+  precio?: number | string | null;
+  precio_base_cents?: number | string | null;
 }

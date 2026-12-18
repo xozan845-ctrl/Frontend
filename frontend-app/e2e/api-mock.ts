@@ -152,7 +152,6 @@ interface OfertaVendedorFixture {
   producto_id: string;
   sku: string;
   producto_nombre: string;
-  margen: number;
   precio_base: number;
   precio_venta: number;
   stock: number;
@@ -168,7 +167,6 @@ const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
     producto_id: 'vp-1',
     sku: 'KPBM-001',
     producto_nombre: 'KPBM Shampoo Keratina',
-    margen: 15,
     precio_base: 180,
     precio_venta: 207,
     stock: 12,
@@ -181,7 +179,6 @@ const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
     producto_id: 'vp-2',
     sku: 'SP-002',
     producto_nombre: 'Salon Plus Mascarilla',
-    margen: 20,
     precio_base: 220,
     precio_venta: 264,
     stock: 5,
@@ -3758,22 +3755,24 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       if (method === 'POST' && path === '/vendedores/productos') {
         const payload = request.postDataJSON() as Record<string, unknown> | null;
         const itemId = String(payload?.['item_id'] ?? '');
-        const margen = Number(payload?.['margen'] ?? 0);
+        const salePrice = Number(payload?.['precio_venta'] ?? 0);
         const producto = [...catalogo, ...PRODUCTOS].find((candidate) => candidate.id === itemId);
         if (!producto) {
           await route.fulfill({ status: 404, json: { mensaje: 'Producto no encontrado.' } });
           return;
         }
-        const base = 'precio' in producto ? Number(producto.precio) : 0;
+        const base =
+          'precio' in producto
+            ? Number(producto.precio)
+            : Number('precio_base' in producto ? producto.precio_base : 0);
         const oferta = {
           id: `of-${Date.now()}`,
           tienda_id: 'tienda-demo',
           producto_id: itemId,
           sku: 'sku' in producto ? producto.sku : '',
           producto_nombre: 'nombre' in producto ? producto.nombre : 'Producto',
-          margen,
           precio_base: base,
-          precio_venta: redondear2(base * (1 + margen / 100)),
+          precio_venta: salePrice,
           stock: 'stock' in producto ? producto.stock : 0,
           estado: 'activa',
           creado_en: new Date().toISOString(),
@@ -3785,14 +3784,14 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'PATCH' && /^\/vendedores\/productos\/[^/]+$/.test(path)) {
         const id = decodeURIComponent(path.split('/')[3]);
-        const payload = request.postDataJSON() as { margen?: number } | null;
+        const payload = request.postDataJSON() as { precio_venta?: string } | null;
         const oferta = ofertas.find((candidate) => candidate.id === id);
-        if (!oferta || typeof payload?.margen !== 'number') {
+        const salePrice = Number(payload?.precio_venta);
+        if (!oferta || !Number.isFinite(salePrice)) {
           await route.fulfill({ status: 404, json: { mensaje: 'Oferta no encontrada.' } });
           return;
         }
-        oferta.margen = payload.margen;
-        oferta.precio_venta = redondear2(oferta.precio_base * (1 + payload.margen / 100));
+        oferta.precio_venta = salePrice;
         await route.fulfill({ json: oferta });
         return;
       }

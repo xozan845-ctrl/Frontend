@@ -38,9 +38,11 @@ describe('CatalogService', () => {
           request.url === 'https://api.test/catalog/items' &&
           request.params.get('tipo') === 'producto',
       )
-      .flush({ items: [{ item_id: 'p-1', nombre: 'Teclado', codigo: 'SKU-1' }] });
+      .flush({
+        items: [{ item_id: 'p-1', nombre: 'Teclado', codigo: 'SKU-1', precio_base: '100.00' }],
+      });
 
-    expect(result).toEqual([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1' }]);
+    expect(result).toEqual([{ id: 'p-1', name: 'Teclado', sku: 'SKU-1', basePrice: 100 }]);
   });
 
   it('debe simular el catálogo en modo mock', async () => {

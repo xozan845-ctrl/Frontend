@@ -11,7 +11,6 @@ const OFFER = {
   productId: 'p-1',
   sku: 'SKU-1',
   productName: 'Café',
-  margin: 20,
   basePrice: 100,
   salePrice: 120,
   stock: 10,
@@ -52,7 +51,7 @@ describe('StoreInventoryStore', () => {
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
   const offersRepo = {
     listOffers: vi.fn(() => of({ items: [OFFER], total: 1, page: 1, limit: 100, pages: 1 })),
-    updateMargin: vi.fn(() => of({ ...OFFER, margin: 30, salePrice: 130 })),
+    updatePrice: vi.fn(() => of({ ...OFFER, salePrice: 130 })),
     publishOffer: vi.fn(() => of({ ...OFFER, id: 'of-2' })),
   };
   const catalogRepo = {
@@ -89,15 +88,15 @@ describe('StoreInventoryStore', () => {
     expect(store.activeOffers()).toBe(1);
   });
 
-  it('debe publicar ofertas y actualizar margen', async () => {
+  it('debe publicar ofertas y actualizar precio de reventa', async () => {
     const store = setup();
     await store.load();
 
-    expect(await store.publish('p-1', 15)).toBe(true);
+    expect(await store.publish('p-1', 115)).toBe(true);
     expect(store.offers()).toHaveLength(2);
 
-    expect(await store.updateMargin('of-1', 30)).toBe(true);
-    expect(store.offers().find((offer) => offer.id === 'of-1')?.margin).toBe(30);
+    expect(await store.updatePrice('of-1', 130)).toBe(true);
+    expect(store.offers().find((offer) => offer.id === 'of-1')?.salePrice).toBe(130);
   });
 
   it('debe reportar errores', async () => {
@@ -109,7 +108,7 @@ describe('StoreInventoryStore', () => {
     offersRepo.publishOffer.mockReturnValueOnce(throwError(() => new Error('falló publicar')));
     expect(await store.publish('p-1', 10)).toBe(false);
 
-    offersRepo.updateMargin.mockReturnValueOnce(throwError(() => new Error('falló margen')));
-    expect(await store.updateMargin('of-1', 10)).toBe(false);
+    offersRepo.updatePrice.mockReturnValueOnce(throwError(() => new Error('falló precio')));
+    expect(await store.updatePrice('of-1', 10)).toBe(false);
   });
 });

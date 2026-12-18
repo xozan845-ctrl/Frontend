@@ -22,7 +22,7 @@ export type {
   VendorProduct,
 } from './models/vendor-order.model';
 export type {
-  UpdateOfferMarginData,
+  UpdateOfferPriceData,
   VendorOffer,
   VendorOfferPage,
 } from './models/vendor-offer.model';

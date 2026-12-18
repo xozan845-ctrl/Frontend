@@ -65,7 +65,7 @@ export class StoreService implements StoreRepository {
         tienda_id: storeId,
         item_id: offer.productId,
         item_type: 'producto',
-        margen: offer.margin,
+        precio_venta: offer.salePrice.toFixed(2),
       })
       .pipe(
         map(() => undefined),

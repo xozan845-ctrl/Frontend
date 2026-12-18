@@ -1,10 +1,11 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import VendorProductsComponent from './products.component';
 import { VendorOffersStore } from '@domains/store-sales/public-api';
 import { SeoService } from '@core/services/seo/seo.service';
 import { VendorOffer } from '@domains/store-sales/public-api';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 
 const offer: VendorOffer = {
   id: 'of-1',
@@ -12,7 +13,6 @@ const offer: VendorOffer = {
   productId: 'p-1',
   sku: 'SKU-001',
   productName: 'Teclado Mecánico',
-  margin: 15,
   basePrice: 1000,
   salePrice: 1150,
   stock: 10,
@@ -31,6 +31,12 @@ describe('VendorProductsComponent', () => {
 
   const store = {
     offers: offersSignal.asReadonly(),
+    offersWithPricing: computed(() =>
+      offersSignal().map((item) => ({
+        ...item,
+        minimumSalePrice: minimumResalePrice(item.basePrice),
+      })),
+    ),
     total: total.asReadonly(),
     page: page.asReadonly(),
     pages: pages.asReadonly(),
@@ -42,7 +48,7 @@ describe('VendorProductsComponent', () => {
     hasOffers: () => offersSignal().length > 0,
     loadPage: vi.fn(),
     refresh: vi.fn(),
-    updateMargin: vi.fn(),
+    updatePrice: vi.fn(),
     clearError: vi.fn(),
     reset: vi.fn(),
   };
@@ -80,7 +86,7 @@ describe('VendorProductsComponent', () => {
     expect(store.loadPage).toHaveBeenCalledWith(1);
   });
 
-  it('debe mostrar las ofertas con precios y margen', async () => {
+  it('debe mostrar las ofertas con precios de reventa', async () => {
     offersSignal.set([offer]);
     total.set(1);
     const fixture = await setup();
@@ -94,32 +100,32 @@ describe('VendorProductsComponent', () => {
     ).toContain('1,150.00');
   });
 
-  it('debe guardar un margen válido', async () => {
+  it('debe guardar un precio de reventa válido', async () => {
     offersSignal.set([offer]);
     const fixture = await setup();
 
     const input = fixture.nativeElement.querySelector(
-      '[data-testid="offer-margin"]',
+      '[data-testid="offer-sale-price-input"]',
     ) as HTMLInputElement;
-    input.value = '25';
+    input.value = '1250';
     input.dispatchEvent(new Event('input'));
-    fixture.componentInstance.saveMargin(offer);
+    fixture.componentInstance.savePrice(offer);
 
-    expect(store.updateMargin).toHaveBeenCalledWith({ offerId: 'of-1', margin: 25 });
+    expect(store.updatePrice).toHaveBeenCalledWith({ offerId: 'of-1', salePrice: 1250 });
   });
 
-  it('no debe guardar un margen fuera de rango', async () => {
+  it('no debe guardar un precio por debajo del mínimo', async () => {
     offersSignal.set([offer]);
     const fixture = await setup();
 
-    fixture.componentInstance.marginDrafts.set({ 'of-1': 100 });
-    fixture.componentInstance.saveMargin(offer);
+    fixture.componentInstance.priceDrafts.set({ 'of-1': 1000 });
+    fixture.componentInstance.savePrice(offer);
     fixture.detectChanges();
 
-    expect(store.updateMargin).not.toHaveBeenCalled();
+    expect(store.updatePrice).not.toHaveBeenCalled();
     expect(
       fixture.nativeElement.querySelector('[data-testid="offer-validation-error"]').textContent,
-    ).toContain('entre 0 y 90');
+    ).toContain('al menos');
   });
 
   it('debe navegar a la página anterior y siguiente', async () => {

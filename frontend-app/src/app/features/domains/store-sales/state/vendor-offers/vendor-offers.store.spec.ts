@@ -14,7 +14,6 @@ const offer: VendorOffer = {
   productId: 'p-1',
   sku: 'SKU-001',
   productName: 'Teclado Mecánico',
-  margin: 15,
   basePrice: 1000,
   salePrice: 1150,
   stock: 10,
@@ -31,7 +30,7 @@ describe('VendorOffersStore', () => {
       listOffers: vi.fn((page: number, limit: number) =>
         of({ items: [offer], total: 1, page, limit, pages: 1 }),
       ),
-      updateMargin: vi.fn(() => of({ ...offer, margin: 25, salePrice: 1250 })),
+      updatePrice: vi.fn(() => of({ ...offer, salePrice: 1250 })),
       publishOffer: vi.fn(() => of(offer)),
     };
     TestBed.configureTestingModule({
@@ -92,27 +91,29 @@ describe('VendorOffersStore', () => {
     expect(notification.showError).toHaveBeenCalled();
   });
 
-  it('debe actualizar el margen y reemplazar la fila', async () => {
+  it('debe actualizar el precio de reventa y reemplazar la fila', async () => {
     const store = setup();
     store.loadPage(1);
     await vi.waitFor(() => expect(store.offers()).toEqual([offer]));
 
-    store.updateMargin({ offerId: 'of-1', margin: 25 });
+    store.updatePrice({ offerId: 'of-1', salePrice: 1250 });
 
-    await vi.waitFor(() => expect(store.offers()[0]?.margin).toBe(25));
-    expect(repo.updateMargin).toHaveBeenCalledWith('of-1', 25);
+    await vi.waitFor(() => expect(store.offers()[0]?.salePrice).toBe(1250));
+    expect(repo.updatePrice).toHaveBeenCalledWith('of-1', 1250);
     expect(store.offers()[0]?.salePrice).toBe(1250);
     expect(store.savingId()).toBeNull();
-    expect(notification.showSuccess).toHaveBeenCalledWith('Margen actualizado.');
+    expect(notification.showSuccess).toHaveBeenCalledWith('Precio de reventa actualizado.');
   });
 
-  it('debe registrar el error al actualizar el margen sin mensaje', async () => {
+  it('debe registrar el error al actualizar el precio de reventa sin mensaje', async () => {
     const store = setup();
-    vi.mocked(repo.updateMargin).mockReturnValue(throwError(() => new Error('')));
+    vi.mocked(repo.updatePrice).mockReturnValue(throwError(() => new Error('')));
 
-    store.updateMargin({ offerId: 'of-1', margin: 25 });
+    store.updatePrice({ offerId: 'of-1', salePrice: 1250 });
 
-    await vi.waitFor(() => expect(store.error()).toBe('No se pudo actualizar el margen.'));
+    await vi.waitFor(() =>
+      expect(store.error()).toBe('No se pudo actualizar el precio de reventa.'),
+    );
     expect(store.savingId()).toBeNull();
   });
 

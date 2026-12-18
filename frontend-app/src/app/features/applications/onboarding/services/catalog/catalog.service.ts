@@ -9,8 +9,8 @@ import { CatalogRepository } from '../../repositories/catalog.repository';
 import { adaptCatalogOptionsFromBackend } from '../../adapters/store/store.adapter';
 
 const MOCK_CATALOG: CatalogProductOption[] = [
-  { id: 'p-demo-1', name: 'Teclado Mecánico', sku: 'SKU-TEC' },
-  { id: 'p-demo-2', name: 'Mouse Gamer', sku: 'SKU-MOU' },
+  { id: 'p-demo-1', name: 'Teclado Mecánico', sku: 'SKU-TEC', basePrice: 1000 },
+  { id: 'p-demo-2', name: 'Mouse Gamer', sku: 'SKU-MOU', basePrice: 500 },
 ];
 
 @Injectable({

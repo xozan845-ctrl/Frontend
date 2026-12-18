@@ -1,28 +1,35 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SeoService } from '@core/services/seo/seo.service';
 import { StoreInventoryStore } from '../../state/store-inventory/store-inventory.store';
 import StoreInventoryComponent from './store-inventory.component';
+import { minimumResalePrice } from '@core/models/resale-pricing';
 
 describe('StoreInventoryComponent', () => {
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const inventoryOffers = signal([
+    {
+      id: 'of-1',
+      storeId: 't-1',
+      productId: 'p-1',
+      sku: 'SKU-1',
+      productName: 'Café',
+      basePrice: 100,
+      salePrice: 120,
+      stock: 10,
+      status: 'activa',
+      createdAt: '',
+    },
+  ]);
   const store = {
-    offers: signal([
-      {
-        id: 'of-1',
-        storeId: 't-1',
-        productId: 'p-1',
-        sku: 'SKU-1',
-        productName: 'Café',
-        margin: 20,
-        basePrice: 100,
-        salePrice: 120,
-        stock: 10,
-        status: 'activa',
-        createdAt: '',
-      },
-    ]),
-    products: signal([{ id: 'p-1', name: 'Café', sku: 'SKU-1' }]),
+    offers: inventoryOffers,
+    offersWithPricing: computed(() =>
+      inventoryOffers().map((offer) => ({
+        ...offer,
+        minimumSalePrice: minimumResalePrice(offer.basePrice),
+      })),
+    ),
+    products: signal([{ id: 'p-1', name: 'Café', sku: 'SKU-1', basePrice: 100 }]),
     loading: signal(false),
     saving: signal(false),
     error: signal<string | null>(null),
@@ -30,7 +37,7 @@ describe('StoreInventoryComponent', () => {
     activeOffers: signal(1),
     load: vi.fn(),
     publish: vi.fn(() => Promise.resolve(true)),
-    updateMargin: vi.fn(() => Promise.resolve(true)),
+    updatePrice: vi.fn(() => Promise.resolve(true)),
   };
 
   const setup = async () => {
@@ -69,15 +76,15 @@ describe('StoreInventoryComponent', () => {
     (host.querySelector('[data-testid="store-inventory-publish"]') as HTMLButtonElement).click();
     await Promise.resolve();
 
-    expect(store.publish).toHaveBeenCalledWith('p-1', 15);
+    expect(store.publish).toHaveBeenCalledWith('p-1', 115);
   });
 
-  it('debe guardar el margen de una oferta', async () => {
+  it('debe guardar el precio de reventa de una oferta', async () => {
     const fixture = await setup();
     const host = fixture.nativeElement as HTMLElement;
 
     (host.querySelector('[data-testid="store-inventory-save-of-1"]') as HTMLButtonElement).click();
     await Promise.resolve();
-    expect(store.updateMargin).toHaveBeenCalledWith('of-1', 20);
+    expect(store.updatePrice).toHaveBeenCalledWith('of-1', 120);
   });
 });

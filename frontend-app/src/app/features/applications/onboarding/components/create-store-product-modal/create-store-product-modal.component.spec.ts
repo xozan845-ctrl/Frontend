@@ -9,7 +9,7 @@ const draft: CreateStoreProductDraft = {
   category: 'General',
   basePrice: '100.00',
   stock: 5,
-  margin: 15,
+  salePrice: 115,
 };
 
 describe('CreateStoreProductModalComponent', () => {
@@ -44,7 +44,7 @@ describe('CreateStoreProductModalComponent', () => {
       category: '  General  ',
       basePrice: '100.00',
       stock: 5,
-      margin: 15,
+      salePrice: 115,
     });
     fixture.componentInstance.submit();
 
@@ -55,8 +55,20 @@ describe('CreateStoreProductModalComponent', () => {
       category: 'General',
       basePrice: '100.00',
       stock: 5,
-      margin: 15,
+      salePrice: 115,
     });
+  });
+
+  it('no debe aceptar un precio por debajo del 115 % del precio base', async () => {
+    const fixture = await setup();
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+
+    fixture.componentInstance.form.setValue({ ...draft, salePrice: 114.99 });
+    fixture.componentInstance.submit();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.form.controls.salePrice.hasError('min')).toBe(true);
   });
 
   it('no debe emitir un producto inválido', async () => {

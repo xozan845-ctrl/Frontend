@@ -177,7 +177,7 @@ test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
   await page.getByTestId('new-product-category').fill('General');
   await page.getByTestId('new-product-price').fill('100.00');
   await page.getByTestId('new-product-stock').fill('5');
-  await page.getByTestId('new-product-margin').fill('15');
+  await page.getByTestId('new-product-sale-price').fill('115.00');
   await page.getByTestId('save-new-product').click();
   await expect(page.getByTestId('new-product-card-0')).toContainText('Producto demo');
   await page.getByTestId('skip-products').click();
