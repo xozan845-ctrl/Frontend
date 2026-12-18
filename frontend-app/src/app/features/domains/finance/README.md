@@ -15,7 +15,10 @@ métodos de pago, cierres diarios, caja chica y transferencias internas.
 ## Caja / Pagos
 
 - `cash-movements.adapter.ts`: convierte ventas cobradas en movimientos, une el
-  libro manual y calcula saldo corrido, filtros y KPIs.
+  libro manual y calcula saldo corrido, filtros y KPIs. El libro ordena por
+  fecha local descendente y, dentro del mismo día, por `createdAt` real (UTC)
+  descendente, de modo que un movimiento creado tras la medianoche UTC queda por
+  delante de las ventas del día local.
 - `cash-sections.adapter.ts`: métodos de pago, cierres diarios, caja chica y
   transferencias internas (incluidos sus movimientos de caja).
 - `cash-report.adapter.ts`: reporte filtrado, CSV compatible con Excel y HTML
