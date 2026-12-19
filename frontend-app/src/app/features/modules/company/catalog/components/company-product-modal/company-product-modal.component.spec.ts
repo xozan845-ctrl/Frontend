@@ -114,6 +114,38 @@ describe('CompanyProductModalComponent', () => {
     );
   });
 
+  // regression: warrantyMonths-number-input — los inputs number entregan un number y submitForm hacía .trim()
+  it('debe emitir garantía y stock máximo cuando los inputs number entregan números', async () => {
+    const fixture = await setup();
+    const emit = vi.fn();
+    fixture.componentInstance.save.subscribe(emit);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.form.patchValue({
+      name: 'Telefono',
+      code: 'TEL-1',
+      price: '1200.00',
+    });
+
+    const warrantyInput = fixture.nativeElement.querySelector(
+      '[data-testid="product-modal-warranty"]',
+    ) as HTMLInputElement;
+    const maxStockInput = fixture.nativeElement.querySelector(
+      '[data-testid="product-modal-max-stock"]',
+    ) as HTMLInputElement;
+    warrantyInput.value = '12';
+    warrantyInput.dispatchEvent(new Event('input'));
+    maxStockInput.value = '5';
+    maxStockInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    component.submitForm();
+
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ warrantyMonths: 12, maxStock: 5 }));
+  });
+
   it('debe permitir escribir una marca nueva y emitirla (R-PS-05)', async () => {
     const fixture = await setup();
     const emit = vi.fn();
