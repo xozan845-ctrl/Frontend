@@ -7,12 +7,20 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { CompanyPortalStore } from '@domains/company-sales/public-api';
+import CompanyStoreWeekChartComponent from '../../components/company-store-week-chart/company-store-week-chart.component';
 
 /** Tiendas del negocio activo (ADR-43). */
 @Component({
   selector: 'app-company-stores',
   standalone: true,
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, FocusTrapDirective, SkeletonLoaderComponent],
+  imports: [
+    RouterLink,
+    DatePipe,
+    ReactiveFormsModule,
+    FocusTrapDirective,
+    SkeletonLoaderComponent,
+    CompanyStoreWeekChartComponent,
+  ],
   templateUrl: './company-stores.component.html',
 })
 export default class CompanyStoresComponent {
@@ -31,6 +39,12 @@ export default class CompanyStoresComponent {
   });
 
   private readonly loadStores = this.portal.loadStores();
+  private readonly loadOrders = this.portal.loadOrders();
+
+  refresh(): void {
+    this.portal.loadStores();
+    this.portal.loadOrders();
+  }
 
   openCreate(): void {
     this.form.reset({ name: '', description: '' });

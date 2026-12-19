@@ -6,6 +6,7 @@ import CompanyStoresComponent from './company-stores.component';
 import { CompanyPortalStore } from '@domains/company-sales/public-api';
 import { SeoService } from '@core/services/seo/seo.service';
 import type { CompanyStore } from '@domains/company-sales/public-api';
+import type { StoreWeekSales } from '@domains/company-sales/public-api';
 
 const store: CompanyStore = {
   id: 'tienda-1',
@@ -31,8 +32,11 @@ describe('CompanyStoresComponent', () => {
   const stores = signal<CompanyStore[]>([]);
   const storesLoading = signal(false);
   const error = signal<string | null>(null);
+  const weekSalesByStore = signal(new Map<string, StoreWeekSales>());
   const portal = {
     stores: stores.asReadonly(),
+    weekSalesByStore: weekSalesByStore.asReadonly(),
+    loadOrders: vi.fn(),
     storesLoading: storesLoading.asReadonly(),
     storeSaving: signal(false).asReadonly(),
     storeError: signal<string | null>(null).asReadonly(),
@@ -60,6 +64,7 @@ describe('CompanyStoresComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     stores.set([]);
+    weekSalesByStore.set(new Map());
     storesLoading.set(false);
     error.set(null);
     TestBed.resetTestingModule();
@@ -127,6 +132,22 @@ describe('CompanyStoresComponent', () => {
     fixture.componentInstance.submit();
 
     expect(portal.createStore).not.toHaveBeenCalled();
+  });
+
+  it('debe cargar las órdenes para el gráfico al entrar', async () => {
+    await setup();
+
+    expect(portal.loadOrders).toHaveBeenCalled();
+  });
+
+  it('debe mostrar el total de la semana de cada tienda', async () => {
+    stores.set([store]);
+    weekSalesByStore.set(new Map([['tienda-1', { total: 250, days: [] }]]));
+    const fixture = await setup();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-week-total"]').textContent,
+    ).toContain('250');
   });
 
   it('debe mostrar carga, vacío y error', async () => {

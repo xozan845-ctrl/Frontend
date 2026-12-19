@@ -38,7 +38,7 @@
         class="btn btn-secondary"
         [disabled]="portal.storesLoading()"
         data-testid="company-stores-refresh"
-        (click)="portal.loadStores()"
+        (click)="refresh()"
       >
         <i
           class="fa-solid fa-rotate text-xs"
@@ -103,31 +103,43 @@
             }
           </header>
 
-          <dl class="grid grid-cols-2 gap-2 text-[10px]">
-            <div>
-              <dt class="font-bold tracking-widest text-slate-400 uppercase">Tienda</dt>
-              <dd class="mt-1 truncate font-mono">{{ store.id }}</dd>
-            </div>
-            <div>
-              <dt class="font-bold tracking-widest text-slate-400 uppercase">Creada</dt>
-              <dd class="mt-1">
-                @if (store.createdAt) {
-                  {{ store.createdAt | date: 'mediumDate' }}
-                } @else {
-                  —
-                }
-              </dd>
-            </div>
-          </dl>
+          <div class="grid gap-4 md:grid-cols-2 md:items-end">
+            <div class="flex flex-col gap-3">
+              <dl class="grid grid-cols-2 gap-2 text-[10px]">
+                <div>
+                  <dt class="font-bold tracking-widest text-slate-400 uppercase">Tienda</dt>
+                  <dd class="mt-1 truncate font-mono">{{ store.id }}</dd>
+                </div>
+                <div>
+                  <dt class="font-bold tracking-widest text-slate-400 uppercase">Creada</dt>
+                  <dd class="mt-1">
+                    @if (store.createdAt) {
+                      {{ store.createdAt | date: 'mediumDate' }}
+                    } @else {
+                      —
+                    }
+                  </dd>
+                </div>
+              </dl>
 
-          <a
-            class="btn btn-secondary btn-sm self-start"
-            [routerLink]="['/tienda', store.id, 'shop']"
-            [attr.data-testid]="'company-store-link-' + store.id"
-          >
-            Ver storefront
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-          </a>
+              <a
+                class="btn btn-secondary btn-sm self-start"
+                [routerLink]="['/tienda', store.id, 'shop']"
+                [attr.data-testid]="'company-store-link-' + store.id"
+              >
+                Ver storefront
+                <i
+                  class="fa-solid fa-arrow-up-right-from-square text-[10px]"
+                  aria-hidden="true"
+                ></i>
+              </a>
+            </div>
+
+            @let weekSales = portal.weekSalesByStore().get(store.id);
+            @if (weekSales) {
+              <app-company-store-week-chart [sales]="weekSales" />
+            }
+          </div>
         </article>
       }
     </section>
