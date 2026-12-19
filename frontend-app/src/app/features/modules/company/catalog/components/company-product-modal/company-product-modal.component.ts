@@ -21,6 +21,12 @@ import {
   COMPANY_SERVICE_MAX_DURATION_MINUTES,
 } from '@domains/company-catalog/public-api';
 
+/** Los inputs `type="number"` entregan `number` al control, aunque se inicialice con `''`. */
+function optionalWholeNumber(value: unknown): number | null {
+  const text = String(value ?? '').trim();
+  return text ? Number(text) : null;
+}
+
 /**
  * Modal de alta/edición de productos y servicios (ADR-55). Componente
  * presentacional: recibe la fila a editar y emite el payload; no conoce stores.
@@ -178,8 +184,8 @@ export class CompanyProductModalComponent {
       costType: raw.costType,
       stock: Number(raw.stock),
       minStock: Number(raw.minStock),
-      maxStock: raw.maxStock.trim() ? Number(raw.maxStock) : null,
-      warrantyMonths: raw.warrantyMonths.trim() ? Number(raw.warrantyMonths) : null,
+      maxStock: optionalWholeNumber(raw.maxStock),
+      warrantyMonths: optionalWholeNumber(raw.warrantyMonths),
       isRawMaterial: raw.isRawMaterial,
       location: raw.location.trim(),
       status: raw.status,
