@@ -365,6 +365,11 @@ test('R-E-39: el empresario consulta las tiendas de la empresa', async ({ page }
     'href',
     '/tienda/tienda-demo/shop',
   );
+  await expect(page.getByTestId('company-store-logo')).toHaveAttribute(
+    'alt',
+    'Logo de Tienda Demo',
+  );
+  await expect(page.locator('[data-testid="company-store-logo-fallback"]')).toHaveCount(1);
 });
 
 // R-E-31: el empresario consulta los envíos de su empresa

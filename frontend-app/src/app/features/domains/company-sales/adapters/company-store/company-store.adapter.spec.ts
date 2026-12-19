@@ -18,6 +18,38 @@ describe('company-store.adapter', () => {
     });
   });
 
+  it('debe mapear el logo de la tienda cuando viene en snake_case o camelCase', () => {
+    expect(
+      adaptCompanyStoreFromBackend({
+        ...COMPANY_STORES_FIXTURE[0],
+        logo_objeto_id: 'logo-1',
+        logo_url: '/api/v1/storage/public/objetos/logo-1',
+      }),
+    ).toMatchObject({
+      logoObjectId: 'logo-1',
+      logoUrl: '/api/v1/storage/public/objetos/logo-1',
+    });
+    expect(
+      adaptCompanyStoreFromBackend({
+        ...COMPANY_STORES_FIXTURE[0],
+        logoObjectId: 'logo-2',
+        imagenUrl: '/img/tienda.png',
+      }),
+    ).toMatchObject({ logoObjectId: 'logo-2', logoUrl: '/img/tienda.png' });
+  });
+
+  it('debe omitir el logo cuando viene vacío o ausente', () => {
+    const store = adaptCompanyStoreFromBackend({
+      ...COMPANY_STORES_FIXTURE[0],
+      logo_objeto_id: null,
+      logo_url: '',
+      imagen_url: null,
+    });
+
+    expect(store).not.toHaveProperty('logoObjectId');
+    expect(store).not.toHaveProperty('logoUrl');
+  });
+
   it('debe tolerar campos ausentes y participación inválida', () => {
     expect(
       adaptCompanyStoreFromBackend({

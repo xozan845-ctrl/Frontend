@@ -126,6 +126,25 @@ describe('CompanyPortalStore', () => {
     expect(storeSignal.weekSalesByStore().get('tienda-1')?.count).toBe(1);
   });
 
+  it('debe resolver la URL del logo por tienda cuando hay logo_url, solo objeto o ninguno', async () => {
+    const storeSignal = setup();
+    vi.mocked(repo.stores).mockReturnValue(
+      of<CompanyStore[]>([
+        { ...store, id: 'con-url', logoUrl: '/api/v1/storage/public/objetos/l-1' },
+        { ...store, id: 'solo-objeto', logoObjectId: 'l-2' },
+        { ...store, id: 'sin-logo' },
+      ]),
+    );
+
+    storeSignal.loadStores();
+    await vi.waitFor(() => expect(storeSignal.stores()).toHaveLength(3));
+
+    const urls = storeSignal.storeLogoUrls();
+    expect(urls.get('con-url')).toContain('/api/v1/storage/public/objetos/l-1');
+    expect(urls.get('solo-objeto')).toContain('/public/objetos/l-2');
+    expect(urls.get('sin-logo')).toBeNull();
+  });
+
   it('debe cargar ventas y calcular el resumen', async () => {
     const storeSignal = setup();
 
