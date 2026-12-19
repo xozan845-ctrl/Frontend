@@ -1,12 +1,20 @@
 <div class="flex flex-col gap-2" data-testid="company-store-week-chart">
-  <div class="flex items-end justify-between gap-2">
+  <div class="flex items-start justify-between gap-2">
     <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Últimos 7 días</p>
-    <p
-      class="font-heading text-base font-black tabular-nums"
-      data-testid="company-store-week-total"
-    >
-      {{ sales().total | appCurrency }}
-    </p>
+    <div class="text-right">
+      <p
+        class="font-heading text-base font-black tabular-nums"
+        data-testid="company-store-week-total"
+      >
+        {{ sales().total | appCurrency }}
+      </p>
+      <p
+        class="text-[10px] font-semibold text-slate-500 tabular-nums dark:text-slate-400"
+        data-testid="company-store-week-count"
+      >
+        {{ countLabel() }}
+      </p>
+    </div>
   </div>
   <svg
     viewBox="0 0 100 40"

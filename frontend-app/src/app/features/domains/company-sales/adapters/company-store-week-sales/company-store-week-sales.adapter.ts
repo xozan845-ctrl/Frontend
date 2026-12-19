@@ -25,15 +25,18 @@ export function buildStoreWeekSales(
     return { label: WEEKDAY_LABELS[day.getDay()], dayStart: startOfDay(day), amount: 0 };
   });
 
+  let count = 0;
   for (const order of orders) {
     if (order.storeId !== storeId || NON_SALE_STATUSES.has(order.status.toLowerCase())) continue;
     const createdAt = new Date(order.createdAt);
     if (Number.isNaN(createdAt.getTime())) continue;
     const dayStart = startOfDay(createdAt);
     const day = days.find((candidate) => candidate.dayStart === dayStart);
-    if (day) day.amount += order.total;
+    if (!day) continue;
+    day.amount += order.total;
+    count += 1;
   }
 
   const total = days.reduce((sum, day) => sum + day.amount, 0);
-  return { total: Math.round(total * 100) / 100, days };
+  return { total: Math.round(total * 100) / 100, count, days };
 }

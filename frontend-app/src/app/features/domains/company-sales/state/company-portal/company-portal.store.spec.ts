@@ -123,6 +123,7 @@ describe('CompanyPortalStore', () => {
 
     await vi.waitFor(() => expect(storeSignal.weekSalesByStore().get('tienda-1')).toBeDefined());
     expect(storeSignal.weekSalesByStore().get('tienda-1')?.total).toBe(2300);
+    expect(storeSignal.weekSalesByStore().get('tienda-1')?.count).toBe(1);
   });
 
   it('debe cargar ventas y calcular el resumen', async () => {
