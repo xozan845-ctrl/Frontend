@@ -142,12 +142,15 @@ describe('CompanyStoresComponent', () => {
 
   it('debe mostrar el total de la semana de cada tienda', async () => {
     stores.set([store]);
-    weekSalesByStore.set(new Map([['tienda-1', { total: 250, days: [] }]]));
+    weekSalesByStore.set(new Map([['tienda-1', { total: 250, count: 3, days: [] }]]));
     const fixture = await setup();
 
     expect(
       fixture.nativeElement.querySelector('[data-testid="company-store-week-total"]').textContent,
     ).toContain('250');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-week-count"]').textContent,
+    ).toContain('3 ventas');
   });
 
   it('debe mostrar carga, vacío y error', async () => {

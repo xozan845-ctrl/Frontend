@@ -23,6 +23,7 @@ describe('buildStoreWeekSales', () => {
     expect(result.days.at(-1)?.label).toBe('Sáb');
     expect(result.days.every((day) => day.amount === 0)).toBe(true);
     expect(result.total).toBe(0);
+    expect(result.count).toBe(0);
   });
 
   it('debe sumar por día solo las órdenes de la tienda indicada cuando hay varias tiendas', () => {
@@ -35,6 +36,17 @@ describe('buildStoreWeekSales', () => {
 
     expect(result.days.at(-1)?.amount).toBe(150);
     expect(result.total).toBe(150);
+    expect(result.count).toBe(1);
+  });
+
+  it('debe contar cada venta válida de la tienda cuando hay varias órdenes en la semana', () => {
+    const orders = [
+      order({ id: 'a', total: 120 }),
+      order({ id: 'b', total: 80, createdAt: new Date(2026, 11, 17, 9).toISOString() }),
+      order({ id: 'c', total: 300, createdAt: new Date(2026, 11, 13, 12).toISOString() }),
+    ];
+
+    expect(buildStoreWeekSales(orders, 'tienda-1', NOW).count).toBe(3);
   });
 
   it('debe excluir las órdenes canceladas o devueltas cuando calcula el total', () => {
@@ -44,7 +56,9 @@ describe('buildStoreWeekSales', () => {
       order({ id: 'c', total: 300, status: 'devuelta' }),
     ];
 
-    expect(buildStoreWeekSales(orders, 'tienda-1', NOW).total).toBe(80);
+    const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
+    expect(result.total).toBe(80);
+    expect(result.count).toBe(1);
   });
 
   it('debe ignorar las órdenes fuera de la ventana de siete días cuando agrupa', () => {
@@ -56,12 +70,15 @@ describe('buildStoreWeekSales', () => {
     const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
 
     expect(result.total).toBe(40);
+    expect(result.count).toBe(1);
     expect(result.days.at(-2)?.amount).toBe(40);
   });
 
   it('debe omitir las órdenes con fecha inválida cuando agrupa', () => {
     const orders = [order({ createdAt: 'no-es-fecha', total: 75 })];
 
-    expect(buildStoreWeekSales(orders, 'tienda-1', NOW).total).toBe(0);
+    const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
+    expect(result.total).toBe(0);
+    expect(result.count).toBe(0);
   });
 });

@@ -4,6 +4,7 @@ import type { StoreWeekSales } from '@domains/company-sales/public-api';
 
 const sales: StoreWeekSales = {
   total: 300,
+  count: 2,
   days: [
     { label: 'Sáb', dayStart: 1, amount: 0 },
     { label: 'Dom', dayStart: 2, amount: 100 },
@@ -16,10 +17,10 @@ const sales: StoreWeekSales = {
 };
 
 describe('CompanyStoreWeekChartComponent', () => {
-  const setup = () => {
+  const setup = (data: StoreWeekSales = sales) => {
     TestBed.configureTestingModule({ imports: [CompanyStoreWeekChartComponent] });
     const fixture = TestBed.createComponent(CompanyStoreWeekChartComponent);
-    fixture.componentRef.setInput('sales', sales);
+    fixture.componentRef.setInput('sales', data);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   };
@@ -30,6 +31,22 @@ describe('CompanyStoreWeekChartComponent', () => {
     expect(
       element.querySelector('[data-testid="company-store-week-total"]')?.textContent,
     ).toContain('300');
+  });
+
+  it('debe mostrar la cantidad de ventas debajo del total cuando hay dos ventas', () => {
+    const element = setup();
+
+    expect(
+      element.querySelector('[data-testid="company-store-week-count"]')?.textContent?.trim(),
+    ).toBe('2 ventas');
+  });
+
+  it('debe usar singular cuando hay una sola venta', () => {
+    const element = setup({ ...sales, count: 1 });
+
+    expect(
+      element.querySelector('[data-testid="company-store-week-count"]')?.textContent?.trim(),
+    ).toBe('1 venta');
   });
 
   it('debe dibujar una barra por día cuando hay siete días', () => {
@@ -44,5 +61,6 @@ describe('CompanyStoreWeekChartComponent', () => {
     expect(element.querySelector('svg')?.getAttribute('aria-label')).toContain(
       'Ventas de los últimos 7 días',
     );
+    expect(element.querySelector('svg')?.getAttribute('aria-label')).toContain('2 ventas');
   });
 });
