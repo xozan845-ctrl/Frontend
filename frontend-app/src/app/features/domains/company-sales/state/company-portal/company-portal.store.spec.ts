@@ -112,6 +112,19 @@ describe('CompanyPortalStore', () => {
     expect(storeSignal.hasOrders()).toBe(false);
   });
 
+  it('debe calcular las ventas semanales por tienda cuando hay órdenes de hoy', async () => {
+    const storeSignal = setup();
+    vi.mocked(repo.orders).mockReturnValue(
+      of<OrderResponse[]>([{ ...order, createdAt: new Date().toISOString() }]),
+    );
+
+    storeSignal.loadStores();
+    storeSignal.loadOrders();
+
+    await vi.waitFor(() => expect(storeSignal.weekSalesByStore().get('tienda-1')).toBeDefined());
+    expect(storeSignal.weekSalesByStore().get('tienda-1')?.total).toBe(2300);
+  });
+
   it('debe cargar ventas y calcular el resumen', async () => {
     const storeSignal = setup();
 
