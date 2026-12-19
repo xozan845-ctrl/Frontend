@@ -1,0 +1,36 @@
+<div class="flex flex-col gap-2" data-testid="company-store-week-chart">
+  <div class="flex items-end justify-between gap-2">
+    <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Últimos 7 días</p>
+    <p
+      class="font-heading text-base font-black tabular-nums"
+      data-testid="company-store-week-total"
+    >
+      {{ sales().total | appCurrency }}
+    </p>
+  </div>
+  <svg
+    viewBox="0 0 100 40"
+    preserveAspectRatio="none"
+    class="h-16 w-full"
+    role="img"
+    [attr.aria-label]="ariaLabel()"
+  >
+    @for (bar of bars(); track bar.dayStart) {
+      <rect
+        [attr.x]="bar.x"
+        [attr.y]="bar.y"
+        [attr.width]="bar.width"
+        [attr.height]="bar.height"
+        rx="1"
+        class="fill-accent-500 dark:fill-accent-400"
+      >
+        <title>{{ bar.label }}: {{ bar.amount | appCurrency }}</title>
+      </rect>
+    }
+  </svg>
+  <div class="grid grid-cols-7 text-center text-[9px] font-bold text-slate-400 uppercase">
+    @for (bar of bars(); track bar.dayStart) {
+      <span>{{ bar.label }}</span>
+    }
+  </div>
+</div>
