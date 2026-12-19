@@ -17,6 +17,8 @@ export function adaptCompanyStoreFromBackend(raw: unknown): CompanyStore | null 
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const store = payload as BackendCompanyStoreDTO;
   if (!store.id) return null;
+  const logoObjectId = toText(store.logo_objeto_id ?? store.logoObjectId);
+  const logoUrl = toText(store.logo_url ?? store.logoUrl ?? store.imagen_url ?? store.imagenUrl);
 
   return {
     id: String(store.id),
@@ -25,6 +27,8 @@ export function adaptCompanyStoreFromBackend(raw: unknown): CompanyStore | null 
     sellerId: toText(store.vendedor_id ?? store.vendedorId),
     name: toText(store.nombre) || 'Tienda',
     description: toText(store.descripcion),
+    ...(logoObjectId ? { logoObjectId } : {}),
+    ...(logoUrl ? { logoUrl } : {}),
     participationPercentage: toNumber(
       store.participacion_porcentaje ?? store.participacionPorcentaje,
     ),

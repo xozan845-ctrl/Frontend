@@ -33,9 +33,11 @@ describe('CompanyStoresComponent', () => {
   const storesLoading = signal(false);
   const error = signal<string | null>(null);
   const weekSalesByStore = signal(new Map<string, StoreWeekSales>());
+  const storeLogoUrls = signal(new Map<string, string | null>());
   const portal = {
     stores: stores.asReadonly(),
     weekSalesByStore: weekSalesByStore.asReadonly(),
+    storeLogoUrls: storeLogoUrls.asReadonly(),
     loadOrders: vi.fn(),
     storesLoading: storesLoading.asReadonly(),
     storeSaving: signal(false).asReadonly(),
@@ -65,6 +67,7 @@ describe('CompanyStoresComponent', () => {
     vi.clearAllMocks();
     stores.set([]);
     weekSalesByStore.set(new Map());
+    storeLogoUrls.set(new Map());
     storesLoading.set(false);
     error.set(null);
     TestBed.resetTestingModule();
@@ -94,6 +97,30 @@ describe('CompanyStoresComponent', () => {
         .querySelector('[data-testid="company-store-link-tienda-1"]')
         .getAttribute('href'),
     ).toBe('/tienda/tienda-1/shop');
+  });
+
+  it('debe mostrar el logo de la tienda cuando tiene logo', async () => {
+    stores.set([store]);
+    storeLogoUrls.set(new Map([['tienda-1', 'https://cdn.test/logo.png']]));
+    const fixture = await setup();
+    const logo = fixture.nativeElement.querySelector('[data-testid="company-store-logo"]');
+
+    expect(logo).not.toBeNull();
+    expect(logo.getAttribute('src')).toBe('https://cdn.test/logo.png');
+    expect(logo.getAttribute('alt')).toBe('Logo de Tienda Centro');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-logo-fallback"]'),
+    ).toBeNull();
+  });
+
+  it('debe mostrar el icono de respaldo cuando la tienda no tiene logo', async () => {
+    stores.set([store]);
+    const fixture = await setup();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="company-store-logo"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-logo-fallback"]'),
+    ).not.toBeNull();
   });
 
   it('debe ocultar la participación cuando la tienda no tiene vendedor', async () => {

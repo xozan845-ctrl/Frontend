@@ -11,6 +11,12 @@ export interface BackendCompanyStoreDTO {
   vendedorId?: string | null;
   nombre?: string | null;
   descripcion?: string | null;
+  logo_objeto_id?: string | null;
+  logoObjectId?: string | null;
+  logo_url?: string | null;
+  logoUrl?: string | null;
+  imagen_url?: string | null;
+  imagenUrl?: string | null;
   creado_en?: string | null;
   creadoEn?: string | null;
 }

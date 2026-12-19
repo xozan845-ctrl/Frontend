@@ -5,6 +5,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, Observable, of, pipe } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { resolveStorageAssetUrl, storagePublicObjectUrl } from '@domains/file-storage/public-api';
 import type { OrderResponse } from '../../../orders/public-api';
 import type { CompanySalesSummary } from '../../models/company-sales.model';
 import type { StoreWeekSales } from '../../models/company-store-week-sales.model';
@@ -54,6 +55,17 @@ export const CompanyPortalStore = signalStore(
     storeCount: computed(() => stores().length),
     availableStores: computed(() => stores().filter((store) => !store.sellerId)),
     hasOrders: computed(() => orders().length > 0),
+    storeLogoUrls: computed(() => {
+      const urls = new Map<string, string | null>();
+      for (const store of stores()) {
+        const resolved = resolveStorageAssetUrl(store.logoUrl);
+        urls.set(
+          store.id,
+          resolved ?? (store.logoObjectId ? storagePublicObjectUrl(store.logoObjectId) : null),
+        );
+      }
+      return urls;
+    }),
     weekSalesByStore: computed(() => {
       const currentOrders = orders();
       return new Map<string, StoreWeekSales>(

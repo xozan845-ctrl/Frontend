@@ -6,6 +6,10 @@ export interface CompanyStore {
   sellerId: string;
   name: string;
   description: string;
+  /** UUID del objeto de storage con el logo de la tienda (`logo_objeto_id`). */
+  logoObjectId?: string;
+  /** URL pública del logo; puede venir derivada del backend (`logo_url`). */
+  logoUrl?: string;
   participationPercentage: number;
   createdAt: string;
 }

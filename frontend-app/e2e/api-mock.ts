@@ -875,6 +875,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       vendedor_id: 'vendedor-demo',
       nombre: 'Tienda Demo',
       descripcion: 'Storefront de demostración para pruebas E2E.',
+      logo_objeto_id: null,
+      logo_url:
+        'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI1NjNlYiIvPjx0ZXh0IHg9IjMyIiB5PSI0MyIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzAiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmZmZmYiPlREPC90ZXh0Pjwvc3ZnPg==',
       creado_en: '2026-10-21T10:00:00.000Z',
     },
     {
