@@ -25,6 +25,7 @@ export type {
   CompanySalesSummary,
 } from './models/company-sales.model';
 export type { CompanyStore } from './models/company-store.model';
+export type { StoreWeekDay, StoreWeekSales } from './models/company-store-week-sales.model';
 export {
   COMPANY_SALE_PAGE_SIZE,
   COMPANY_SALE_PAYMENT_FILTERS,
