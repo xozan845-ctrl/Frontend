@@ -26,17 +26,21 @@ export function buildStoreWeekSales(
   });
 
   let count = 0;
+  let ordersCount = 0;
   for (const order of orders) {
-    if (order.storeId !== storeId || NON_SALE_STATUSES.has(order.status.toLowerCase())) continue;
+    if (order.storeId !== storeId) continue;
     const createdAt = new Date(order.createdAt);
     if (Number.isNaN(createdAt.getTime())) continue;
     const dayStart = startOfDay(createdAt);
     const day = days.find((candidate) => candidate.dayStart === dayStart);
     if (!day) continue;
+    ordersCount += 1;
+    if (NON_SALE_STATUSES.has(order.status.toLowerCase())) continue;
     day.amount += order.total;
     count += 1;
   }
 
-  const total = days.reduce((sum, day) => sum + day.amount, 0);
-  return { total: Math.round(total * 100) / 100, count, days };
+  const total = Math.round(days.reduce((sum, day) => sum + day.amount, 0) * 100) / 100;
+  const averageTicket = count > 0 ? Math.round((total / count) * 100) / 100 : 0;
+  return { total, count, orders: ordersCount, averageTicket, days };
 }

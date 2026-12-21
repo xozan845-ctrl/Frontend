@@ -7,6 +7,7 @@ import { CompanyPortalStore } from '@domains/company-sales/public-api';
 import { SeoService } from '@core/services/seo/seo.service';
 import type { CompanyStore } from '@domains/company-sales/public-api';
 import type { StoreWeekSales } from '@domains/company-sales/public-api';
+import { CompanyStore as CompanyProfileStore } from '../../state/company/company.store';
 
 const store: CompanyStore = {
   id: 'tienda-1',
@@ -48,6 +49,13 @@ describe('CompanyStoresComponent', () => {
     clearStoreError: vi.fn(),
   };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const companyProfile = signal<{
+    address?: string;
+    city?: string;
+    department?: string;
+    country?: string;
+    phone?: string;
+  } | null>(null);
 
   const setup = async () => {
     await TestBed.configureTestingModule({
@@ -56,6 +64,10 @@ describe('CompanyStoresComponent', () => {
         provideRouter([]),
         { provide: CompanyPortalStore, useValue: portal },
         { provide: SeoService, useValue: seo },
+        {
+          provide: CompanyProfileStore,
+          useValue: { company: companyProfile.asReadonly() },
+        },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(CompanyStoresComponent);
@@ -70,6 +82,7 @@ describe('CompanyStoresComponent', () => {
     storeLogoUrls.set(new Map());
     storesLoading.set(false);
     error.set(null);
+    companyProfile.set(null);
     TestBed.resetTestingModule();
   });
 
@@ -132,6 +145,80 @@ describe('CompanyStoresComponent', () => {
     ).toBeNull();
   });
 
+  it('debe mostrar enlaces de ubicación para Google Maps y Waze', async () => {
+    stores.set([
+      {
+        ...store,
+        address: 'Calle 1 #100',
+        city: 'Managua',
+        department: 'Managua',
+      },
+    ]);
+    const fixture = await setup();
+    const query = encodeURIComponent('Calle 1 #100, Managua');
+    const google = fixture.nativeElement.querySelector(
+      '[data-testid="company-store-location-tienda-1"]',
+    ) as HTMLAnchorElement;
+    const waze = fixture.nativeElement.querySelector(
+      '[data-testid="company-store-waze-tienda-1"]',
+    ) as HTMLAnchorElement;
+
+    expect(google).not.toBeNull();
+    expect(google.getAttribute('href')).toBe(
+      `https://www.google.com/maps/search/?api=1&query=${query}`,
+    );
+    expect(google.getAttribute('target')).toBe('_blank');
+    expect(google.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(google.getAttribute('aria-label')).toContain('Google Maps');
+    expect(google.textContent).toContain('Ubicación');
+    expect(waze).not.toBeNull();
+    expect(waze.getAttribute('href')).toBe(`https://www.waze.com/ul?q=${query}&navigate=yes`);
+    expect(waze.getAttribute('target')).toBe('_blank');
+    expect(waze.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(waze.getAttribute('aria-label')).toContain('Waze');
+  });
+
+  it('debe usar la dirección de la empresa si la tienda no tiene ubicación propia', async () => {
+    stores.set([store]);
+    companyProfile.set({ address: 'Carretera Norte km 5', city: 'Managua' });
+    const fixture = await setup();
+    const google = fixture.nativeElement.querySelector(
+      '[data-testid="company-store-location-tienda-1"]',
+    ) as HTMLAnchorElement;
+
+    expect(google.getAttribute('href')).toContain(
+      encodeURIComponent('Carretera Norte km 5, Managua'),
+    );
+  });
+
+  it('debe mostrar el botón de WhatsApp con el teléfono de la tienda', async () => {
+    stores.set([{ ...store, phone: '+505 8888-0001' }]);
+    const fixture = await setup();
+    const whatsapp = fixture.nativeElement.querySelector(
+      '[data-testid="company-store-whatsapp-tienda-1"]',
+    ) as HTMLAnchorElement;
+
+    expect(whatsapp).not.toBeNull();
+    expect(whatsapp.getAttribute('href')).toBe(
+      `https://wa.me/50588880001?text=${encodeURIComponent('Hola, quiero información sobre la tienda Tienda Centro.')}`,
+    );
+    expect(whatsapp.getAttribute('target')).toBe('_blank');
+    expect(whatsapp.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(whatsapp.getAttribute('aria-label')).toContain('WhatsApp');
+    expect(whatsapp.textContent).toContain('WhatsApp');
+  });
+
+  it('debe usar el teléfono de la empresa en WhatsApp si la tienda no tiene uno', async () => {
+    stores.set([store]);
+    companyProfile.set({ phone: '+505 7777-2222' });
+    const fixture = await setup();
+    const whatsapp = fixture.nativeElement.querySelector(
+      '[data-testid="company-store-whatsapp-tienda-1"]',
+    ) as HTMLAnchorElement;
+
+    expect(whatsapp.getAttribute('href')).toContain('https://wa.me/50577772222?text=');
+  });
+
   it('debe abrir el formulario y crear una tienda', async () => {
     const fixture = await setup();
 
@@ -169,7 +256,9 @@ describe('CompanyStoresComponent', () => {
 
   it('debe mostrar el total de la semana de cada tienda', async () => {
     stores.set([store]);
-    weekSalesByStore.set(new Map([['tienda-1', { total: 250, count: 3, days: [] }]]));
+    weekSalesByStore.set(
+      new Map([['tienda-1', { total: 250, count: 3, orders: 4, averageTicket: 83.33, days: [] }]]),
+    );
     const fixture = await setup();
 
     expect(
@@ -178,6 +267,12 @@ describe('CompanyStoresComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="company-store-week-count"]').textContent,
     ).toContain('3 ventas');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-week-orders"]').textContent,
+    ).toContain('4');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-store-week-ticket"]').textContent,
+    ).toContain('83.33');
   });
 
   it('debe mostrar carga, vacío y error', async () => {

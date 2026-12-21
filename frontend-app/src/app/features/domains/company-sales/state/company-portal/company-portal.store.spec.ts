@@ -124,6 +124,8 @@ describe('CompanyPortalStore', () => {
     await vi.waitFor(() => expect(storeSignal.weekSalesByStore().get('tienda-1')).toBeDefined());
     expect(storeSignal.weekSalesByStore().get('tienda-1')?.total).toBe(2300);
     expect(storeSignal.weekSalesByStore().get('tienda-1')?.count).toBe(1);
+    expect(storeSignal.weekSalesByStore().get('tienda-1')?.orders).toBe(1);
+    expect(storeSignal.weekSalesByStore().get('tienda-1')?.averageTicket).toBe(2300);
   });
 
   it('debe resolver la URL del logo por tienda cuando hay logo_url, solo objeto o ninguno', async () => {

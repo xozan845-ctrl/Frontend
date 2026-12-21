@@ -140,17 +140,61 @@
                 </div>
               </dl>
 
-              <a
-                class="btn btn-secondary btn-sm self-start"
-                [routerLink]="['/tienda', store.id, 'shop']"
-                [attr.data-testid]="'company-store-link-' + store.id"
-              >
-                Ver storefront
-                <i
-                  class="fa-solid fa-arrow-up-right-from-square text-[10px]"
-                  aria-hidden="true"
-                ></i>
-              </a>
+              <div class="flex flex-wrap gap-2">
+                <a
+                  class="btn btn-secondary btn-sm"
+                  [routerLink]="['/tienda', store.id, 'shop']"
+                  [attr.data-testid]="'company-store-link-' + store.id"
+                >
+                  Ver storefront
+                  <i
+                    class="fa-solid fa-arrow-up-right-from-square text-[10px]"
+                    aria-hidden="true"
+                  ></i>
+                </a>
+                @let mapLinks = storeMapLinks().get(store.id);
+                @if (mapLinks) {
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [href]="mapLinks.googleMapsUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.data-testid]="'company-store-location-' + store.id"
+                    [attr.aria-label]="'Abrir ubicación de ' + store.name + ' en Google Maps'"
+                    title="Abrir en Google Maps"
+                  >
+                    <i class="fa-solid fa-location-dot text-[10px]" aria-hidden="true"></i>
+                    Ubicación
+                  </a>
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [href]="mapLinks.wazeUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.data-testid]="'company-store-waze-' + store.id"
+                    [attr.aria-label]="'Abrir ubicación de ' + store.name + ' en Waze'"
+                    title="Abrir en Waze"
+                  >
+                    <i class="fa-solid fa-diamond-turn-right text-[10px]" aria-hidden="true"></i>
+                    Waze
+                  </a>
+                }
+                @let whatsappUrl = storeWhatsAppUrls().get(store.id);
+                @if (whatsappUrl) {
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [href]="whatsappUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [attr.data-testid]="'company-store-whatsapp-' + store.id"
+                    [attr.aria-label]="'Contactar por WhatsApp a ' + store.name"
+                    title="Contactar por WhatsApp"
+                  >
+                    <i class="fa-brands fa-whatsapp text-[11px]" aria-hidden="true"></i>
+                    WhatsApp
+                  </a>
+                }
+              </div>
             </div>
 
             @let weekSales = portal.weekSalesByStore().get(store.id);

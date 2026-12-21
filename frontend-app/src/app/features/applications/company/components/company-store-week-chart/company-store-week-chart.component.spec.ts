@@ -5,6 +5,8 @@ import type { StoreWeekSales } from '@domains/company-sales/public-api';
 const sales: StoreWeekSales = {
   total: 300,
   count: 2,
+  orders: 3,
+  averageTicket: 150,
   days: [
     { label: 'Sáb', dayStart: 1, amount: 0 },
     { label: 'Dom', dayStart: 2, amount: 100 },
@@ -49,6 +51,19 @@ describe('CompanyStoreWeekChartComponent', () => {
     ).toBe('1 venta');
   });
 
+  it('debe mostrar la cantidad de pedidos y el ticket promedio del periodo', () => {
+    const element = setup();
+
+    expect(
+      element.querySelector('[data-testid="company-store-week-orders"]')?.textContent?.trim(),
+    ).toBe('3');
+    expect(element.textContent).toContain('Pedidos');
+    expect(element.textContent).toContain('Ticket promedio');
+    expect(
+      element.querySelector('[data-testid="company-store-week-ticket"]')?.textContent,
+    ).toContain('150');
+  });
+
   it('debe dibujar una barra por día cuando hay siete días', () => {
     const element = setup();
 
@@ -57,10 +72,12 @@ describe('CompanyStoreWeekChartComponent', () => {
 
   it('debe exponer un resumen accesible del gráfico cuando se renderiza', () => {
     const element = setup();
+    const ariaLabel = element.querySelector('svg')?.getAttribute('aria-label');
 
-    expect(element.querySelector('svg')?.getAttribute('aria-label')).toContain(
-      'Ventas de los últimos 7 días',
-    );
-    expect(element.querySelector('svg')?.getAttribute('aria-label')).toContain('2 ventas');
+    expect(ariaLabel).toContain('Ventas de los últimos 7 días');
+    expect(ariaLabel).toContain('2 ventas');
+    expect(ariaLabel).toContain('3 pedidos');
+    expect(ariaLabel).toContain('ticket promedio');
+    expect(ariaLabel).toContain('150');
   });
 });
