@@ -9,12 +9,14 @@ import { AuthStore } from '../../../session/public-api';
 
 const userId = signal<string | number>('vendedor-1');
 const tenantId = signal<string | null>('empresa-1');
+const assignedStoreId = signal<string | null>('store-1');
 const authStore = {
   user: computed(() => ({
     id: userId(),
     email: 'user@test.com',
     name: 'User',
     tenantId: tenantId(),
+    storeId: assignedStoreId(),
   })),
 };
 
@@ -42,6 +44,7 @@ describe('ClientsHttpDataSource', () => {
     environment.apiUrl = 'https://api.test';
     userId.set('vendedor-1');
     tenantId.set('empresa-1');
+    assignedStoreId.set('store-1');
   });
 
   afterEach(() => {
@@ -78,15 +81,26 @@ describe('ClientsHttpDataSource', () => {
     ]);
   });
 
-  it('debe consultar las ventas del vendedor y aislar su storage', () => {
-    build('vendor', '/vendedor/mis-ventas');
+  it('debe consultar las ventas de la tienda y aislar su storage por tienda', () => {
+    build('vendor', '/tienda/{storeId}');
 
     service.orders().subscribe();
-    httpMock.expectOne('https://api.test/orders/vendedor/mis-ventas').flush([]);
-    expect(service.storageKey()).toBe('ecom_vendor_clients_vendedor-1');
+    httpMock.expectOne('https://api.test/orders/tienda/store-1').flush([]);
+    expect(service.storageKey()).toBe('ecom_vendor_clients_store-1');
 
     userId.set(42);
-    expect(service.storageKey()).toBe('ecom_vendor_clients_42');
+    expect(service.storageKey()).toBe('ecom_vendor_clients_store-1');
+  });
+
+  it('rechaza la cartera de tienda si la sesión no tiene tienda asignada', () => {
+    build('vendor', '/tienda/{storeId}');
+    assignedStoreId.set(null);
+    let error: Error | undefined;
+
+    service.orders().subscribe({ error: (e: Error) => (error = e) });
+
+    expect(error?.message).toContain('No hay una tienda asignada');
+    httpMock.expectNone('https://api.test/orders/tienda/');
   });
 
   it('debe usar el tenant para el storage de empresa', () => {

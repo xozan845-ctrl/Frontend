@@ -19,6 +19,10 @@ No contiene lógica de negocio ni componentes de UI.
 5. `moduleGuard(id)` en `features/applications/auth` resuelve el acceso a la ruta con el
    mismo registro (importado de forma lazy).
 
+## Ámbito de sesiones de tienda
+
+Las sesiones delegadas que traen storeId no entran al workspace de empresa por el fallback genérico de permisos de empresa. Para entrar a tienda necesitan tenantId, storeId y un rol operativo de tienda o rolEmpresaId junto con permisos declarados. Los roles fijos de propietario de empresa mantienen su destino de empresa. workspaceLanding prioriza la tienda antes del fallback delegado y BACKEND_PERMISSION_MAP traduce los permisos del sidebar a las capacidades del API (ordenes.*, catalogo.escribir, tiendas.ofertas.gestionar, finanzas.leer). El backend sigue siendo la autoridad de acceso a los datos.
+
 ## Añadir un módulo
 
 - Añadir la entrada a `CAPABILITY_MODULES` con `id`, metadatos, `workspace`,

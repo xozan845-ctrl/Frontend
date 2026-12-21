@@ -6,7 +6,7 @@ import { CreateOrderPayload, OrderStatus, VendorOrder } from '../models/vendor-o
 /** Puerto de pedidos del vendedor (Core Engine, contrato asumido ADR-20). */
 export interface VendorOrderRepository {
   /** Pedidos del vendedor autenticado (`GET /vendedores/pedidos`). */
-  listOrders(): Observable<VendorOrder[]>;
+  listOrders(storeId?: string): Observable<VendorOrder[]>;
   /** Detalle de un pedido (`GET /vendedores/pedidos/:id`). */
   getOrder(id: string): Observable<VendorOrder>;
   /** Registra un pedido desde el POS (`POST /vendedores/pedidos`). */

@@ -23,17 +23,16 @@ export class VendorOrderService implements VendorOrderRepository {
   private readonly http = inject(HttpClient);
   private readonly ordersEndpoint = environment.apiConfig.endpoints.orders;
 
-  listOrders(): Observable<VendorOrder[]> {
+  listOrders(storeId?: string): Observable<VendorOrder[]> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
-    return this.http
-      .get<unknown>(`${environment.apiUrl}${this.ordersEndpoint}/vendedor/mis-ventas`)
-      .pipe(
-        map((response) => adaptOrdersFromBackend(response)),
-        catchError((error: unknown) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los pedidos.'))),
-        ),
-      );
+    const path = storeId ? `/tienda/${encodeURIComponent(storeId)}` : '/vendedor/mis-ventas';
+    return this.http.get<unknown>(`${environment.apiUrl}${this.ordersEndpoint}${path}`).pipe(
+      map((response) => adaptOrdersFromBackend(response)),
+      catchError((error: unknown) =>
+        throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los pedidos.'))),
+      ),
+    );
   }
 
   getOrder(id: string): Observable<VendorOrder> {

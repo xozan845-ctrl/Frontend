@@ -25,10 +25,17 @@ export class ClientsHttpDataSource implements ClientsDataSource {
   orders(): Observable<ClientOrder[]> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
+    const user = this.auth.user();
+    const ordersPath =
+      this.config.scope === 'vendor'
+        ? this.config.ordersPath.replace('{storeId}', encodeURIComponent(user?.storeId ?? ''))
+        : this.config.ordersPath;
+    if (ordersPath.includes('{storeId}') || (this.config.scope === 'vendor' && !user?.storeId)) {
+      return throwError(() => new Error('No hay una tienda asignada para cargar sus clientes.'));
+    }
+
     return this.http
-      .get<unknown>(
-        `${environment.apiUrl}${environment.apiConfig.endpoints.orders}${this.config.ordersPath}`,
-      )
+      .get<unknown>(`${environment.apiUrl}${environment.apiConfig.endpoints.orders}${ordersPath}`)
       .pipe(
         map((response) => adaptClientOrdersFromBackend(response)),
         catchError((error: unknown) =>
@@ -38,7 +45,10 @@ export class ClientsHttpDataSource implements ClientsDataSource {
   }
 
   storageKey(): string {
-    const id = this.config.scope === 'company' ? this.auth.user()?.tenantId : this.auth.user()?.id;
+    const id =
+      this.config.scope === 'company'
+        ? this.auth.user()?.tenantId
+        : (this.auth.user()?.storeId ?? this.auth.user()?.id);
     return clientsStorageKey(this.config.scope, id);
   }
 

@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { VendorOfferService } from './vendor-offer.service';
 import { environment } from '../../../../../../environments/environment';
+import { AuthStore } from '@domains/session/public-api';
 
 describe('VendorOfferService', () => {
   let service: VendorOfferService;
@@ -10,9 +11,13 @@ describe('VendorOfferService', () => {
 
   const originalApiUrl = environment.apiUrl;
 
-  const build = () => {
+  const build = (storeId: string | null = 't-1') => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthStore, useValue: { user: () => ({ storeId }) } },
+      ],
     });
     service = TestBed.inject(VendorOfferService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -80,6 +85,7 @@ describe('VendorOfferService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       item_id: 'p-1',
+      tienda_id: 't-1',
       precio_venta: '1150.00',
       moneda: 'NIO',
     });
@@ -94,6 +100,19 @@ describe('VendorOfferService', () => {
       stock: 5,
       estado: 'activa',
     });
+  });
+
+  it('no publica productos sin contexto de tienda asignada', () => {
+    environment.apiUrl = 'https://api.test';
+    build(null);
+    let error: Error | undefined;
+
+    service
+      .publishOffer({ itemId: 'p-1', salePrice: 1150, currency: 'NIO' })
+      .subscribe({ error: (e: Error) => (error = e) });
+
+    expect(error?.message).toContain('No hay una tienda asignada');
+    httpMock.expectNone('https://api.test/vendedores/productos');
   });
 
   it('debe traducir el error al listar ofertas', () => {

@@ -210,10 +210,17 @@ export function canEnterWorkspace(user: User | null | undefined, workspace: Work
       // acciones delegadas en el JWT; el backend sigue siendo la autoridad.
       return (
         isCompanyOwnerRole(user.role) ||
-        (!!user.tenantId && !!user.negocioId && (!!user.rolEmpresaId || !!user.permissions?.length))
+        (!user.storeId &&
+          !!user.tenantId &&
+          !!user.negocioId &&
+          (!!user.rolEmpresaId || !!user.permissions?.length))
       );
     case 'store':
-      return isStoreWorkspaceRole(user.role) && !!user.tenantId && !!user.storeId;
+      return (
+        !!user.tenantId &&
+        !!user.storeId &&
+        (isStoreWorkspaceRole(user.role) || (!!user.rolEmpresaId && !!user.permissions?.length))
+      );
     case 'logistics':
       // La logística puede pertenecer a un tenant comercial o a un tenant
       // logístico independiente; nunca se concede a la plataforma.
@@ -262,6 +269,12 @@ const BACKEND_PERMISSION_MAP: Partial<Record<Permission, readonly string[]>> = {
   'company:manage-products': ['catalogo.escribir'],
   'company:manage-billing': ['finanzas.leer'],
   'company:payroll:manage': ['personal.leer'],
+  'store:read': ['ordenes.leer'],
+  'store:manage-products': ['catalogo.escribir', 'tiendas.ofertas.gestionar'],
+  'store:manage-orders': ['ordenes.leer', 'ordenes.crear', 'ordenes.actualizar'],
+  'store:manage-clients': ['ordenes.leer'],
+  'store:manage-billing': ['finanzas.leer'],
+  'store:reports:read': ['ordenes.leer'],
   'logistics:read': ['logistica.envios.leer'],
   'logistics:manage-routes': [
     'logistica.envios.asignar',
@@ -326,7 +339,13 @@ export function workspaceLanding(user: User | null | undefined): string {
   if (!user) return '/login';
   if (isPlatformRole(user.role)) return '/app/admin/inventario';
   if (isCompanyOwnerRole(user.role)) return '/app/empresa/inicio';
-  if (user.tenantId && user.negocioId && (user.rolEmpresaId || user.permissions?.length)) {
+  if (canEnterWorkspace(user, 'store')) return '/app/tienda/inicio';
+  if (
+    !user.storeId &&
+    user.tenantId &&
+    user.negocioId &&
+    (user.rolEmpresaId || user.permissions?.length)
+  ) {
     return '/app/empresa/inicio';
   }
   if (isStoreWorkspaceRole(user.role)) return '/app/tienda/inicio';

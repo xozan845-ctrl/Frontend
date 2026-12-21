@@ -70,6 +70,17 @@ describe('VendorOrderService', () => {
     httpMock.verify();
   });
 
+  it('debe filtrar pedidos por tienda cuando se proporciona el ámbito', () => {
+    build();
+
+    service.listOrders('store-1').subscribe();
+
+    const request = httpMock.expectOne('https://api.test/orders/tienda/store-1');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+    httpMock.verify();
+  });
+
   it('debe obtener el detalle de un pedido (GET /vendedores/pedidos/:id)', () => {
     build();
     let order: unknown;
