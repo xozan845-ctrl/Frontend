@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,13 +6,9 @@ import { RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { FocusTrapDirective } from '@shared/directives/focus-trap.directive';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
-import {
-  CompanyPortalStore,
-  buildStoreMapLinks,
-  buildStoreWhatsAppUrl,
-} from '@domains/company-sales/public-api';
+import { CompanyPortalStore } from '@domains/company-sales/public-api';
 import CompanyStoreWeekChartComponent from '../../components/company-store-week-chart/company-store-week-chart.component';
-import { CompanyStore as CompanyProfileStore } from '../../state/company/company.store';
+import { CompanyStoresLinksStore } from '../../state/company-stores-links/company-stores-links.store';
 
 /** Tiendas del negocio activo (ADR-43). */
 @Component({
@@ -30,7 +26,9 @@ import { CompanyStore as CompanyProfileStore } from '../../state/company/company
 })
 export default class CompanyStoresComponent {
   readonly portal = inject(CompanyPortalStore);
-  private readonly companyProfile = inject(CompanyProfileStore, { optional: true });
+  private readonly links = inject(CompanyStoresLinksStore);
+  readonly storeMapLinks = this.links.storeMapLinks;
+  readonly storeWhatsAppUrls = this.links.storeWhatsAppUrls;
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly seoService = injectSeoPage(
@@ -39,32 +37,6 @@ export default class CompanyStoresComponent {
   );
 
   readonly creating = signal(false);
-
-  /** Enlaces de mapas por tienda; usa la ubicación de la empresa como respaldo. */
-  readonly storeMapLinks = computed(() => {
-    const company = this.companyProfile?.company() ?? null;
-    const fallback = company
-      ? {
-          address: company.address,
-          city: company.city,
-          department: company.department,
-          country: company.country,
-        }
-      : undefined;
-    return new Map(
-      this.portal.stores().map((store) => [store.id, buildStoreMapLinks(store, fallback)]),
-    );
-  });
-
-  /** Enlaces de WhatsApp por tienda; usa el teléfono de la empresa como respaldo. */
-  readonly storeWhatsAppUrls = computed(() => {
-    const companyPhone = this.companyProfile?.company()?.phone;
-    return new Map(
-      this.portal
-        .stores()
-        .map((store) => [store.id, buildStoreWhatsAppUrl(store.name, store.phone, companyPhone)]),
-    );
-  });
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],

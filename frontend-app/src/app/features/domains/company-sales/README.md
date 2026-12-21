@@ -30,3 +30,6 @@ desde `applications/company`.
 - `StoreWeekSales` incluye `orders` (pedidos registrados en la ventana, incluso
   cancelados/devueltos) y `averageTicket` (total de ventas válidas entre ventas
   válidas), que alimentan `company-store-week-chart` y las tarjetas del portal.
+- `CompanyStoresLinksStore` (estado de la aplicación de empresa) deriva en
+  `withComputed` los mapas de enlaces de mapas/WhatsApp por tienda, con el
+  perfil de empresa como respaldo, para que la página no derive estado (R-ST-3).
