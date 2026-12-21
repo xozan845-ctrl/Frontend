@@ -3,6 +3,7 @@ import { of, throwError } from 'rxjs';
 import { VendorReportsSource } from './vendor-reports.service';
 import { VENDOR_ORDER_REPOSITORY } from '../../repositories/vendor-order.repository';
 import type { VendorOrder } from '../../models/vendor-order.model';
+import { AuthStore } from '@domains/session/public-api';
 
 const ORDER: VendorOrder = {
   id: 'PED-1',
@@ -16,7 +17,7 @@ const ORDER: VendorOrder = {
 };
 
 describe('VendorReportsSource', () => {
-  const setup = (orders = of<VendorOrder[]>([ORDER])) => {
+  const setup = (orders = of<VendorOrder[]>([ORDER]), storeId: string | null = 'store-1') => {
     TestBed.configureTestingModule({
       providers: [
         VendorReportsSource,
@@ -29,6 +30,7 @@ describe('VendorReportsSource', () => {
             updateStatus: vi.fn(),
           },
         },
+        { provide: AuthStore, useValue: { user: () => ({ storeId }) } },
       ],
     });
     return TestBed.inject(VendorReportsSource);
@@ -61,5 +63,13 @@ describe('VendorReportsSource', () => {
       statuses: [],
     });
     expect(source.loading()).toBe(false);
+  });
+
+  it('deja el reporte vacío sin tienda asignada', async () => {
+    const source = setup(of<VendorOrder[]>([ORDER]), null);
+
+    await source.load();
+
+    expect(source.snapshot().ordersCount).toBe(0);
   });
 });

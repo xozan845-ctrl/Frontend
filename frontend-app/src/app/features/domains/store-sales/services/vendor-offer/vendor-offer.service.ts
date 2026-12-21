@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { AuthStore } from '@domains/session/public-api';
 import {
   adaptVendorOfferFromBackend,
   adaptVendorOfferPageFromBackend,
@@ -25,6 +26,7 @@ import { VendorOfferRepository } from '../../repositories/vendor-offer.repositor
 })
 export class VendorOfferService implements VendorOfferRepository {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthStore);
   private readonly vendorEndpoint = environment.apiConfig.endpoints.vendor;
 
   listOffers(page: number, limit: number): Observable<VendorOfferPage> {
@@ -67,9 +69,15 @@ export class VendorOfferService implements VendorOfferRepository {
   publishOffer(input: PublishVendorOfferInput): Observable<VendorOffer> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
+    const storeId = this.auth.user()?.storeId;
+    if (!storeId) {
+      return throwError(() => new Error('No hay una tienda asignada para publicar el producto.'));
+    }
+
     return this.http
       .post<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/productos`, {
         item_id: input.itemId,
+        tienda_id: storeId,
         precio_venta: input.salePrice.toFixed(2),
         moneda: input.currency.toUpperCase(),
       })

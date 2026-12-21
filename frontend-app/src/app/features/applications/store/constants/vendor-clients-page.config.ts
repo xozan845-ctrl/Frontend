@@ -15,5 +15,5 @@ export const VENDOR_CLIENTS_PAGE_CONFIG: ClientsPageConfig = {
 /** Ámbito de datos de la cartera en el panel del vendedor. */
 export const VENDOR_CLIENTS_SCOPE_CONFIG: ClientsScopeConfig = {
   scope: 'vendor',
-  ordersPath: '/vendedor/mis-ventas',
+  ordersPath: '/tienda/{storeId}',
 };

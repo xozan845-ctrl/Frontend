@@ -61,6 +61,23 @@ describe('authorization policy', () => {
     expect(canEnterWorkspace(staff, 'store')).toBe(false);
   });
 
+  it('mantiene al cajero asignado a una tienda fuera del workspace de empresa', () => {
+    const cashier = user({
+      role: 'operativo',
+      tenantId: 'company-1',
+      negocioId: 'business-1',
+      rolEmpresaId: 'role-1',
+      storeId: 'store-1',
+      permissions: ['ordenes.leer', 'ordenes.crear'],
+    });
+
+    expect(canEnterWorkspace(cashier, 'store')).toBe(true);
+    expect(canEnterWorkspace(cashier, 'company')).toBe(false);
+    expect(workspaceLanding(cashier)).toBe('/app/tienda/inicio');
+    expect(hasPermission(cashier, 'store:manage-orders')).toBe(true);
+    expect(hasPermission(cashier, 'company:sales:read')).toBe(false);
+  });
+
   it('mantiene la logística dentro de empresa o tienda, nunca de plataforma', () => {
     const root = user({ role: 'super_admin' });
     const owner = user({ role: 'empresario', tenantId: 'company-1' });

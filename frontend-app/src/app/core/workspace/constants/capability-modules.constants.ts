@@ -543,7 +543,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     testId: 'vendor-nav-catalogo',
     workspace: 'store',
     section: 'operacion',
-    permission: 'store:manage-products',
+    permission: 'store:read',
     status: 'ready',
   },
   {
