@@ -65,6 +65,32 @@ describe('CompanyCouponModalComponent', () => {
     expect(component.form.controls.code.value).toBe('MANUAL');
   });
 
+  // regression: coupon-max-uses-number-input — el input number entrega un number y submit hacía .trim()
+  it('debe emitir usos máximos cuando el input number entrega un número', () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    const saved: CompanyCouponFormValue[] = [];
+    component.save.subscribe((value) => saved.push(value));
+
+    component.form.patchValue({
+      code: 'VERANO-25',
+      name: 'Verano',
+      value: '10',
+      from: '2026-12-01',
+      to: '2026-12-31',
+    });
+    const maxUsesInput = fixture.nativeElement.querySelector(
+      '[data-testid="coupon-max-uses"]',
+    ) as HTMLInputElement;
+    maxUsesInput.value = '25';
+    maxUsesInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    component.submit();
+
+    expect(saved).toEqual([expect.objectContaining({ maxUses: 25 })]);
+  });
+
   it('debe emitir el cupón normalizado', () => {
     const fixture = setup();
     const component = fixture.componentInstance;

@@ -12,6 +12,12 @@ import type {
 } from '@domains/company-catalog/public-api';
 import { centsToPriceInput } from '@domains/company-catalog/public-api';
 
+/** Los inputs `type="number"` entregan `number` al control, aunque se inicialice con `''`. */
+function optionalWholeNumber(value: unknown): number | null {
+  const text = String(value ?? '').trim();
+  return text ? Number(text) : null;
+}
+
 /** Modal de alta/edición de cupones. */
 @Component({
   selector: 'app-company-coupon-modal',
@@ -99,7 +105,7 @@ export class CompanyCouponModalComponent {
       value: raw.value.trim(),
       minPurchase: raw.minPurchase.trim(),
       maxDiscount: raw.maxDiscount.trim(),
-      maxUses: raw.maxUses.trim() ? Number(raw.maxUses) : null,
+      maxUses: optionalWholeNumber(raw.maxUses),
       from: raw.from,
       to: raw.to,
       active: raw.active,
