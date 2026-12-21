@@ -8,6 +8,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import type { CompanyStore } from '@domains/company-sales/public-api';
 import type { StoreWeekSales } from '@domains/company-sales/public-api';
 import { CompanyStore as CompanyProfileStore } from '../../state/company/company.store';
+import { CompanyStoresLinksStore } from '../../state/company-stores-links/company-stores-links.store';
 
 const store: CompanyStore = {
   id: 'tienda-1',
@@ -68,6 +69,7 @@ describe('CompanyStoresComponent', () => {
           provide: CompanyProfileStore,
           useValue: { company: companyProfile.asReadonly() },
         },
+        CompanyStoresLinksStore,
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(CompanyStoresComponent);
