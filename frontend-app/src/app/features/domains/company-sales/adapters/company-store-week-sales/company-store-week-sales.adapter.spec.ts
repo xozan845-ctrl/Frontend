@@ -24,6 +24,8 @@ describe('buildStoreWeekSales', () => {
     expect(result.days.every((day) => day.amount === 0)).toBe(true);
     expect(result.total).toBe(0);
     expect(result.count).toBe(0);
+    expect(result.orders).toBe(0);
+    expect(result.averageTicket).toBe(0);
   });
 
   it('debe sumar por día solo las órdenes de la tienda indicada cuando hay varias tiendas', () => {
@@ -37,6 +39,8 @@ describe('buildStoreWeekSales', () => {
     expect(result.days.at(-1)?.amount).toBe(150);
     expect(result.total).toBe(150);
     expect(result.count).toBe(1);
+    expect(result.orders).toBe(1);
+    expect(result.averageTicket).toBe(150);
   });
 
   it('debe contar cada venta válida de la tienda cuando hay varias órdenes en la semana', () => {
@@ -46,10 +50,15 @@ describe('buildStoreWeekSales', () => {
       order({ id: 'c', total: 300, createdAt: new Date(2026, 11, 13, 12).toISOString() }),
     ];
 
-    expect(buildStoreWeekSales(orders, 'tienda-1', NOW).count).toBe(3);
+    const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
+
+    expect(result.count).toBe(3);
+    expect(result.orders).toBe(3);
+    expect(result.total).toBe(500);
+    expect(result.averageTicket).toBe(166.67);
   });
 
-  it('debe excluir las órdenes canceladas o devueltas cuando calcula el total', () => {
+  it('debe excluir las órdenes canceladas o devueltas de ventas pero contarlas como pedidos', () => {
     const orders = [
       order({ id: 'a', total: 80 }),
       order({ id: 'b', total: 500, status: 'cancelada' }),
@@ -59,6 +68,19 @@ describe('buildStoreWeekSales', () => {
     const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
     expect(result.total).toBe(80);
     expect(result.count).toBe(1);
+    expect(result.orders).toBe(3);
+    expect(result.averageTicket).toBe(80);
+  });
+
+  it('debe calcular ticket promedio cero cuando no hay ventas válidas', () => {
+    const orders = [order({ id: 'a', total: 500, status: 'cancelada' })];
+
+    const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
+
+    expect(result.total).toBe(0);
+    expect(result.count).toBe(0);
+    expect(result.orders).toBe(1);
+    expect(result.averageTicket).toBe(0);
   });
 
   it('debe ignorar las órdenes fuera de la ventana de siete días cuando agrupa', () => {
@@ -71,6 +93,8 @@ describe('buildStoreWeekSales', () => {
 
     expect(result.total).toBe(40);
     expect(result.count).toBe(1);
+    expect(result.orders).toBe(1);
+    expect(result.averageTicket).toBe(40);
     expect(result.days.at(-2)?.amount).toBe(40);
   });
 
@@ -80,5 +104,7 @@ describe('buildStoreWeekSales', () => {
     const result = buildStoreWeekSales(orders, 'tienda-1', NOW);
     expect(result.total).toBe(0);
     expect(result.count).toBe(0);
+    expect(result.orders).toBe(0);
+    expect(result.averageTicket).toBe(0);
   });
 });

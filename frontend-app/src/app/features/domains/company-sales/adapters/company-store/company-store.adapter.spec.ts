@@ -91,4 +91,40 @@ describe('company-store.adapter', () => {
     expect(adaptCompanyStoresFromBackend([{ nombre: 'sin id' }])).toEqual([]);
     expect(adaptCompanyStoresFromBackend(null)).toEqual([]);
   });
+
+  it('debe normalizar la ubicación de la tienda en snake_case y camelCase', () => {
+    expect(
+      adaptCompanyStoreFromBackend({
+        id: 'tienda-5',
+        nombre: 'Sucursal',
+        direccion: 'Calle 1 #100',
+        ciudad: 'Managua',
+        departamento: 'Managua',
+        pais: 'Nicaragua',
+        latitud: '12.136',
+        longitud: -86.251,
+        telefono: '+505 8888-0001',
+      }),
+    ).toMatchObject({
+      address: 'Calle 1 #100',
+      city: 'Managua',
+      department: 'Managua',
+      country: 'Nicaragua',
+      latitude: 12.136,
+      longitude: -86.251,
+      phone: '+505 8888-0001',
+    });
+
+    expect(
+      adaptCompanyStoreFromBackend({
+        id: 'tienda-6',
+        nombre: 'Sucursal',
+        location: { address: 'Carretera Norte km 5', latitude: 12.15, longitude: -86.26 },
+      }),
+    ).toMatchObject({
+      address: 'Carretera Norte km 5',
+      latitude: 12.15,
+      longitude: -86.26,
+    });
+  });
 });

@@ -27,6 +27,15 @@ export type {
 export type { CompanyStore } from './models/company-store.model';
 export type { StoreWeekDay, StoreWeekSales } from './models/company-store-week-sales.model';
 export {
+  buildStoreMapLinks,
+  type StoreLocationSource,
+  type StoreMapLinks,
+} from './models/company-store-location.model';
+export {
+  buildStoreWhatsAppUrl,
+  type StoreContactSource,
+} from './models/company-store-whatsapp.model';
+export {
   COMPANY_SALE_PAGE_SIZE,
   COMPANY_SALE_PAYMENT_FILTERS,
   COMPANY_SALE_PAYMENT_LABELS,

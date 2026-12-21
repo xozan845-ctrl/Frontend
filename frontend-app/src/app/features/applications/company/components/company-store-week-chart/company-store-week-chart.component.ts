@@ -39,10 +39,15 @@ export default class CompanyStoreWeekChartComponent {
     return `${count} ${count === 1 ? 'venta' : 'ventas'}`;
   });
 
+  protected readonly ordersLabel = computed(() => {
+    const orders = this.sales().orders;
+    return `${orders} ${orders === 1 ? 'pedido' : 'pedidos'}`;
+  });
+
   protected readonly ariaLabel = computed(() => {
     const detail = this.sales()
       .days.map((day) => `${day.label} ${formatCurrency(day.amount)}`)
       .join(', ');
-    return `Ventas de los últimos 7 días: ${formatCurrency(this.sales().total)} en ${this.countLabel()} (${detail})`;
+    return `Ventas de los últimos 7 días: ${formatCurrency(this.sales().total)} en ${this.countLabel()}, ${this.ordersLabel()}, ticket promedio ${formatCurrency(this.sales().averageTicket)} (${detail})`;
   });
 }
