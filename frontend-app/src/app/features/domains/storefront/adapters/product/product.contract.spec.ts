@@ -1,3 +1,4 @@
+import { environment } from '../../../../../../environments/environment';
 import {
   adaptProductListFromBackend,
   adaptSingleProductFromBackend,
@@ -73,12 +74,56 @@ describe('product.contract', () => {
 describe('product.contract · tienda pública', () => {
   it('debe normalizar TiendaPublicaResponseDto a tienda + productos', () => {
     const storefront = adaptStorefrontFromBackend(TIENDA_PUBLICA_FIXTURE);
+    const origin = new URL(environment.apiUrl).origin;
 
     expect(storefront.store).toEqual({
       id: 'dc81527d-78ae-4bbc-bf69-0d884186a29a',
       vendorId: '',
       name: 'Tienda Ofertas',
       description: 'Productos de la empresa',
+      slug: 'tienda-ofertas',
+      logoObjectId: 'logo-uuid',
+      logoUrl: `${origin}/api/v2/storage/public/objetos/logo-uuid`,
+      template: 'boutique',
+      theme: {
+        colorPrimario: '#111827',
+        colorSecundario: '#F59E0B',
+        colorAcento: '#0EA5E9',
+        colorFondo: '#FFF7ED',
+        colorTexto: '#1F2937',
+        fuente: 'poppins',
+        radioBordes: 16,
+        modo: 'oscuro',
+      },
+      personalizationOrigin: { plantilla: 'tienda', tema: 'empresa' },
+      heroTitle: 'Moda que se siente',
+      heroSubtitle: 'Nueva colección 2026',
+      heroCtaText: 'Ver catálogo',
+      heroCtaUrl: '/tienda/tienda-ofertas/shop',
+      seoTitle: 'Tienda Ofertas — Moda',
+      seoDescription: 'Ropa y accesorios en Nicaragua.',
+      seoImageObjectId: 'seo-uuid',
+      seoImageUrl: `${origin}/api/v2/storage/public/objetos/seo-uuid`,
+      sections: [
+        { tipo: 'hero', visible: true, orden: 0 },
+        { tipo: 'ofertas', visible: false, orden: 1 },
+        { tipo: 'destacados', visible: true, orden: 2 },
+      ],
+      about: 'Somos una tienda familiar.',
+      policies: {
+        envio: 'Entrega en 24–48 h',
+        devolucion: '30 días',
+        privacidad: 'No compartimos tus datos',
+      },
+      socials: [
+        { red: 'instagram', url: 'https://instagram.com/tienda-ofertas' },
+        { red: 'whatsapp', url: 'https://wa.me/50588888888' },
+      ],
+      announcement: 'Envío gratis este mes',
+      announcementLink: '/tienda/tienda-ofertas/shop',
+      announcementActive: true,
+      createdAt: '2026-10-21T21:20:00.000Z',
+      updatedAt: '2026-10-21T21:20:00.000Z',
     });
     expect(storefront.products).toHaveLength(1);
     expect(storefront.products[0]).toMatchObject({

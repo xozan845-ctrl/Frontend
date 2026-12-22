@@ -363,7 +363,52 @@ function storefrontDe(storeId: string): unknown {
       id: storeId,
       vendedor_id: 'vendedor-demo',
       nombre: 'Tienda Demo',
+      slug: 'tienda-demo',
       descripcion: 'Storefront de demostración para pruebas E2E.',
+      logo_objeto_id: null,
+      logo_url: null,
+      background_objeto_id: null,
+      background_media_type: null,
+      background_alt: '',
+      background_overlay: 35,
+      background_position: 'center',
+      background_activo: false,
+      background_url: null,
+      background_poster_objeto_id: null,
+      background_poster_url: null,
+      background_movil_objeto_id: null,
+      background_movil_media_type: null,
+      background_movil_alt: '',
+      background_movil_activo: false,
+      plantilla: 'clasica',
+      tema: {
+        color_primario: '#1F2937',
+        color_secundario: '#F59E0B',
+        color_acento: '#10B981',
+        color_fondo: '#FFFFFF',
+        color_texto: '#111827',
+        fuente: 'system',
+        radio_bordes: 12,
+        modo: 'claro',
+      },
+      origen_personalizacion: { plantilla: 'defecto', tema: 'defecto' },
+      hero_titulo: 'Tienda Demo',
+      hero_subtitulo: 'Storefront de demostración para pruebas E2E.',
+      hero_cta_texto: 'Explorar tienda',
+      hero_cta_url: `/tienda/${storeId}/shop`,
+      seo_titulo: '',
+      seo_descripcion: '',
+      seo_imagen_objeto_id: null,
+      seo_imagen_url: null,
+      secciones: [],
+      sobre_nosotros: 'Somos una tienda de demostración.',
+      politicas: { envio: 'Envío en 24 h', devolucion: '30 días', privacidad: 'Datos protegidos' },
+      redes: [{ red: 'instagram', url: 'https://instagram.com/tienda-demo' }],
+      anuncio_texto: 'Envío gratis este mes',
+      anuncio_enlace: `/tienda/${storeId}/shop`,
+      anuncio_activo: true,
+      creado_en: '2026-10-21T21:20:00.000Z',
+      actualizado_en: '2026-10-21T21:20:00.000Z',
     },
     ofertas: PRODUCTOS.map((producto) => ({
       id: `of-${producto.id.replace('p-', '')}`,
@@ -1184,6 +1229,21 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     );
   }
 
+  const storefrontOverrides: Record<string, unknown> = {};
+  const tiendaDemoResponse = (): Record<string, unknown> => {
+    const base = storefrontDe('tienda-demo') as { tienda: Record<string, unknown> };
+    return {
+      ...base.tienda,
+      id: 'tienda-demo',
+      empresa_id: 'empresa-demo',
+      propietario_usuario_id: 'vendedor-demo',
+      participacion_porcentaje: 100,
+      vendedor_id: 'vendedor-demo',
+      creado_en: '2026-10-21T20:57:47.870Z',
+      ...storefrontOverrides,
+    };
+  };
+
   await page.route(
     (url) => url.pathname.startsWith('/api/v2/'),
     async (route) => {
@@ -1210,7 +1270,13 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       }
 
       if (method === 'GET' && /^\/tiendas\/[^/]+$/.test(path)) {
-        await route.fulfill({ json: storefrontDe(path.split('/')[2]) });
+        const storeId = path.split('/')[2];
+        const response = storefrontDe(storeId) as {
+          tienda: Record<string, unknown>;
+          ofertas: unknown[];
+        };
+        response.tienda = { ...response.tienda, ...storefrontOverrides };
+        await route.fulfill({ json: response });
         return;
       }
 
@@ -3691,51 +3757,98 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'PATCH' && /^\/tiendas\/[^/]+\/slug$/.test(path)) {
         const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
-        await route.fulfill({
-          json: {
-            id: 'tienda-demo',
-            empresa_id: 'empresa-demo',
-            vendedor_id: 'vendedor-demo',
-            nombre: 'Tienda Demo',
-            descripcion: 'Storefront de demostración para pruebas E2E.',
-            slug: String(payload['slug'] ?? ''),
-          },
-        });
+        storefrontOverrides['slug'] = String(payload['slug'] ?? '');
+        await route.fulfill({ json: tiendaDemoResponse() });
         return;
       }
 
       if (method === 'PATCH' && /^\/tiendas\/[^/]+\/contenido$/.test(path)) {
         const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
-        await route.fulfill({
-          json: {
-            id: 'tienda-demo',
-            empresa_id: 'empresa-demo',
-            vendedor_id: 'vendedor-demo',
-            nombre: 'Tienda Demo',
-            descripcion: 'Storefront de demostración para pruebas E2E.',
-            slug: 'tienda-demo',
-            sobre_nosotros: String(payload['sobre_nosotros'] ?? ''),
-            anuncio_texto: String(payload['anuncio_texto'] ?? ''),
-            anuncio_enlace: String(payload['anuncio_enlace'] ?? ''),
-            anuncio_activo: payload['anuncio_activo'] === true,
-          },
-        });
+        storefrontOverrides['sobre_nosotros'] = String(payload['sobre_nosotros'] ?? '');
+        storefrontOverrides['anuncio_texto'] = String(payload['anuncio_texto'] ?? '');
+        storefrontOverrides['anuncio_enlace'] = String(payload['anuncio_enlace'] ?? '');
+        storefrontOverrides['anuncio_activo'] = payload['anuncio_activo'] === true;
+        if (payload['politicas'] && typeof payload['politicas'] === 'object') {
+          storefrontOverrides['politicas'] = payload['politicas'];
+        }
+        if (Array.isArray(payload['redes'])) storefrontOverrides['redes'] = payload['redes'];
+        if (Array.isArray(payload['secciones'])) {
+          storefrontOverrides['secciones'] = payload['secciones'];
+          storefrontOverrides['origen_personalizacion'] = {
+            ...((storefrontOverrides['origen_personalizacion'] as Record<string, unknown>) ?? {
+              plantilla: 'defecto',
+              tema: 'defecto',
+            }),
+          };
+        }
+        await route.fulfill({ json: tiendaDemoResponse() });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+\/personalizacion$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        if ('plantilla' in payload) {
+          if (payload['plantilla'] === null || payload['plantilla'] === '') {
+            delete storefrontOverrides['plantilla'];
+          } else {
+            storefrontOverrides['plantilla'] = payload['plantilla'];
+          }
+        }
+        if ('tema' in payload) {
+          if (payload['tema'] === null) {
+            delete storefrontOverrides['tema'];
+          } else if (payload['tema'] && typeof payload['tema'] === 'object') {
+            storefrontOverrides['tema'] = payload['tema'];
+          }
+        }
+        for (const key of [
+          'hero_titulo',
+          'hero_subtitulo',
+          'hero_cta_texto',
+          'hero_cta_url',
+          'seo_titulo',
+          'seo_descripcion',
+          'seo_imagen_objeto_id',
+        ]) {
+          if (key in payload) storefrontOverrides[key] = payload[key];
+        }
+        const currentOrigin = (storefrontOverrides['origen_personalizacion'] as
+          Record<string, unknown> | undefined) ?? { plantilla: 'defecto', tema: 'defecto' };
+        storefrontOverrides['origen_personalizacion'] = {
+          plantilla:
+            'plantilla' in payload
+              ? payload['plantilla']
+                ? 'tienda'
+                : 'defecto'
+              : currentOrigin['plantilla'],
+          tema:
+            'tema' in payload ? (payload['tema'] ? 'tienda' : 'defecto') : currentOrigin['tema'],
+        };
+        await route.fulfill({ json: tiendaDemoResponse() });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+\/background$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        for (const [key, value] of Object.entries(payload)) {
+          storefrontOverrides[key] = value;
+        }
+        await route.fulfill({ json: tiendaDemoResponse() });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+\/logo$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        const logoId = payload['logo_objeto_id'];
+        storefrontOverrides['logo_objeto_id'] = logoId ?? null;
+        storefrontOverrides['logo_url'] =
+          typeof logoId === 'string' && logoId ? `/api/v2/storage/public/objetos/${logoId}` : null;
+        await route.fulfill({ json: tiendaDemoResponse() });
         return;
       }
 
       if (method === 'GET' && path === '/vendedores/me/tienda') {
-        await route.fulfill({
-          json: {
-            id: 'tienda-demo',
-            empresa_id: 'empresa-demo',
-            propietario_usuario_id: 'vendedor-demo',
-            participacion_porcentaje: 100,
-            vendedor_id: 'vendedor-demo',
-            nombre: 'Tienda Demo',
-            descripcion: 'Storefront de demostración para pruebas E2E.',
-            creado_en: '2026-10-21T20:57:47.870Z',
-          },
-        });
+        await route.fulfill({ json: tiendaDemoResponse() });
         return;
       }
 

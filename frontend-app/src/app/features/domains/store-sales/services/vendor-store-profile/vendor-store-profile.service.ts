@@ -7,6 +7,7 @@ import { toUserMessage } from '@core/models/api-error';
 import { adaptVendorStoreProfileFromBackend } from '../../adapters/vendor/vendor-store-profile.adapter';
 import type {
   StoreContentInput,
+  StorePersonalizationInput,
   VendorStoreProfile,
 } from '../../models/vendor-store-profile.model';
 import type { VendorStoreProfileRepository } from '../../repositories/vendor-store-profile.repository';
@@ -40,10 +41,58 @@ export class VendorStoreProfileService implements VendorStoreProfileRepository {
         anuncio_texto: content.announcement,
         anuncio_enlace: content.announcementLink,
         anuncio_activo: content.announcementActive,
+        politicas: {
+          envio: content.policies.envio,
+          devolucion: content.policies.devolucion,
+          privacidad: content.policies.privacidad,
+        },
+        redes: content.socials.map((social) => ({ red: social.red, url: social.url })),
+        secciones: content.sections.map((section) => ({
+          tipo: section.tipo,
+          visible: section.visible,
+          orden: section.orden,
+        })),
       })
       .pipe(
         map((response) => this.requireProfile(response)),
         catchError((error) => this.fail(error, 'No se pudo actualizar el contenido.')),
+      );
+  }
+
+  updatePersonalization(
+    storeId: string,
+    data: StorePersonalizationInput,
+  ): Observable<VendorStoreProfile> {
+    const body: Record<string, unknown> = {
+      plantilla: data.template,
+      tema: data.theme
+        ? {
+            color_primario: data.theme.colorPrimario,
+            color_secundario: data.theme.colorSecundario,
+            color_acento: data.theme.colorAcento,
+            color_fondo: data.theme.colorFondo,
+            color_texto: data.theme.colorTexto,
+            fuente: data.theme.fuente,
+            radio_bordes: data.theme.radioBordes,
+            modo: data.theme.modo,
+          }
+        : null,
+      hero_titulo: data.heroTitle,
+      hero_subtitulo: data.heroSubtitle,
+      hero_cta_texto: data.heroCtaText,
+      hero_cta_url: data.heroCtaUrl,
+      seo_titulo: data.seoTitle,
+      seo_descripcion: data.seoDescription,
+      seo_imagen_objeto_id: data.seoImageObjectId,
+    };
+    return this.http
+      .patch<unknown>(
+        `${environment.apiUrl}/tiendas/${encodeURIComponent(storeId)}/personalizacion`,
+        body,
+      )
+      .pipe(
+        map((response) => this.requireProfile(response)),
+        catchError((error) => this.fail(error, 'No se pudo actualizar la personalización.')),
       );
   }
 

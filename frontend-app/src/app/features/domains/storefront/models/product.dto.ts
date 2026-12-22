@@ -80,13 +80,91 @@ export interface BackendOfertaDTO {
   creado_en?: string | null;
 }
 
+export interface BackendTemaDTO {
+  color_primario?: string;
+  color_secundario?: string;
+  color_acento?: string;
+  color_fondo?: string;
+  color_texto?: string;
+  fuente?: string;
+  radio_bordes?: number | string;
+  modo?: string;
+  colorPrimario?: string;
+  colorSecundario?: string;
+  colorAcento?: string;
+  colorFondo?: string;
+  colorTexto?: string;
+  radioBordes?: number | string;
+}
+
+export interface BackendSeccionDTO {
+  tipo?: string;
+  visible?: boolean;
+  orden?: number | string;
+}
+
+export interface BackendRedSocialDTO {
+  red?: string;
+  url?: string;
+}
+
+export interface BackendPoliticasDTO {
+  envio?: string;
+  devolucion?: string;
+  privacidad?: string;
+}
+
+export interface BackendPersonalizacionOrigenDTO {
+  plantilla?: string;
+  tema?: string;
+}
+
 /** Tienda de Core Engine dentro del storefront (`tienda`). */
 export interface BackendTiendaDTO {
   id?: string | number | null;
   vendedor_id?: string | number | null;
   vendorId?: string | number | null;
   nombre?: string;
+  slug?: string;
   descripcion?: string;
+  logo_objeto_id?: string | null;
+  logo_url?: string | null;
+  background_objeto_id?: string | null;
+  background_media_type?: string | null;
+  background_poster_objeto_id?: string | null;
+  background_alt?: string;
+  background_overlay?: number | string;
+  background_position?: string;
+  background_activo?: boolean;
+  background_url?: string | null;
+  background_poster_url?: string | null;
+  background_movil_objeto_id?: string | null;
+  background_movil_media_type?: string | null;
+  background_movil_poster_objeto_id?: string | null;
+  background_movil_alt?: string;
+  background_movil_activo?: boolean;
+  background_movil_url?: string | null;
+  background_movil_poster_url?: string | null;
+  plantilla?: string;
+  tema?: BackendTemaDTO | null;
+  origen_personalizacion?: BackendPersonalizacionOrigenDTO | null;
+  hero_titulo?: string;
+  hero_subtitulo?: string;
+  hero_cta_texto?: string;
+  hero_cta_url?: string;
+  seo_titulo?: string;
+  seo_descripcion?: string;
+  seo_imagen_objeto_id?: string | null;
+  seo_imagen_url?: string | null;
+  secciones?: BackendSeccionDTO[];
+  sobre_nosotros?: string;
+  politicas?: BackendPoliticasDTO | null;
+  redes?: BackendRedSocialDTO[];
+  anuncio_texto?: string;
+  anuncio_enlace?: string;
+  anuncio_activo?: boolean;
+  creado_en?: string;
+  actualizado_en?: string;
 }
 
 /** Respuesta del storefront (`GET /tiendas/:id`). */

@@ -26,6 +26,8 @@
   } @placeholder {
     <span aria-hidden="true"></span>
   }
+}
+@if (!isBackoffice() && !isStorefront()) {
   @defer (on idle) {
     <app-floating-support />
   } @placeholder {

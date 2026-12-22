@@ -1,5 +1,17 @@
 import { Product } from '../../models/product.model';
-import { Store } from '../../models/store.model';
+import {
+  Store,
+  type StorePersonalizationOrigin,
+  type StorePolicies,
+  type StoreSection,
+  type StoreSectionType,
+  type StoreSocialLink,
+  type StoreSocialNetwork,
+  type StoreTemplate,
+  type StoreTheme,
+  type StoreThemeFont,
+  type StoreThemeMode,
+} from '../../models/store.model';
 import {
   BackendProductDTO,
   BackendOfertaDTO,
@@ -7,6 +19,25 @@ import {
   BackendStorefrontDTO,
 } from '../../models/product.dto';
 import { unwrapApiListResponse, unwrapApiSingleResponse } from '@core/models/api-response.dto';
+import { resolveApiAssetUrl } from '@core/config/asset-url.config';
+import {
+  DEFAULT_STORE_THEME,
+  EMPTY_STORE_POLICIES,
+  STORE_SECTION_TYPES,
+  STORE_SOCIAL_NETWORKS,
+  STORE_TEMPLATES,
+  STORE_THEME_FONTS,
+  STORE_THEME_MODES,
+  isStoreHexColor,
+} from '../../constants/storefront.constants';
+import {
+  EMPTY_MEDIA_BACKGROUND,
+  clampMediaBackgroundOverlay,
+  type MediaBackgroundConfig,
+  type MediaBackgroundMediaType,
+  type MediaBackgroundPosition,
+} from '@core/models/media-background.model';
+import { environment } from '../../../../../../environments/environment';
 import type { CatalogEntry } from '../../models/catalog-entry.model';
 
 const DEFAULT_FALLBACK_IMAGE =
@@ -213,6 +244,237 @@ export function buildCatalogLookup(response: unknown): Map<string, CatalogEntry>
   return lookup;
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function pickString(record: Record<string, unknown>, keys: readonly string[]): string {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+}
+
+function pickNumber(record: Record<string, unknown>, keys: readonly string[]): number | null {
+  for (const key of keys) {
+    const value = record[key];
+    const parsed =
+      typeof value === 'number'
+        ? value
+        : typeof value === 'string' && value.trim()
+          ? Number(value)
+          : Number.NaN;
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+function validColor(value: string, fallback: string): string {
+  return value && isStoreHexColor(value) ? value.toUpperCase() : fallback;
+}
+
+export function normalizeStoreTemplate(value: unknown): StoreTemplate {
+  return STORE_TEMPLATES.includes(value as StoreTemplate) ? (value as StoreTemplate) : 'clasica';
+}
+
+export function normalizeStoreTheme(raw: unknown): StoreTheme {
+  const record = asRecord(raw) ?? {};
+  const fontRaw = pickString(record, ['fuente', 'font']);
+  const modeRaw = pickString(record, ['modo', 'mode']);
+  const radiusRaw = pickNumber(record, ['radio_bordes', 'radioBordes']);
+  return {
+    colorPrimario: validColor(
+      pickString(record, ['color_primario', 'colorPrimario']),
+      DEFAULT_STORE_THEME.colorPrimario,
+    ),
+    colorSecundario: validColor(
+      pickString(record, ['color_secundario', 'colorSecundario']),
+      DEFAULT_STORE_THEME.colorSecundario,
+    ),
+    colorAcento: validColor(
+      pickString(record, ['color_acento', 'colorAcento']),
+      DEFAULT_STORE_THEME.colorAcento,
+    ),
+    colorFondo: validColor(
+      pickString(record, ['color_fondo', 'colorFondo']),
+      DEFAULT_STORE_THEME.colorFondo,
+    ),
+    colorTexto: validColor(
+      pickString(record, ['color_texto', 'colorTexto']),
+      DEFAULT_STORE_THEME.colorTexto,
+    ),
+    fuente: STORE_THEME_FONTS.includes(fontRaw as StoreThemeFont)
+      ? (fontRaw as StoreThemeFont)
+      : DEFAULT_STORE_THEME.fuente,
+    radioBordes:
+      radiusRaw === null
+        ? DEFAULT_STORE_THEME.radioBordes
+        : Math.min(32, Math.max(0, Math.trunc(radiusRaw))),
+    modo: STORE_THEME_MODES.includes(modeRaw as StoreThemeMode)
+      ? (modeRaw as StoreThemeMode)
+      : DEFAULT_STORE_THEME.modo,
+  };
+}
+
+export function normalizeStoreSections(raw: unknown): StoreSection[] {
+  if (!Array.isArray(raw)) return [];
+  const byType = new Map<StoreSectionType, StoreSection>();
+  raw.forEach((entry, index) => {
+    const record = asRecord(entry);
+    if (!record) return;
+    const tipo = pickString(record, ['tipo']);
+    if (!STORE_SECTION_TYPES.includes(tipo as StoreSectionType)) return;
+    if (byType.has(tipo as StoreSectionType)) return;
+    const visible = typeof record['visible'] === 'boolean' ? record['visible'] : true;
+    const ordenRaw = pickNumber(record, ['orden']);
+    const orden = ordenRaw === null ? index : Math.max(0, Math.trunc(ordenRaw));
+    byType.set(tipo as StoreSectionType, { tipo: tipo as StoreSectionType, visible, orden });
+  });
+  return [...byType.values()].sort((a, b) => a.orden - b.orden).slice(0, 12);
+}
+
+export function normalizeStorePolicies(raw: unknown): StorePolicies {
+  const record = asRecord(raw);
+  if (!record) return { ...EMPTY_STORE_POLICIES };
+  return {
+    envio: pickString(record, ['envio']),
+    devolucion: pickString(record, ['devolucion']),
+    privacidad: pickString(record, ['privacidad']),
+  };
+}
+
+export function normalizeStoreSocials(raw: unknown): StoreSocialLink[] {
+  if (!Array.isArray(raw)) return [];
+  const allowed = new Set<string>(STORE_SOCIAL_NETWORKS);
+  const seen = new Set<string>();
+  const socials: StoreSocialLink[] = [];
+  for (const entry of raw) {
+    if (socials.length >= 6) break;
+    const record = asRecord(entry);
+    if (!record) continue;
+    const red = pickString(record, ['red']);
+    const url = pickString(record, ['url']);
+    if (!allowed.has(red) || !url.startsWith('https://') || seen.has(red)) continue;
+    seen.add(red);
+    socials.push({ red: red as StoreSocialNetwork, url });
+  }
+  return socials;
+}
+
+export function normalizeStorePersonalizationOrigin(raw: unknown): StorePersonalizationOrigin {
+  const record = asRecord(raw) ?? {};
+  const allowed = ['tienda', 'empresa', 'plataforma', 'defecto'] as const;
+  const source = (value: string): StorePersonalizationOrigin['plantilla'] =>
+    allowed.includes(value as StorePersonalizationOrigin['plantilla'])
+      ? (value as StorePersonalizationOrigin['plantilla'])
+      : 'defecto';
+  return {
+    plantilla: source(pickString(record, ['plantilla'])),
+    tema: source(pickString(record, ['tema'])),
+  };
+}
+
+function readBgString(record: Record<string, unknown>, keys: readonly string[]): string | null {
+  for (const key of keys) {
+    if (!(key in record)) continue;
+    const value = record[key];
+    if (value === null || value === '') return null;
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return null;
+}
+
+function readBgNumber(record: Record<string, unknown>, keys: readonly string[]): number | null {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim() && Number.isFinite(Number(value))) {
+      return Number(value);
+    }
+  }
+  return null;
+}
+
+function inferBackgroundMediaType(
+  value: string | null,
+  url: string | null,
+): MediaBackgroundMediaType | null {
+  if (value === 'video') return 'video';
+  if (value === 'imagen' || value === 'image') return 'imagen';
+  const path = (url ?? '').split(/[?#]/)[0]?.toLowerCase() ?? '';
+  if (/\.(mp4|webm|mov|m4v|ogv)$/.test(path)) return 'video';
+  return url ? 'imagen' : null;
+}
+
+function publicStorageUrl(objectId: string): string {
+  const base = (environment.apiUrl ?? '').replace(/\/+$/, '');
+  const endpoint = environment.apiConfig?.endpoints?.storage || '/storage';
+  return `${base}${endpoint}/public/objetos/${encodeURIComponent(objectId)}`;
+}
+
+function adaptStoreBackground(
+  raw: Record<string, unknown>,
+  prefijo = 'background',
+): MediaBackgroundConfig {
+  const claves = (campo: string, camel: string): string[] =>
+    prefijo === 'background' ? [`background_${campo}`, camel] : [`${prefijo}_${campo}`];
+  const objectId = readBgString(raw, claves('objeto_id', 'backgroundObjectId'));
+  if (!objectId) return { ...EMPTY_MEDIA_BACKGROUND };
+  const rawUrl = readBgString(raw, claves('url', 'backgroundUrl'));
+  const url = resolveApiAssetUrl(rawUrl) ?? (rawUrl ? null : publicStorageUrl(objectId));
+  const posterObjectId = readBgString(raw, claves('poster_objeto_id', 'backgroundPosterObjectId'));
+  const rawPosterUrl = readBgString(raw, claves('poster_url', 'backgroundPosterUrl'));
+  const posterUrl =
+    resolveApiAssetUrl(rawPosterUrl) ??
+    (posterObjectId && !rawPosterUrl ? publicStorageUrl(posterObjectId) : null);
+  const mediaType = inferBackgroundMediaType(
+    readBgString(raw, claves('media_type', 'backgroundMediaType')),
+    url,
+  );
+  const activo = raw[claves('activo', 'backgroundActivo')[0]];
+  const activoCamel = raw[claves('activo', 'backgroundActivo')[1]];
+  const active = typeof activo === 'boolean' ? activo : activoCamel === true;
+  const positionRaw = readBgString(raw, claves('position', 'backgroundPosition'));
+  const positions: readonly MediaBackgroundPosition[] = [
+    'center',
+    'top',
+    'bottom',
+    'left',
+    'right',
+  ];
+  const position = positions.includes(positionRaw as MediaBackgroundPosition)
+    ? (positionRaw as MediaBackgroundPosition)
+    : 'center';
+  return {
+    objectId,
+    mediaType,
+    url,
+    posterObjectId,
+    posterUrl,
+    alt: (readBgString(raw, claves('alt', 'backgroundAlt')) ?? '').slice(0, 160),
+    overlay: clampMediaBackgroundOverlay(
+      readBgNumber(raw, claves('overlay', 'backgroundOverlay')) ?? EMPTY_MEDIA_BACKGROUND.overlay,
+    ),
+    position,
+    active,
+  };
+}
+
+function withDerivedBackgroundUrls(config: MediaBackgroundConfig): MediaBackgroundConfig {
+  const url = config.url ?? (config.objectId ? publicStorageUrl(config.objectId) : null);
+  const posterUrl =
+    config.posterUrl ?? (config.posterObjectId ? publicStorageUrl(config.posterObjectId) : null);
+  if (url === config.url && posterUrl === config.posterUrl) return config;
+  return { ...config, url, posterUrl };
+}
+
+function assignOptionalText<K extends keyof Store>(target: Store, key: K, value: unknown): void {
+  if (typeof value === 'string') target[key] = value as Store[K];
+}
+
 /**
  * Tienda de Core Engine (`GET /tiendas/:id` → `tienda`). Tolerante a
  * `snake_case`/`camelCase`; devuelve `null` si no hay id.
@@ -223,12 +485,66 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
   const id = tienda.id;
   if (id === null || id === undefined || id === '') return null;
 
-  return {
+  const store: Store = {
     id: String(id),
     vendorId: String(tienda.vendedor_id ?? tienda.vendorId ?? ''),
     name: typeof tienda.nombre === 'string' ? tienda.nombre : 'Tienda',
     description: typeof tienda.descripcion === 'string' ? tienda.descripcion : '',
   };
+
+  if (typeof tienda.slug === 'string' && tienda.slug) store.slug = tienda.slug;
+  if (typeof tienda.logo_objeto_id === 'string' && tienda.logo_objeto_id) {
+    store.logoObjectId = tienda.logo_objeto_id;
+  }
+  const logoUrl = resolveApiAssetUrl(tienda.logo_url);
+  if (logoUrl) store.logoUrl = logoUrl;
+
+  const background = withDerivedBackgroundUrls(adaptStoreBackground(asRecord(tienda) ?? {}));
+  if (background.objectId) store.background = background;
+  const backgroundMobile = withDerivedBackgroundUrls(
+    adaptStoreBackground(asRecord(tienda) ?? {}, 'background_movil'),
+  );
+  if (backgroundMobile.objectId) store.backgroundMobile = backgroundMobile;
+
+  if (tienda.plantilla !== undefined && tienda.plantilla !== null) {
+    store.template = normalizeStoreTemplate(tienda.plantilla);
+  }
+  if (tienda.tema !== undefined && tienda.tema !== null) {
+    store.theme = normalizeStoreTheme(tienda.tema);
+  }
+  if (tienda.origen_personalizacion !== undefined && tienda.origen_personalizacion !== null) {
+    store.personalizationOrigin = normalizeStorePersonalizationOrigin(
+      tienda.origen_personalizacion,
+    );
+  }
+
+  assignOptionalText(store, 'heroTitle', tienda.hero_titulo);
+  assignOptionalText(store, 'heroSubtitle', tienda.hero_subtitulo);
+  assignOptionalText(store, 'heroCtaText', tienda.hero_cta_texto);
+  assignOptionalText(store, 'heroCtaUrl', tienda.hero_cta_url);
+  assignOptionalText(store, 'seoTitle', tienda.seo_titulo);
+  assignOptionalText(store, 'seoDescription', tienda.seo_descripcion);
+  if (typeof tienda.seo_imagen_objeto_id === 'string' && tienda.seo_imagen_objeto_id) {
+    store.seoImageObjectId = tienda.seo_imagen_objeto_id;
+  }
+  const seoImageUrl = resolveApiAssetUrl(tienda.seo_imagen_url);
+  if (seoImageUrl) store.seoImageUrl = seoImageUrl;
+
+  if (Array.isArray(tienda.secciones)) store.sections = normalizeStoreSections(tienda.secciones);
+  assignOptionalText(store, 'about', tienda.sobre_nosotros);
+  if (tienda.politicas && typeof tienda.politicas === 'object') {
+    store.policies = normalizeStorePolicies(tienda.politicas);
+  }
+  if (Array.isArray(tienda.redes)) store.socials = normalizeStoreSocials(tienda.redes);
+  assignOptionalText(store, 'announcement', tienda.anuncio_texto);
+  assignOptionalText(store, 'announcementLink', tienda.anuncio_enlace);
+  if (typeof tienda.anuncio_activo === 'boolean') store.announcementActive = tienda.anuncio_activo;
+  if (typeof tienda.creado_en === 'string' && tienda.creado_en) store.createdAt = tienda.creado_en;
+  if (typeof tienda.actualizado_en === 'string' && tienda.actualizado_en) {
+    store.updatedAt = tienda.actualizado_en;
+  }
+
+  return store;
 }
 
 function storefrontPayload(response: unknown): BackendStorefrontDTO {

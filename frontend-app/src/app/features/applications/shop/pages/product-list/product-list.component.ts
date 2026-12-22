@@ -90,9 +90,20 @@ export class ProductListComponent {
   // (incluido el `?cat=` inicial). Antes `ngOnInit` lo sobrescribía con el genérico.
   private readonly syncCategorySeo = effect(() => {
     const cat = this.selectedCategory();
+    const store = this.store();
+    const storeName = store?.name?.trim() || 'Catálogo';
+    const title =
+      cat === 'All'
+        ? store?.seoTitle?.trim() || `${storeName} — Catálogo`
+        : `${cat} — ${storeName}`;
     this.seoService.setPage(
-      cat === 'All' ? 'Catálogo de Productos' : `${cat} — Catálogo`,
-      'Explora todo nuestro catálogo editorial de tecnología.',
+      title,
+      store?.seoDescription?.trim() ||
+        store?.description?.trim() ||
+        'Explora todo nuestro catálogo editorial de tecnología.',
+      undefined,
+      store?.seoImageUrl ?? undefined,
+      store?.name,
     );
   });
 

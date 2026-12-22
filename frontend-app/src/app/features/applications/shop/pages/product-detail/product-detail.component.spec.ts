@@ -11,7 +11,7 @@ import { ProductStore } from '@domains/storefront/public-api';
 import { ReviewsStore } from '@domains/storefront/public-api';
 import { RecentlyViewedStore } from '../../state/recently-viewed/recently-viewed.store';
 import { WishlistStore } from '@domains/storefront/public-api';
-import { Product } from '@domains/storefront/public-api';
+import { Product, type Store } from '@domains/storefront/public-api';
 import { ProductDetailComponent } from './product-detail.component';
 
 const product: Product = {
@@ -31,10 +31,16 @@ describe('ProductDetailComponent', () => {
   const selectedProduct = signal<Product | null>(product);
   const allProducts = signal<Product[]>([product]);
   const recentlyViewedProducts = signal<Product[]>([]);
+  const policies = signal({ envio: '', devolucion: '', privacidad: '' });
+  const store = signal<Store | null>(null);
+  const socials = signal<Array<{ red: 'instagram' | 'whatsapp'; url: string }>>([]);
   const productStore = {
     products: allProducts,
     selectedProduct,
+    store,
     storeId: signal(''),
+    policies,
+    socials,
     loading: signal(false),
     error: signal<string | null>(null),
     selectProduct: vi.fn((id: string | number) =>
@@ -92,6 +98,9 @@ describe('ProductDetailComponent', () => {
     selectedProduct.set(product);
     allProducts.set([product]);
     recentlyViewedProducts.set([]);
+    policies.set({ envio: '', devolucion: '', privacidad: '' });
+    socials.set([]);
+    store.set(null);
   });
 
   it('debe seleccionar el producto de la ruta y mostrar sus datos', async () => {
@@ -100,6 +109,39 @@ describe('ProductDetailComponent', () => {
     expect(productStore.selectProduct).toHaveBeenCalledWith('9');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(product.name);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('-17%');
+  });
+
+  it('debe derivar badges y features de las políticas y redes de la tienda', async () => {
+    policies.set({
+      envio: 'Entrega en 24–48 h',
+      devolucion: '30 días',
+      privacidad: 'Datos protegidos',
+    });
+    socials.set([{ red: 'whatsapp', url: 'https://wa.me/50588888888' }]);
+    store.set({ id: 't-1', vendorId: 'v', name: 'Tienda Demo', description: '' });
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.trustBadges().map((badge) => badge.title)).toEqual([
+      'Envío',
+      'Devoluciones',
+    ]);
+    expect(fixture.componentInstance.features().map((feature) => feature.title)).toEqual([
+      'Envíos',
+      'Devoluciones',
+      'Privacidad',
+      'WhatsApp',
+    ]);
+    expect(host.textContent).not.toContain('Garantía 24m');
+    expect(host.textContent).not.toContain('Envío Global');
+    expect(host.textContent).toContain('Envío');
+    expect(host.textContent).toContain('Devoluciones');
+    expect(seo.setProductPage).toHaveBeenCalledWith(
+      product.name,
+      product.description,
+      product.price,
+      expect.objectContaining({ brandName: 'Tienda Demo' }),
+    );
   });
 
   it('debe limitar la cantidad entre uno y noventa y nueve', async () => {

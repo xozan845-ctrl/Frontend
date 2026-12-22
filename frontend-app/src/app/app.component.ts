@@ -27,6 +27,7 @@ export class App {
   private readonly router = inject(Router);
 
   readonly isBackoffice = signal(false);
+  readonly isStorefront = signal(false);
   readonly showHeaderAndFooter = signal(false);
 
   // Antes de la primera navegación, router.url aún puede ser la raíz provisional.
@@ -55,6 +56,7 @@ export class App {
         path,
       );
     this.isBackoffice.set(!!match?.[1]);
+    this.isStorefront.set(/^tienda(?:\/|$)/.test(path));
     this.showHeaderAndFooter.set(!match);
   }
 }

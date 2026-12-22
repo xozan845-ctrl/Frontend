@@ -350,8 +350,24 @@ test('R-PS-19: el vendedor ajusta el contenido de su tienda', async ({ page }) =
 
   await page.getByTestId('store-settings-about').fill('Nueva historia de la tienda');
   await expect(page.getByTestId('store-settings-about')).toHaveValue('Nueva historia de la tienda');
+  await page.getByTestId('store-settings-policy-envio').fill('Envío en 24 horas');
   await page.getByTestId('store-settings-save-content').click();
   await expect(page.getByTestId('store-settings-about')).toHaveValue('Nueva historia de la tienda');
+  await expect(page.getByTestId('store-settings-policy-envio')).toHaveValue('Envío en 24 horas');
+
+  await page.getByTestId('store-settings-add-social').click();
+  await page.getByTestId('store-settings-social-red-1').selectOption('facebook');
+  await page.getByTestId('store-settings-social-url-1').fill('https://facebook.com/tienda-demo');
+  await page.getByTestId('store-settings-save-content').click();
+  await expect(page.getByTestId('store-settings-social-url-1')).toHaveValue(
+    'https://facebook.com/tienda-demo',
+  );
+
+  await page.getByTestId('store-settings-template').selectOption('boutique');
+  await page.getByTestId('store-settings-hero-title').fill('Nueva colección');
+  await page.getByTestId('store-settings-save-personalization').click();
+  await expect(page.getByTestId('store-settings-template')).toHaveValue('boutique');
+  await expect(page.getByTestId('store-settings-hero-title')).toHaveValue('Nueva colección');
 });
 
 // R-E-39: el empresario consulta las tiendas de su empresa

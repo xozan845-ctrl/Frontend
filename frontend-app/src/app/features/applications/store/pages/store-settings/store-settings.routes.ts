@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { STORAGE_REPOSITORY, StorageService } from '@domains/file-storage/public-api';
 import {
   VENDOR_STORE_PROFILE_REPOSITORY,
   VendorStoreProfileService,
@@ -12,6 +13,7 @@ export const STORE_SETTINGS_ROUTES: Routes = [
     providers: [
       StoreSettingsStore,
       { provide: VENDOR_STORE_PROFILE_REPOSITORY, useClass: VendorStoreProfileService },
+      { provide: STORAGE_REPOSITORY, useClass: StorageService },
     ],
     loadComponent: () => import('./store-settings.component'),
   },

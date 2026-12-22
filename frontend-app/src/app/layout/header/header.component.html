@@ -7,18 +7,41 @@
           [routerLink]="homeLink()"
           class="text-xl font-black text-black dark:text-white tracking-tighter uppercase flex items-center gap-3 font-heading group"
         >
-          <div
-            class="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 group-hover:rotate-12 group-hover:scale-110 transition-all duration-300"
-          >
-            <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
-          </div>
-          {{ companyInfo.name.split(' ')[0] }}
+          @if (brandLogo()) {
+            <img
+              [src]="brandLogo()"
+              [alt]="'Logo de ' + brandName()"
+              width="32"
+              height="32"
+              class="h-8 w-8 rounded-lg object-cover"
+            />
+          } @else {
+            <div
+              class="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 group-hover:rotate-12 group-hover:scale-110 transition-all duration-300"
+            >
+              <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
+            </div>
+          }
+          {{ brandName() }}
         </a>
       </div>
 
       <!-- Desktop Menu -->
       <div class="hidden md:flex items-center gap-8">
         <nav aria-label="Navegación principal" class="contents">
+          @if (isStorefront()) {
+            <a
+              [routerLink]="homeLink()"
+              routerLinkActive="text-accent-600 dark:text-accent-400"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+            >
+              Inicio
+              <span
+                class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              ></span>
+            </a>
+          }
           <a
             [routerLink]="shopLink()"
             routerLinkActive="text-accent-600 dark:text-accent-400"
@@ -30,16 +53,18 @@
             ></span>
           </a>
 
-          <a
-            routerLink="/plans"
-            routerLinkActive="text-accent-600 dark:text-accent-400"
-            class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
-          >
-            Planes
-            <span
-              class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
-            ></span>
-          </a>
+          @if (!isStorefront()) {
+            <a
+              routerLink="/plans"
+              routerLinkActive="text-accent-600 dark:text-accent-400"
+              class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+            >
+              Planes
+              <span
+                class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              ></span>
+            </a>
+          }
 
           <a
             routerLink="/ia"
@@ -54,13 +79,15 @@
         </nav>
 
         <!-- Theme Toggle -->
-        <button
-          (click)="toggleTheme()"
-          class="text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Cambiar tema"
-        >
-          <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
-        </button>
+        @if (!isStorefront()) {
+          <button
+            (click)="toggleTheme()"
+            class="text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Cambiar tema"
+          >
+            <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
+          </button>
+        }
 
         <!-- Wishlist -->
         <a
@@ -151,13 +178,15 @@
 
       <!-- Mobile menu button -->
       <div class="flex items-center md:hidden gap-2">
-        <button
-          (click)="toggleTheme()"
-          class="text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Cambiar tema"
-        >
-          <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
-        </button>
+        @if (!isStorefront()) {
+          <button
+            (click)="toggleTheme()"
+            class="text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Cambiar tema"
+          >
+            <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
+          </button>
+        }
         <a
           [routerLink]="wishlistLink()"
           class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
@@ -222,6 +251,17 @@
   >
     <div class="flex flex-col p-6 gap-6">
       <nav aria-label="Navegación principal" class="contents">
+        @if (isStorefront()) {
+          <a
+            [routerLink]="homeLink()"
+            routerLinkActive="text-accent-600 dark:text-accent-400"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
+          >
+            Inicio
+          </a>
+        }
         <a
           [routerLink]="shopLink()"
           routerLinkActive="text-accent-600 dark:text-accent-400"
@@ -230,14 +270,16 @@
         >
           Tienda
         </a>
-        <a
-          routerLink="/plans"
-          routerLinkActive="text-accent-600 dark:text-accent-400"
-          (click)="isMobileMenuOpen.set(false)"
-          class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
-        >
-          Planes
-        </a>
+        @if (!isStorefront()) {
+          <a
+            routerLink="/plans"
+            routerLinkActive="text-accent-600 dark:text-accent-400"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
+          >
+            Planes
+          </a>
+        }
         <a
           routerLink="/ia"
           routerLinkActive="text-accent-600 dark:text-accent-400"

@@ -1,5 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { AuthStore, isCompanyOwnerRole } from '../../features/domains/session/public-api';
 import { CartStore, CartUiStore } from '../../features/applications/cart/public-api';
@@ -25,23 +27,46 @@ export class Header {
   readonly wishlistStore = inject(WishlistStore);
   readonly productStore = inject(ProductStore);
   private readonly storeConfig = inject(StoreConfigService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
+  /** Ruta actual (sin query ni hash) para distinguir storefront de plataforma. */
+  private readonly currentPath = signal(this.readPath(this.router.url));
+  private readonly navigation = this.router.events
+    .pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    )
+    .subscribe((event) => this.currentPath.set(this.readPath(event.urlAfterRedirects)));
+
+  readonly isStorefront = computed(() => /^tienda(?:\/|$)/.test(this.currentPath()));
   /** Tienda activa (de la URL); los enlaces del storefront la incluyen. */
-  readonly storeId = computed(() => this.productStore.storeId() ?? '');
+  readonly storeId = computed(() =>
+    this.isStorefront() ? (this.productStore.storeId() ?? '') : '',
+  );
+  readonly store = this.productStore.store;
+  readonly brandName = computed(() =>
+    this.isStorefront()
+      ? this.store()?.name || this.storeConfig.companyInfo().name
+      : this.storeConfig.companyInfo().name,
+  );
+  readonly brandLogo = computed(() =>
+    this.isStorefront() ? (this.store()?.logoUrl ?? null) : null,
+  );
   readonly isCompanyOwner = computed(() => isCompanyOwnerRole(this.authStore.user()?.role));
   readonly homeLink = computed(() =>
-    this.isCompanyOwner()
-      ? ['/app/empresa/inicio']
-      : this.storeId()
-        ? ['/tienda', this.storeId()]
+    this.isStorefront() && this.storeId()
+      ? ['/tienda', this.storeId()]
+      : this.isCompanyOwner()
+        ? ['/app/empresa/inicio']
         : ['/'],
   );
   readonly companyWorkspaceLink = ['/app/empresa/inicio'];
   readonly shopLink = computed(() =>
-    this.storeId() ? ['/tienda', this.storeId(), 'shop'] : ['/'],
+    this.isStorefront() && this.storeId() ? ['/tienda', this.storeId(), 'shop'] : ['/'],
   );
   readonly wishlistLink = computed(() =>
-    this.storeId() ? ['/tienda', this.storeId(), 'wishlist'] : ['/'],
+    this.isStorefront() && this.storeId() ? ['/tienda', this.storeId(), 'wishlist'] : ['/'],
   );
   get companyInfo() {
     return this.storeConfig.companyInfo();
@@ -64,5 +89,14 @@ export class Header {
     this.isDarkMode.update((prev) => !prev);
     document.documentElement.classList.toggle('dark', this.isDarkMode());
     localStorage.setItem('ecom_theme', this.isDarkMode() ? 'dark' : 'light');
+  }
+
+  private readPath(url: string): string {
+    return (
+      this.router
+        .parseUrl(url)
+        .root.children['primary']?.segments.map((segment) => segment.path)
+        .join('/') ?? ''
+    );
   }
 }

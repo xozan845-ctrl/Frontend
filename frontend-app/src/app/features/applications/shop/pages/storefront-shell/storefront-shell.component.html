@@ -1,0 +1,45 @@
+<div
+  class="storefront-shell relative isolate min-h-screen"
+  [attr.data-plantilla]="productStore.template()"
+  data-testid="storefront-shell"
+>
+  @if (announcementVm(); as promo) {
+    <div
+      class="storefront-announcement glass-subtle storefront-radius relative z-20 px-4 py-2.5 text-center text-xs font-bold"
+      data-testid="storefront-announcement"
+    >
+      @if (promo.link) {
+        @if (promo.external) {
+          <a
+            [href]="promo.link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-accent-600 dark:hover:text-accent-400"
+            >{{ promo.text }}</a
+          >
+        } @else {
+          <a [routerLink]="promo.link" class="hover:text-accent-600 dark:hover:text-accent-400">{{
+            promo.text
+          }}</a>
+        }
+      } @else {
+        <span>{{ promo.text }}</span>
+      }
+    </div>
+  }
+
+  <div class="storefront-background storefront-background--desktop pointer-events-none">
+    @if (productStore.background(); as background) {
+      <app-media-background [config]="background" testId="storefront-background" />
+    }
+  </div>
+  <div class="storefront-background storefront-background--mobile pointer-events-none">
+    @if (productStore.backgroundMobile(); as backgroundMobile) {
+      <app-media-background [config]="backgroundMobile" testId="storefront-background-mobile" />
+    }
+  </div>
+
+  <div class="relative z-10">
+    <router-outlet />
+  </div>
+</div>

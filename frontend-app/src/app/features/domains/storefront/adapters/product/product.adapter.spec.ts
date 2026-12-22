@@ -1,3 +1,4 @@
+import { environment } from '../../../../../../environments/environment';
 import {
   adaptProductFromBackend,
   adaptProductListFromBackend,
@@ -139,6 +140,254 @@ describe('product.adapter', () => {
     it('debe devolver null si no hay id o el valor no es válido', () => {
       expect(adaptStoreFromBackend(null)).toBeNull();
       expect(adaptStoreFromBackend({ nombre: 'Sin id' })).toBeNull();
+    });
+
+    it('debe mapear el contrato completo snake_case de la tienda pública', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-1',
+        vendedor_id: 'v-1',
+        nombre: 'Mi Tienda',
+        descripcion: 'Demo',
+        slug: 'mi-tienda',
+        logo_objeto_id: 'logo-1',
+        logo_url: '/api/v2/storage/public/objetos/logo-1',
+        background_objeto_id: 'fondo-1',
+        background_media_type: 'imagen',
+        background_url: '/api/v2/storage/public/objetos/fondo-1',
+        background_activo: true,
+        plantilla: 'minimal',
+        tema: {
+          color_primario: '#abcdef',
+          color_secundario: '#123',
+          color_acento: '#11223344',
+          color_fondo: '#fff',
+          color_texto: '#000',
+          fuente: 'playfair',
+          radio_bordes: 24,
+          modo: 'auto',
+        },
+        origen_personalizacion: { plantilla: 'empresa', tema: 'plataforma' },
+        hero_titulo: 'Título',
+        hero_subtitulo: 'Subtítulo',
+        hero_cta_texto: 'Ir',
+        hero_cta_url: '/tienda/t-1/shop',
+        seo_titulo: 'SEO',
+        seo_descripcion: 'Descripción SEO',
+        seo_imagen_objeto_id: 'seo-1',
+        seo_imagen_url: '/api/v2/storage/public/objetos/seo-1',
+        secciones: [
+          { tipo: 'redes', visible: true, orden: 3 },
+          { tipo: 'hero', visible: false, orden: 1 },
+          { tipo: 'invalida', visible: true, orden: 0 },
+        ],
+        sobre_nosotros: 'Historia',
+        politicas: { envio: 'Envío', devolucion: 'Devolución' },
+        redes: [
+          { red: 'instagram', url: 'https://instagram.com/tienda' },
+          { red: 'twitter', url: 'https://twitter.com/tienda' },
+          { red: 'facebook', url: 'http://facebook.com/tienda' },
+        ],
+        anuncio_texto: 'Promo',
+        anuncio_enlace: '/promo',
+        anuncio_activo: true,
+      });
+      const origin = new URL(environment.apiUrl).origin;
+
+      expect(store).toMatchObject({
+        id: 't-1',
+        vendorId: 'v-1',
+        slug: 'mi-tienda',
+        logoObjectId: 'logo-1',
+        logoUrl: `${origin}/api/v2/storage/public/objetos/logo-1`,
+        template: 'minimal',
+        theme: {
+          colorPrimario: '#ABCDEF',
+          colorSecundario: '#123',
+          colorAcento: '#11223344',
+          colorFondo: '#FFF',
+          colorTexto: '#000',
+          fuente: 'playfair',
+          radioBordes: 24,
+          modo: 'auto',
+        },
+        personalizationOrigin: { plantilla: 'empresa', tema: 'plataforma' },
+        heroTitle: 'Título',
+        heroCtaUrl: '/tienda/t-1/shop',
+        seoImageUrl: `${origin}/api/v2/storage/public/objetos/seo-1`,
+        sections: [
+          { tipo: 'hero', visible: false, orden: 1 },
+          { tipo: 'redes', visible: true, orden: 3 },
+        ],
+        about: 'Historia',
+        policies: { envio: 'Envío', devolucion: 'Devolución', privacidad: '' },
+        socials: [{ red: 'instagram', url: 'https://instagram.com/tienda' }],
+        announcement: 'Promo',
+        announcementLink: '/promo',
+        announcementActive: true,
+      });
+      expect(store?.background?.objectId).toBe('fondo-1');
+    });
+
+    it('debe usar defaults de tema y filtrar secciones/redes inválidas', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-2',
+        nombre: 'Tienda',
+        plantilla: 'desconocida',
+        tema: {
+          color_primario: 'rojo',
+          fuente: 'comic-sans',
+          radio_bordes: 99,
+          modo: 'otro',
+        },
+        secciones: [
+          { tipo: 'hero', visible: true, orden: '2' },
+          { tipo: 'hero', visible: false, orden: 0 },
+          { tipo: 'invalida', visible: true, orden: 0 },
+          { tipo: 'redes', visible: 'no', orden: -4 },
+        ],
+        redes: [{ red: 'instagram' }, { red: 'otra', url: 'https://example.com' }],
+      });
+
+      expect(store?.template).toBe('clasica');
+      expect(store?.theme).toEqual({
+        colorPrimario: '#1F2937',
+        colorSecundario: '#F59E0B',
+        colorAcento: '#10B981',
+        colorFondo: '#FFFFFF',
+        colorTexto: '#111827',
+        fuente: 'system',
+        radioBordes: 32,
+        modo: 'claro',
+      });
+      expect(store?.sections).toEqual([
+        { tipo: 'redes', visible: true, orden: 0 },
+        { tipo: 'hero', visible: true, orden: 2 },
+      ]);
+      expect(store?.socials).toEqual([{ red: 'otra', url: 'https://example.com' }]);
+      expect(store?.theme).toBeDefined();
+    });
+
+    it('debe mapear background_movil y derivar sus URLs cuando faltan', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-3',
+        nombre: 'Tienda',
+        background_movil_objeto_id: 'movil-1',
+        background_movil_media_type: 'imagen',
+        background_movil_activo: true,
+      });
+      const origin = new URL(environment.apiUrl).origin;
+
+      expect(store?.backgroundMobile).toMatchObject({
+        objectId: 'movil-1',
+        mediaType: 'imagen',
+        url: `${origin}/api/v2/storage/public/objetos/movil-1`,
+        active: true,
+      });
+    });
+  });
+
+  describe('normalización de fondo y tema de tienda', () => {
+    it('debe normalizar fondo de escritorio tipo video con poster y overlay string', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-bg',
+        nombre: 'Tienda',
+        background_objeto_id: 'video-1',
+        background_media_type: 'video',
+        background_url: '/api/v2/storage/public/objetos/video-1.webm',
+        background_poster_objeto_id: 'poster-1',
+        background_poster_url: '/api/v2/storage/public/objetos/poster-1.jpg',
+        background_alt: 'Fachada',
+        background_overlay: '140',
+        background_position: 'diagonal',
+        background_activo: true,
+      });
+      const origin = new URL(environment.apiUrl).origin;
+
+      expect(store?.background).toMatchObject({
+        objectId: 'video-1',
+        mediaType: 'video',
+        url: `${origin}/api/v2/storage/public/objetos/video-1.webm`,
+        posterObjectId: 'poster-1',
+        posterUrl: `${origin}/api/v2/storage/public/objetos/poster-1.jpg`,
+        alt: 'Fachada',
+        overlay: 100,
+        position: 'center',
+        active: true,
+      });
+    });
+
+    it('debe inferir fondo por extensión, poster derivado y tolerar camelCase', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-bg-2',
+        nombre: 'Tienda',
+        backgroundObjectId: 'clip-2',
+        backgroundUrl: 'https://cdn.test/clip.mp4',
+        backgroundPosterObjectId: 'poster-2',
+        backgroundOverlay: 25,
+        backgroundPosition: 'top',
+        backgroundActivo: true,
+      });
+      const origin = new URL(environment.apiUrl).origin;
+
+      expect(store?.background).toMatchObject({
+        mediaType: 'video',
+        posterUrl: `${origin}/api/v2/storage/public/objetos/poster-2`,
+        overlay: 25,
+        position: 'top',
+        active: true,
+      });
+    });
+
+    it('debe usar background_movil de su propio bloque y derivar poster si falta', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-bg-3',
+        nombre: 'Tienda',
+        background_movil_objeto_id: 'movil-2',
+        background_movil_url: '/api/v2/storage/public/objetos/movil-2.jpg',
+        background_movil_poster_objeto_id: 'movil-poster',
+        background_movil_alt: 'Móvil',
+        background_movil_overlay: 15,
+        background_movil_position: 'bottom',
+        background_movil_activo: false,
+      });
+      const origin = new URL(environment.apiUrl).origin;
+
+      expect(store?.backgroundMobile).toMatchObject({
+        objectId: 'movil-2',
+        mediaType: 'imagen',
+        url: `${origin}/api/v2/storage/public/objetos/movil-2.jpg`,
+        posterUrl: `${origin}/api/v2/storage/public/objetos/movil-poster`,
+        alt: 'Móvil',
+        overlay: 15,
+        position: 'bottom',
+        active: false,
+      });
+    });
+
+    it('debe tolerar temas, políticas y redes con tipos inválidos', () => {
+      const store = adaptStoreFromBackend({
+        id: 't-invalid',
+        nombre: 'Tienda',
+        tema: { color_primario: 123, fuente: 4, radio_bordes: 'no', modo: null },
+        origen_personalizacion: { plantilla: 'otro', tema: null },
+        politicas: null,
+        redes: [
+          { red: 'instagram', url: 'https://instagram.com/tienda' },
+          { red: 'instagram', url: 'https://instagram.com/otra' },
+          { red: 'facebook', url: 123 },
+        ],
+      });
+
+      expect(store?.theme?.colorPrimario).toBe('#1F2937');
+      expect(store?.theme?.fuente).toBe('system');
+      expect(store?.theme?.radioBordes).toBe(12);
+      expect(store?.theme?.modo).toBe('claro');
+      expect(store?.personalizationOrigin).toEqual({
+        plantilla: 'defecto',
+        tema: 'defecto',
+      });
+      expect(store?.policies).toBeUndefined();
+      expect(store?.socials).toEqual([{ red: 'instagram', url: 'https://instagram.com/tienda' }]);
     });
   });
 

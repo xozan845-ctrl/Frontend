@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { DEFAULT_STORE_SECTIONS, DEFAULT_STORE_THEME } from '../../constants/storefront.constants';
 import { ProductStore } from './product.store';
 import { Product } from '../../models/product.model';
 import { Store } from '../../models/store.model';
@@ -147,6 +148,141 @@ describe('ProductStore', () => {
   });
 
   // regression: R-RB-3 — un error de API no debe dejar el store inutilizable.
+  it('debe derivar valores por defecto con una tienda mínima', async () => {
+    const store = setup([makeProduct(1, 'Audio', 100)]);
+    await store.loadStore('tienda-1');
+
+    expect(store.theme()).toEqual(DEFAULT_STORE_THEME);
+    expect(store.template()).toBe('clasica');
+    expect(store.visibleSections()).toEqual([...DEFAULT_STORE_SECTIONS.clasica]);
+    expect(store.announcement()).toBe('');
+    expect(store.policies()).toEqual({ envio: '', devolucion: '', privacidad: '' });
+    expect(store.hasPolicies()).toBe(false);
+    expect(store.hero()).toEqual({
+      title: 'Tienda de prueba',
+      subtitle: '',
+      ctaText: 'Explorar tienda',
+      ctaUrl: '/tienda/tienda-1/shop',
+    });
+  });
+
+  it('debe respetar secciones configuradas y ocultar las no visibles', async () => {
+    const customStore: Store = {
+      ...TIENDA,
+      sections: [
+        { tipo: 'redes', visible: true, orden: 2 },
+        { tipo: 'hero', visible: false, orden: 0 },
+        { tipo: 'sobre_nosotros', visible: true, orden: 1 },
+      ],
+      announcement: 'Promo',
+      announcementActive: true,
+      announcementLink: '/promo',
+      about: 'Historia',
+      policies: { envio: '24h', devolucion: '', privacidad: 'Privacidad' },
+      socials: [{ red: 'instagram', url: 'https://instagram.com/tienda' }],
+      heroTitle: 'Hero propio',
+      heroSubtitle: 'Sub',
+      heroCtaText: 'Comprar',
+      heroCtaUrl: 'https://example.com',
+    };
+    repo = { getStorefront: vi.fn(() => of({ store: customStore, products: [] })) };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PRODUCT_REPOSITORY, useValue: repo }],
+    });
+    const store = TestBed.inject(ProductStore);
+    await store.loadStore('tienda-1');
+
+    expect(store.visibleSections()).toEqual(['sobre_nosotros', 'redes']);
+    expect(store.announcement()).toBe('Promo');
+    expect(store.announcementLink()).toBe('/promo');
+    expect(store.hasPolicies()).toBe(true);
+    expect(store.socials()).toHaveLength(1);
+    expect(store.hero()).toEqual({
+      title: 'Hero propio',
+      subtitle: 'Sub',
+      ctaText: 'Comprar',
+      ctaUrl: 'https://example.com',
+    });
+  });
+
+  it('debe vaciar el anuncio si está inactivo o sin texto', async () => {
+    const inactive: Store = { ...TIENDA, announcement: 'Promo', announcementActive: false };
+    repo = { getStorefront: vi.fn(() => of({ store: inactive, products: [] })) };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PRODUCT_REPOSITORY, useValue: repo }],
+    });
+    const store = TestBed.inject(ProductStore);
+    await store.loadStore('tienda-1');
+
+    expect(store.announcement()).toBe('');
+  });
+
+  it('debe derivar heroView seguro, categorías visibles, políticas y enlaces sociales', async () => {
+    const completeStore: Store = {
+      ...TIENDA,
+      heroTitle: 'Hero',
+      heroSubtitle: 'Sub',
+      heroCtaText: 'Comprar',
+      heroCtaUrl: 'javascript:alert(1)',
+      policies: { envio: 'Envío', devolucion: '30 días', privacidad: '' },
+      socials: [
+        { red: 'instagram', url: 'https://instagram.com/tienda' },
+        { red: 'otra', url: 'https://example.com' },
+      ],
+      about: 'Historia',
+      sections: [],
+    };
+    repo = {
+      getStorefront: vi.fn(() =>
+        of({ store: completeStore, products: [makeProduct(1, 'Audio', 10)] }),
+      ),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PRODUCT_REPOSITORY, useValue: repo }],
+    });
+    const store = TestBed.inject(ProductStore);
+    await store.loadStore('tienda-1');
+
+    expect(store.heroView()).toEqual({
+      title: 'Hero',
+      subtitle: 'Sub',
+      ctaText: 'Comprar',
+      ctaUrl: '/tienda/tienda-1/shop',
+      external: false,
+    });
+    expect(store.visibleCategories()).toEqual(['Audio']);
+    expect(store.policyBlocks()).toEqual([
+      { key: 'envio', title: 'Envíos', text: 'Envío' },
+      { key: 'devolucion', title: 'Devoluciones', text: '30 días' },
+    ]);
+    expect(store.socialLinks()).toEqual([
+      expect.objectContaining({ red: 'instagram', icon: 'fa-brands fa-instagram' }),
+      expect.objectContaining({ red: 'otra', icon: 'fa-solid fa-link' }),
+    ]);
+  });
+
+  it('debe usar la descripción como subtítulo del hero y permitir URL externa', async () => {
+    const externalStore: Store = {
+      ...TIENDA,
+      description: 'Descripción',
+      heroCtaUrl: 'https://example.com',
+    };
+    repo = { getStorefront: vi.fn(() => of({ store: externalStore, products: [] })) };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PRODUCT_REPOSITORY, useValue: repo }],
+    });
+    const store = TestBed.inject(ProductStore);
+    await store.loadStore('tienda-1');
+
+    expect(store.heroView()).toMatchObject({
+      title: 'Tienda de prueba',
+      subtitle: 'Descripción',
+      ctaText: 'Explorar tienda',
+      ctaUrl: 'https://example.com',
+      external: true,
+    });
+  });
+
   it('debe permitir recargar el storefront tras un error', async () => {
     let shouldFail = true;
     const products = [makeProduct(1, 'Audio', 100)];
