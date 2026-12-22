@@ -1,64 +1,39 @@
-<div
-  class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8"
-  [class.pt-16]="step() !== 1"
->
-  <div class="mx-auto flex flex-col gap-10" [class.max-w-2xl]="step() !== 1">
-    @if (step() !== 1) {
-      <header class="text-center">
-        <div
-          class="inline-block bg-accent-100 dark:bg-accent-900/30 text-accent-700 dark:text-accent-400 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6"
-        >
-          Crea tu empresa en Quantum
-        </div>
-        <h1 class="text-4xl md:text-5xl font-black uppercase tracking-tighter font-heading mb-4">
-          Crea tu empresa
-        </h1>
-        <p class="text-slate-500 dark:text-slate-400 font-medium">
-          Crea tu empresa, define su negocio principal y configura tu primera tienda.
+<div class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8">
+  <div class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:grid-cols-2 md:gap-10">
+    <div
+      class="company-progress relative isolate min-w-0 md:overflow-hidden md:rounded-3xl md:p-8 lg:p-12"
+    >
+      <div class="company-artwork glass absolute inset-0 -z-10 hidden overflow-hidden md:block">
+        <img
+          ngSrc="/images/prisma/rayo.webp"
+          width="1024"
+          height="1024"
+          priority
+          sizes="50vw"
+          alt=""
+          class="absolute inset-x-0 bottom-0 mx-auto h-auto w-auto max-w-full"
+        />
+      </div>
+      <div class="mb-4 flex items-baseline justify-between gap-2 md:mb-8">
+        <h1 class="font-heading text-lg font-bold md:text-4xl xl:text-5xl">Crea tu empresa</h1>
+        <p class="text-sm font-semibold text-slate-600 md:hidden dark:text-slate-300">
+          Paso {{ step() }} de {{ steps.length }}
         </p>
-      </header>
-
+      </div>
       <app-create-store-stepper [steps]="steps" [current]="step()" />
-    }
-
-    @switch (step()) {
-      <!-- Paso 1 · Cuenta -->
-      @case (1) {
-        <div
-          class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:gap-10"
-        >
-          <div
-            class="company-progress relative isolate min-w-0 md:overflow-hidden md:rounded-3xl md:p-8 lg:p-12"
-          >
-            <div
-              class="company-artwork glass absolute inset-0 -z-10 hidden overflow-hidden md:block"
-            >
-              <img
-                ngSrc="/images/prisma/rayo.webp"
-                width="1024"
-                height="1024"
-                priority
-                sizes="50vw"
-                alt=""
-                class="absolute inset-x-0 bottom-0 mx-auto h-auto max-h-[58%] w-auto max-w-full"
-              />
-            </div>
-            <div class="mb-4 flex items-baseline justify-between gap-2 md:mb-8">
-              <h1 class="font-heading text-lg font-bold md:text-4xl xl:text-5xl">
-                Crea tu empresa
-              </h1>
-              <p class="text-sm font-semibold text-slate-600 md:hidden dark:text-slate-300">
-                Paso {{ step() }} de {{ steps.length }}
-              </p>
-            </div>
-            <app-create-store-stepper [steps]="steps" [current]="step()" [accountLayout]="true" />
-          </div>
-          <section class="mx-auto my-auto w-full max-w-lg min-w-0 md:px-4 md:py-8">
-            <p
-              class="mb-2 hidden text-sm font-semibold text-accent-700 md:block dark:text-accent-300"
-            >
-              Paso {{ step() }} de {{ steps.length }}
-            </p>
+    </div>
+    <div
+      class="mx-auto my-auto w-full min-w-0 md:px-4 md:py-8"
+      [class.max-w-lg]="step() === 1"
+      [class.max-w-xl]="step() !== 1"
+    >
+      <p class="mb-2 hidden text-sm font-semibold text-accent-700 md:block dark:text-accent-300">
+        Paso {{ step() }} de {{ steps.length }}
+      </p>
+      @switch (step()) {
+        <!-- Paso 1 · Cuenta -->
+        @case (1) {
+          <section>
             <h2 class="mb-2 font-heading text-3xl font-bold tracking-tight lg:text-4xl">
               Cuenta de empresario
             </h2>
@@ -208,532 +183,520 @@
               </p>
             }
           </section>
-        </div>
-      }
+        }
 
-      <!-- Paso 2 · Empresa, negocio y tienda -->
-      @case (2) {
-        <section class="card p-8">
-          <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
-            Configura tu empresa, negocio y tienda
-          </h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            @if (needsCompany()) {
-              Tu empresa es el tenant legal; dentro vive tu negocio principal y, en él, tu primera
-              tienda.
-            } @else {
-              Configura el nombre y la descripción de la tienda en la que venderás.
-            }
-          </p>
-
-          @if (wizard.error()) {
-            <div
-              class="alert alert-danger mb-6 flex items-center justify-between gap-3 p-4 text-xs font-bold"
-            >
-              <span>{{ wizard.error() }}</span>
-              <button
-                type="button"
-                (click)="createStore()"
-                class="btn btn-secondary btn-sm shrink-0"
-                data-testid="retry-create-store"
-              >
-                Reintentar
-              </button>
-            </div>
-          }
-
-          <form [formGroup]="storeForm" (ngSubmit)="createStore()" class="flex flex-col gap-5">
-            @if (needsCompany()) {
-              <fieldset
-                class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
-                data-testid="company-setup"
-              >
-                <legend
-                  class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase"
-                >
-                  1. Empresa
-                </legend>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                  Es el tenant legal y fiscal: agrupa facturación, impuestos y todos tus negocios.
-                </p>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-name"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Nombre de la empresa *</label
-                  >
-                  <input
-                    id="company-name"
-                    type="text"
-                    formControlName="companyName"
-                    placeholder="Ej. TecnoWave S.A."
-                    class="input"
-                    autocomplete="organization"
-                    data-testid="company-name"
-                    [class.input-error]="invalid(storeForm, 'companyName')"
-                  />
-                  @if (invalid(storeForm, 'companyName')) {
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-red-500">
-                      El nombre de la empresa debe tener entre 2 y 160 caracteres
-                    </span>
-                  }
-                </div>
-                <app-image-dropzone
-                  label="Logo de la empresa (opcional)"
-                  hint="PNG, JPG o WebP · máximo 5 MB. Se sube al crear la empresa."
-                  accept="image/png,image/jpeg,image/webp"
-                  variant="square"
-                  [previewUrl]="companyLogoPreview()"
-                  (fileSelected)="onCompanyLogoSelected($event)"
-                  (removed)="onCompanyLogoRemoved()"
-                />
-              </fieldset>
-
-              <fieldset
-                class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
-                data-testid="business-setup"
-              >
-                <legend
-                  class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase"
-                >
-                  2. Negocio principal
-                </legend>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                  Es la unidad operativa: aquí viven catálogo, inventario, personal y tiendas.
-                  Puedes añadir más negocios después.
-                </p>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="business-name"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Nombre del negocio *</label
-                  >
-                  <input
-                    id="business-name"
-                    type="text"
-                    formControlName="businessName"
-                    placeholder="Ej. TecnoWave Retail"
-                    class="input"
-                    data-testid="business-name"
-                    [class.input-error]="invalid(storeForm, 'businessName')"
-                  />
-                  @if (invalid(storeForm, 'businessName')) {
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-red-500">
-                      El nombre del negocio debe tener entre 2 y 120 caracteres
-                    </span>
-                  }
-                  <p class="text-[11px] text-slate-500">
-                    Es el nombre que verás en Negocios y en el selector de contexto. Si tienes una
-                    sola línea, puedes usar el nombre de tu empresa o de tu marca.
-                  </p>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-vertical"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Vertical / rubro del negocio *</label
-                  >
-                  <select
-                    id="company-vertical"
-                    formControlName="verticalId"
-                    class="input"
-                    (change)="onVerticalChange()"
-                    data-testid="company-vertical"
-                  >
-                    <option value="">Selecciona tu modelo de operación</option>
-                    @for (vertical of wizard.verticals(); track vertical.code) {
-                      <option [value]="vertical.code">{{ vertical.name }}</option>
-                    }
-                  </select>
-                  <p class="text-[11px] text-slate-500">
-                    Define el modelo: retail, farmacia, belleza, dental o flota.
-                  </p>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-pack"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Pack de capacidades del negocio *</label
-                  >
-                  <select
-                    id="company-pack"
-                    formControlName="packKey"
-                    class="input"
-                    (change)="onPackChange()"
-                    data-testid="company-pack"
-                  >
-                    <option value="">Selecciona un pack</option>
-                    @for (pack of wizard.availablePacks(); track pack.code + '@' + pack.version) {
-                      <option [value]="pack.code + '|' + pack.version">
-                        {{ pack.name }} · v{{ pack.version }}
-                      </option>
-                    }
-                  </select>
-                  <p class="text-[11px] text-slate-500">
-                    Preset versionado de capacidades. Puedes ajustarlo después.
-                  </p>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="company-region"
-                    class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                    >Región tributaria de la empresa *</label
-                  >
-                  <select
-                    id="company-region"
-                    formControlName="region"
-                    class="input"
-                    data-testid="company-region"
-                  >
-                    <option value="">Selecciona la jurisdicción fiscal</option>
-                    @for (region of wizard.regions(); track region.code) {
-                      <option [value]="region.code">
-                        {{ region.name }} · {{ region.currencyIso }} · IVA
-                        {{ region.vatRate * 100 }}%
-                      </option>
-                    }
-                  </select>
-                  <p class="text-[11px] text-slate-500">
-                    Moneda, IVA, documento fiscal y zona horaria del tenant.
-                  </p>
-                </div>
-                @if (wizard.setupLoading()) {
-                  <p class="text-[11px] font-bold text-slate-500">Cargando configuración…</p>
-                }
-              </fieldset>
-            }
-
-            <fieldset
-              class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 dark:border-surface-600"
-              data-testid="store-setup"
-            >
-              <legend class="px-2 text-[10px] font-black tracking-widest text-slate-500 uppercase">
-                {{ needsCompany() ? '3. Primera tienda' : 'Tienda' }}
-              </legend>
+        <!-- Paso 2 · Empresa, negocio y tienda -->
+        @case (2) {
+          <section>
+            <h2 class="mb-2 font-heading text-3xl font-bold tracking-tight lg:text-4xl">
+              Configura tu empresa, negocio y tienda
+            </h2>
+            <p class="mb-6 text-sm text-slate-600 dark:text-slate-300">
               @if (needsCompany()) {
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                  Es tu canal de venta: storefront público o punto de venta. Un negocio puede tener
-                  varias tiendas o ninguna.
-                </p>
+                Completa los datos de tu empresa para abrir tu primera tienda.
+              } @else {
+                Configura el nombre y la descripción de la tienda en la que venderás.
               }
-              <div class="flex flex-col gap-2">
-                <label
-                  for="store-name"
-                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                  >Nombre de la tienda *</label
-                >
-                <input
-                  id="store-name"
-                  type="text"
-                  formControlName="name"
-                  placeholder="Ej. TecnoBlade"
-                  class="input"
-                  data-testid="store-name"
-                  [class.input-error]="invalid(storeForm, 'name')"
-                />
-                @if (invalid(storeForm, 'name')) {
-                  <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-                    >El nombre debe tener entre 2 y 100 caracteres</span
-                  >
-                }
-              </div>
+            </p>
 
-              <div class="flex flex-col gap-2">
-                <label
-                  for="store-description"
-                  class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
-                  >Descripción de la tienda <span class="text-slate-400">(opcional)</span></label
-                >
-                <textarea
-                  id="store-description"
-                  formControlName="description"
-                  rows="3"
-                  placeholder="¿Qué vendes? Cuéntaselo a tus clientes."
-                  class="input resize-none"
-                ></textarea>
-              </div>
-            </fieldset>
-
-            <button
-              type="submit"
-              class="btn btn-primary btn-lg mt-2"
-              [disabled]="wizard.loading()"
-              data-testid="create-store-submit"
-            >
-              {{
-                wizard.loading()
-                  ? 'Creando…'
-                  : needsCompany()
-                    ? 'Crear empresa, negocio y tienda'
-                    : 'Crear tienda'
-              }}
-            </button>
-          </form>
-        </section>
-      }
-
-      <!-- Paso 3 · Productos -->
-      @case (3) {
-        <section class="card p-8">
-          <h2 class="text-2xl font-black uppercase tracking-tighter font-heading mb-2">
-            Publica tus primeros productos
-          </h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
-            @if (isCompanyOwner()) {
-              Crea tus primeros cinco productos con los datos de tu negocio. Usa “Agregar más” para
-              abrir el formulario de cada producto.
-            } @else {
-              Elige productos del catálogo y define el precio de reventa (mínimo 15 % sobre el
-              precio base). Puedes omitir este paso y hacerlo más tarde.
-            }
-          </p>
-
-          @if (isCompanyOwner()) {
-            <div
-              class="alert alert-primary mb-5 flex flex-col gap-1 p-4 text-sm"
-              data-testid="new-products-summary"
-            >
-              <span class="font-black text-accent-800 dark:text-accent-300">
-                Agrega {{ minimumProducts }} productos para publicar tu tienda
-              </span>
-              <p class="text-xs text-accent-700 dark:text-accent-400">
-                {{ newProductCount() }} / {{ minimumProducts }} productos agregados.
-                @if (remainingNewProducts() > 0) {
-                  Te faltan {{ remainingNewProducts() }}.
-                } @else {
-                  Ya puedes publicar.
-                }
-              </p>
-            </div>
-
-            @if (wizard.logoError(); as logoError) {
+            @if (wizard.error()) {
               <div
-                class="alert alert-warning mb-5 flex flex-col gap-1 p-4 text-xs"
-                role="alert"
-                data-testid="logo-upload-error"
+                class="alert alert-danger mb-6 flex items-center justify-between gap-3 p-4 text-xs font-bold"
               >
-                <span class="font-black">La empresa se creó, pero el logo no se pudo subir.</span>
-                <span>{{ logoError }}</span>
-                <span>Puedes agregarlo después desde Configuración → Empresa.</span>
+                <span>{{ wizard.error() }}</span>
+                <button
+                  type="button"
+                  (click)="createStore()"
+                  class="btn btn-secondary btn-sm shrink-0"
+                  data-testid="retry-create-store"
+                >
+                  Reintentar
+                </button>
               </div>
             }
 
-            <div
-              class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-              data-testid="new-products-grid"
-            >
-              @for (product of products(); track $index; let i = $index) {
-                <article
-                  class="card flex flex-col gap-3 p-4"
-                  [attr.data-testid]="'new-product-card-' + i"
-                >
-                  <div
-                    class="glass-subtle flex aspect-[4/3] items-center justify-center rounded-xl"
+            <form [formGroup]="storeForm" (ngSubmit)="createStore()" class="flex flex-col gap-5">
+              @if (needsCompany()) {
+                <fieldset class="flex min-w-0 flex-col gap-4" data-testid="company-setup">
+                  <legend
+                    class="mb-4 w-full border-b border-slate-200 pb-2 text-lg font-bold dark:border-surface-600"
                   >
-                    <i class="fa-solid fa-box text-3xl text-accent-500" aria-hidden="true"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <h3 class="truncate text-sm font-black">{{ product.name }}</h3>
-                    <p class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
-                      {{ product.sku }} · C$ {{ product.basePrice }}
-                    </p>
-                    <p class="mt-1 truncate text-[11px] text-slate-400">
-                      {{ product.category || 'Sin categoría' }} · {{ product.stock }} en stock
-                    </p>
-                  </div>
-                  <div class="mt-auto flex gap-2">
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-sm flex-1"
-                      (click)="openProductModal(i)"
-                      [attr.data-testid]="'edit-new-product-' + i"
+                    1. Empresa
+                  </legend>
+                  <div class="flex flex-col gap-2">
+                    <label for="company-name" class="text-sm font-bold"
+                      >Nombre de la empresa *</label
                     >
-                      <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-                      (click)="removeProduct(i)"
-                      [attr.aria-label]="'Quitar ' + product.name"
-                      [attr.data-testid]="'remove-new-product-' + i"
-                    >
-                      <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
-                    </button>
+                    <input
+                      id="company-name"
+                      type="text"
+                      formControlName="companyName"
+                      placeholder="Ej. TecnoWave S.A."
+                      class="input"
+                      autocomplete="organization"
+                      data-testid="company-name"
+                      [class.input-error]="invalid(storeForm, 'companyName')"
+                    />
+                    @if (invalid(storeForm, 'companyName')) {
+                      <span class="text-sm font-medium text-red-700 dark:text-red-400">
+                        El nombre de la empresa debe tener entre 2 y 160 caracteres
+                      </span>
+                    }
                   </div>
-                </article>
+                  <div class="flex flex-col gap-2">
+                    <p class="text-sm font-bold">
+                      Logo de la empresa
+                      <span class="font-normal text-slate-600 dark:text-slate-300">(opcional)</span>
+                    </p>
+                    <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+                      <app-image-dropzone
+                        class="w-full max-w-64 shrink-0"
+                        label="Logo de la empresa (opcional)"
+                        [showLabel]="false"
+                        [showHint]="false"
+                        pickLabel="Selecciona tu logo"
+                        accept="image/png,image/jpeg,image/webp"
+                        [previewUrl]="companyLogoPreview()"
+                        (fileSelected)="onCompanyLogoSelected($event)"
+                        (removed)="onCompanyLogoRemoved()"
+                      />
+                      <p class="text-xs text-slate-600 dark:text-slate-300">
+                        Arrastra o selecciona una imagen PNG, JPG o WebP de hasta 5 MB.
+                      </p>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="flex min-w-0 flex-col gap-4" data-testid="business-setup">
+                  <legend
+                    class="mb-4 w-full border-b border-slate-200 pb-2 text-lg font-bold dark:border-surface-600"
+                  >
+                    2. Negocio principal
+                  </legend>
+                  <div class="flex flex-col gap-2">
+                    <label for="business-name" class="text-sm font-bold"
+                      >Nombre del negocio *</label
+                    >
+                    <input
+                      id="business-name"
+                      type="text"
+                      formControlName="businessName"
+                      placeholder="Ej. TecnoWave Retail"
+                      class="input"
+                      data-testid="business-name"
+                      [class.input-error]="invalid(storeForm, 'businessName')"
+                    />
+                    @if (invalid(storeForm, 'businessName')) {
+                      <span class="text-sm font-medium text-red-700 dark:text-red-400">
+                        El nombre del negocio debe tener entre 2 y 120 caracteres
+                      </span>
+                    }
+                    <p class="text-xs text-slate-600 dark:text-slate-300">
+                      Puedes usar el nombre de tu empresa o de tu marca.
+                    </p>
+                  </div>
+                  <div class="grid min-w-0 gap-4 lg:grid-cols-2">
+                    <div class="flex min-w-0 flex-col gap-2">
+                      <label for="company-vertical" class="text-sm font-bold"
+                        >Rubro del negocio *</label
+                      >
+                      <select
+                        id="company-vertical"
+                        formControlName="verticalId"
+                        class="input"
+                        (change)="onVerticalChange()"
+                        data-testid="company-vertical"
+                      >
+                        <option value="">Selecciona un rubro</option>
+                        @for (vertical of wizard.verticals(); track vertical.code) {
+                          <option [value]="vertical.code">{{ vertical.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                      <label for="company-pack" class="text-sm font-bold"
+                        >Pack de capacidades *</label
+                      >
+                      <select
+                        id="company-pack"
+                        formControlName="packKey"
+                        class="input"
+                        (change)="onPackChange()"
+                        data-testid="company-pack"
+                      >
+                        <option value="">Selecciona un pack</option>
+                        @for (
+                          pack of wizard.availablePacks();
+                          track pack.code + '@' + pack.version
+                        ) {
+                          <option [value]="pack.code + '|' + pack.version">
+                            {{ pack.name }} · v{{ pack.version }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex min-w-0 flex-col gap-2">
+                    <label for="company-region" class="text-sm font-bold"
+                      >Región tributaria de la empresa *</label
+                    >
+                    <select
+                      id="company-region"
+                      formControlName="region"
+                      class="input"
+                      data-testid="company-region"
+                    >
+                      <option value="">Selecciona la jurisdicción fiscal</option>
+                      @for (region of wizard.regions(); track region.code) {
+                        <option [value]="region.code">
+                          {{ region.name }} · {{ region.currencyIso }} · IVA
+                          {{ region.vatRate * 100 }}%
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  @if (wizard.setupLoading()) {
+                    <p class="text-sm text-slate-600 dark:text-slate-300" role="status">
+                      Cargando configuración…
+                    </p>
+                  }
+                </fieldset>
               }
+
+              <fieldset class="flex min-w-0 flex-col gap-4" data-testid="store-setup">
+                <legend
+                  class="mb-4 w-full border-b border-slate-200 pb-2 text-lg font-bold dark:border-surface-600"
+                >
+                  {{ needsCompany() ? '3. Primera tienda' : 'Tienda' }}
+                </legend>
+                <div class="flex flex-col gap-2">
+                  <label for="store-name" class="text-sm font-bold">Nombre de la tienda *</label>
+                  <input
+                    id="store-name"
+                    type="text"
+                    formControlName="name"
+                    placeholder="Ej. TecnoBlade"
+                    class="input"
+                    data-testid="store-name"
+                    [class.input-error]="invalid(storeForm, 'name')"
+                  />
+                  @if (invalid(storeForm, 'name')) {
+                    <span class="text-sm font-medium text-red-700 dark:text-red-400"
+                      >El nombre debe tener entre 2 y 100 caracteres</span
+                    >
+                  }
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <label for="store-description" class="text-sm font-bold"
+                    >Descripción de la tienda
+                    <span class="font-normal text-slate-600 dark:text-slate-300"
+                      >(opcional)</span
+                    ></label
+                  >
+                  <textarea
+                    id="store-description"
+                    formControlName="description"
+                    rows="3"
+                    placeholder="¿Qué vendes? Cuéntaselo a tus clientes."
+                    class="input resize-none"
+                  ></textarea>
+                </div>
+              </fieldset>
 
               <button
-                type="button"
-                class="glass-dashed flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center transition-colors hover:border-accent-400"
-                (click)="openProductModal()"
-                data-testid="add-new-product"
+                type="submit"
+                class="btn btn-primary min-h-12 w-full gap-3 text-sm font-bold"
+                [disabled]="wizard.loading()"
+                data-testid="create-store-submit"
               >
-                <span
-                  class="glass-subtle flex h-14 w-14 items-center justify-center rounded-full text-accent-600 dark:text-accent-300"
-                  aria-hidden="true"
-                >
-                  <i class="fa-solid fa-plus text-2xl"></i>
-                </span>
-                <span class="text-sm font-black text-accent-700 dark:text-accent-300">
-                  {{ addProductLabel() }}
-                </span>
+                {{
+                  wizard.loading()
+                    ? 'Creando…'
+                    : needsCompany()
+                      ? 'Crear empresa, negocio y tienda'
+                      : 'Crear tienda'
+                }}
+                @if (!wizard.loading()) {
+                  <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                }
               </button>
-            </div>
+            </form>
+          </section>
+        }
 
-            <app-create-store-product-modal
-              [open]="productModalOpen()"
-              [product]="editingProduct()"
-              (save)="saveProduct($event)"
-              (closed)="closeProductModal()"
-            />
-          } @else if (wizard.catalogLoading()) {
-            <div
-              class="flex flex-col gap-3 mb-8"
-              role="status"
-              aria-live="polite"
-              data-testid="catalog-loading"
-            >
-              <span class="sr-only">Cargando catálogo…</span>
-              @for (i of [1, 2, 3]; track i) {
-                <app-skeleton-loader height="56px" customClass="rounded-xl" />
-              }
-            </div>
-          } @else if (wizard.error()) {
-            <app-empty-state
-              variant="error"
-              icon="fa-solid fa-triangle-exclamation"
-              title="No pudimos cargar el catálogo"
-              [subtitle]="wizard.error()!"
-              actionLabel="Reintentar"
-              [actionClick]="retryCatalog"
-            />
-          } @else if (wizard.catalog().length === 0) {
-            <app-empty-state
-              variant="empty"
-              icon="fa-solid fa-box-open"
-              title="Aún no hay productos en el catálogo"
-              subtitle="Puedes omitir este paso y publicar tus productos más tarde."
-            />
-          } @else {
-            <div
-              class="alert alert-primary mb-5 flex flex-col gap-1 p-4 text-sm"
-              data-testid="product-selection-summary"
-            >
-              <span class="font-black text-accent-800 dark:text-accent-300">
-                {{ selectedProductCount() }} / {{ minimumProducts }} productos seleccionados
-              </span>
-              @if (hasMinimumProducts()) {
-                <span class="text-xs text-accent-700 dark:text-accent-400">
-                  Ya puedes publicar tus productos iniciales.
-                </span>
+        <!-- Paso 3 · Productos -->
+        @case (3) {
+          <section>
+            <h2 class="mb-2 font-heading text-3xl font-bold tracking-tight lg:text-4xl">
+              Publica tus primeros productos
+            </h2>
+            <p class="mb-6 text-sm text-slate-600 dark:text-slate-300">
+              @if (isCompanyOwner()) {
+                Agrega al menos {{ minimumProducts }} productos para publicar tu tienda. También
+                puedes hacerlo más tarde desde tu panel.
               } @else {
-                <span class="text-xs text-accent-700 dark:text-accent-400">
-                  Selecciona al menos {{ minimumProducts }} productos para publicar la tienda.
-                </span>
+                Elige productos del catálogo y define el precio de reventa (mínimo 15 % sobre el
+                precio base). Puedes omitir este paso y hacerlo más tarde.
               }
-            </div>
+            </p>
 
-            @if (wizard.catalog().length < minimumProducts) {
-              <div
-                class="alert alert-warning mb-5 p-4 text-xs font-bold"
-                role="status"
-                data-testid="catalog-minimum-warning"
-              >
-                El catálogo disponible tiene {{ wizard.catalog().length }} productos. Puedes
-                continuar sin publicar y agregarlos después desde tu panel.
+            @if (isCompanyOwner()) {
+              <div class="mb-5 flex flex-col gap-2" data-testid="new-products-summary">
+                <p class="flex flex-wrap items-center justify-between gap-2 text-sm" role="status">
+                  <span class="font-bold"
+                    >{{ newProductCount() }} / {{ minimumProducts }} productos agregados</span
+                  >
+                  <span class="text-accent-700 dark:text-accent-300">
+                    @if (remainingNewProducts() > 0) {
+                      {{ remainingNewProducts() === 1 ? 'Falta' : 'Faltan' }}
+                      {{ remainingNewProducts() }}
+                    } @else {
+                      Ya puedes publicar
+                    }
+                  </span>
+                </p>
+                <progress
+                  class="h-2 w-full overflow-hidden rounded-full accent-accent-600"
+                  aria-label="Productos agregados para publicar"
+                  [value]="newProductCount()"
+                  [max]="minimumProducts"
+                ></progress>
               </div>
+
+              @if (wizard.logoError(); as logoError) {
+                <div
+                  class="alert alert-warning mb-5 flex flex-col gap-1 p-4 text-xs"
+                  role="alert"
+                  data-testid="logo-upload-error"
+                >
+                  <span class="font-black">La empresa se creó, pero el logo no se pudo subir.</span>
+                  <span>{{ logoError }}</span>
+                  <span>Puedes agregarlo después desde Configuración → Empresa.</span>
+                </div>
+              }
+
+              <div class="mb-6 flex flex-col gap-3" data-testid="new-products-grid">
+                @for (product of products(); track $index; let i = $index) {
+                  <article
+                    class="glass-subtle flex min-w-0 items-center gap-3 rounded-2xl p-3"
+                    [attr.data-testid]="'new-product-card-' + i"
+                  >
+                    <div
+                      class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl lg:flex"
+                    >
+                      <i
+                        class="fa-solid fa-box text-2xl text-accent-700 dark:text-accent-300"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="truncate text-sm font-black">{{ product.name }}</h3>
+                      <p class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                        {{ product.sku }} · C$ {{ product.basePrice }}
+                      </p>
+                      <p class="mt-1 truncate text-xs text-slate-600 dark:text-slate-300">
+                        {{ product.category || 'Sin categoría' }} · {{ product.stock }} en stock
+                      </p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="openProductModal(i)"
+                        [attr.aria-label]="'Editar ' + product.name"
+                        [attr.data-testid]="'edit-new-product-' + i"
+                      >
+                        <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
+                        <span class="hidden lg:block">Editar</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                        (click)="removeProduct(i)"
+                        [attr.aria-label]="'Quitar ' + product.name"
+                        [attr.data-testid]="'remove-new-product-' + i"
+                      >
+                        <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </article>
+                }
+
+                <button
+                  type="button"
+                  class="product-add glass-dashed flex w-full items-center justify-center gap-3 p-4 text-center transition-colors hover:border-accent-400"
+                  (click)="openProductModal()"
+                  data-testid="add-new-product"
+                >
+                  <span
+                    class="flex items-center justify-center rounded-full text-accent-700 dark:text-accent-300"
+                    [class.glass-subtle]="newProductCount() === 0"
+                    aria-hidden="true"
+                  >
+                    <i class="fa-solid fa-plus text-lg"></i>
+                  </span>
+                  <span class="text-sm font-black text-accent-700 dark:text-accent-300">
+                    {{ addProductLabel() }}
+                  </span>
+                </button>
+              </div>
+
+              <app-create-store-product-modal
+                [open]="productModalOpen()"
+                [product]="editingProduct()"
+                (save)="saveProduct($event)"
+                (closed)="closeProductModal()"
+              />
+            } @else if (wizard.catalogLoading()) {
+              <div
+                class="flex flex-col gap-3 mb-8"
+                role="status"
+                aria-live="polite"
+                data-testid="catalog-loading"
+              >
+                <span class="sr-only">Cargando catálogo…</span>
+                @for (i of [1, 2, 3]; track i) {
+                  <app-skeleton-loader height="56px" customClass="rounded-xl" />
+                }
+              </div>
+            } @else if (wizard.error()) {
+              <app-empty-state
+                variant="error"
+                icon="fa-solid fa-triangle-exclamation"
+                title="No pudimos cargar el catálogo"
+                [subtitle]="wizard.error()!"
+                actionLabel="Reintentar"
+                [actionClick]="retryCatalog"
+              />
+            } @else if (wizard.catalog().length === 0) {
+              <app-empty-state
+                variant="empty"
+                icon="fa-solid fa-box-open"
+                title="Aún no hay productos en el catálogo"
+                subtitle="Puedes omitir este paso y publicar tus productos más tarde."
+              />
+            } @else {
+              <div
+                class="alert alert-primary mb-5 flex flex-col gap-1 p-4 text-sm"
+                data-testid="product-selection-summary"
+              >
+                <span class="font-black text-accent-800 dark:text-accent-300">
+                  {{ selectedProductCount() }} / {{ minimumProducts }} productos seleccionados
+                </span>
+                @if (hasMinimumProducts()) {
+                  <span class="text-xs text-accent-700 dark:text-accent-400">
+                    Ya puedes publicar tus productos iniciales.
+                  </span>
+                } @else {
+                  <span class="text-xs text-accent-700 dark:text-accent-400">
+                    Selecciona al menos {{ minimumProducts }} productos para publicar la tienda.
+                  </span>
+                }
+              </div>
+
+              @if (wizard.catalog().length < minimumProducts) {
+                <div
+                  class="alert alert-warning mb-5 p-4 text-xs font-bold"
+                  role="status"
+                  data-testid="catalog-minimum-warning"
+                >
+                  El catálogo disponible tiene {{ wizard.catalog().length }} productos. Puedes
+                  continuar sin publicar y agregarlos después desde tu panel.
+                </div>
+              }
+
+              <ul class="flex flex-col divide-y divide-slate-100 dark:divide-surface-700 mb-8">
+                @for (option of wizard.catalogWithPricing(); track option.id; let i = $index) {
+                  <li class="catalog-row grid items-center gap-x-3 gap-y-2 py-4">
+                    <input
+                      type="checkbox"
+                      class="w-5 h-5 accent-accent-600 shrink-0"
+                      [checked]="productRows.controls[i].controls.selected.value"
+                      (change)="toggleRow(i)"
+                      [attr.aria-label]="'Publicar ' + option.name"
+                      [attr.data-testid]="'product-' + option.id"
+                    />
+                    <div class="flex flex-col min-w-0 flex-1">
+                      <span class="font-bold truncate">{{ option.name }}</span>
+                      <span class="truncate text-xs text-slate-500 dark:text-slate-400">{{
+                        option.sku
+                      }}</span>
+                    </div>
+                    <label class="flex items-center justify-between gap-2 text-sm">
+                      Reventa (C$)
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        [attr.min]="option.minimumSalePrice"
+                        [formControl]="productRows.controls[i].controls.salePrice"
+                        class="input w-28 py-2 text-right"
+                      />
+                    </label>
+                    <span class="text-xs text-slate-600 dark:text-slate-300">
+                      Base C$ {{ option.basePrice }} · mínimo C$ {{ option.minimumSalePrice }}
+                    </span>
+                  </li>
+                }
+              </ul>
             }
 
-            <ul class="flex flex-col divide-y divide-slate-100 dark:divide-surface-700 mb-8">
-              @for (option of wizard.catalogWithPricing(); track option.id; let i = $index) {
-                <li class="py-4 flex items-center gap-4">
-                  <input
-                    type="checkbox"
-                    class="w-5 h-5 accent-accent-600 shrink-0"
-                    [checked]="productRows.controls[i].controls.selected.value"
-                    (change)="toggleRow(i)"
-                    [attr.aria-label]="'Publicar ' + option.name"
-                    [attr.data-testid]="'product-' + option.id"
-                  />
-                  <div class="flex flex-col min-w-0 flex-1">
-                    <span class="font-bold truncate">{{ option.name }}</span>
-                    <span class="text-xs text-slate-500 dark:text-slate-400">{{ option.sku }}</span>
-                  </div>
-                  <label class="flex items-center gap-2 shrink-0 text-xs text-slate-500">
-                    Reventa (C$)
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      [attr.min]="option.minimumSalePrice"
-                      [formControl]="productRows.controls[i].controls.salePrice"
-                      class="input w-28 py-2 text-right"
-                    />
-                  </label>
-                  <span class="text-[10px] text-slate-400">
-                    Base C$ {{ option.basePrice }} · mínimo C$ {{ option.minimumSalePrice }}
-                  </span>
-                </li>
-              }
-            </ul>
-          }
+            <div class="flex flex-col gap-3 lg:flex-row">
+              <button
+                type="button"
+                (click)="publish()"
+                class="btn btn-primary min-h-12 flex-1 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="
+                  wizard.loading() ||
+                  (isCompanyOwner() ? !hasMinimumNewProducts() : !hasMinimumProducts())
+                "
+                data-testid="publish-products"
+              >
+                {{ wizard.loading() ? 'Publicando…' : 'Publicar y finalizar' }}
+              </button>
+              <button
+                type="button"
+                (click)="skipProducts()"
+                class="btn btn-secondary min-h-12 flex-1 text-sm font-bold"
+                [disabled]="wizard.loading()"
+                data-testid="skip-products"
+              >
+                Omitir por ahora
+              </button>
+            </div>
+          </section>
+        }
 
-          <div class="flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              (click)="publish()"
-              class="btn btn-primary btn-lg flex-1"
-              [disabled]="
-                wizard.loading() ||
-                (isCompanyOwner() ? !hasMinimumNewProducts() : !hasMinimumProducts())
-              "
-              data-testid="publish-products"
+        <!-- Paso 4 · Listo -->
+        @case (4) {
+          <section class="text-center">
+            <div
+              class="glass-subtle mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full"
             >
-              {{ wizard.loading() ? 'Publicando…' : 'Publicar y finalizar' }}
-            </button>
-            <button
-              type="button"
-              (click)="skipProducts()"
-              class="btn btn-secondary btn-lg flex-1"
-              [disabled]="wizard.loading()"
-              data-testid="skip-products"
-            >
-              Omitir por ahora
-            </button>
-          </div>
-        </section>
+              <i class="fa-solid fa-check text-3xl text-emerald-600 dark:text-emerald-400"></i>
+            </div>
+            <h2 class="mb-3 font-heading text-3xl font-bold tracking-tight lg:text-4xl">
+              ¡Tu tienda está lista!
+            </h2>
+            <p class="text-slate-500 dark:text-slate-400 mb-2">
+              <b>{{ wizard.store()?.name }}</b> ya está publicada.
+            </p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-8">
+              {{ wizard.publishedCount() }} producto(s) publicado(s).
+            </p>
+            @if (isCompanyOwner()) {
+              <button type="button" (click)="goToWorkspace()" class="btn btn-primary btn-lg">
+                Ir al panel de gestión
+              </button>
+            } @else {
+              <button type="button" (click)="goToStore()" class="btn btn-primary btn-lg">
+                Ver mi tienda
+              </button>
+            }
+          </section>
+        }
       }
-
-      <!-- Paso 4 · Listo -->
-      @case (4) {
-        <section class="card p-10 text-center">
-          <div
-            class="glass-subtle mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full"
-          >
-            <i class="fa-solid fa-check text-3xl text-emerald-600 dark:text-emerald-400"></i>
-          </div>
-          <h2 class="text-3xl font-black uppercase tracking-tighter font-heading mb-3">
-            ¡Tu tienda está lista!
-          </h2>
-          <p class="text-slate-500 dark:text-slate-400 mb-2">
-            <b>{{ wizard.store()?.name }}</b> ya está publicada.
-          </p>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mb-8">
-            {{ wizard.publishedCount() }} producto(s) publicado(s).
-          </p>
-          @if (isCompanyOwner()) {
-            <button type="button" (click)="goToWorkspace()" class="btn btn-primary btn-lg">
-              Ir al panel de gestión
-            </button>
-          } @else {
-            <button type="button" (click)="goToStore()" class="btn btn-primary btn-lg">
-              Ver mi tienda
-            </button>
-          }
-        </section>
-      }
-    }
+    </div>
   </div>
 </div>

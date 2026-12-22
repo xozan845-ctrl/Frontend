@@ -52,18 +52,14 @@ describe('CreateStoreStepperComponent', () => {
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('la versión de alta conserva el orden y un solo paso actual', async () => {
-    const fixture = await setup(1);
-    fixture.componentRef.setInput('accountLayout', true);
+  it('debe actualizar el paso actual y los completados cuando avanza a productos', async () => {
+    const fixture = await setup(2);
+    fixture.componentRef.setInput('current', 3);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const items = [...host.querySelectorAll('li')];
-    const labels = ['Cuenta', 'Empresa y tienda', 'Productos', 'Listo'];
-    expect(items.map((item) => item.textContent?.trim())).toEqual(
-      labels.map((label) => expect.stringContaining(label)),
-    );
     expect(host.querySelectorAll('[aria-current="step"]')).toHaveLength(1);
-    expect(items[0].getAttribute('aria-current')).toBe('step');
+    expect(host.querySelector('[aria-current="step"]')?.textContent).toContain('Productos');
+    expect(host.querySelectorAll('i.fa-check')).toHaveLength(2);
   });
 });
