@@ -1,37 +1,26 @@
 <!-- Floating Support Button & Modal -->
-<div class="support-control" [class.support-control--header]="inHeader()">
+<div class="support-control">
   <button
     #trigger
     type="button"
     (click)="toggle()"
-    class="btn"
-    [class.support-trigger--header]="inHeader()"
-    [class.btn-ghost]="inHeader()"
-    [class.btn-primary]="!inHeader()"
-    [class.support-trigger--floating]="!inHeader()"
+    class="btn btn-primary support-trigger"
     [attr.aria-expanded]="isOpen()"
-    [attr.aria-controls]="isOpen() ? (inHeader() ? 'header-support' : 'floating-support') : null"
-    [attr.aria-label]="
-      inHeader() ? null : isOpen() ? 'Cerrar menú de ayuda' : 'Abrir soporte y contacto directo'
-    "
+    [attr.aria-controls]="isOpen() ? 'floating-support' : null"
+    [attr.aria-label]="isOpen() ? 'Cerrar menú de ayuda' : 'Abrir soporte y contacto directo'"
   >
     <i
       class="fa-solid"
-      [class.fa-headset]="!isOpen() || inHeader()"
-      [class.fa-xmark]="isOpen() && !inHeader()"
+      [class.fa-headset]="!isOpen()"
+      [class.fa-xmark]="isOpen()"
       aria-hidden="true"
     ></i>
-    @if (inHeader()) {
-      Ayuda
-    }
   </button>
   <!-- Popover Box -->
   @if (isOpen()) {
     <div
-      class="support-panel overflow-hidden rounded-3xl shadow-2xl"
-      [class.glass-drawer]="inHeader()"
-      [class.card]="!inHeader()"
-      [id]="inHeader() ? 'header-support' : 'floating-support'"
+      class="support-panel glass-drawer overflow-hidden rounded-3xl shadow-2xl"
+      id="floating-support"
       style="animation: supportPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both"
     >
       <!-- Card Header -->

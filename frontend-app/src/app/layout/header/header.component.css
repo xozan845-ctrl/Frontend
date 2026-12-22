@@ -12,7 +12,3 @@
   transform: translateY(-100%);
   visibility: hidden;
 }
-
-.prisma-header > div {
-  max-width: 90rem;
-}

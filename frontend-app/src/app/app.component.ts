@@ -27,10 +27,10 @@ export class App {
   private readonly router = inject(Router);
 
   readonly isBackoffice = signal(false);
-  readonly showFooter = signal(true);
-  readonly showPrismaHeader = signal(false);
+  readonly showHeaderAndFooter = signal(false);
 
-  private readonly init = this.syncChrome(this.router.url);
+  // Antes de la primera navegación, router.url aún puede ser la raíz provisional.
+  private readonly init = this.router.navigated && this.syncChrome(this.router.url);
 
   private readonly routerEvents = this.router.events
     .pipe(takeUntilDestroyed(inject(DestroyRef)))
@@ -41,9 +41,8 @@ export class App {
     });
 
   /**
-   * Backoffice e invitaciones ocultan todo el chrome; acceso y alta de empresa
-   * usan una cabecera compacta y ocultan el footer. Los segmentos del outlet principal ignoran
-   * parámetros de matriz, query parameters y fragmentos (`Router.parseUrl`).
+   * Las páginas de acceso y alta conservan el soporte flotante.
+   * El outlet principal excluye parámetros de matriz, consulta y fragmentos.
    */
   private syncChrome(url: string): void {
     const path =
@@ -56,7 +55,6 @@ export class App {
         path,
       );
     this.isBackoffice.set(!!match?.[1]);
-    this.showFooter.set(!match);
-    this.showPrismaHeader.set(!!match && !match[1]);
+    this.showHeaderAndFooter.set(!match);
   }
 }

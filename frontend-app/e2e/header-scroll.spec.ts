@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('desliza la cabecera completa y no deja el logo visible', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 760, height: 440 });
-  await page.goto('/crear-empresa');
+  await page.goto('/plans', { waitUntil: 'domcontentloaded' });
   const header = page.locator('app-header');
   const logo = header.locator('a').first();
   await expect(header).toBeVisible();
@@ -31,9 +31,6 @@ test('desliza la cabecera completa y no deja el logo visible', async ({ page }) 
 });
 
 const routes = [
-  '/crear-empresa?vertical=retail&pack=pack_retail&intent=create',
-  '/login',
-  '/register',
   '/recuperar',
   '/plans',
   '/tienda/tienda-demo/shop',
@@ -44,7 +41,7 @@ const routes = [
 
 for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark'] as const) {
-    // regression: header-scroll — contrato común de todas las rutas públicas.
+    // regression: header-scroll — rutas que incluyen la cabecera pública.
     test(`header solo al inicio: ${width}px, ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript((value) => localStorage.setItem('ecom_theme', value), theme);

@@ -17,5 +17,5 @@ nunca `features/`.
 - Los componentes se comunican por `input()`/`output()`; no inyectan stores de
   dominio (`R-SO-8`).
 - Sin lógica de negocio ni acceso a red.
-- `floating-support` presenta los canales de soporte. Puede anclarse dentro de
-  la cabecera compacta o mostrarse como un botón flotante del sitio.
+- `floating-support` presenta los canales de contacto desde un botón flotante.
+  Se puede cerrar con Escape y devuelve el foco al botón.

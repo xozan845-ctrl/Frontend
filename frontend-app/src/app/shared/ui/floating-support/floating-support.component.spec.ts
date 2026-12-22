@@ -46,14 +46,12 @@ describe('FloatingSupportComponent', () => {
     );
   });
 
-  it('debe exponer Ayuda en la cabecera y devolver el foco al cerrar con Escape', () => {
+  it('debe devolver el foco al botón flotante cuando se cierra el soporte con Escape', () => {
     const fixture = setup();
-    fixture.componentRef.setInput('inHeader', true);
-    fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
     const trigger = host.querySelector<HTMLButtonElement>('button[aria-expanded]')!;
-    expect(trigger.textContent?.trim()).toBe('Ayuda');
+    expect(trigger.getAttribute('aria-label')).toBe('Abrir soporte y contacto directo');
     trigger.click();
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
