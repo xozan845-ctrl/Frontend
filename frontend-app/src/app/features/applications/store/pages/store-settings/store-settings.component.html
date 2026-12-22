@@ -3,7 +3,7 @@
     <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
     <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Ajustes</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Edita el slug, contenido, personalización y SEO de tu tienda.
+      Edita los datos, slug, contenido, personalización y SEO de tu tienda.
     </p>
   </header>
 
@@ -68,6 +68,160 @@
         >.
       </p>
     </section>
+
+    <form
+      class="card flex flex-col gap-5 p-5"
+      [formGroup]="dataForm"
+      (ngSubmit)="saveData()"
+      novalidate
+      data-testid="store-settings-data"
+    >
+      <h2 class="font-heading text-sm font-black uppercase">Datos de la tienda</h2>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Nombre
+          <input
+            class="input py-2 text-xs"
+            formControlName="name"
+            maxlength="100"
+            data-testid="store-settings-name"
+          />
+          @if (dataForm.controls.name.invalid && dataForm.controls.name.touched) {
+            <span class="text-[10px] font-bold text-red-600">
+              El nombre debe tener entre 2 y 100 caracteres.
+            </span>
+          }
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+          Correo de contacto
+          <input
+            class="input py-2 text-xs"
+            type="email"
+            formControlName="contactEmail"
+            maxlength="254"
+            data-testid="store-settings-contact-email"
+          />
+          @if (dataForm.controls.contactEmail.invalid && dataForm.controls.contactEmail.touched) {
+            <span class="text-[10px] font-bold text-red-600">Introduce un correo válido.</span>
+          }
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+        Descripción
+        <textarea
+          class="input min-h-20 py-2 text-xs"
+          formControlName="description"
+          maxlength="2000"
+          data-testid="store-settings-description"
+        ></textarea>
+        @if (dataForm.controls.description.invalid && dataForm.controls.description.touched) {
+          <span class="text-[10px] font-bold text-red-600">Máximo 2000 caracteres.</span>
+        }
+      </label>
+
+      <fieldset class="flex flex-col gap-3" data-testid="store-settings-contact">
+        <legend class="text-xs font-black uppercase tracking-widest text-slate-500">
+          Contacto y ubicación
+        </legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Teléfono o WhatsApp
+            <input
+              class="input py-2 text-xs"
+              type="tel"
+              formControlName="contactPhone"
+              maxlength="40"
+              data-testid="store-settings-contact-phone"
+            />
+            @if (dataForm.controls.contactPhone.invalid && dataForm.controls.contactPhone.touched) {
+              <span class="text-[10px] font-bold text-red-600">Máximo 40 caracteres.</span>
+            }
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Dirección
+            <input
+              class="input py-2 text-xs"
+              formControlName="address"
+              maxlength="300"
+              data-testid="store-settings-address"
+            />
+            @if (dataForm.controls.address.invalid && dataForm.controls.address.touched) {
+              <span class="text-[10px] font-bold text-red-600">Máximo 300 caracteres.</span>
+            }
+          </label>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Ciudad
+            <input
+              class="input py-2 text-xs"
+              formControlName="city"
+              maxlength="100"
+              data-testid="store-settings-city"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Departamento
+            <input
+              class="input py-2 text-xs"
+              formControlName="department"
+              maxlength="100"
+              data-testid="store-settings-department"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            País
+            <input
+              class="input py-2 text-xs"
+              formControlName="country"
+              maxlength="100"
+              data-testid="store-settings-country"
+            />
+          </label>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Latitud
+            <input
+              class="input py-2 text-xs"
+              type="number"
+              step="any"
+              formControlName="latitude"
+              data-testid="store-settings-latitude"
+            />
+            @if (dataForm.controls.latitude.invalid && dataForm.controls.latitude.touched) {
+              <span class="text-[10px] font-bold text-red-600">Entre -90 y 90.</span>
+            }
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Longitud
+            <input
+              class="input py-2 text-xs"
+              type="number"
+              step="any"
+              formControlName="longitude"
+              data-testid="store-settings-longitude"
+            />
+            @if (dataForm.controls.longitude.invalid && dataForm.controls.longitude.touched) {
+              <span class="text-[10px] font-bold text-red-600">Entre -180 y 180.</span>
+            }
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="store.saving()"
+          data-testid="store-settings-save-data"
+        >
+          Guardar datos
+        </button>
+      </div>
+    </form>
 
     <form
       class="card flex flex-col gap-5 p-5"

@@ -55,6 +55,7 @@ export { VendorOrdersStore } from './state/vendor-orders/vendor-orders.store';
 
 export type {
   StoreContentInput,
+  StoreDataInput,
   StorePersonalizationInput,
   VendorStoreProfile,
 } from './models/vendor-store-profile.model';

@@ -2362,3 +2362,32 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   tocar código. El bundle inicial no crece de forma significativa porque el shell
   y el panel siguen siendo lazy. Las pruebas cubren adapter, store, shell,
   chrome, home, panel y E2E del storefront.
+
+## ADR-92: Datos comerciales y contacto público de la tienda
+
+- **Fecha**: 2026-12-22
+- **Estado**: Aceptado.
+- **Contexto**: Core Engine expone `PATCH /api/v2/tiendas/{id}` para actualizar
+  nombre, descripción y contacto público (correo, teléfono/WhatsApp, dirección,
+  ciudad, departamento, país y coordenadas) y proyecta esos campos en
+  `GET /api/v2/tiendas/{id}`. El panel de ajustes no ofrecía el formulario y el
+  storefront no mostraba el contacto ni consumía las ediciones de nombre y
+  descripción.
+- **Decisión**:
+  - Ampliar `Store` con los campos públicos de contacto (`contactEmail`,
+    `contactPhone`, `address`, `city`, `department`, `country`) y
+    `VendorStoreProfile` además con `latitude` y `longitude`; los adapters
+    normalizan el contrato `snake_case` (`correo_contacto`, `telefono`,
+    `direccion`, `ciudad`, `departamento`, `pais`, `latitud`, `longitud`).
+  - Añadir `StoreDataInput` y `updateData` al puerto/repositorio de perfil de
+    tienda, que envía `PATCH /tiendas/:id` con el cuerpo del contrato y permite
+    limpiar contacto o coordenadas con cadenas vacías y `null`.
+  - El formulario "Datos de la tienda" en `/app/tienda/ajustes` valida longitudes,
+    correo y rango de coordenadas; al guardar refresca el perfil y notifica.
+  - La home del storefront renderiza correo, teléfono/WhatsApp, dirección y
+    ubicación cuando existen. El nombre y la descripción editados alimentan
+    header, catálogo, hero por fallback y SEO.
+- **Consecuencias**: el vendedor gestiona identidad y contacto desde un único
+  panel y el storefront refleja los cambios sin tocar código. Las fixtures de
+  contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
+  nuevos.

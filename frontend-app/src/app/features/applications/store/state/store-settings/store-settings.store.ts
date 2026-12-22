@@ -6,6 +6,7 @@ import { STORAGE_REPOSITORY } from '@domains/file-storage/public-api';
 import {
   VENDOR_STORE_PROFILE_REPOSITORY,
   type StoreContentInput,
+  type StoreDataInput,
   type StorePersonalizationInput,
 } from '@domains/store-sales/public-api';
 import type { StoreSettingsState } from './store-settings.state';
@@ -55,6 +56,23 @@ export const StoreSettingsStore = signalStore(
           return true;
         } catch (error) {
           const message = describeError(error, 'No se pudo actualizar el slug.');
+          patchState(store, { saving: false, error: message });
+          notificationService.showError(message);
+          return false;
+        }
+      },
+
+      async saveData(data: StoreDataInput): Promise<boolean> {
+        const profile = store.profile();
+        if (!profile) return false;
+        patchState(store, { saving: true, error: null });
+        try {
+          const updated = await firstValueFrom(repo.updateData(profile.id, data));
+          patchState(store, { profile: updated, saving: false, error: null });
+          notificationService.showSuccess('Datos de la tienda actualizados.');
+          return true;
+        } catch (error) {
+          const message = describeError(error, 'No se pudieron actualizar los datos de la tienda.');
           patchState(store, { saving: false, error: message });
           notificationService.showError(message);
           return false;

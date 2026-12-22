@@ -471,10 +471,6 @@ function withDerivedBackgroundUrls(config: MediaBackgroundConfig): MediaBackgrou
   return { ...config, url, posterUrl };
 }
 
-function assignOptionalText<K extends keyof Store>(target: Store, key: K, value: unknown): void {
-  if (typeof value === 'string') target[key] = value as Store[K];
-}
-
 /**
  * Tienda de Core Engine (`GET /tiendas/:id` → `tienda`). Tolerante a
  * `snake_case`/`camelCase`; devuelve `null` si no hay id.
@@ -493,6 +489,23 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
   };
 
   if (typeof tienda.slug === 'string' && tienda.slug) store.slug = tienda.slug;
+  Object.assign(store, {
+    contactEmail: tienda.correo_contacto,
+    contactPhone: tienda.telefono,
+    address: tienda.direccion,
+    city: tienda.ciudad,
+    department: tienda.departamento,
+    country: tienda.pais,
+    heroTitle: tienda.hero_titulo,
+    heroSubtitle: tienda.hero_subtitulo,
+    heroCtaText: tienda.hero_cta_texto,
+    heroCtaUrl: tienda.hero_cta_url,
+    seoTitle: tienda.seo_titulo,
+    seoDescription: tienda.seo_descripcion,
+    about: tienda.sobre_nosotros,
+    announcement: tienda.anuncio_texto,
+    announcementLink: tienda.anuncio_enlace,
+  });
   if (typeof tienda.logo_objeto_id === 'string' && tienda.logo_objeto_id) {
     store.logoObjectId = tienda.logo_objeto_id;
   }
@@ -518,12 +531,6 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
     );
   }
 
-  assignOptionalText(store, 'heroTitle', tienda.hero_titulo);
-  assignOptionalText(store, 'heroSubtitle', tienda.hero_subtitulo);
-  assignOptionalText(store, 'heroCtaText', tienda.hero_cta_texto);
-  assignOptionalText(store, 'heroCtaUrl', tienda.hero_cta_url);
-  assignOptionalText(store, 'seoTitle', tienda.seo_titulo);
-  assignOptionalText(store, 'seoDescription', tienda.seo_descripcion);
   if (typeof tienda.seo_imagen_objeto_id === 'string' && tienda.seo_imagen_objeto_id) {
     store.seoImageObjectId = tienda.seo_imagen_objeto_id;
   }
@@ -531,13 +538,10 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
   if (seoImageUrl) store.seoImageUrl = seoImageUrl;
 
   if (Array.isArray(tienda.secciones)) store.sections = normalizeStoreSections(tienda.secciones);
-  assignOptionalText(store, 'about', tienda.sobre_nosotros);
   if (tienda.politicas && typeof tienda.politicas === 'object') {
     store.policies = normalizeStorePolicies(tienda.politicas);
   }
   if (Array.isArray(tienda.redes)) store.socials = normalizeStoreSocials(tienda.redes);
-  assignOptionalText(store, 'announcement', tienda.anuncio_texto);
-  assignOptionalText(store, 'announcementLink', tienda.anuncio_enlace);
   if (typeof tienda.anuncio_activo === 'boolean') store.announcementActive = tienda.anuncio_activo;
   if (typeof tienda.creado_en === 'string' && tienda.creado_en) store.createdAt = tienda.creado_en;
   if (typeof tienda.actualizado_en === 'string' && tienda.actualizado_en) {

@@ -11,6 +11,14 @@ const PROFILE = {
   name: 'Tienda Demo',
   slug: 'tienda-demo',
   description: 'Storefront',
+  contactEmail: 'hola@tienda.test',
+  contactPhone: '+505 8888 0000',
+  address: 'Calle 1 #100',
+  city: 'Managua',
+  department: 'Managua',
+  country: 'Nicaragua',
+  latitude: 12.1364,
+  longitude: -86.2514,
   about: 'Somos',
   announcement: 'Oferta',
   announcementLink: '/promo',
@@ -45,6 +53,7 @@ describe('StoreSettingsComponent', () => {
     error: signal<string | null>(null),
     load: vi.fn(() => Promise.resolve()),
     saveSlug: vi.fn(() => Promise.resolve(true)),
+    saveData: vi.fn(() => Promise.resolve(true)),
     saveContent: vi.fn(() => Promise.resolve(true)),
     savePersonalization: vi.fn(() => Promise.resolve(true)),
     uploadSeoImage: vi.fn(() => Promise.resolve('obj-9')),
@@ -78,6 +87,7 @@ describe('StoreSettingsComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('[data-testid="store-settings-page"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="store-settings-data"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="store-settings-slug"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="store-settings-personalization"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="store-settings-origin"]')?.textContent).toContain(
@@ -96,6 +106,81 @@ describe('StoreSettingsComponent', () => {
     await fixture.whenStable();
 
     expect(store.saveSlug).toHaveBeenCalledWith('tienda-demo');
+  });
+
+  it('debe guardar los datos comerciales y de contacto con trim y coordenadas', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    (host.querySelector('[data-testid="store-settings-name"]') as HTMLInputElement).value =
+      '  Tienda Renovada  ';
+    (host.querySelector('[data-testid="store-settings-name"]') as HTMLInputElement).dispatchEvent(
+      new Event('input'),
+    );
+    (
+      host.querySelector('[data-testid="store-settings-description"]') as HTMLTextAreaElement
+    ).value = '  Nueva descripción  ';
+    (
+      host.querySelector('[data-testid="store-settings-description"]') as HTMLTextAreaElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-contact-email"]') as HTMLInputElement).value =
+      '  nuevo@tienda.test  ';
+    (
+      host.querySelector('[data-testid="store-settings-contact-email"]') as HTMLInputElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-contact-phone"]') as HTMLInputElement).value =
+      '  +505 8888 9999  ';
+    (
+      host.querySelector('[data-testid="store-settings-contact-phone"]') as HTMLInputElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-address"]') as HTMLInputElement).value =
+      '  Calle 2  ';
+    (
+      host.querySelector('[data-testid="store-settings-address"]') as HTMLInputElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-latitude"]') as HTMLInputElement).value =
+      '12.5';
+    (
+      host.querySelector('[data-testid="store-settings-latitude"]') as HTMLInputElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-save-data"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(store.saveData).toHaveBeenCalledWith({
+      name: 'Tienda Renovada',
+      description: 'Nueva descripción',
+      contactEmail: 'nuevo@tienda.test',
+      contactPhone: '+505 8888 9999',
+      address: 'Calle 2',
+      city: 'Managua',
+      department: 'Managua',
+      country: 'Nicaragua',
+      latitude: 12.5,
+      longitude: -86.2514,
+    });
+  });
+
+  it('debe bloquear datos inválidos antes de guardar', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    (host.querySelector('[data-testid="store-settings-name"]') as HTMLInputElement).value = 'X';
+    (host.querySelector('[data-testid="store-settings-name"]') as HTMLInputElement).dispatchEvent(
+      new Event('input'),
+    );
+    (host.querySelector('[data-testid="store-settings-contact-email"]') as HTMLInputElement).value =
+      'no-es-correo';
+    (
+      host.querySelector('[data-testid="store-settings-contact-email"]') as HTMLInputElement
+    ).dispatchEvent(new Event('input'));
+    (host.querySelector('[data-testid="store-settings-save-data"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(store.saveData).not.toHaveBeenCalled();
+    expect(
+      host.querySelector('[data-testid="store-settings-contact-email"]')?.parentElement
+        ?.textContent,
+    ).toContain('Introduce un correo válido');
   });
 
   it('debe guardar contenido completo con políticas, redes y secciones', async () => {

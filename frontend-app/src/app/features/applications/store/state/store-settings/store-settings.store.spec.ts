@@ -11,6 +11,14 @@ const PROFILE = {
   name: 'Tienda Demo',
   slug: 'tienda-demo',
   description: 'Storefront',
+  contactEmail: 'hola@tienda.test',
+  contactPhone: '+505 8888 0000',
+  address: 'Calle 1 #100',
+  city: 'Managua',
+  department: 'Managua',
+  country: 'Nicaragua',
+  latitude: 12.1364,
+  longitude: -86.2514,
   about: 'Somos',
   announcement: 'Oferta',
   announcementLink: '/promo',
@@ -29,6 +37,19 @@ const PROFILE = {
   seoDescription: 'Desc',
   seoImageObjectId: null,
   seoImageUrl: null,
+};
+
+const DATA = {
+  name: 'Tienda Renovada',
+  description: 'Nueva descripción',
+  contactEmail: 'hola@tienda.test',
+  contactPhone: '+505 8888 0000',
+  address: 'Calle 1 #100',
+  city: 'Managua',
+  department: 'Managua',
+  country: 'Nicaragua',
+  latitude: 12.1364,
+  longitude: -86.2514,
 };
 
 const CONTENT = {
@@ -58,6 +79,7 @@ describe('StoreSettingsStore', () => {
   const repo = {
     getProfile: vi.fn(() => of(PROFILE)),
     updateSlug: vi.fn(() => of({ ...PROFILE, slug: 'nuevo-slug' })),
+    updateData: vi.fn(() => of({ ...PROFILE, name: 'Tienda Renovada' })),
     updateContent: vi.fn(() => of({ ...PROFILE, about: 'Nueva' })),
     updatePersonalization: vi.fn(() => of({ ...PROFILE, template: 'boutique' as const })),
   };
@@ -99,12 +121,16 @@ describe('StoreSettingsStore', () => {
     expect(store.error()).toBeNull();
   });
 
-  it('debe guardar slug, contenido y personalización', async () => {
+  it('debe guardar slug, datos, contenido y personalización', async () => {
     const store = setup();
     await store.load();
 
     expect(await store.saveSlug('nuevo-slug')).toBe(true);
     expect(store.profile()?.slug).toBe('nuevo-slug');
+
+    expect(await store.saveData(DATA)).toBe(true);
+    expect(repo.updateData).toHaveBeenCalledWith('t-1', DATA);
+    expect(store.profile()?.name).toBe('Tienda Renovada');
 
     expect(await store.saveContent(CONTENT)).toBe(true);
     expect(repo.updateContent).toHaveBeenCalledWith('t-1', CONTENT);
@@ -112,7 +138,7 @@ describe('StoreSettingsStore', () => {
 
     expect(await store.savePersonalization(PERSONALIZATION)).toBe(true);
     expect(repo.updatePersonalization).toHaveBeenCalledWith('t-1', PERSONALIZATION);
-    expect(notification.showSuccess).toHaveBeenCalledTimes(3);
+    expect(notification.showSuccess).toHaveBeenCalledTimes(4);
     expect(notification.showSuccess).toHaveBeenLastCalledWith('Personalización actualizada.');
   });
 
@@ -154,6 +180,7 @@ describe('StoreSettingsStore', () => {
     const store = setup();
 
     expect(await store.saveSlug('x')).toBe(false);
+    expect(await store.saveData(DATA)).toBe(false);
     expect(await store.saveContent(CONTENT)).toBe(false);
     expect(await store.savePersonalization(PERSONALIZATION)).toBe(false);
     expect(await store.uploadSeoImage(new File(['x'], 'a.png', { type: 'image/png' }))).toBeNull();
@@ -170,10 +197,13 @@ describe('StoreSettingsStore', () => {
     const reloaded = setup();
     await reloaded.load();
     repo.updateSlug.mockReturnValueOnce(throwError(() => new Error('slug ocupado')));
+    repo.updateData.mockReturnValueOnce(throwError(() => new Error('')));
     repo.updateContent.mockReturnValueOnce(throwError(() => new Error('')));
     repo.updatePersonalization.mockReturnValueOnce(throwError(() => new Error('')));
     expect(await reloaded.saveSlug('x')).toBe(false);
     expect(reloaded.error()).toBe('slug ocupado');
+    expect(await reloaded.saveData(DATA)).toBe(false);
+    expect(reloaded.error()).toBe('No se pudieron actualizar los datos de la tienda.');
     expect(await reloaded.saveContent(CONTENT)).toBe(false);
     expect(reloaded.error()).toBe('No se pudo actualizar el contenido.');
     expect(await reloaded.savePersonalization(PERSONALIZATION)).toBe(false);

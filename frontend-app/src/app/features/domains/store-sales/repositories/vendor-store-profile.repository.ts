@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import type { Observable } from 'rxjs';
 import type {
   StoreContentInput,
+  StoreDataInput,
   StorePersonalizationInput,
   VendorStoreProfile,
 } from '../models/vendor-store-profile.model';
@@ -10,6 +11,7 @@ import type {
 export interface VendorStoreProfileRepository {
   getProfile(): Observable<VendorStoreProfile>;
   updateSlug(storeId: string, slug: string): Observable<VendorStoreProfile>;
+  updateData(storeId: string, data: StoreDataInput): Observable<VendorStoreProfile>;
   updateContent(storeId: string, content: StoreContentInput): Observable<VendorStoreProfile>;
   updatePersonalization(
     storeId: string,

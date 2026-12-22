@@ -13,6 +13,14 @@ export interface VendorStoreProfile {
   name: string;
   slug: string;
   description: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  city: string;
+  department: string;
+  country: string;
+  latitude: number | null;
+  longitude: number | null;
   // Contenido
   about: string;
   announcement: string;
@@ -33,6 +41,20 @@ export interface VendorStoreProfile {
   seoDescription: string;
   seoImageObjectId: string | null;
   seoImageUrl: string | null;
+}
+
+/** Datos comerciales y contacto público (`PATCH /tiendas/:id`). */
+export interface StoreDataInput {
+  name: string;
+  description: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  city: string;
+  department: string;
+  country: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface StoreContentInput {

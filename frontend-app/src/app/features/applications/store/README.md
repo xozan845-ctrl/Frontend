@@ -10,4 +10,4 @@ pública.
 - `components/recent-orders-table`: UI reutilizada por el inicio.
 - `state/vendor-store` y `state/store-logo`: branding del shell.
 - `state/store-inventory`: ofertas del vendedor sobre el catálogo.
-- `state/store-settings`: slug, contenido completo (políticas, redes y secciones), personalización (plantilla, tema, hero y SEO) y subida de imagen SEO.
+- `state/store-settings`: datos comerciales y contacto, slug, contenido completo (políticas, redes y secciones), personalización (plantilla, tema, hero y SEO) y subida de imagen SEO.

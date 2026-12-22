@@ -64,6 +64,15 @@ export interface Store {
   vendorId: string;
   name: string;
   description: string;
+  /** Correo de contacto público de la tienda. */
+  contactEmail?: string;
+  /** Teléfono o WhatsApp público de la tienda. */
+  contactPhone?: string;
+  /** Dirección física pública de la tienda. */
+  address?: string;
+  city?: string;
+  department?: string;
+  country?: string;
   /** Empresa propietaria (`empresa_id`); presente en la ficha del vendedor. */
   companyId?: string;
   companySlug?: string;

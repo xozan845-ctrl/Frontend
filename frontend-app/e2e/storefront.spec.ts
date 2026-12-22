@@ -10,9 +10,9 @@ const STORE = '/tienda/tienda-demo';
 const open = (page: Page, url: string) => page.goto(url, { waitUntil: 'domcontentloaded' });
 
 // Inicia sesión y vuelve a la ruta indicada (`returnUrl`).
-const login = async (page: Page, returnUrl = `${STORE}/shop`) => {
+const login = async (page: Page, returnUrl = `${STORE}/shop`, email = 'ana@tienda.com') => {
   await open(page, `/login?returnUrl=${encodeURIComponent(returnUrl)}`);
-  await page.locator('#email').fill('ana@tienda.com');
+  await page.locator('#email').fill(email);
   await page.locator('#password').fill('secreto1');
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await page.waitForURL(new RegExp(returnUrl.replace(/\//g, '\\/')), { timeout: 30_000 });
@@ -240,6 +240,17 @@ test('R-E-40: la home muestra anuncio, secciones, políticas y redes de la tiend
   );
   await expect(page.getByTestId('storefront-policy-envio')).toContainText('Envío en 24 h');
   await expect(page.getByTestId('storefront-social-instagram')).toBeVisible();
+  await expect(page.getByTestId('storefront-contact-email')).toContainText(
+    'contacto@tienda-demo.test',
+  );
+  await expect(page.getByTestId('storefront-contact-location')).toContainText('Calle 1 #100');
+  await expect(page.getByTestId('storefront-contact-location')).toContainText(
+    'Managua, Managua, Nicaragua',
+  );
+  await expect(page.getByTestId('storefront-contact-whatsapp')).toHaveAttribute(
+    'href',
+    'https://wa.me/50588880000',
+  );
   await expect(page.locator('app-header')).toContainText('Tienda Demo');
   await expect(page.locator('app-footer')).toContainText('Tienda Demo');
   await expect(page.locator('body')).not.toContainText('Quantum Store');
@@ -259,6 +270,46 @@ test('R-E-41: el tema de la tienda aplica variables CSS y plantilla', async ({ p
   expect(theme.accent).toBe('#10B981');
   expect(theme.plantilla).toBe('clasica');
   expect(theme.mode).toBe('claro');
+});
+
+test('R-E-43: el vendedor edita datos y contacto y el storefront los consume', async ({ page }) => {
+  await login(page, '/app/tienda/ajustes', 'vendedor@tienda.test');
+  await expect(page.getByTestId('store-settings-data')).toBeVisible();
+
+  await page.getByTestId('store-settings-name').fill('Tienda Renovada');
+  await page.getByTestId('store-settings-description').fill('Nueva descripción pública');
+  await page.getByTestId('store-settings-contact-email').fill('hola@tienda.test');
+  await page.getByTestId('store-settings-contact-phone').fill('+505 7777 1234');
+  await page.getByTestId('store-settings-address').fill('Calle 2 #200');
+  await page.getByTestId('store-settings-city').fill('León');
+  await page.getByTestId('store-settings-department').fill('León');
+  await page.getByTestId('store-settings-country').fill('Nicaragua');
+  await page.getByTestId('store-settings-latitude').fill('12.434');
+  await page.getByTestId('store-settings-longitude').fill('-86.878');
+  await page.getByTestId('store-settings-save-data').click();
+  await expect(page.getByTestId('store-settings-name')).toHaveValue('Tienda Renovada');
+
+  await open(page, `${STORE}/shop`);
+  await expect(page.getByTestId('storefront-name')).toContainText('Tienda Renovada');
+  await expect(page.getByTestId('storefront-description')).toContainText(
+    'Nueva descripción pública',
+  );
+  await expect(page.locator('app-header')).toContainText('Tienda Renovada');
+
+  await open(page, STORE);
+  await expect(page.getByTestId('storefront-contact-email')).toContainText('hola@tienda.test');
+  await expect(page.getByTestId('storefront-contact-email')).toHaveAttribute(
+    'href',
+    'mailto:hola@tienda.test',
+  );
+  await expect(page.getByTestId('storefront-contact-location')).toContainText('Calle 2 #200');
+  await expect(page.getByTestId('storefront-contact-location')).toContainText(
+    'León, León, Nicaragua',
+  );
+  await expect(page.getByTestId('storefront-contact-whatsapp')).toHaveAttribute(
+    'href',
+    'https://wa.me/50577771234',
+  );
 });
 
 test('R-E-42: el catálogo usa la identidad de la tienda y no muestra el badge fijo', async ({
