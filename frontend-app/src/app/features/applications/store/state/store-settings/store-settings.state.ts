@@ -4,5 +4,6 @@ export interface StoreSettingsState {
   profile: VendorStoreProfile | null;
   loading: boolean;
   saving: boolean;
+  uploadingSeoImage: boolean;
   error: string | null;
 }

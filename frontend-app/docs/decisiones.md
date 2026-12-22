@@ -2328,3 +2328,37 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   vertical es configuración; añadir una capacidad nueva exige registrar su
   módulo y, si aplica, su configuración declarativa. La matriz
   `workspace × vertical` no se materializa en código duplicado.
+
+## ADR-91: Storefront personalizable por tienda
+
+- **Fecha**: 2026-12-22
+- **Estado**: Aceptado.
+- **Contexto**: el backend de tiendas ya expone personalización, tema, plantilla,
+  fondo, contenido, SEO y redes, pero el storefront público seguía mostrando una
+  home y un chrome genéricos con contenido estático de la plataforma. Las
+  tiendas necesitan reflejar su identidad y que el vendedor pueda editarla desde
+  ajustes sin duplicar componentes por tienda.
+- **Decisión**:
+  - Ampliar el dominio `storefront` con los modelos de tema, plantilla, hero,
+    secciones, políticas, redes, anuncio y SEO; el adapter público normaliza el
+    contrato completo de `GET /tiendas/:id` (incluido `background_movil`) y
+    `ProductStore` deriva los valores efectivos con fallbacks.
+  - Introducir un `StorefrontShellComponent` lazy bajo `/tienda/:storeId` que
+    aplica variables CSS `--tienda-*`, `data-storefront-plantilla`, modo
+    claro/oscuro, fondo desktop/móvil, anuncio, favicon y SEO base; al salir
+    restaura tema, branding y metadatos.
+  - La home renderiza las secciones configuradas (o el orden por defecto de la
+    plantilla), sin copy ni categorías hardcodeadas. Header, footer y soporte
+    flotante se adaptan al contexto de tienda; el soporte de plataforma no se
+    muestra en `/tienda/:storeId`. Las plantillas visuales (`clasica`, `minimal`,
+    `boutique`, `mercado`) tienen variaciones CSS comprobables.
+  - El panel `/app/tienda/ajustes` edita contenido completo (políticas, redes,
+    secciones, anuncio), personalización (plantilla, tema, hero, SEO) y sube la
+    imagen SEO por storage; los PATCH envían el cuerpo del contrato vigente.
+    Logo y fondo siguen en `/app/tienda/tienda`.
+  - El tema del storefront prevalece sobre el toggle global mientras la ruta de
+    tienda está activa; las reglas CSS de tema viven fuera de los tokens Glass.
+- **Consecuencias**: una tienda puede personalizar su experiencia pública sin
+  tocar código. El bundle inicial no crece de forma significativa porque el shell
+  y el panel siguen siendo lazy. Las pruebas cubren adapter, store, shell,
+  chrome, home, panel y E2E del storefront.

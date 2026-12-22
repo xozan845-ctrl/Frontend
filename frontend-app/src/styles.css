@@ -851,3 +851,50 @@ body {
     transform: none;
   }
 }
+
+/* Storefront theme tokens (R-UX-7: específicas del storefront, no redefinen Glass). */
+html[data-storefront-mode] body {
+  background: var(--tienda-color-fondo);
+  background-image: none;
+  color: var(--tienda-color-texto);
+}
+
+html[data-storefront-mode] body,
+html[data-storefront-mode] .storefront-shell {
+  font-family: var(--tienda-fuente);
+}
+
+html[data-storefront-mode] .storefront-shell :where(h1, h2, h3, h4, h5, h6, .font-heading) {
+  font-family: var(--tienda-fuente);
+}
+
+.storefront-shell .storefront-radius {
+  border-radius: var(--tienda-radio-bordes, 12px);
+}
+
+.storefront-shell[data-plantilla='minimal'] .storefront-hero {
+  align-items: flex-start;
+  text-align: left;
+  padding-block: 3rem;
+}
+
+.storefront-shell[data-plantilla='boutique'] .storefront-hero {
+  align-items: center;
+  margin-inline: auto;
+  max-width: 56rem;
+  padding-block: 5rem;
+  text-align: center;
+}
+
+.storefront-shell[data-plantilla='boutique'] .storefront-hero__actions {
+  justify-content: center;
+}
+
+.storefront-shell[data-plantilla='mercado'] .storefront-product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.storefront-shell[data-plantilla='minimal'] .storefront-section {
+  border-top: 1px solid color-mix(in srgb, var(--tienda-color-texto) 12%, transparent);
+}

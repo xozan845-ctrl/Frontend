@@ -226,3 +226,51 @@ test('R-PS-20: el detalle muestra reseñas con compra verificada', async ({ page
   await expect(page.getByText('Reseñas del Producto')).toBeVisible();
   await expect(page.getByTestId('review-verified')).toBeVisible();
 });
+
+// R-E-40: la home refleja la personalización, contenido y tema de la tienda.
+test('R-E-40: la home muestra anuncio, secciones, políticas y redes de la tienda', async ({
+  page,
+}) => {
+  await open(page, STORE);
+
+  await expect(page.getByTestId('storefront-announcement')).toContainText('Envío gratis este mes');
+  await expect(page.getByTestId('storefront-section-hero')).toContainText('Tienda Demo');
+  await expect(page.getByTestId('storefront-section-sobre-nosotros')).toContainText(
+    'Somos una tienda de demostración.',
+  );
+  await expect(page.getByTestId('storefront-policy-envio')).toContainText('Envío en 24 h');
+  await expect(page.getByTestId('storefront-social-instagram')).toBeVisible();
+  await expect(page.locator('app-header')).toContainText('Tienda Demo');
+  await expect(page.locator('app-footer')).toContainText('Tienda Demo');
+  await expect(page.locator('body')).not.toContainText('Quantum Store');
+  await expect(page.locator('body')).not.toContainText('Diseño. Poder. Futuro.');
+});
+
+test('R-E-41: el tema de la tienda aplica variables CSS y plantilla', async ({ page }) => {
+  await open(page, STORE);
+  await expect(page.getByTestId('storefront-shell')).toBeVisible();
+
+  const theme = await page.evaluate(() => ({
+    accent: document.documentElement.style.getPropertyValue('--tienda-color-acento'),
+    plantilla: document.documentElement.dataset['storefrontPlantilla'],
+    mode: document.documentElement.dataset['storefrontMode'],
+  }));
+
+  expect(theme.accent).toBe('#10B981');
+  expect(theme.plantilla).toBe('clasica');
+  expect(theme.mode).toBe('claro');
+});
+
+test('R-E-42: el catálogo usa la identidad de la tienda y no muestra el badge fijo', async ({
+  page,
+}) => {
+  await open(page, `${STORE}/shop`);
+
+  await expect(page.getByTestId('storefront-name')).toContainText('Tienda Demo');
+  await expect(page.getByTestId('storefront-description')).toContainText(
+    'Storefront de demostración',
+  );
+  await expect(page.getByText('Temporada 2026')).toHaveCount(0);
+  await expect(page.locator('app-header')).not.toContainText('Planes');
+  await expect(page.locator('app-header')).not.toContainText('Quantum Store');
+});

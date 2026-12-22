@@ -4,10 +4,10 @@ Estructura visual persistente: header, footer y contenedores de navegación.
 Puede consumir la API pública de un feature (`public-api.ts`/`public-ui.ts`),
 pero no sus capas internas (`R-AR-2`).
 
-| Carpeta   | Contenido                                                                     |
-| --------- | ----------------------------------------------------------------------------- |
-| `header/` | Cabecera pública: navegación principal, carrito, wishlist, tema y menú móvil. |
-| `footer/` | Enlaces, información corporativa y redes.                                     |
+| Carpeta   | Contenido                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------- |
+| `header/` | Cabecera pública: navegación principal, carrito, wishlist, tema y menú móvil.                              |
+| `footer/` | Enlaces, información corporativa y redes; en storefront muestra identidad, políticas y redes de la tienda. |
 
 ## Reglas
 
@@ -33,6 +33,11 @@ recuperación de contraseña, planes, cuenta y storefront. Los workspaces,
 IA e invitaciones excluyen el chrome público desde `App`; sus cabeceras internas
 no dependen de este componente.
 
+- En `/tienda/:storeId` el header y el footer usan la identidad de la tienda
+  activa (`ProductStore`): nombre, logo, navegación Inicio/Tienda, redes y
+  políticas, sin contacto ni newsletter de la plataforma. El toggle de tema se
+  oculta porque manda el tema de la tienda. El soporte flotante de plataforma se
+  omite en storefront desde `App`.
 - Sin reglas de negocio ni acceso a red.
 - No inyectar stores de feature si la información puede llegar por inputs
   (`R-AR-2`); cuando el chrome necesita estado global, usa la API pública.

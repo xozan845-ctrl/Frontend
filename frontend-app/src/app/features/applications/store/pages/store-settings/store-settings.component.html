@@ -3,7 +3,7 @@
     <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
     <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Ajustes</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Edita el slug y el contenido público de tu tienda.
+      Edita el slug, contenido, personalización y SEO de tu tienda.
     </p>
   </header>
 
@@ -16,12 +16,32 @@
     </div>
   }
 
+  @if (validationError(); as message) {
+    <div
+      class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+      role="alert"
+      data-testid="store-settings-validation-error"
+    >
+      {{ message }}
+    </div>
+  }
+
   @if (store.profile(); as profile) {
     <section class="card flex flex-col gap-4 p-5" data-testid="store-settings-profile">
-      <div>
-        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Tienda</p>
-        <p class="font-heading text-lg font-black">{{ profile.name }}</p>
-        <p class="text-xs text-slate-500">{{ profile.description }}</p>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Tienda</p>
+          <p class="font-heading text-lg font-black">{{ profile.name }}</p>
+          <p class="text-xs text-slate-500">{{ profile.description }}</p>
+        </div>
+        <a
+          class="btn btn-secondary btn-sm"
+          [routerLink]="['/tienda', profile.id]"
+          data-testid="store-settings-public-link"
+        >
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+          Ver tienda pública
+        </a>
       </div>
 
       <form
@@ -41,29 +61,43 @@
           Guardar slug
         </button>
       </form>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        El logo y el fondo se editan en
+        <a routerLink="/app/tienda/tienda" class="font-bold text-accent-600 dark:text-accent-400"
+          >Mi tienda</a
+        >.
+      </p>
     </section>
 
     <form
-      class="card flex flex-col gap-4 p-5"
+      class="card flex flex-col gap-5 p-5"
       [formGroup]="contentForm"
       (ngSubmit)="saveContent()"
+      novalidate
       data-testid="store-settings-content"
     >
       <h2 class="font-heading text-sm font-black uppercase">Contenido</h2>
+
       <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
         Sobre nosotros
         <textarea
           class="input min-h-24 py-2 text-xs"
           formControlName="about"
+          maxlength="2000"
           data-testid="store-settings-about"
         ></textarea>
+        @if (contentForm.controls.about.invalid && contentForm.controls.about.touched) {
+          <span class="text-[10px] font-bold text-red-600">Máximo 2000 caracteres.</span>
+        }
       </label>
+
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
           Anuncio
           <input
             class="input py-2 text-xs"
             formControlName="announcement"
+            maxlength="120"
             data-testid="store-settings-announcement"
           />
         </label>
@@ -72,8 +106,18 @@
           <input
             class="input py-2 text-xs"
             formControlName="announcementLink"
+            maxlength="300"
+            placeholder="/tienda/mi-tienda/shop o https://..."
             data-testid="store-settings-announcement-link"
           />
+          @if (
+            contentForm.controls.announcementLink.hasError('safeUrl') &&
+            contentForm.controls.announcementLink.touched
+          ) {
+            <span class="text-[10px] font-bold text-red-600">
+              Usa una ruta que empiece por / o una URL https://.
+            </span>
+          }
         </label>
       </div>
       <label class="flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -84,13 +128,410 @@
         />
         Mostrar anuncio
       </label>
+
+      <fieldset class="flex flex-col gap-3" formGroupName="policies">
+        <legend class="text-xs font-black uppercase tracking-widest text-slate-500">
+          Políticas
+        </legend>
+        <div class="grid gap-3 md:grid-cols-3">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Envíos
+            <textarea
+              class="input min-h-20 py-2 text-xs"
+              formControlName="envio"
+              maxlength="1000"
+              data-testid="store-settings-policy-envio"
+            ></textarea>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Devoluciones
+            <textarea
+              class="input min-h-20 py-2 text-xs"
+              formControlName="devolucion"
+              maxlength="1000"
+              data-testid="store-settings-policy-devolucion"
+            ></textarea>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Privacidad
+            <textarea
+              class="input min-h-20 py-2 text-xs"
+              formControlName="privacidad"
+              maxlength="1000"
+              data-testid="store-settings-policy-privacidad"
+            ></textarea>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-3" data-testid="store-settings-socials">
+        <div class="flex items-center justify-between gap-2">
+          <legend class="text-xs font-black uppercase tracking-widest text-slate-500">
+            Redes sociales
+          </legend>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="socials.length >= 6"
+            (click)="addSocial()"
+            data-testid="store-settings-add-social"
+          >
+            Añadir red
+          </button>
+        </div>
+        @for (social of socials.controls; track $index; let i = $index) {
+          <div
+            class="flex flex-col gap-2 sm:flex-row sm:items-start"
+            data-testid="store-settings-social-row"
+          >
+            <label class="flex flex-col gap-1 text-xs font-bold text-slate-500 sm:w-40">
+              Red
+              <select
+                class="input py-2 text-xs"
+                [formControl]="social.controls.red"
+                [attr.data-testid]="'store-settings-social-red-' + i"
+              >
+                @for (network of socialNetworks; track network) {
+                  <option [value]="network">{{ network }}</option>
+                }
+              </select>
+            </label>
+            <label class="flex flex-1 flex-col gap-1 text-xs font-bold text-slate-500">
+              URL
+              <input
+                class="input py-2 text-xs"
+                [formControl]="social.controls.url"
+                placeholder="https://instagram.com/mitienda"
+                maxlength="300"
+                [attr.data-testid]="'store-settings-social-url-' + i"
+              />
+              @if (social.controls.url.hasError('httpsUrl') && social.controls.url.touched) {
+                <span class="text-[10px] font-bold text-red-600">Debe ser una URL https://.</span>
+              }
+            </label>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm sm:mt-5"
+              (click)="removeSocial(i)"
+              [attr.data-testid]="'store-settings-remove-social-' + i"
+            >
+              Quitar
+            </button>
+          </div>
+        } @empty {
+          <p class="text-xs text-slate-500">Aún no hay redes configuradas.</p>
+        }
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-3" data-testid="store-settings-sections">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <legend class="text-xs font-black uppercase tracking-widest text-slate-500">
+            Secciones y orden
+          </legend>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="useTemplateSections()"
+            data-testid="store-settings-use-template"
+          >
+            Usar orden de la plantilla
+          </button>
+        </div>
+        <div class="flex flex-col gap-2">
+          @for (section of sections.controls; track $index; let i = $index) {
+            <div
+              class="glass-subtle flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2"
+              data-testid="store-settings-section-row"
+            >
+              <label
+                class="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300"
+              >
+                <input
+                  type="checkbox"
+                  [formControl]="section.controls.visible"
+                  (change)="sectionsCustomized.set(true)"
+                  [attr.data-testid]="
+                    'store-settings-section-visible-' + section.controls.tipo.value
+                  "
+                />
+                {{ section.controls.tipo.value }}
+              </label>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="i === 0"
+                  (click)="moveSection(i, -1)"
+                  [attr.aria-label]="'Subir sección ' + section.controls.tipo.value"
+                  [attr.data-testid]="'store-settings-section-up-' + section.controls.tipo.value"
+                >
+                  <i class="fa-solid fa-arrow-up text-[10px]" aria-hidden="true"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="i === sections.length - 1"
+                  (click)="moveSection(i, 1)"
+                  [attr.aria-label]="'Bajar sección ' + section.controls.tipo.value"
+                  [attr.data-testid]="'store-settings-section-down-' + section.controls.tipo.value"
+                >
+                  <i class="fa-solid fa-arrow-down text-[10px]" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </fieldset>
+
       <div class="flex justify-end">
         <button
           type="submit"
           class="btn btn-primary btn-sm"
+          [disabled]="store.saving()"
           data-testid="store-settings-save-content"
         >
           Guardar contenido
+        </button>
+      </div>
+    </form>
+
+    <form
+      class="card flex flex-col gap-5 p-5"
+      [formGroup]="personalizationForm"
+      (ngSubmit)="savePersonalization()"
+      novalidate
+      data-testid="store-settings-personalization"
+    >
+      <h2 class="font-heading text-sm font-black uppercase">Personalización</h2>
+      @if (originSummary(); as origin) {
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-testid="store-settings-origin">
+          {{ origin }}
+        </p>
+      }
+
+      <label class="flex flex-col gap-1 text-xs font-bold text-slate-500 sm:max-w-xs">
+        Plantilla
+        <select
+          class="input py-2 text-xs"
+          formControlName="template"
+          data-testid="store-settings-template"
+        >
+          <option value="">Heredar de empresa/plataforma</option>
+          @for (template of templates; track template) {
+            <option [value]="template">{{ template }}</option>
+          }
+        </select>
+      </label>
+
+      <fieldset class="flex flex-col gap-3" formGroupName="theme">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <legend class="text-xs font-black uppercase tracking-widest text-slate-500">Tema</legend>
+          <div class="flex flex-wrap items-center gap-2">
+            @if (themeInherited()) {
+              <span
+                class="text-[10px] font-bold text-slate-500 uppercase"
+                data-testid="store-settings-theme-inherited"
+              >
+                Tema heredado
+              </span>
+            }
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="inheritTheme()"
+              data-testid="store-settings-inherit-theme"
+            >
+              Heredar tema
+            </button>
+          </div>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Primario
+            <input
+              type="color"
+              class="input h-10 p-1"
+              formControlName="colorPrimario"
+              data-testid="store-settings-theme-primary"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Secundario
+            <input
+              type="color"
+              class="input h-10 p-1"
+              formControlName="colorSecundario"
+              data-testid="store-settings-theme-secondary"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Acento
+            <input
+              type="color"
+              class="input h-10 p-1"
+              formControlName="colorAcento"
+              data-testid="store-settings-theme-accent"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Fondo
+            <input
+              type="color"
+              class="input h-10 p-1"
+              formControlName="colorFondo"
+              data-testid="store-settings-theme-background"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Texto
+            <input
+              type="color"
+              class="input h-10 p-1"
+              formControlName="colorTexto"
+              data-testid="store-settings-theme-text"
+            />
+          </label>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Tipografía
+            <select
+              class="input py-2 text-xs"
+              formControlName="fuente"
+              data-testid="store-settings-theme-font"
+            >
+              @for (font of themeFonts; track font) {
+                <option [value]="font">{{ font }}</option>
+              }
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Radio de bordes (0–32)
+            <input
+              type="number"
+              class="input py-2 text-xs"
+              formControlName="radioBordes"
+              min="0"
+              max="32"
+              data-testid="store-settings-theme-radius"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Modo
+            <select
+              class="input py-2 text-xs"
+              formControlName="modo"
+              data-testid="store-settings-theme-mode"
+            >
+              @for (mode of themeModes; track mode) {
+                <option [value]="mode">{{ mode }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        @if (
+          personalizationForm.controls.theme.invalid && personalizationForm.controls.theme.touched
+        ) {
+          <p class="text-[10px] font-bold text-red-600">
+            Revisa los colores hexadecimales y el radio de bordes.
+          </p>
+        }
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-3">
+        <legend class="text-xs font-black uppercase tracking-widest text-slate-500">Hero</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Título (máx. 80)
+            <input
+              class="input py-2 text-xs"
+              formControlName="heroTitle"
+              maxlength="80"
+              data-testid="store-settings-hero-title"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Subtítulo (máx. 160)
+            <input
+              class="input py-2 text-xs"
+              formControlName="heroSubtitle"
+              maxlength="160"
+              data-testid="store-settings-hero-subtitle"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Texto CTA (máx. 40)
+            <input
+              class="input py-2 text-xs"
+              formControlName="heroCtaText"
+              maxlength="40"
+              data-testid="store-settings-hero-cta-text"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            URL CTA (máx. 300)
+            <input
+              class="input py-2 text-xs"
+              formControlName="heroCtaUrl"
+              maxlength="300"
+              placeholder="/tienda/mi-tienda/shop o https://..."
+              data-testid="store-settings-hero-cta-url"
+            />
+            @if (
+              personalizationForm.controls.heroCtaUrl.hasError('safeUrl') &&
+              personalizationForm.controls.heroCtaUrl.touched
+            ) {
+              <span class="text-[10px] font-bold text-red-600">
+                Usa una ruta que empiece por / o una URL https://.
+              </span>
+            }
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-3">
+        <legend class="text-xs font-black uppercase tracking-widest text-slate-500">SEO</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Título SEO (máx. 70)
+            <input
+              class="input py-2 text-xs"
+              formControlName="seoTitle"
+              maxlength="70"
+              data-testid="store-settings-seo-title"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
+            Descripción SEO (máx. 300)
+            <textarea
+              class="input min-h-20 py-2 text-xs"
+              formControlName="seoDescription"
+              maxlength="300"
+              data-testid="store-settings-seo-description"
+            ></textarea>
+          </label>
+        </div>
+        <div class="max-w-sm" data-testid="store-settings-seo-image">
+          <app-image-dropzone
+            label="Imagen SEO (Open Graph)"
+            hint="PNG, JPG o WebP hasta 5 MB."
+            [previewUrl]="seoImageUrl()"
+            [uploading]="store.uploadingSeoImage()"
+            [alt]="'Imagen SEO de ' + profile.name"
+            (fileSelected)="onSeoImageSelected($event)"
+            (removed)="removeSeoImage()"
+          />
+        </div>
+      </fieldset>
+
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="store.saving()"
+          data-testid="store-settings-save-personalization"
+        >
+          Guardar personalización
         </button>
       </div>
     </form>

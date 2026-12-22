@@ -3,10 +3,10 @@
 Dominio del POS y los pedidos del vendedor. Consume `domains/orders` y
 `domains/clients`.
 
-- `models/`: pedidos, ofertas, productos, clientes del POS y borradores.
+- `models/`: pedidos, ofertas, productos, clientes del POS, borradores y perfil editable de tienda.
 - `adapters/`: normalización de pedidos, ofertas y productos.
 - `repositories/`: puertos de clientes, pedidos, ofertas y productos.
-- `services/`: implementaciones HTTP, fuente de pedidos y reportes de tienda.
+- `services/`: implementaciones HTTP, fuente de pedidos, reportes de tienda y perfil de tienda (`contenido` y `personalizacion`).
 - `state/`: búsqueda de clientes, borrador de pedido, catálogo, ofertas y
   pedidos.
 - `constants/`: estados, IVA, intervalos y configuración de reportes.

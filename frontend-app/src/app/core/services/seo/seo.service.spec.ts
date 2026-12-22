@@ -33,6 +33,21 @@ describe('SeoService', () => {
     expect(title.getTitle()).toBe('Catálogo | Quantum Store');
   });
 
+  it('debe usar la marca de la tienda en título, Open Graph y datos estructurados', () => {
+    service.setPage('Catálogo', 'Desc', undefined, undefined, 'Tienda Demo');
+
+    expect(title.getTitle()).toBe('Catálogo | Tienda Demo');
+    expect(meta.getTag('property="og:site_name"')?.content).toBe('Tienda Demo');
+    expect(meta.getTag('property="og:title"')?.content).toBe('Catálogo | Tienda Demo');
+
+    service.setProductPage('Producto', 'Desc', 10, { brandName: 'Tienda Demo' });
+    const script = doc.getElementById('seo-product-jsonld') as HTMLScriptElement;
+    const data = JSON.parse(script.textContent ?? '{}');
+
+    expect(title.getTitle()).toBe('Producto | Tienda Demo');
+    expect(data.brand.name).toBe('Tienda Demo');
+  });
+
   it('debe actualizar la meta descripción', () => {
     service.updateMeta('Una descripción');
 

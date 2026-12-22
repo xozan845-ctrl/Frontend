@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import type { Provider } from '@angular/core';
 import { REVIEW_REPOSITORY, ReviewsService, ReviewsStore } from '@domains/storefront/public-api';
+import { HOME_ROUTES } from '../home/home.routes';
+import { CART_ROUTES } from '../cart/cart.routes';
+import { WISHLIST_ROUTES } from '../wishlist/wishlist.routes';
+import { storefrontResolver } from './resolvers/storefront/storefront.resolver';
 
 const REVIEW_PROVIDERS: Provider[] = [
   ReviewsStore,
@@ -22,5 +26,15 @@ export const SHOP_ROUTES: Routes = [
     path: 'producto/:id',
     providers: REVIEW_PROVIDERS,
     loadComponent: () => import('./pages/product-detail/product-detail.component'),
+  },
+];
+
+/** Rutas completas del storefront bajo `/tienda/:storeId` (shell lazy). */
+export const STOREFRONT_ROUTES: Routes = [
+  {
+    path: 'tienda/:storeId',
+    resolve: { storefront: storefrontResolver },
+    loadComponent: () => import('./pages/storefront-shell/storefront-shell.component'),
+    children: [...HOME_ROUTES, ...SHOP_ROUTES, ...CART_ROUTES, ...WISHLIST_ROUTES],
   },
 ];

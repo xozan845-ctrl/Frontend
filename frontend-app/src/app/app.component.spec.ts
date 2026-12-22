@@ -39,6 +39,7 @@ describe('App', () => {
           { path: 'crear-empresa-extra', component: StubPageComponent },
           { path: 'login/otra', component: StubPageComponent },
           { path: 'plans', component: StubPageComponent },
+          { path: 'tienda/:storeId', component: StubPageComponent },
         ]),
         provideHttpClient(),
         { provide: AUTH_REPOSITORY, useValue: authRepoStub },

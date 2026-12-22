@@ -1,7 +1,7 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { Header } from './header.component';
@@ -11,6 +11,7 @@ import {
   REVIEW_REPOSITORY,
 } from '../../features/domains/storefront/public-api';
 import { CartStore, CartUiStore } from '../../features/applications/cart/public-api';
+import { ProductStore } from '../../features/applications/shop/public-api';
 
 const authRepoStub = {
   login: () => of({ user: { id: 1, email: 'a@a.com', name: 'A' }, token: 't' }),
@@ -18,6 +19,9 @@ const authRepoStub = {
   refresh: () => of({ user: { id: 1, email: 'a@a.com', name: 'A' }, token: 't' }),
   logout: () => of(true),
 };
+
+@Component({ standalone: true, template: '' })
+class BlankPageComponent {}
 
 const productRepoStub = { getStorefront: () => of({ store: null, products: [] }) };
 
@@ -41,7 +45,7 @@ describe('Header', () => {
     await TestBed.configureTestingModule({
       imports: [Header],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'tienda/:storeId/shop', component: BlankPageComponent }]),
         { provide: AUTH_REPOSITORY, useValue: authRepoStub },
         { provide: PRODUCT_REPOSITORY, useValue: productRepoStub },
         {
@@ -177,6 +181,32 @@ describe('Header', () => {
     expect(fixture.debugElement.query(By.css('[data-testid="header-vendor-link"]'))).toBeNull();
     expect(fixture.debugElement.query(By.css('[data-testid="header-billing-link"]'))).toBeNull();
     expect(fixture.debugElement.query(By.css('[data-testid="header-logistica-link"]'))).toBeNull();
+  });
+
+  it('debe mostrar la identidad de la tienda y ocultar Planes/IA en el storefront', async () => {
+    const repo = TestBed.inject(PRODUCT_REPOSITORY);
+    vi.spyOn(repo, 'getStorefront').mockReturnValue(
+      of({
+        store: {
+          id: 'tienda-demo',
+          vendorId: 'v-1',
+          name: 'Tienda Demo',
+          description: 'Desc',
+          logoUrl: 'https://cdn.test/logo.png',
+        },
+        products: [],
+      }),
+    );
+    await TestBed.inject(Router).navigateByUrl('/tienda/tienda-demo/shop');
+    TestBed.inject(ProductStore).loadStore('tienda-demo');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Tienda Demo');
+    expect(host.querySelector('img[alt="Logo de Tienda Demo"]')).not.toBeNull();
+    expect(host.textContent).not.toContain('Planes');
+    expect(host.textContent).toContain('IA');
   });
 
   it('muestra el acceso al panel de empresa para un empresario', () => {

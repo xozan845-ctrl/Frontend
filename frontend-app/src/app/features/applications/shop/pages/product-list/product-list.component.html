@@ -5,17 +5,24 @@
       class="border-b border-slate-200 dark:border-surface-700 pb-10 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-10"
     >
       <div>
-        <div
-          class="badge badge-primary inline-block text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 shadow-sm"
-        >
-          Temporada 2026
+        <div class="mb-6 flex items-center gap-4">
+          @if (store()?.logoUrl; as logo) {
+            <img
+              [src]="logo"
+              [alt]="'Logo de ' + (store()?.name || 'la tienda')"
+              width="48"
+              height="48"
+              class="h-12 w-12 rounded-xl object-cover"
+              data-testid="storefront-logo"
+            />
+          }
+          <h1
+            class="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase font-heading leading-none"
+            data-testid="storefront-name"
+          >
+            {{ store()?.name || 'Tienda Completa' }}
+          </h1>
         </div>
-        <h1
-          class="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tighter uppercase font-heading leading-none"
-          data-testid="storefront-name"
-        >
-          {{ store()?.name || 'Tienda Completa' }}
-        </h1>
         @if (store()?.description) {
           <p
             class="mt-4 max-w-xl text-sm text-slate-500 dark:text-slate-400"
@@ -42,19 +49,23 @@
         <button
           (click)="onCategoryChange(category)"
           class="text-xs font-bold uppercase tracking-widest whitespace-nowrap px-6 py-3 rounded-xl transition-all duration-200 border active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
-          [class.bg-accent-600]="selectedCategory() === category"
+          [class.bg-slate-900]="selectedCategory() === category"
+          [class.dark:bg-slate-100]="selectedCategory() === category"
           [class.text-white]="selectedCategory() === category"
-          [class.border-accent-600]="selectedCategory() === category"
+          [class.dark:text-slate-900]="selectedCategory() === category"
+          [class.border-slate-900]="selectedCategory() === category"
+          [class.dark:border-slate-100]="selectedCategory() === category"
           [class.shadow-md]="selectedCategory() === category"
           [class.bg-white]="selectedCategory() !== category"
           [class.dark:bg-surface-800]="selectedCategory() !== category"
-          [class.text-slate-500]="selectedCategory() !== category"
+          [class.text-slate-600]="selectedCategory() !== category"
+          [class.dark:text-slate-300]="selectedCategory() !== category"
           [class.border-slate-200]="selectedCategory() !== category"
           [class.dark:border-surface-700]="selectedCategory() !== category"
-          [class.hover:border-accent-600]="selectedCategory() !== category"
-          [class.dark:hover:border-accent-500]="selectedCategory() !== category"
-          [class.hover:text-accent-600]="selectedCategory() !== category"
-          [class.dark:hover:text-accent-400]="selectedCategory() !== category"
+          [class.hover:border-slate-900]="selectedCategory() !== category"
+          [class.dark:hover:border-slate-100]="selectedCategory() !== category"
+          [class.hover:text-slate-900]="selectedCategory() !== category"
+          [class.dark:hover:text-slate-100]="selectedCategory() !== category"
           [class.hover:-translate-y-0.5]="selectedCategory() !== category"
           [class.hover:shadow-sm]="selectedCategory() !== category"
         >
@@ -71,7 +82,7 @@
       <div class="flex items-center gap-3">
         <label
           for="sort-select"
-          class="text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 whitespace-nowrap"
           >Ordenar por</label
         >
         <select
@@ -96,7 +107,7 @@
       <!-- Price Range -->
       <div class="flex items-center gap-2">
         <span
-          class="text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap"
+          class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 whitespace-nowrap"
           >Precio</span
         >
         <input
@@ -125,7 +136,9 @@
       </div>
 
       <!-- Results count -->
-      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+      <span
+        class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
+      >
         {{ filteredProducts().length }} producto{{ filteredProducts().length !== 1 ? 's' : '' }}
       </span>
     </div>
@@ -190,7 +203,7 @@
       <div
         class="mt-16 pt-8 border-t border-slate-200 dark:border-surface-700 flex flex-col sm:flex-row justify-between items-center gap-4"
       >
-        <div class="flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
           <span>Página {{ currentPage() }} de {{ totalPages() }}</span>
         </div>
         <nav class="flex items-center gap-2" aria-label="Paginación">
@@ -206,16 +219,19 @@
           @for (page of pageNumbers(); track page) {
             @if (page === -1) {
               <span
-                class="w-10 h-10 flex items-center justify-center text-slate-400 dark:text-slate-500"
+                class="w-10 h-10 flex items-center justify-center text-slate-600 dark:text-slate-300"
                 >...</span
               >
             } @else {
               <button
                 (click)="goToPage(page)"
                 class="w-10 h-10 flex items-center justify-center rounded-xl font-bold text-sm transition-all"
-                [class.bg-accent-600]="currentPage() === page"
+                [class.bg-slate-900]="currentPage() === page"
+                [class.dark:bg-slate-100]="currentPage() === page"
                 [class.text-white]="currentPage() === page"
-                [class.border-accent-600]="currentPage() === page"
+                [class.dark:text-slate-900]="currentPage() === page"
+                [class.border-slate-900]="currentPage() === page"
+                [class.dark:border-slate-100]="currentPage() === page"
                 [class.shadow-md]="currentPage() === page"
                 [class.bg-white]="currentPage() !== page"
                 [class.dark:bg-surface-800]="currentPage() !== page"

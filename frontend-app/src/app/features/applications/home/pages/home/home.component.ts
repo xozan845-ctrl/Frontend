@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product, ProductStore } from '../../../shop/public-api';
 import { ReviewsStore } from '@domains/storefront/public-api';
@@ -8,7 +8,7 @@ import { WishlistStore } from '../../../wishlist/public-api';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
 import { ScrollRevealDirective } from '@shared/directives/scroll-reveal.directive';
-import { injectSeoPage } from '@core/services/seo/seo.service';
+import { injectSeoCleanup } from '@core/services/seo/seo.service';
 
 @Component({
   selector: 'app-home',
@@ -27,25 +27,61 @@ export class HomeComponent {
   readonly cartStore = inject(CartStore);
   private readonly wishlistStore = inject(WishlistStore);
   private readonly reviewsStore = inject(ReviewsStore);
-  private readonly seoService = injectSeoPage(
-    'Inicio',
-    'Hardware premium y tecnología sin concesiones para profesionales.',
-  );
+  private readonly seoService = injectSeoCleanup();
 
-  featuredProducts = this.productStore.featuredProducts;
+  readonly store = this.productStore.store;
+  readonly visibleSections = this.productStore.visibleSections;
+  readonly about = this.productStore.about;
+  readonly logoUrl = this.productStore.logoUrl;
+  readonly heroView = this.productStore.heroView;
+  readonly visibleCategories = this.productStore.visibleCategories;
+  readonly policyBlocks = this.productStore.policyBlocks;
+  readonly socialLinks = this.productStore.socialLinks;
+  private readonly featuredProducts = this.productStore.featuredProducts;
+  private readonly allProducts = this.productStore.products;
+  readonly contactDescription = computed(() => this.store()?.description?.trim() ?? '');
 
   /** Tienda activa (de la URL) para enlaces store-scoped. */
   readonly storeId = computed(() => this.productStore.storeId() ?? '');
 
+  readonly contactVisible = computed(
+    () => Boolean(this.contactDescription()) || this.socialLinks().length > 0,
+  );
+
   /** Datos que consume la tarjeta presentacional (R-SO-6). */
-  readonly featuredCards = computed(() => this.featuredProducts().map((p) => this.toCard(p)));
+  readonly featuredCards = computed(() =>
+    this.featuredProducts().map((product) => this.toCard(product)),
+  );
+
+  readonly offerCards = computed(() =>
+    this.allProducts()
+      .slice(0, 8)
+      .map((product) => this.toCard(product)),
+  );
+
+  readonly showEmptyProducts = computed(
+    () =>
+      !this.productStore.loading() && !this.productStore.error() && this.allProducts().length === 0,
+  );
+
+  private readonly syncSeo = effect(() => {
+    const store = this.store();
+    if (!store) return;
+    this.seoService.setPage(
+      store.seoTitle?.trim() || store.name,
+      store.seoDescription?.trim() || store.description,
+      undefined,
+      store.seoImageUrl ?? undefined,
+      store.name,
+    );
+  });
 
   private toCard(product: Product) {
     return {
       product,
       isInWishlist: this.wishlistStore.isInWishlist(product.id),
-      avgRating: this.reviewsStore.getAverageRating(product.id),
-      reviewCount: this.reviewsStore.getReviewsByProductId(product.id).length,
+      avgRating: this.reviewsStore.getAverageRating(product.itemId ?? product.id),
+      reviewCount: this.reviewsStore.getReviewsByProductId(product.itemId ?? product.id).length,
     };
   }
 

@@ -40,8 +40,9 @@ export class SeoService {
   private readonly structuredDataId = 'seo-product-jsonld';
 
   /** Aplica el patrón "Página | Marca" (lo específico primero, mejor para SEO). */
-  updateTitle(pageTitle?: string): void {
-    this.title.setTitle(pageTitle ? `${pageTitle} | ${SITE_NAME}` : DEFAULT_TITLE);
+  updateTitle(pageTitle?: string, siteName?: string): void {
+    const brand = siteName?.trim() || SITE_NAME;
+    this.title.setTitle(pageTitle ? `${pageTitle} | ${brand}` : `${brand} — Hardware Premium`);
   }
 
   /**
@@ -60,22 +61,23 @@ export class SeoService {
     name: string,
     description: string,
     price: number,
-    extras: ProductSeoExtras = {},
+    extras: ProductSeoExtras & { brandName?: string } = {},
   ): void {
+    const brand = extras.brandName?.trim() || SITE_NAME;
     const canonical = this.absoluteUrl(this.currentPath());
     const socialDescription = description.slice(0, 200);
     const image = extras.imageUrl ? this.absoluteUrl(extras.imageUrl, canonical) : undefined;
 
-    this.updateTitle(name);
+    this.updateTitle(name, brand);
     this.updateMeta(`${description.slice(0, 150)} — Desde ${formatCurrency(price)}`);
     this.setCanonical(canonical);
     this.clearSocialTags();
 
-    this.meta.updateTag({ property: 'og:title', content: `${name} | ${SITE_NAME}` });
+    this.meta.updateTag({ property: 'og:title', content: `${name} | ${brand}` });
     this.meta.updateTag({ property: 'og:description', content: socialDescription });
     this.meta.updateTag({ property: 'og:type', content: 'product' });
     this.meta.updateTag({ property: 'og:url', content: canonical });
-    this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
+    this.meta.updateTag({ property: 'og:site_name', content: brand });
 
     if (image) {
       this.meta.updateTag({ property: 'og:image', content: image });
@@ -86,7 +88,7 @@ export class SeoService {
       name: 'twitter:card',
       content: image ? 'summary_large_image' : 'summary',
     });
-    this.meta.updateTag({ name: 'twitter:title', content: `${name} | ${SITE_NAME}` });
+    this.meta.updateTag({ name: 'twitter:title', content: `${name} | ${brand}` });
     this.meta.updateTag({ name: 'twitter:description', content: socialDescription });
     if (image) this.meta.updateTag({ name: 'twitter:image', content: image });
 
@@ -97,6 +99,7 @@ export class SeoService {
       url: canonical,
       image,
       inStock: extras.inStock ?? true,
+      brandName: brand,
     });
   }
 
@@ -106,26 +109,28 @@ export class SeoService {
     description?: string,
     path?: string,
     imagePath: string = DEFAULT_OG_IMAGE,
+    siteName?: string,
   ): void {
+    const brand = siteName?.trim() || SITE_NAME;
     const canonical = this.absoluteUrl(path ?? this.currentPath());
     const socialDescription = description || DEFAULT_DESCRIPTION;
     const image = this.absoluteUrl(imagePath);
 
-    this.updateTitle(title);
+    this.updateTitle(title, brand);
     this.updateMeta(description);
     this.setCanonical(canonical);
     this.clearSocialTags();
     this.removeStructuredData();
 
-    this.meta.updateTag({ property: 'og:title', content: `${title} | ${SITE_NAME}` });
+    this.meta.updateTag({ property: 'og:title', content: `${title} | ${brand}` });
     this.meta.updateTag({ property: 'og:description', content: socialDescription });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:url', content: canonical });
-    this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
+    this.meta.updateTag({ property: 'og:site_name', content: brand });
     this.meta.updateTag({ property: 'og:image', content: image });
-    this.meta.updateTag({ property: 'og:image:alt', content: `${title} | ${SITE_NAME}` });
+    this.meta.updateTag({ property: 'og:image:alt', content: `${title} | ${brand}` });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-    this.meta.updateTag({ name: 'twitter:title', content: `${title} | ${SITE_NAME}` });
+    this.meta.updateTag({ name: 'twitter:title', content: `${title} | ${brand}` });
     this.meta.updateTag({ name: 'twitter:description', content: socialDescription });
     this.meta.updateTag({ name: 'twitter:image', content: image });
   }
@@ -185,6 +190,7 @@ export class SeoService {
     url: string;
     image?: string;
     inStock: boolean;
+    brandName: string;
   }): void {
     let script = this.doc.getElementById(this.structuredDataId) as HTMLScriptElement | null;
     if (!script) {
@@ -200,7 +206,7 @@ export class SeoService {
       name: product.name,
       description: product.description,
       ...(product.image ? { image: [product.image] } : {}),
-      brand: { '@type': 'Brand', name: SITE_NAME },
+      brand: { '@type': 'Brand', name: product.brandName },
       offers: {
         '@type': 'Offer',
         url: product.url,

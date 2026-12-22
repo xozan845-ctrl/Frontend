@@ -1,13 +1,10 @@
 import { Routes } from '@angular/router';
 import { ACCOUNT_ROUTES } from './features/applications/account/account.routes';
 import { AUTH_ROUTES } from './features/applications/auth/auth.routes';
-import { CART_ROUTES } from './features/applications/cart/cart.routes';
-import { HOME_ROUTES, ROOT_ROUTES } from './features/applications/home/home.routes';
+import { ROOT_ROUTES } from './features/applications/home/home.routes';
 import { PLANS_ROUTES } from './features/applications/plans/plans.routes';
-import { SHOP_ROUTES } from './features/applications/shop/shop.routes';
-import { WISHLIST_ROUTES } from './features/applications/wishlist/wishlist.routes';
+import { STOREFRONT_ROUTES } from './features/applications/shop/shop.routes';
 import { COMPANY_INVITATION_ROUTES } from './features/applications/company/company.routes';
-import { storefrontResolver } from './features/applications/shop/resolvers/storefront/storefront.resolver';
 
 /**
  * Punto de composición de rutas (`R-AR-2`, `R-AR-12`): cada feature aporta sus
@@ -59,11 +56,7 @@ export const routes: Routes = [
         (module) => module.WORKSPACE_ROUTES,
       ),
   },
-  {
-    path: 'tienda/:storeId',
-    resolve: { storefront: storefrontResolver },
-    children: [...HOME_ROUTES, ...SHOP_ROUTES, ...CART_ROUTES, ...WISHLIST_ROUTES],
-  },
+  ...STOREFRONT_ROUTES,
   {
     path: '**',
     loadComponent: () => import('./features/applications/home/pages/not-found/not-found.component'),

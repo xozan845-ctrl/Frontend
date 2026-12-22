@@ -20,10 +20,10 @@ module.exports = {
           100: '#dbeafe',
           200: '#bfdbfe',
           300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#0055ff', // Intense Electric Blue
-          700: '#1d4ed8',
+          400: 'var(--tienda-color-acento, #60a5fa)',
+          500: 'var(--tienda-color-acento, #3b82f6)',
+          600: 'var(--tienda-color-acento, #0055ff)', // Intense Electric Blue
+          700: 'var(--tienda-color-acento, #1d4ed8)',
           800: '#1e40af',
           900: '#1e3a8a',
         },

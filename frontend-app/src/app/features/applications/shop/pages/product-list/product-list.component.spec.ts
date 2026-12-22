@@ -196,20 +196,26 @@ describe('ProductListComponent', () => {
     expect(cartStore.addItem).toHaveBeenCalledWith(products[0]);
   });
 
-  it('debe mostrar el nombre y la descripción de la tienda pública', async () => {
+  it('debe mostrar el nombre, logo y descripción de la tienda pública sin badge fijo', async () => {
     store.set({
       id: 'tienda-demo',
       vendorId: 'v-1',
       name: 'Tienda Demo',
       description: 'Ropa y accesorios',
+      logoUrl: 'https://cdn.test/logo.png',
     });
     const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
 
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="storefront-name"]').textContent,
-    ).toContain('Tienda Demo');
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="storefront-description"]').textContent,
-    ).toContain('Ropa y accesorios');
+    expect(host.querySelector('[data-testid="storefront-name"]')?.textContent).toContain(
+      'Tienda Demo',
+    );
+    expect(host.querySelector('[data-testid="storefront-description"]')?.textContent).toContain(
+      'Ropa y accesorios',
+    );
+    expect(host.querySelector('[data-testid="storefront-logo"]')?.getAttribute('src')).toBe(
+      'https://cdn.test/logo.png',
+    );
+    expect(host.textContent).not.toContain('Temporada 2026');
   });
 });

@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.storefront-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.storefront-background--mobile {
+  display: block;
+}
+
+.storefront-background--desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .storefront-background--mobile {
+    display: none;
+  }
+
+  .storefront-background--desktop {
+    display: block;
+  }
+}
