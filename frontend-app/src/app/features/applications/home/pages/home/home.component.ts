@@ -40,12 +40,29 @@ export class HomeComponent {
   private readonly featuredProducts = this.productStore.featuredProducts;
   private readonly allProducts = this.productStore.products;
   readonly contactDescription = computed(() => this.store()?.description?.trim() ?? '');
+  readonly contactEmail = computed(() => this.store()?.contactEmail?.trim() ?? '');
+  readonly contactPhone = computed(() => this.store()?.contactPhone?.trim() ?? '');
+  readonly contactAddress = computed(() => this.store()?.address?.trim() ?? '');
+  readonly contactLocation = computed(() =>
+    [this.store()?.city?.trim(), this.store()?.department?.trim(), this.store()?.country?.trim()]
+      .filter((value): value is string => Boolean(value))
+      .join(', '),
+  );
+  readonly contactWhatsAppUrl = computed(() => {
+    const digits = this.contactPhone().replace(/\D/g, '');
+    return digits.length >= 7 ? `https://wa.me/${digits}` : '';
+  });
+  readonly hasContact = computed(() =>
+    Boolean(
+      this.contactEmail() || this.contactPhone() || this.contactAddress() || this.contactLocation(),
+    ),
+  );
 
   /** Tienda activa (de la URL) para enlaces store-scoped. */
   readonly storeId = computed(() => this.productStore.storeId() ?? '');
 
   readonly contactVisible = computed(
-    () => Boolean(this.contactDescription()) || this.socialLinks().length > 0,
+    () => Boolean(this.contactDescription()) || this.hasContact() || this.socialLinks().length > 0,
   );
 
   /** Datos que consume la tarjeta presentacional (R-SO-6). */

@@ -127,6 +127,12 @@ export interface BackendTiendaDTO {
   nombre?: string;
   slug?: string;
   descripcion?: string;
+  correo_contacto?: string;
+  telefono?: string;
+  direccion?: string;
+  ciudad?: string;
+  departamento?: string;
+  pais?: string;
   logo_objeto_id?: string | null;
   logo_url?: string | null;
   background_objeto_id?: string | null;

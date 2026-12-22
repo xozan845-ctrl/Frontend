@@ -365,6 +365,14 @@ function storefrontDe(storeId: string): unknown {
       nombre: 'Tienda Demo',
       slug: 'tienda-demo',
       descripcion: 'Storefront de demostración para pruebas E2E.',
+      correo_contacto: 'contacto@tienda-demo.test',
+      telefono: '+505 8888 0000',
+      direccion: 'Calle 1 #100',
+      ciudad: 'Managua',
+      departamento: 'Managua',
+      pais: 'Nicaragua',
+      latitud: 12.1364,
+      longitud: -86.2514,
       logo_objeto_id: null,
       logo_url: null,
       background_objeto_id: null,
@@ -3752,6 +3760,31 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
           status: 404,
           json: { mensaje: 'No se encontró un producto o servicio con ese código.' },
         });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/tiendas\/[^/]+$/.test(path)) {
+        const payload = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+        for (const key of [
+          'nombre',
+          'descripcion',
+          'correo_contacto',
+          'telefono',
+          'direccion',
+          'ciudad',
+          'departamento',
+          'pais',
+        ]) {
+          if (typeof payload[key] === 'string') {
+            storefrontOverrides[key] = String(payload[key]).trim();
+          }
+        }
+        for (const key of ['latitud', 'longitud']) {
+          if (key in payload) {
+            storefrontOverrides[key] = payload[key] === null ? null : Number(payload[key]);
+          }
+        }
+        await route.fulfill({ json: tiendaDemoResponse() });
         return;
       }
 

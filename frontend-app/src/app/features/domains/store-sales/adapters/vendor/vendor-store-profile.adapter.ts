@@ -18,6 +18,16 @@ function toText(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function toOptionalNumber(value: unknown): number | null {
+  const parsed =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim()
+        ? Number(value)
+        : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function adaptVendorStoreProfileFromBackend(raw: unknown): VendorStoreProfile | null {
   if (!isRecord(raw)) return null;
   const id = toText(raw['id']).trim();
@@ -36,6 +46,14 @@ export function adaptVendorStoreProfileFromBackend(raw: unknown): VendorStorePro
     name,
     slug: toText(raw['slug']),
     description: toText(raw['descripcion']),
+    contactEmail: toText(raw['correo_contacto']),
+    contactPhone: toText(raw['telefono']),
+    address: toText(raw['direccion']),
+    city: toText(raw['ciudad']),
+    department: toText(raw['departamento']),
+    country: toText(raw['pais']),
+    latitude: toOptionalNumber(raw['latitud']),
+    longitude: toOptionalNumber(raw['longitud']),
     about: toText(content['sobre_nosotros']),
     announcement: toText(content['anuncio_texto']),
     announcementLink: toText(content['anuncio_enlace']),

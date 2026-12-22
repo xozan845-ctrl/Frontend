@@ -29,6 +29,19 @@ describe('VendorStoreProfileService', () => {
     anuncio_activo: true,
   };
 
+  const data = {
+    name: 'Tienda Renovada',
+    description: 'Nueva descripción',
+    contactEmail: 'hola@tienda.test',
+    contactPhone: '+505 8888 0000',
+    address: 'Calle 1 #100',
+    city: 'Managua',
+    department: 'Managua',
+    country: 'Nicaragua',
+    latitude: 12.1364,
+    longitude: -86.2514,
+  };
+
   const content = {
     about: 'Nueva historia',
     announcement: 'Hola',
@@ -100,6 +113,32 @@ describe('VendorStoreProfileService', () => {
     expect(about).toBe('Nueva historia');
   });
 
+  it('debe actualizar los datos y contacto con PATCH /tiendas/:id', () => {
+    build();
+    let description = '';
+
+    service
+      .updateData('t-1', { ...data, name: '  Tienda Renovada  ', latitude: null, longitude: null })
+      .subscribe((profile) => (description = profile.description));
+    const request = httpMock.expectOne('https://api.test/tiendas/t-1');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      nombre: 'Tienda Renovada',
+      descripcion: 'Nueva descripción',
+      correo_contacto: 'hola@tienda.test',
+      telefono: '+505 8888 0000',
+      direccion: 'Calle 1 #100',
+      ciudad: 'Managua',
+      departamento: 'Managua',
+      pais: 'Nicaragua',
+      latitud: null,
+      longitud: null,
+    });
+    request.flush({ ...store, descripcion: 'Nueva descripción' });
+
+    expect(description).toBe('Nueva descripción');
+  });
+
   it('debe actualizar la personalización con snake_case y permitir null', () => {
     build();
     let title = '';
@@ -144,6 +183,13 @@ describe('VendorStoreProfileService', () => {
       .flush({ mensaje: 'Slug ocupado.' }, { status: 409, statusText: 'Conflict' });
 
     service
+      .updateData('t-1', data)
+      .subscribe({ error: (error: Error) => errors.push(error.message) });
+    httpMock
+      .expectOne('https://api.test/tiendas/t-1')
+      .flush('boom', { status: 500, statusText: 'Server Error' });
+
+    service
       .updateContent('t-1', content)
       .subscribe({ error: (error: Error) => errors.push(error.message) });
     httpMock
@@ -160,6 +206,7 @@ describe('VendorStoreProfileService', () => {
     expect(errors).toEqual([
       'No se pudo interpretar la tienda.',
       'Slug ocupado.',
+      'No se pudieron actualizar los datos de la tienda.',
       'No se pudo actualizar el contenido.',
       'No se pudo actualizar la personalización.',
     ]);

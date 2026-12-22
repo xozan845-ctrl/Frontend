@@ -7,6 +7,7 @@ import { toUserMessage } from '@core/models/api-error';
 import { adaptVendorStoreProfileFromBackend } from '../../adapters/vendor/vendor-store-profile.adapter';
 import type {
   StoreContentInput,
+  StoreDataInput,
   StorePersonalizationInput,
   VendorStoreProfile,
 } from '../../models/vendor-store-profile.model';
@@ -31,6 +32,28 @@ export class VendorStoreProfileService implements VendorStoreProfileRepository {
       .pipe(
         map((response) => this.requireProfile(response)),
         catchError((error) => this.fail(error, 'No se pudo actualizar el slug.')),
+      );
+  }
+
+  updateData(storeId: string, data: StoreDataInput): Observable<VendorStoreProfile> {
+    return this.http
+      .patch<unknown>(`${environment.apiUrl}/tiendas/${encodeURIComponent(storeId)}`, {
+        nombre: data.name.trim(),
+        descripcion: data.description.trim(),
+        correo_contacto: data.contactEmail.trim(),
+        telefono: data.contactPhone.trim(),
+        direccion: data.address.trim(),
+        ciudad: data.city.trim(),
+        departamento: data.department.trim(),
+        pais: data.country.trim(),
+        latitud: data.latitude,
+        longitud: data.longitude,
+      })
+      .pipe(
+        map((response) => this.requireProfile(response)),
+        catchError((error) =>
+          this.fail(error, 'No se pudieron actualizar los datos de la tienda.'),
+        ),
       );
   }
 

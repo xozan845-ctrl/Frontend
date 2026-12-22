@@ -239,6 +239,63 @@
                   {{ contactDescription() }}
                 </p>
               }
+              @if (hasContact()) {
+                <div
+                  class="mt-4 grid gap-3 text-sm text-slate-600 dark:text-slate-300 sm:grid-cols-2"
+                  data-testid="storefront-contact-details"
+                >
+                  @if (contactEmail()) {
+                    <a
+                      [href]="'mailto:' + contactEmail()"
+                      class="glass-subtle storefront-radius flex items-center gap-3 px-4 py-3 font-bold"
+                      data-testid="storefront-contact-email"
+                    >
+                      <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                      {{ contactEmail() }}
+                    </a>
+                  }
+                  @if (contactPhone()) {
+                    <a
+                      [href]="'tel:' + contactPhone()"
+                      class="glass-subtle storefront-radius flex items-center gap-3 px-4 py-3 font-bold"
+                      data-testid="storefront-contact-phone"
+                    >
+                      <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                      {{ contactPhone() }}
+                    </a>
+                  }
+                  @if (contactWhatsAppUrl()) {
+                    <a
+                      [href]="contactWhatsAppUrl()"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-secondary btn-sm w-fit"
+                      data-testid="storefront-contact-whatsapp"
+                    >
+                      <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                      WhatsApp
+                    </a>
+                  }
+                  @if (contactAddress() || contactLocation()) {
+                    <div
+                      class="glass-subtle storefront-radius flex items-start gap-3 px-4 py-3"
+                      data-testid="storefront-contact-location"
+                    >
+                      <i class="fa-solid fa-location-dot mt-0.5" aria-hidden="true"></i>
+                      <div class="flex flex-col gap-1">
+                        @if (contactAddress()) {
+                          <span data-testid="storefront-contact-address">{{
+                            contactAddress()
+                          }}</span>
+                        }
+                        @if (contactLocation()) {
+                          <span data-testid="storefront-contact-city">{{ contactLocation() }}</span>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
               @if (socialLinks().length > 0) {
                 <div class="mt-4 flex flex-wrap gap-3">
                   @for (social of socialLinks(); track social.red) {

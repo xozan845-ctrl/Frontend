@@ -34,6 +34,7 @@ import {
 } from '@domains/storefront/public-api';
 import type {
   StoreContentInput,
+  StoreDataInput,
   StorePersonalizationInput,
   VendorStoreProfile,
 } from '@domains/store-sales/public-api';
@@ -99,6 +100,19 @@ export default class StoreSettingsComponent {
 
   readonly slugForm = this.fb.nonNullable.group({
     slug: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+  });
+
+  readonly dataForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    description: ['', Validators.maxLength(2000)],
+    contactEmail: ['', [Validators.email, Validators.maxLength(254)]],
+    contactPhone: ['', Validators.maxLength(40)],
+    address: ['', Validators.maxLength(300)],
+    city: ['', Validators.maxLength(100)],
+    department: ['', Validators.maxLength(100)],
+    country: ['', Validators.maxLength(100)],
+    latitude: this.fb.control<number | null>(null, [Validators.min(-90), Validators.max(90)]),
+    longitude: this.fb.control<number | null>(null, [Validators.min(-180), Validators.max(180)]),
   });
 
   readonly socials = this.fb.array<
@@ -195,8 +209,24 @@ export default class StoreSettingsComponent {
     const profile = this.store.profile();
     if (!profile) return;
     this.slugForm.reset({ slug: profile.slug });
+    this.patchDataForm(profile);
     this.patchContentForm(profile);
     this.patchPersonalizationForm(profile);
+  }
+
+  private patchDataForm(profile: VendorStoreProfile): void {
+    this.dataForm.reset({
+      name: profile.name,
+      description: profile.description,
+      contactEmail: profile.contactEmail ?? '',
+      contactPhone: profile.contactPhone ?? '',
+      address: profile.address ?? '',
+      city: profile.city ?? '',
+      department: profile.department ?? '',
+      country: profile.country ?? '',
+      latitude: profile.latitude ?? null,
+      longitude: profile.longitude ?? null,
+    });
   }
 
   private patchContentForm(profile: VendorStoreProfile): void {
@@ -278,6 +308,31 @@ export default class StoreSettingsComponent {
     const slug = this.slugForm.getRawValue().slug.trim();
     if (await this.store.saveSlug(slug)) {
       this.slugForm.reset({ slug });
+    }
+  }
+
+  async saveData(): Promise<void> {
+    this.validationError.set(null);
+    if (this.dataForm.invalid) {
+      this.dataForm.markAllAsTouched();
+      return;
+    }
+    const value = this.dataForm.getRawValue();
+    const data: StoreDataInput = {
+      name: (value.name ?? '').trim(),
+      description: (value.description ?? '').trim(),
+      contactEmail: (value.contactEmail ?? '').trim(),
+      contactPhone: (value.contactPhone ?? '').trim(),
+      address: (value.address ?? '').trim(),
+      city: (value.city ?? '').trim(),
+      department: (value.department ?? '').trim(),
+      country: (value.country ?? '').trim(),
+      latitude: value.latitude,
+      longitude: value.longitude,
+    };
+    if (await this.store.saveData(data)) {
+      const profile = this.store.profile();
+      if (profile) this.patchDataForm(profile);
     }
   }
 

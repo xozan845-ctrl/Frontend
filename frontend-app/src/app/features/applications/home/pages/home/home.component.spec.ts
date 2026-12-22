@@ -84,7 +84,6 @@ describe('HomeComponent', () => {
   const socialLinksSignal = computed(() =>
     socialsSignal().map((social) => ({ ...social, icon: 'fa-brands fa-instagram' })),
   );
-
   const productStore = {
     products: productList,
     featuredProducts: computed(() => productList().slice(0, 4)),
@@ -234,6 +233,15 @@ describe('HomeComponent', () => {
   it('debe mostrar políticas, redes, contacto y categorías dinámicas', async () => {
     policiesSignal.set({ envio: 'Envío 24h', devolucion: '30 días', privacidad: '' });
     socialsSignal.set([{ red: 'instagram', url: 'https://instagram.com/tienda' }]);
+    storeSignal.set({
+      ...defaultStore,
+      contactEmail: 'hola@tienda.test',
+      contactPhone: '+505 8888 0000',
+      address: 'Calle 1 #100',
+      city: 'Managua',
+      department: 'Managua',
+      country: 'Nicaragua',
+    });
     const fixture = await setup();
     const host = fixture.nativeElement as HTMLElement;
 
@@ -242,10 +250,30 @@ describe('HomeComponent', () => {
     );
     expect(host.querySelector('[data-testid="storefront-social-instagram"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="storefront-category-Periféricos"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="storefront-contact-email"]')?.getAttribute('href'),
+    ).toBe('mailto:hola@tienda.test');
+    expect(
+      host.querySelector('[data-testid="storefront-contact-phone"]')?.getAttribute('href'),
+    ).toBe('tel:+505 8888 0000');
+    expect(
+      host.querySelector('[data-testid="storefront-contact-whatsapp"]')?.getAttribute('href'),
+    ).toBe('https://wa.me/50588880000');
+    expect(
+      host.querySelector('[data-testid="storefront-contact-location"]')?.textContent,
+    ).toContain('Managua, Managua, Nicaragua');
     expect(host.textContent).not.toContain('Diseño. Poder. Futuro.');
     expect(host.textContent).not.toContain('Laptops');
     expect(host.textContent).not.toContain('Smartphones');
     expect(host.textContent).not.toContain('Temporada 2026');
+  });
+
+  it('debe ocultar la sección de contacto si no hay descripción, contacto ni redes', async () => {
+    storeSignal.set({ ...defaultStore, description: '' });
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-testid="storefront-section-contacto"]')).toBeNull();
   });
 
   it('debe aplicar el SEO de la tienda', async () => {
