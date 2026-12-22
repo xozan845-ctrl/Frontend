@@ -146,46 +146,85 @@ test('R-E-8: una ruta inexistente muestra el 404', async ({ page }) => {
   await expect(page.getByText('404 - Página no encontrada')).toBeVisible();
 });
 
-test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
-  await open(page, '/crear-empresa');
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`R-E-15: se puede crear una empresa paso a paso a ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(
+      page,
+      viewport.width === 390
+        ? '/crear-empresa?vertical=retail&pack=pack_retail&intent=create'
+        : '/crear-empresa',
+    );
 
-  // Paso 1 · cuenta de empresario
-  await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
-  await page.locator('#name').fill('Vendedor Demo');
-  await page.locator('#email').fill('vendedor@tienda.test');
-  await page.locator('#password').fill('secreto123');
-  await page.getByRole('button', { name: 'Crear cuenta y continuar' }).click();
+    const checkProgress = async (step: number) => {
+      await expect(page.locator('app-header, app-footer')).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: 'Abrir soporte y contacto directo' }),
+      ).toBeVisible();
+      await expect(page.getByTestId(`step-${step}`)).toHaveAttribute('aria-current', 'step');
+      await expect(
+        page.getByText(`Paso ${step} de 4`, { exact: true }).filter({ visible: true }),
+      ).toBeInViewport();
+      await expect(page.locator('img[src="/images/prisma/rayo.webp"]')).toBeVisible({
+        visible: viewport.width === 1440,
+      });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        viewport.width,
+      );
+    };
 
-  // Paso 2 · empresa, negocio principal y primera tienda
-  await expect(
-    page.getByRole('heading', { name: 'Configura tu empresa, negocio y tienda' }),
-  ).toBeVisible();
-  await page.locator('#company-name').fill('Mi Empresa');
-  await page.locator('#business-name').fill('Mi Empresa Retail');
-  await page.locator('#company-vertical').selectOption('retail');
-  await page.locator('#company-pack').selectOption('pack_retail|1');
-  await page.locator('#company-region').selectOption('NI');
-  await page.locator('#store-name').fill('Mi Tienda');
-  await page.getByTestId('create-store-submit').click();
+    // Paso 1 · cuenta de empresario
+    await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
+    await page.locator('#name').fill('Vendedor Demo');
+    await page.locator('#email').fill('vendedor@tienda.test');
+    await page.locator('#password').fill('secreto123');
+    await page.getByRole('button', { name: 'Crear cuenta y continuar' }).click();
 
-  // Paso 3 · productos: cada alta se abre desde la tarjeta “Agregar más”.
-  await expect(page.getByRole('heading', { name: 'Publica tus primeros productos' })).toBeVisible();
-  await page.getByTestId('add-new-product').click();
-  await expect(page.getByTestId('new-product-modal')).toBeVisible();
-  await page.getByTestId('new-product-sku').fill('SKU-DEMO-01');
-  await page.getByTestId('new-product-name').fill('Producto demo');
-  await page.getByTestId('new-product-category').fill('General');
-  await page.getByTestId('new-product-price').fill('100.00');
-  await page.getByTestId('new-product-stock').fill('5');
-  await page.getByTestId('new-product-sale-price').fill('115.00');
-  await page.getByTestId('save-new-product').click();
-  await expect(page.getByTestId('new-product-card-0')).toContainText('Producto demo');
-  await page.getByTestId('skip-products').click();
+    // Paso 2 · empresa, negocio principal y primera tienda
+    await expect(
+      page.getByRole('heading', { name: 'Configura tu empresa, negocio y tienda' }),
+    ).toBeVisible();
+    await checkProgress(2);
+    await page.locator('#company-name').fill('Mi Empresa');
+    await page.locator('#business-name').fill('Mi Empresa Retail');
+    await page.locator('#company-vertical').selectOption('retail');
+    await page.locator('#company-pack').selectOption('pack_retail|1');
+    await page.locator('#company-region').selectOption('NI');
+    await page.locator('#store-name').fill('Mi Tienda');
+    await page.getByTestId('create-store-submit').click();
 
-  // Un empresario termina el onboarding en su workspace de gestión.
-  await expect(page).toHaveURL(/\/app\/empresa\/inicio/);
-  await expect(page.getByTestId('company-nav-inicio')).toBeVisible();
-});
+    // Paso 3 · productos: cada alta se abre desde la tarjeta “Agregar más”.
+    await expect(
+      page.getByRole('heading', { name: 'Publica tus primeros productos' }),
+    ).toBeVisible();
+    await checkProgress(3);
+    await expect(page.getByTestId('publish-products')).toBeDisabled();
+    await page.getByTestId('add-new-product').click();
+    await expect(page.getByTestId('new-product-modal')).toBeVisible();
+    await page.getByTestId('new-product-sku').fill('SKU-DEMO-01');
+    await page.getByTestId('new-product-name').fill('Producto demo');
+    await page.getByTestId('new-product-category').fill('General');
+    await page.getByTestId('new-product-price').fill('100.00');
+    await page.getByTestId('new-product-stock').fill('5');
+    await page.getByTestId('new-product-sale-price').fill('115.00');
+    await page.getByTestId('save-new-product').click();
+    await expect(page.getByTestId('new-product-card-0')).toContainText('Producto demo');
+    await expect(
+      page.getByRole('progressbar', { name: 'Productos agregados para publicar' }),
+    ).toHaveAttribute('value', '1');
+    await page.getByTestId('skip-products').click();
+
+    // Un empresario termina el onboarding en su workspace de gestión.
+    await expect(page).toHaveURL(/\/app\/empresa\/inicio/);
+    if (viewport.width === 390) {
+      await page.getByRole('button', { name: 'Navegación de la empresa' }).click();
+    }
+    await expect(page.getByTestId('company-nav-inicio')).toBeVisible();
+  });
+}
 
 test('R-E-20: la raíz resuelve tienda, alta y login', async ({ page }) => {
   await open(page, '/?tienda=tienda-demo');

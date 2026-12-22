@@ -3,6 +3,7 @@
 }
 
 .company-artwork img {
+  max-height: min(58%, 100% - 21rem);
   mask-image: radial-gradient(ellipse at center, black 54%, transparent 72%);
 }
 
@@ -10,8 +11,39 @@
   padding-inline-end: 3.5rem;
 }
 
+h2 {
+  text-wrap: balance;
+}
+
+.product-add:only-child {
+  min-height: 11rem;
+  flex-direction: column;
+}
+
+.product-add:only-child > span[aria-hidden] {
+  width: 3rem;
+  height: 3rem;
+}
+
+.catalog-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.catalog-row > :is(label, span) {
+  grid-column: 2;
+}
+
 @media (width >= 48rem) {
   .company-progress {
+    align-self: start;
+    height: max(36rem, 100svh - 4rem);
     color: white;
+  }
+}
+
+@media (width >= 48rem) and (height >= 40rem) {
+  .company-progress {
+    position: sticky;
+    top: 2rem;
   }
 }

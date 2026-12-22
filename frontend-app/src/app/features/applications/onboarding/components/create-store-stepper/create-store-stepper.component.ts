@@ -15,5 +15,4 @@ import { WizardStep } from '../../models/store-wizard.model';
 export class CreateStoreStepperComponent {
   steps = input.required<readonly WizardStep[]>();
   current = input.required<number>();
-  accountLayout = input(false);
 }
