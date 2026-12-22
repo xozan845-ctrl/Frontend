@@ -113,7 +113,7 @@ test('R-E-21: la portada separa el onboarding de los módulos internos', async (
     waitUntil: 'domcontentloaded',
   });
   await page.waitForURL(/\/crear-empresa/, { timeout: 30_000 });
-  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
 });
 
 // R-E-22: un empresario sin empresa la crea desde el panel y ve su ficha

@@ -28,6 +28,7 @@ export class App {
 
   readonly isBackoffice = signal(false);
   readonly showFooter = signal(true);
+  readonly showPrismaHeader = signal(false);
 
   private readonly init = this.syncChrome(this.router.url);
 
@@ -41,7 +42,7 @@ export class App {
 
   /**
    * Backoffice e invitaciones ocultan todo el chrome; acceso y alta de empresa
-   * solo ocultan el footer. Los segmentos del outlet principal ignoran
+   * usan una cabecera compacta y ocultan el footer. Los segmentos del outlet principal ignoran
    * parámetros de matriz, query parameters y fragmentos (`Router.parseUrl`).
    */
   private syncChrome(url: string): void {
@@ -56,5 +57,6 @@ export class App {
       );
     this.isBackoffice.set(!!match?.[1]);
     this.showFooter.set(!match);
+    this.showPrismaHeader.set(!!match && !match[1]);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { COMPANY_INFO } from '../../../core/constants/company.constants';
 
 @Component({
@@ -6,13 +6,22 @@ import { COMPANY_INFO } from '../../../core/constants/company.constants';
   standalone: true,
   templateUrl: './floating-support.component.html',
   styleUrl: './floating-support.component.css',
+  host: { '(keydown.escape)': 'close()' },
 })
 export class FloatingSupportComponent {
+  readonly inHeader = input(false);
+  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   readonly companyInfo = COMPANY_INFO;
   isOpen = signal(false);
 
   toggle(): void {
     this.isOpen.update((v) => !v);
+  }
+
+  close(): void {
+    if (!this.isOpen()) return;
+    this.isOpen.set(false);
+    this.trigger().nativeElement.focus();
   }
 
   openWhatsApp(): void {

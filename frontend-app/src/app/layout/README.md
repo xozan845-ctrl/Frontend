@@ -22,7 +22,11 @@ Glass conserva sus tokens (`R-AC-6`, `R-UX-7`).
 El indicador de tema lee la clase `dark` que `main.ts` aplica antes del bootstrap,
 sin volver a resolver la preferencia en el header (`R-UX-3`).
 
-Este comportamiento se comparte entre las rutas que montan `app-header`:
+En `/login`, `/register` y `/crear-empresa`, la cabecera usa la variante
+compacta de Prisma. Presenta el logo y el botón Ayuda, que abre el mismo panel de
+soporte disponible en el resto del sitio.
+
+El comportamiento al hacer scroll se comparte entre las rutas que montan `app-header`:
 autenticación, planes, alta de empresa, cuenta y storefront. Los workspaces,
 IA e invitaciones excluyen el chrome público desde `App`; sus cabeceras internas
 no dependen de este componente.

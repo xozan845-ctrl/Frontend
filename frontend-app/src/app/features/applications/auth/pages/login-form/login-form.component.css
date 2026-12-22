@@ -1,1 +1,34 @@
-/* All styles migrated to Tailwind inline */
+.prisma-artwork {
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--color-slate-950);
+  color: white;
+}
+
+.prisma-artwork img {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.prisma-field {
+  padding-inline-start: 2.75rem;
+}
+
+.prisma-field--password {
+  padding-inline-end: 3.5rem;
+}
+
+@media (width >= 48rem) {
+  .prisma-artwork img {
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .prisma-artwork::after {
+    position: absolute;
+    inset: 40% 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, var(--color-slate-950));
+    content: '';
+  }
+}

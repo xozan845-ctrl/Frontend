@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { NgClass, NgOptimizedImage } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../../auth/public-api';
@@ -38,8 +38,10 @@ const MIN_INITIAL_PRODUCTS = 5;
     SkeletonLoaderComponent,
     ImageDropzoneComponent,
     NgClass,
+    NgOptimizedImage,
   ],
   templateUrl: './create-store.component.html',
+  styleUrl: './create-store.component.css',
 })
 export default class CreateStoreComponent {
   private readonly fb = inject(FormBuilder);

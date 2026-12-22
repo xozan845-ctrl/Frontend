@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 // regression: header-scroll-logo — toda la cabecera sale de forma conjunta.
 test('desliza la cabecera completa y no deja el logo visible', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.setViewportSize({ width: 760, height: 844 });
+  await page.setViewportSize({ width: 760, height: 440 });
   await page.goto('/crear-empresa');
   const header = page.locator('app-header');
   const logo = header.locator('a').first();
@@ -96,7 +96,7 @@ for (const width of [390, 1440]) {
 
 test('el scroll cierra el menú móvil y sus enlaces ocultos no reciben foco', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/crear-empresa');
+  await page.goto('/plans', { waitUntil: 'domcontentloaded' });
   const header = page.locator('app-header');
   await page.getByRole('button', { name: 'Menú', exact: true }).click();
   await expect(header.locator('[role="presentation"]')).toBeVisible();

@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject, effect, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,8 +8,9 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 @Component({
   selector: 'app-login-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage],
   templateUrl: './login-form.component.html',
+  styleUrl: './login-form.component.css',
 })
 export class LoginFormComponent {
   private readonly fb = inject(FormBuilder);
@@ -48,11 +50,6 @@ export class LoginFormComponent {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     const safeUrl = returnUrl && returnUrl.startsWith('/') ? returnUrl : '/';
     this.router.navigateByUrl(safeUrl);
-  }
-
-  isFieldInvalid(field: string): boolean {
-    const control = this.loginForm.get(field);
-    return !!(control && control.invalid && (control.dirty || control.touched));
   }
 
   onSubmit() {
