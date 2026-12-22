@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject, effect, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,8 +8,9 @@ import { injectSeoPage } from '@core/services/seo/seo.service';
 @Component({
   selector: 'app-register-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage],
   templateUrl: './register-form.component.html',
+  styleUrl: './register-form.component.css',
 })
 export class RegisterFormComponent {
   private readonly fb = inject(FormBuilder);
@@ -24,12 +26,12 @@ export class RegisterFormComponent {
     ? 'Facturador'
     : this.isSellerIntent
       ? 'Vendedor'
-      : 'Registro';
+      : 'Crea tu cuenta';
   readonly subheading = this.isBillerIntent
     ? 'Crear cuenta de facturador'
     : this.isSellerIntent
       ? 'Crear cuenta de vendedor'
-      : 'Crear nueva cuenta';
+      : 'Guarda tus favoritos y consulta tus pedidos.';
   /** Rol que se envía al registrar según el origen del alta. */
   private readonly roleToRegister: 'seller' | 'biller' | undefined = this.isBillerIntent
     ? 'biller'
@@ -75,11 +77,6 @@ export class RegisterFormComponent {
         : '/';
     const safeUrl = returnUrl && returnUrl.startsWith('/') ? returnUrl : fallback;
     this.router.navigateByUrl(safeUrl);
-  }
-
-  isFieldInvalid(field: string): boolean {
-    const control = this.registerForm.get(field);
-    return !!(control && control.invalid && (control.dirty || control.touched));
   }
 
   onSubmit() {

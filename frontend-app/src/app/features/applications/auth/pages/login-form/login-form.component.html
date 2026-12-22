@@ -1,135 +1,168 @@
-<div
-  class="app-page-bg flex justify-center items-center min-h-[70vh] p-16 transition-colors duration-300"
->
-  <div class="card w-full max-w-md rounded-[2rem] p-10 transition-colors duration-300">
-    <h1
-      class="text-4xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading mb-1 leading-none"
-    >
-      Acceso
-    </h1>
-    <p
-      class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-10"
-    >
-      Credenciales de cuenta
-    </p>
-
-    @if (authStore.error()) {
-      <div
-        class="alert alert-danger p-4 mb-6 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest"
+<div class="app-page-bg px-4 pt-4 pb-10 md:px-8">
+  <div
+    class="mx-auto grid max-w-[90rem] gap-6 md:min-h-[calc(100svh-8rem)] md:grid-cols-2 md:gap-10"
+  >
+    <div class="prisma-artwork glass-card relative h-36 rounded-3xl md:h-auto">
+      <img
+        ngSrc="/images/prisma/rayo.webp"
+        fill
+        priority
+        sizes="(min-width: 768px) 50vw, 100vw"
+        alt=""
+        class="-z-10"
+      />
+      <p
+        class="absolute inset-x-0 bottom-0 hidden px-9 pb-9 font-heading text-4xl leading-tight font-semibold md:block xl:text-5xl"
       >
-        <p>{{ authStore.error() }}</p>
-        <button
-          (click)="authStore.clearError()"
-          class="text-red-500 hover:text-red-600 text-xl leading-none bg-transparent border-none cursor-pointer"
-        >
-          &times;
-        </button>
-      </div>
-    }
+        Tus compras,<br />
+        <span class="text-accent-300">en un solo lugar.</span>
+      </p>
+    </div>
+    <section class="mx-auto my-auto w-full max-w-md min-w-0 py-3 md:py-8">
+      <h1 class="mb-2 font-heading text-4xl font-bold tracking-tight lg:text-5xl">Inicia sesión</h1>
+      <p class="mb-6 text-sm text-slate-600 dark:text-slate-300">
+        Accede a tus pedidos y favoritos.
+      </p>
 
-    @if (isVendorIntent) {
-      <div
-        data-testid="vendor-intent-notice"
-        class="alert alert-primary p-4 mb-6 text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
-      >
-        <p>El panel de vendedor requiere una cuenta de vendedor.</p>
-        <a
-          [routerLink]="['/register']"
-          [queryParams]="registerQueryParams"
-          class="text-accent-600 dark:text-accent-400 underline hover:no-underline transition-colors"
-          >Crea tu cuenta de vendedor</a
-        >
-      </div>
-    }
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
-      <div class="flex flex-col gap-2">
-        <label
-          for="email"
-          class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400"
-          >Correo Electrónico</label
-        >
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="correo@ejemplo.com"
-          class="input w-full rounded-xl py-3.5 px-4 text-sm font-medium"
-          [class.input-error]="isFieldInvalid('email')"
-        />
-        @if (isFieldInvalid('email')) {
-          <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-            >Ingresa un correo electrónico válido</span
-          >
-        }
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label
-          for="password"
-          class="text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400"
-          >Contraseña</label
-        >
-        <div class="relative">
-          <input
-            id="password"
-            [type]="showPassword() ? 'text' : 'password'"
-            formControlName="password"
-            placeholder="••••••••"
-            class="input w-full rounded-xl py-3.5 px-4 pr-12 text-sm font-medium"
-            [class.input-error]="isFieldInvalid('password')"
-          />
+      @if (authStore.error()) {
+        <div class="alert alert-danger mb-6 flex items-center justify-between gap-2 p-3 text-sm">
+          <p role="alert">{{ authStore.error() }}</p>
           <button
             type="button"
-            (click)="showPassword.set(!showPassword())"
-            class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-300"
-            aria-label="Mostrar/ocultar contraseña"
+            class="icon-btn size-11 shrink-0"
+            (click)="authStore.clearError()"
+            aria-label="Cerrar aviso"
           >
-            @if (showPassword()) {
-              <i class="fa-solid fa-eye-slash text-lg"></i>
-            } @else {
-              <i class="fa-solid fa-eye text-lg"></i>
-            }
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-        @if (isFieldInvalid('password')) {
-          <span class="text-[10px] font-bold uppercase tracking-widest text-red-500"
-            >La contraseña debe tener al menos 6 caracteres</span
+      }
+
+      @if (isVendorIntent) {
+        <div data-testid="vendor-intent-notice" class="alert alert-primary mb-6 p-4 text-sm">
+          <p>El panel de vendedor requiere una cuenta de vendedor.</p>
+          <a
+            [routerLink]="['/register']"
+            [queryParams]="registerQueryParams"
+            class="font-semibold underline"
+            >Crea tu cuenta de vendedor</a
           >
-        }
-      </div>
+        </div>
+      }
 
-      <button
-        type="submit"
-        [disabled]="loginForm.invalid || authStore.loading()"
-        class="btn btn-primary mt-2 w-full rounded-xl py-4 text-xs font-bold uppercase tracking-widest transition-all hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-      >
-        @if (authStore.loading()) {
-          Iniciando sesión...
-        } @else {
-          Ingresar
-        }
-      </button>
-    </form>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+        @let emailControl = loginForm.controls.email;
+        @let emailInvalid = emailControl.invalid && (emailControl.dirty || emailControl.touched);
+        @let passwordControl = loginForm.controls.password;
+        @let passwordInvalid =
+          passwordControl.invalid && (passwordControl.dirty || passwordControl.touched);
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-bold">Correo electrónico</label>
+          <div class="relative">
+            <i
+              class="fa-solid fa-envelope pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-600 dark:text-slate-400"
+              aria-hidden="true"
+            ></i>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="correo@ejemplo.com"
+              class="input prisma-field min-h-12"
+              [class.input-error]="emailInvalid"
+              [attr.aria-invalid]="emailInvalid"
+              [attr.aria-describedby]="emailInvalid ? 'email-error' : null"
+            />
+          </div>
+          @if (emailInvalid) {
+            <span id="email-error" class="text-sm text-red-700 dark:text-red-300"
+              >Ingresa un correo electrónico válido</span
+            >
+          }
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <label for="password" class="text-sm font-bold">Contraseña</label>
+            <a
+              routerLink="/recuperar"
+              class="text-sm font-semibold text-accent-700 underline dark:text-accent-300"
+            >
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+          <div class="relative">
+            <i
+              class="fa-solid fa-lock pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-slate-600 dark:text-slate-400"
+              aria-hidden="true"
+            ></i>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="input prisma-field prisma-field--password min-h-12"
+              [class.input-error]="passwordInvalid"
+              [attr.aria-invalid]="passwordInvalid"
+              [attr.aria-describedby]="passwordInvalid ? 'password-error' : null"
+            />
+            <button
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              class="icon-btn absolute inset-y-0 right-1 my-auto size-11 text-slate-600 dark:text-slate-300"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              <i
+                class="fa-solid"
+                [class.fa-eye]="!showPassword()"
+                [class.fa-eye-slash]="showPassword()"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+          @if (passwordInvalid) {
+            <span id="password-error" class="text-sm text-red-700 dark:text-red-300"
+              >La contraseña debe tener al menos 6 caracteres</span
+            >
+          }
+        </div>
+        <button
+          type="submit"
+          [disabled]="loginForm.invalid || authStore.loading()"
+          class="btn btn-primary mt-1 min-h-12 w-full gap-3 text-sm font-bold"
+        >
+          @if (authStore.loading()) {
+            <span role="status">Iniciando sesión…</span>
+          } @else {
+            Ingresar
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+      </form>
 
-    <div class="mt-6 text-center">
-      <a
-        routerLink="/recuperar"
-        class="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
-        >¿Olvidaste tu contraseña?</a
-      >
-    </div>
-
-    <div
-      class="mt-8 text-center text-xs font-bold text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-surface-700 pt-6"
-    >
-      ¿No tienes una cuenta?
-      <a
-        [routerLink]="['/register']"
-        [queryParams]="registerQueryParams"
-        class="text-slate-900 dark:text-white hover:text-accent-600 dark:hover:text-accent-400 transition-colors font-black"
-        >Regístrate aquí</a
-      >
-    </div>
+      <p class="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">
+        ¿No tienes una cuenta?
+        <a
+          routerLink="/register"
+          [queryParams]="registerQueryParams"
+          class="font-bold text-accent-700 underline dark:text-accent-300"
+          >Regístrate</a
+        >
+      </p>
+      @if (!isVendorIntent) {
+        <p
+          class="mt-5 flex flex-wrap items-center justify-center gap-2 border-t border-slate-200 pt-5 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300"
+        >
+          <i class="fa-solid fa-store" aria-hidden="true"></i>
+          ¿Quieres vender?
+          <a
+            routerLink="/crear-empresa"
+            class="font-bold text-accent-700 underline dark:text-accent-300"
+            >Crear empresa</a
+          >
+        </p>
+      }
+    </section>
   </div>
 </div>

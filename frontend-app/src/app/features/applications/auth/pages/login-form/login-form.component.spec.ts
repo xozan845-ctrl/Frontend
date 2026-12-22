@@ -79,11 +79,13 @@ describe('LoginFormComponent', () => {
 
   it('debe marcar un campo inválido cuando el usuario lo toca', async () => {
     const fixture = await setup();
-    const email = fixture.componentInstance.loginForm.get('email')!;
+    const host = fixture.nativeElement as HTMLElement;
+    const email = host.querySelector<HTMLInputElement>('input[autocomplete="username"]')!;
+    email.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
 
-    email.markAsTouched();
-
-    expect(fixture.componentInstance.isFieldInvalid('email')).toBe(true);
+    expect(email.getAttribute('aria-invalid')).toBe('true');
+    expect(host.textContent).toContain('Ingresa un correo electrónico válido');
   });
 
   // ADR-22: llegada desde el panel → aviso y alta con rol vendedor.

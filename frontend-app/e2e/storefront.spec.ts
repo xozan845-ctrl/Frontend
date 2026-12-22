@@ -150,7 +150,7 @@ test('R-E-15: se puede crear una empresa paso a paso', async ({ page }) => {
   await open(page, '/crear-empresa');
 
   // Paso 1 · cuenta de empresario
-  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
   await page.locator('#name').fill('Vendedor Demo');
   await page.locator('#email').fill('vendedor@tienda.test');
   await page.locator('#password').fill('secreto123');
@@ -194,7 +194,7 @@ test('R-E-20: la raíz resuelve tienda, alta y login', async ({ page }) => {
 
   await open(page, '/?vertical=retail&pack=pack_retail&intent=create');
   await page.waitForURL(/\/crear-empresa/, { timeout: 30_000 });
-  await expect(page.getByRole('heading', { name: 'Crea tu cuenta de empresario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
 
   await open(page, '/');
   await page.waitForURL(/\/login/, { timeout: 30_000 });

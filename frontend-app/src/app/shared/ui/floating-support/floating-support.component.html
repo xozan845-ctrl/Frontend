@@ -1,9 +1,37 @@
 <!-- Floating Support Button & Modal -->
-<div class="fixed bottom-6 right-6 z-40 flex flex-col items-end">
+<div class="support-control" [class.support-control--header]="inHeader()">
+  <button
+    #trigger
+    type="button"
+    (click)="toggle()"
+    class="btn"
+    [class.support-trigger--header]="inHeader()"
+    [class.btn-ghost]="inHeader()"
+    [class.btn-primary]="!inHeader()"
+    [class.support-trigger--floating]="!inHeader()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? (inHeader() ? 'header-support' : 'floating-support') : null"
+    [attr.aria-label]="
+      inHeader() ? null : isOpen() ? 'Cerrar menú de ayuda' : 'Abrir soporte y contacto directo'
+    "
+  >
+    <i
+      class="fa-solid"
+      [class.fa-headset]="!isOpen() || inHeader()"
+      [class.fa-xmark]="isOpen() && !inHeader()"
+      aria-hidden="true"
+    ></i>
+    @if (inHeader()) {
+      Ayuda
+    }
+  </button>
   <!-- Popover Box -->
   @if (isOpen()) {
     <div
-      class="card mb-4 w-80 overflow-hidden rounded-3xl shadow-2xl"
+      class="support-panel overflow-hidden rounded-3xl shadow-2xl"
+      [class.glass-drawer]="inHeader()"
+      [class.card]="!inHeader()"
+      [id]="inHeader() ? 'header-support' : 'floating-support'"
       style="animation: supportPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both"
     >
       <!-- Card Header -->
@@ -21,7 +49,8 @@
             >
           </div>
           <button
-            (click)="toggle()"
+            type="button"
+            (click)="close()"
             class="text-white/80 hover:text-white transition-colors"
             aria-label="Cerrar soporte"
           >
@@ -81,18 +110,4 @@
       </div>
     </div>
   }
-
-  <!-- Toggle Button -->
-  <button
-    (click)="toggle()"
-    class="btn btn-primary w-14 h-14 rounded-full!"
-    [attr.aria-label]="isOpen() ? 'Cerrar menú de ayuda' : 'Abrir soporte y contacto directo'"
-  >
-    <i
-      class="fa-solid text-xl transition-transform duration-300"
-      [class.fa-headset]="!isOpen()"
-      [class.fa-xmark]="isOpen()"
-      [class.rotate-90]="isOpen()"
-    ></i>
-  </button>
 </div>

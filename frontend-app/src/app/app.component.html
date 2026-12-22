@@ -1,6 +1,6 @@
 <div class="app-layout">
   @if (!isBackoffice()) {
-    <app-header />
+    <app-header [compact]="showPrismaHeader()" />
   }
 
   <main class="main-content">
@@ -22,9 +22,11 @@
   } @placeholder {
     <span aria-hidden="true"></span>
   }
-  @defer (on idle) {
-    <app-floating-support />
-  } @placeholder {
-    <span aria-hidden="true"></span>
+  @if (!showPrismaHeader()) {
+    @defer (on idle) {
+      <app-floating-support />
+    } @placeholder {
+      <span aria-hidden="true"></span>
+    }
   }
 }
