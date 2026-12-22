@@ -51,6 +51,26 @@ por un check y sin incumplimientos.
 
 Cualquier otra superficie de cristal debe usar `.glass*` o un primitivo.
 
+## Tokens y plantillas del storefront (`R-UX-3`, `R-UX-7`)
+
+El storefront público (`/tienda/:storeId`) aplica su personalización mediante
+tokens propios bajo `html[data-storefront-mode]` y `.storefront-shell` en
+`src/styles.css`:
+
+- `--tienda-color-primario`, `--tienda-color-secundario`, `--tienda-color-acento`,
+  `--tienda-color-fondo`, `--tienda-color-texto`, `--tienda-fuente`,
+  `--tienda-radio-bordes` y `--tienda-modo`.
+- Las plantillas `clasica`, `minimal`, `boutique` y `mercado` ajustan el hero,
+  la rejilla de productos y la separación de secciones mediante atributos
+  `data-plantilla` y clases del shell, sin duplicar primitivos Glass.
+- Estos tokens son específicos del storefront: no redefinen los tokens
+  `--glass-*` ni los primitivos globales, y solo se aplican mientras el shell
+  del storefront está activo. Al salir se limpian el atributo y las variables.
+- El modo oscuro del shell solo impone el tema de la tienda cuando la
+  personalización es propia (`personalizationOrigin.tema === 'tienda'`); con
+  tema heredado o por defecto se respeta la preferencia global del usuario
+  (`R-UX-3`).
+
 ## Adopción del sistema Glass (R-UX-8)
 
 Una **superficie principal** es un contenedor con fondo visible: tarjetas,
