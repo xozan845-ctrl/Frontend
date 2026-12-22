@@ -1,5 +1,5 @@
 <div
-  class="min-h-[80vh] app-page-bg px-4 pb-10 transition-colors duration-300"
+  class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8"
   [class.pt-16]="step() !== 1"
 >
   <div class="mx-auto flex flex-col gap-10" [class.max-w-2xl]="step() !== 1">
@@ -25,7 +25,7 @@
       <!-- Paso 1 · Cuenta -->
       @case (1) {
         <div
-          class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:min-h-[calc(100svh-8rem)] md:grid-cols-2 md:gap-10"
+          class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:gap-10"
         >
           <div
             class="company-progress relative isolate min-w-0 md:overflow-hidden md:rounded-3xl md:p-8 lg:p-12"

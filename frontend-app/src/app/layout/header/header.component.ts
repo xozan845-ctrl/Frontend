@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthStore, isCompanyOwnerRole } from '../../features/domains/session/public-api';
@@ -6,11 +6,10 @@ import { CartStore, CartUiStore } from '../../features/applications/cart/public-
 import { ProductStore } from '../../features/applications/shop/public-api';
 import { WishlistStore } from '../../features/applications/wishlist/public-api';
 import { StoreConfigService } from '../../core/services/store-config/store-config.service';
-import { FloatingSupportComponent } from '../../shared/ui/floating-support/floating-support.component';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, CommonModule, FloatingSupportComponent],
+  imports: [RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
   host: {
@@ -20,7 +19,6 @@ import { FloatingSupportComponent } from '../../shared/ui/floating-support/float
   },
 })
 export class Header {
-  readonly compact = input(false);
   readonly authStore = inject(AuthStore);
   readonly cartStore = inject(CartStore);
   readonly cartUiStore = inject(CartUiStore);

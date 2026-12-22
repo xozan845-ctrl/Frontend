@@ -1,4 +1,4 @@
-import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { COMPANY_INFO } from '../../../core/constants/company.constants';
 
 @Component({
@@ -9,7 +9,6 @@ import { COMPANY_INFO } from '../../../core/constants/company.constants';
   host: { '(keydown.escape)': 'close()' },
 })
 export class FloatingSupportComponent {
-  readonly inHeader = input(false);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   readonly companyInfo = COMPANY_INFO;
   isOpen = signal(false);

@@ -74,12 +74,17 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render app layout and header', async () => {
+  it('debe esperar a que se resuelva la ruta antes de mostrar la cabecera y el pie', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.app-layout')).toBeTruthy();
+    expect(compiled.querySelector('app-header, app-footer')).toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl('/plans');
+    await fixture.whenStable();
     expect(compiled.querySelector('app-header')).toBeTruthy();
+    expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
   it('oculta el chrome del storefront en las invitaciones', async () => {
@@ -148,6 +153,7 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(router.url).toBe('/crear-empresa');
+    expect(compiled.querySelector('app-header')).toBeNull();
     expect(compiled.querySelector('app-footer')).toBeNull();
   });
 
@@ -188,22 +194,24 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).toBeNull();
   });
 
-  it('debe restaurar el footer cuando navega de login a una página pública', async () => {
+  it('debe restaurar la cabecera y el pie cuando navega de login a una página pública', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/login');
     await fixture.whenStable();
     fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-header')).toBeNull();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).toBeNull();
 
     await router.navigateByUrl('/plans');
     await fixture.whenStable();
     fixture.detectChanges();
 
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-header')).not.toBeNull();
     expect((fixture.nativeElement as HTMLElement).querySelector('app-footer')).not.toBeNull();
   });
 
-  it('debe ocultar el footer cuando crear-empresa usa parámetros de matriz', async () => {
+  it('debe ocultar la cabecera y el pie cuando crear-empresa usa parámetros de matriz', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/crear-empresa;source=landing');
@@ -212,10 +220,10 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-footer')).toBeNull();
-    expect(compiled.querySelector('app-header')).not.toBeNull();
+    expect(compiled.querySelector('app-header')).toBeNull();
   });
 
-  it('debe ocultar el footer cuando login usa parámetros de matriz', async () => {
+  it('debe ocultar la cabecera y el pie cuando login usa parámetros de matriz', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/login;source=landing');
@@ -224,10 +232,10 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-footer')).toBeNull();
-    expect(compiled.querySelector('app-header')).not.toBeNull();
+    expect(compiled.querySelector('app-header')).toBeNull();
   });
 
-  it('debe ocultar el footer cuando register usa parámetros de matriz', async () => {
+  it('debe ocultar la cabecera y el pie cuando register usa parámetros de matriz', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/register;source=landing');
@@ -236,7 +244,7 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-footer')).toBeNull();
-    expect(compiled.querySelector('app-header')).not.toBeNull();
+    expect(compiled.querySelector('app-header')).toBeNull();
   });
 
   it('debe restaurar el footer cuando navega desde login con parámetros de matriz a plans', async () => {
@@ -295,6 +303,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-header')).not.toBeNull();
     expect(compiled.querySelector('app-footer')).not.toBeNull();
   });
 });
