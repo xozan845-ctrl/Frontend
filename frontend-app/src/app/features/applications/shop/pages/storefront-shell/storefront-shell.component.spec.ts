@@ -170,6 +170,28 @@ describe('StorefrontShellComponent', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
+  it('debe aplicar el modo heredado cuando empresa o plataforma definen el tema', async () => {
+    storeSignal.set({
+      ...store,
+      personalizationOrigin: { plantilla: 'empresa', tema: 'empresa' },
+    });
+    themeSignal.set({ ...DEFAULT_STORE_THEME, modo: 'oscuro' });
+    await setup();
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  it('debe aplicar el modo heredado de plataforma con preferencia clara del usuario', async () => {
+    storeSignal.set({
+      ...store,
+      personalizationOrigin: { plantilla: 'plataforma', tema: 'plataforma' },
+    });
+    themeSignal.set({ ...DEFAULT_STORE_THEME, modo: 'oscuro' });
+    await setup();
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
   it('debe limpiar tema, datasets, brand y SEO al destruirse', async () => {
     storeSignal.set({
       ...store,

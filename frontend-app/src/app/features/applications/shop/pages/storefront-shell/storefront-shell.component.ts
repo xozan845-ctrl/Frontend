@@ -64,8 +64,10 @@ export default class StorefrontShellComponent {
     root.dataset['storefrontPlantilla'] = this.productStore.template();
     root.dataset['storefrontMode'] = theme.modo;
 
-    const ownsTheme = store.personalizationOrigin?.tema === 'tienda';
-    if (ownsTheme) {
+    const hasThemeOverride = Boolean(
+      store.personalizationOrigin?.tema && store.personalizationOrigin.tema !== 'defecto',
+    );
+    if (hasThemeOverride) {
       if (this.previousDark === null) {
         this.previousDark = root.classList.contains('dark');
       }

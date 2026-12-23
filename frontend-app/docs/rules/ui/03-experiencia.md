@@ -66,10 +66,10 @@ tokens propios bajo `html[data-storefront-mode]` y `.storefront-shell` en
 - Estos tokens son específicos del storefront: no redefinen los tokens
   `--glass-*` ni los primitivos globales, y solo se aplican mientras el shell
   del storefront está activo. Al salir se limpian el atributo y las variables.
-- El modo oscuro del shell solo impone el tema de la tienda cuando la
-  personalización es propia (`personalizationOrigin.tema === 'tienda'`); con
-  tema heredado o por defecto se respeta la preferencia global del usuario
-  (`R-UX-3`).
+- El modo oscuro del shell impone el tema efectivo cuando existe un override
+  explícito de personalización (`personalizationOrigin.tema` es `tienda`,
+  `empresa` o `plataforma`); con el tema por defecto (`defecto`) se respeta la
+  preferencia global del usuario (`R-UX-3`).
 
 ## Adopción del sistema Glass (R-UX-8)
 
