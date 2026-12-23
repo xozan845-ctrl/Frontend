@@ -1,0 +1,128 @@
+.company-welcome {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-block-size: clamp(34rem, calc(100svh - 5.875rem), 58rem);
+  flex-direction: column;
+  overflow: clip;
+  margin-inline: -1rem;
+  margin-block-end: -1.5rem;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+
+.welcome-context {
+  border-color: var(--glass-border-subtle);
+}
+
+.welcome-business {
+  flex-basis: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.welcome-avatar {
+  inline-size: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.welcome-content {
+  padding-block-start: clamp(3rem, 12svh, 7.5rem);
+  padding-block-end: clamp(12rem, 34svh, 20rem);
+}
+
+.welcome-title {
+  font-size: clamp(2rem, 4.25vw, 3.25rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.welcome-label {
+  letter-spacing: 0.24em;
+}
+
+.welcome-description {
+  max-inline-size: 28rem;
+  margin-block-start: 1rem;
+  color: var(--glass-text-secondary);
+}
+
+.welcome-emblem {
+  inline-size: 5rem;
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--glass-accent-blue) 24%, transparent);
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.welcome-emblem-icon {
+  inline-size: 3.5rem;
+  aspect-ratio: 1;
+  background: linear-gradient(
+    var(--glass-accent-blue),
+    color-mix(in srgb, var(--glass-accent-blue) 74%, black)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, white 26%, transparent),
+    0 0.5rem 1.5rem color-mix(in srgb, var(--glass-accent-blue) 24%, transparent);
+}
+
+.welcome-waves {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: clamp(13rem, 44svh, 25rem);
+  background:
+    url('./company-welcome-waves.svg') center bottom / auto 100% no-repeat,
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--glass-accent-blue) 23%, transparent),
+      transparent 70%
+    );
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+:host-context(.dark) .welcome-waves {
+  opacity: 1;
+}
+
+.welcome-desktop-instruction {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .company-welcome {
+    margin-inline: -1.5rem;
+  }
+
+  .welcome-emblem {
+    inline-size: 5.625rem;
+  }
+
+  .welcome-emblem-icon {
+    inline-size: 4rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .company-welcome {
+    min-block-size: calc(100svh - 2rem);
+    margin-inline: -2rem;
+    margin-block-end: -2rem;
+  }
+
+  .welcome-context-with-picker {
+    margin-block-start: 3rem;
+  }
+
+  .welcome-waves {
+    background-size:
+      max(100%, 47rem) 100%,
+      auto;
+  }
+
+  .welcome-desktop-instruction {
+    display: inline;
+  }
+}
