@@ -43,6 +43,17 @@ const seller: User = {
   tenantId: 'empresa-1',
   storeId: 'tienda-1',
 } as User;
+const cashier: User = {
+  id: 'u-3',
+  email: 'cajero@tienda.com',
+  name: 'Cajero',
+  role: 'operativo',
+  tenantId: 'empresa-1',
+  negocioId: 'negocio-1',
+  rolEmpresaId: 'rol-cajero',
+  storeId: 'tienda-1',
+  permissions: ['catalogo.leer', 'tiendas.ofertas.leer', 'tiendas.ofertas.gestionar'],
+} as User;
 
 describe('moduleGuard', () => {
   const router = { createUrlTree: vi.fn((commands, extras) => ({ commands, extras })) };
@@ -81,6 +92,13 @@ describe('moduleGuard', () => {
     setup();
 
     await expect(run('store.sales')).resolves.toBe(true);
+  });
+
+  it('debe permitir ofertas cuando el cajero invitado tiene permiso de su tienda', async () => {
+    user.set(cashier);
+    setup();
+
+    await expect(run('store.offers')).resolves.toBe(true);
   });
 
   it('debe redirigir al workspace correcto cuando el módulo es de otro ámbito', async () => {
