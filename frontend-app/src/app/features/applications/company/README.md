@@ -106,8 +106,9 @@ personal con `tenantId`, `negocioId` y `rolEmpresaId` o permisos delegados en el
 JWT. `hasPermission` traduce las acciones del backend (`catalogo.leer`,
 `ordenes.leer`, `personal.gestionar`, etc.) a los módulos de navegación; el
 backend sigue validando la acción fina. El sidebar agrupa los módulos por
-alcance **Empresa** y **Negocio**, y `/app/empresa/inicio` es un lanzador de
-módulos filtrado por sesión (`company-dashboard`). La configuración de la
+alcance **Empresa** y **Negocio**. En `/app/empresa/inicio`, `company-dashboard`
+muestra la bienvenida y el negocio activo. El menú lateral reúne los módulos
+habilitados por sesión y las páginas se abren en el área de trabajo. La configuración de la
 empresa vive en `/app/empresa/configuracion`.
 
 ## Decisión
