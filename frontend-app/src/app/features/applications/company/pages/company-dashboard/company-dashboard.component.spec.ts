@@ -9,7 +9,7 @@ import { SeoService } from '@core/services/seo/seo.service';
 import type { CapabilityModuleGroup } from '@core/workspace/models/capability-module.model';
 import type { User } from '@domains/session/public-api';
 
-const groups: CapabilityModuleGroup[] = [
+const dashboardGroups: CapabilityModuleGroup[] = [
   {
     section: 'operacion',
     label: 'Negocio · Operación',
@@ -20,16 +20,6 @@ const groups: CapabilityModuleGroup[] = [
         icon: 'fa-solid fa-cart-shopping',
         link: '/app/empresa/ventas',
         testId: 'company-nav-ventas',
-        workspace: 'company',
-        section: 'operacion',
-        status: 'ready',
-      },
-      {
-        id: 'company.dashboard',
-        label: 'Inicio',
-        icon: 'fa-solid fa-grid-2',
-        link: '/app/empresa/inicio',
-        testId: 'company-nav-inicio',
         workspace: 'company',
         section: 'operacion',
         status: 'ready',
@@ -50,15 +40,14 @@ describe('CompanyDashboardComponent', () => {
     user: user.asReadonly(),
     isCompanyOwner: () => user()?.role === 'empresario',
   };
-  const dashboardGroups = [
-    { ...groups[0], items: groups[0].items.filter((item) => item.id !== 'company.dashboard') },
-  ];
   const groupsSignal = signal<CapabilityModuleGroup[]>(dashboardGroups);
   const navigation = {
-    companyGroups: groupsSignal.asReadonly(),
     companyDashboardGroups: groupsSignal.asReadonly(),
   };
-  const businessContext = { activeBusinessName: signal('Negocio principal').asReadonly() };
+  const businessContext = {
+    activeBusinessName: signal('Negocio principal').asReadonly(),
+    options: signal([{ id: 'n-1', label: 'Negocio principal' }]).asReadonly(),
+  };
   const seo = { setPage: vi.fn(), updateTitle: vi.fn(), reset: vi.fn() };
 
   const setup = async () => {
@@ -90,20 +79,29 @@ describe('CompanyDashboardComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('debe saludar, mostrar el negocio y enlazar los módulos', async () => {
+  it('debe mostrar la bienvenida cuando hay un negocio activo', async () => {
     const fixture = await setup();
 
-    expect(fixture.nativeElement.textContent).toContain('Hola, Ana');
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Hola, Ana');
     expect(fixture.nativeElement.textContent).toContain('Negocio principal');
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="dashboard-link-company.sales"]'),
-    ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="dashboard-link-company.dashboard"]'),
-    ).toBeNull();
   });
 
-  it('debe ofrecer el alta de empresa al propietario sin tenant', async () => {
+  it('debe dejar los enlaces de módulos en el menú cuando ya están habilitados', async () => {
+    const fixture = await setup();
+
+    expect(fixture.nativeElement.querySelector('a[href="/app/empresa/ventas"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Elige un módulo del menú izquierdo');
+  });
+
+  it('debe usar un saludo genérico cuando el nombre está vacío', async () => {
+    user.update((current) => (current ? { ...current, name: '  ' } : current));
+    const fixture = await setup();
+
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Hola, equipo');
+  });
+
+  it('debe ofrecer el alta de empresa cuando el propietario no tiene tenant ni módulos', async () => {
+    groupsSignal.set([]);
     user.set({
       id: 'u-3',
       name: 'Nuevo',
@@ -115,6 +113,9 @@ describe('CompanyDashboardComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="company-dashboard-onboarding"]'),
     ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="company-dashboard-empty"]'),
+    ).toBeNull();
   });
 
   it('debe mostrar el vacío cuando no hay módulos disponibles', async () => {

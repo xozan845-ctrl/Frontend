@@ -2,19 +2,17 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { NavigationStore } from '@domains/navigation/public-api';
+import { AppDatePipe } from '@shared/pipes/app-date.pipe';
+import { InitialsPipe } from '@shared/pipes/initials.pipe';
 import { AuthStore } from '../../../auth/public-api';
 import { BusinessContextStore } from '../../state/business-context/business-context.store';
 
-/**
- * Inicio del workspace de empresa: un lanzador de módulos filtrado por la
- * sesión y el manifiesto. Para el empresario resume la empresa; para el
- * personal muestra solo las acciones que su rol tiene asignadas.
- */
 @Component({
   selector: 'app-company-dashboard',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AppDatePipe, InitialsPipe],
   templateUrl: './company-dashboard.component.html',
+  styleUrl: './company-dashboard.component.css',
 })
 export default class CompanyDashboardComponent {
   private readonly auth = inject(AuthStore);
@@ -25,9 +23,13 @@ export default class CompanyDashboardComponent {
     'Panel de inicio del workspace de empresa y sus negocios.',
   );
 
-  readonly user = this.auth.user;
+  readonly today = new Date();
+  readonly userName = computed(() => this.auth.user()?.name?.trim() ?? '');
   readonly isOwner = computed(() => this.auth.isCompanyOwner());
   readonly needsCompany = computed(() => this.isOwner() && !this.auth.user()?.tenantId);
   readonly businessName = this.businessContext.activeBusinessName;
-  readonly groups = this.navigation.companyDashboardGroups;
+  readonly showBusinessPicker = computed(() => this.businessContext.options().length > 1);
+  readonly hasAvailableModules = computed(
+    () => this.navigation.companyDashboardGroups().length > 0,
+  );
 }

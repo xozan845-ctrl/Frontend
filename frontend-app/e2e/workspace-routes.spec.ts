@@ -29,10 +29,17 @@ test('R-AR-12: /app envía al login sin sesión', async ({ page }) => {
 
 test('R-AR-12: workspace de empresa en /app/empresa', async ({ page }) => {
   await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
-  await expect(page.getByTestId('company-dashboard-page')).toBeVisible();
+  const welcome = page.getByTestId('company-dashboard-page');
+  await expect(welcome.getByRole('heading', { name: /^Hola,/i })).toBeVisible();
 
   await page.getByTestId('company-nav-configuracion').click();
   await expect(page.getByTestId('company-settings-page')).toBeVisible();
+  await expect(welcome).toHaveCount(0);
+
+  const home = page.getByTestId('company-nav-inicio');
+  await home.click();
+  await expect(welcome).toBeVisible();
+  await expect(home).toHaveAttribute('aria-current', 'page');
 });
 
 test('R-AR-22: el personal entra al negocio con sus módulos delegados', async ({ page }) => {
