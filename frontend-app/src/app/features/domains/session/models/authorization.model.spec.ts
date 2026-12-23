@@ -78,6 +78,29 @@ describe('authorization policy', () => {
     expect(hasPermission(cashier, 'company:sales:read')).toBe(false);
   });
 
+  it('permite al cajero invitado gestionar productos y ofertas de su tienda', () => {
+    const cashier = user({
+      role: 'operativo',
+      tenantId: 'company-1',
+      negocioId: 'business-1',
+      rolEmpresaId: 'role-1',
+      storeId: 'store-1',
+      permissions: [
+        'catalogo.leer',
+        'ordenes.leer',
+        'tiendas.leer',
+        'tiendas.ofertas.leer',
+        'tiendas.ofertas.gestionar',
+      ],
+    });
+
+    expect(canEnterWorkspace(cashier, 'store')).toBe(true);
+    expect(hasPermission(cashier, 'store:manage-products')).toBe(true);
+    expect(hasPermission(cashier, 'store:read')).toBe(true);
+    expect(hasPermission(cashier, 'company:catalog:manage')).toBe(false);
+    expect(hasPermission(cashier, 'company:manage-personal')).toBe(false);
+  });
+
   it('mantiene la logística dentro de empresa o tienda, nunca de plataforma', () => {
     const root = user({ role: 'super_admin' });
     const owner = user({ role: 'empresario', tenantId: 'company-1' });
