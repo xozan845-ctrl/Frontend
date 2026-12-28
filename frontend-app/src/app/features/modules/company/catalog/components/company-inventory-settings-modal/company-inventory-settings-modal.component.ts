@@ -13,6 +13,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-inventory-settings-modal.component.html',
+  styleUrl: './company-inventory-settings-modal.component.css',
 })
 export class CompanyInventorySettingsModalComponent {
   readonly open = input(false);

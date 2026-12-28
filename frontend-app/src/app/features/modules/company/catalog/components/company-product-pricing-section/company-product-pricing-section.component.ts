@@ -14,6 +14,7 @@ import type {
   standalone: true,
   imports: [AppCurrencyPipe],
   templateUrl: './company-product-pricing-section.component.html',
+  styleUrl: './company-product-pricing-section.component.css',
 })
 export default class CompanyProductPricingSectionComponent {
   readonly products = input<readonly CompanyCatalogRow[]>([]);

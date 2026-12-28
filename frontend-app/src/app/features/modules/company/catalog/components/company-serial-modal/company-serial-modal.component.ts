@@ -13,6 +13,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-serial-modal.component.html',
+  styleUrl: './company-serial-modal.component.css',
 })
 export class CompanySerialModalComponent {
   readonly open = input(false);

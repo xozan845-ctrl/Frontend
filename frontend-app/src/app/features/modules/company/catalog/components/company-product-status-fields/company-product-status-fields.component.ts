@@ -7,6 +7,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './company-product-status-fields.component.html',
+  styleUrl: './company-product-status-fields.component.css',
 })
 export default class CompanyProductStatusFieldsComponent {
   readonly form = input.required<FormGroup>();

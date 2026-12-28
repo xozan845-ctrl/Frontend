@@ -36,6 +36,7 @@ function optionalWholeNumber(value: unknown): number | null {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective, CompanyProductStatusFieldsComponent],
   templateUrl: './company-product-modal.component.html',
+  styleUrl: './company-product-modal.component.css',
 })
 export class CompanyProductModalComponent {
   readonly open = input(false);

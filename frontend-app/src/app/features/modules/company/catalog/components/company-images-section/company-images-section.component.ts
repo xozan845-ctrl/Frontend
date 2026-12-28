@@ -6,6 +6,7 @@ import type { CatalogProduct, CatalogProductImage } from '@domains/catalog/publi
   selector: 'app-company-images-section',
   standalone: true,
   templateUrl: './company-images-section.component.html',
+  styleUrl: './company-images-section.component.css',
 })
 export default class CompanyImagesSectionComponent {
   readonly products = input<readonly CatalogProduct[]>([]);
