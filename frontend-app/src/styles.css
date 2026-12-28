@@ -478,6 +478,7 @@ textarea:focus-visible,
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-hover: rgba(255, 255, 255, 0.8);
   --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-floating: theme(colors.white);
   --glass-bg-subtle: rgba(255, 255, 255, 0.42);
   --glass-border: rgba(255, 255, 255, 0.72);
   --glass-border-strong: rgba(15, 23, 42, 0.12);
@@ -506,6 +507,7 @@ textarea:focus-visible,
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-bg-hover: rgba(255, 255, 255, 0.08);
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
+  --glass-bg-floating: theme(colors.surface.800);
   --glass-bg-subtle: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.15);
   --glass-border-strong: rgba(255, 255, 255, 0.3);
@@ -595,21 +597,9 @@ body {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
-/*
- * Panel lateral: a diferencia de una tarjeta, cubre contenido durante toda la
- * altura. Necesita más opacidad para que el texto de fondo no se lea a través.
- */
 .glass-drawer {
-  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--glass-border-strong);
   border-radius: var(--glass-radius-xl);
-  box-shadow: var(--glass-shadow-lg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-}
-
-.dark .glass-drawer {
-  background: rgba(10, 10, 12, 0.9);
 }
 
 .glass-footer {
@@ -815,7 +805,6 @@ body {
   .glass-card,
   .glass-bar,
   .glass-footer,
-  .glass-drawer,
   .card,
   .card-hover,
   .card-elevated,
@@ -832,7 +821,6 @@ body {
   .dark .glass-card,
   .dark .glass-bar,
   .dark .glass-footer,
-  .dark .glass-drawer,
   .dark .card,
   .dark .card-hover,
   .dark .card-elevated,
@@ -842,6 +830,25 @@ body {
   .dark .icon-btn {
     background: rgba(20, 20, 22, 0.95);
   }
+}
+
+/* La ventana es opaca en ambos temas, incluso con el fallback de Glass.
+ * Colocar el rol o .glass-floating en el panel y dejar la capa exterior translúcida. */
+:root
+  :is(
+    dialog,
+    [popover],
+    [role='dialog'],
+    [role='alertdialog'],
+    [role='menu'],
+    [role='listbox'],
+    [role='tooltip'],
+    .glass-drawer,
+    .glass-floating
+  ) {
+  --glass-border: var(--glass-border-strong);
+  background: var(--glass-bg-floating);
+  box-shadow: var(--glass-shadow-lg);
 }
 
 @media (prefers-reduced-motion: reduce) {

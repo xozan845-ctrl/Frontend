@@ -19,6 +19,10 @@ y metadatos.
 `src/styles.css` es la única fuente de verdad:
 
 - Tokens `--glass-*` en `:root` y `.dark` (paridad derivada).
+- Toda ventana flotante usa el fondo sólido `--glass-bg-floating` de su tema.
+  La regla se aplica a `dialog`, `[popover]`, los roles `dialog`, `alertdialog`,
+  `menu`, `listbox`, `tooltip` y los paneles `.glass-drawer`. Para otras ventanas,
+  aplica `.glass-floating` al panel. La capa exterior puede ser translúcida.
 - Utilidades `.glass`, `.glass-strong`, `.glass-subtle`, `.glass-hover`,
   `.glass-card`, `.glass-bar`, `.glass-footer` y `.glass-dashed`.
 - Primitivos `.card`, `.btn`, `.input`, `.badge`, `.alert` e `.icon-btn`.
