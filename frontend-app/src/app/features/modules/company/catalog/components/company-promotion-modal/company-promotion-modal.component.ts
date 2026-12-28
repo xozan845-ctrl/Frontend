@@ -15,6 +15,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-promotion-modal.component.html',
+  styleUrl: './company-promotion-modal.component.css',
 })
 export class CompanyPromotionModalComponent {
   readonly open = input(false);

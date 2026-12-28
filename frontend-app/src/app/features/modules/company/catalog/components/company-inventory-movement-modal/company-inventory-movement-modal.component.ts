@@ -14,6 +14,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-inventory-movement-modal.component.html',
+  styleUrl: './company-inventory-movement-modal.component.css',
 })
 export class CompanyInventoryMovementModalComponent {
   readonly open = input(false);

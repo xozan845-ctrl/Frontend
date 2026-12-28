@@ -17,6 +17,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-location-modal.component.html',
+  styleUrl: './company-location-modal.component.css',
 })
 export class CompanyLocationModalComponent {
   readonly open = input(false);

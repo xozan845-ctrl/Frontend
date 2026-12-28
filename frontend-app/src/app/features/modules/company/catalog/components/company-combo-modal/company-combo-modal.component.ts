@@ -21,6 +21,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-combo-modal.component.html',
+  styleUrl: './company-combo-modal.component.css',
 })
 export class CompanyComboModalComponent {
   readonly open = input(false);
