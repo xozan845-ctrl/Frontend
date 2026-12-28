@@ -140,7 +140,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:payables:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.payroll',
@@ -175,7 +175,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:barcodes:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.credit',
@@ -198,7 +198,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:manage-billing',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.accounting',
@@ -210,7 +210,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:cash:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.taxes',
@@ -222,7 +222,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'company',
     section: 'operacion',
     permission: 'company:taxes:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.reports',
@@ -424,7 +424,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     section: 'operacion',
     permission: 'company:reports:read',
     features: ['comisiones.liquidaciones'],
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'company.loyalty-cards',
@@ -676,7 +676,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'store',
     section: 'operacion',
     permission: 'store:barcodes:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'store.banks',
@@ -698,7 +698,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     workspace: 'store',
     section: 'operacion',
     permission: 'store:payables:manage',
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'store.reports',
@@ -816,7 +816,7 @@ const BASE_CAPABILITY_MODULES: readonly CapabilityModule[] = [
     section: 'operacion',
     permission: 'store:reports:read',
     features: ['comisiones.liquidaciones'],
-    status: 'ready',
+    status: 'soon',
   },
   {
     id: 'store.quotes',

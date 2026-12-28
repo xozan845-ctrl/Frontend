@@ -42,6 +42,44 @@ test('R-AR-12: workspace de empresa en /app/empresa', async ({ page }) => {
   await expect(home).toHaveAttribute('aria-current', 'page');
 });
 
+test('R-UX-1: los módulos financieros y de catálogo pendientes se muestran como Pronto en empresa', async ({
+  page,
+}) => {
+  await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
+
+  for (const testId of [
+    'company-nav-facturacion',
+    'company-nav-contabilidad',
+    'company-nav-impuestos',
+    'company-nav-cuentas',
+    'company-nav-barcodes',
+    'company-nav-liquidaciones',
+  ]) {
+    const item = page.getByTestId(testId);
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute('aria-disabled', 'true');
+    await expect(item).toContainText('Pronto');
+    await expect(page.locator(`a[data-testid="${testId}"]`)).toHaveCount(0);
+  }
+});
+
+test('R-UX-1: los módulos pendientes se muestran como Pronto en tienda', async ({ page }) => {
+  await login(page, '/app/tienda/inicio', 'vendedor@tienda.test');
+
+  for (const testId of [
+    'vendor-nav-facturacion',
+    'vendor-nav-cuentas',
+    'vendor-nav-codigos',
+    'vendor-nav-liquidaciones',
+  ]) {
+    const item = page.getByTestId(testId);
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute('aria-disabled', 'true');
+    await expect(item).toContainText('Pronto');
+    await expect(page.locator(`a[data-testid="${testId}"]`)).toHaveCount(0);
+  }
+});
+
 test('R-AR-22: el personal entra al negocio con sus módulos delegados', async ({ page }) => {
   await login(page, '/app/empresa/inicio', 'personal@tienda.test');
 
