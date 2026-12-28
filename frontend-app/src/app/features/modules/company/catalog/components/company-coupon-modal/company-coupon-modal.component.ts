@@ -24,6 +24,7 @@ function optionalWholeNumber(value: unknown): number | null {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-coupon-modal.component.html',
+  styleUrl: './company-coupon-modal.component.css',
 })
 export class CompanyCouponModalComponent {
   readonly open = input(false);

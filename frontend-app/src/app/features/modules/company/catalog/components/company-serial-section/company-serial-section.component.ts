@@ -9,6 +9,7 @@ import type { CompanySerialUnit, CompanySerialUnitView } from '@domains/company-
   standalone: true,
   imports: [AppDatePipe],
   templateUrl: './company-serial-section.component.html',
+  styleUrl: './company-serial-section.component.css',
 })
 export default class CompanySerialSectionComponent {
   readonly products = input<readonly CatalogProduct[]>([]);

@@ -11,6 +11,7 @@ import type {
   selector: 'app-company-attributes-section',
   standalone: true,
   templateUrl: './company-attributes-section.component.html',
+  styleUrl: './company-attributes-section.component.css',
 })
 export default class CompanyAttributesSectionComponent {
   readonly schemas = input<readonly CompanyAttributeSchema[]>([]);
