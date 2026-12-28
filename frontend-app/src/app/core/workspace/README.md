@@ -30,8 +30,16 @@ Las sesiones delegadas que traen storeId no entran al workspace de empresa por e
 - Añadir el permiso a `Permission` y a los roles que correspondan en
   `features/domains/session/models/authorization.model.ts`.
 - Proteger la ruta con `moduleGuard('id')`.
-- Los módulos `soon` se muestran igual, pero responden con la página de
-  “En construcción” hasta su implementación.
+- Los módulos con `status: 'soon'` se muestran deshabilitados con el badge
+  «Pronto» en el sidebar y no abren enlace; `companyDashboardGroups` también los
+  excluye del inicio. El estado es solo de navegación: `moduleGuard` sigue
+  resolviendo permiso y capacidad, así que una ruta con pantalla real puede
+  seguir disponible por URL directa. Las secciones sin pantalla usan
+  `ComingSoonComponent` («En construcción»).
+- Estado actual de `soon`: en empresa, Salarios, Facturación, Contabilidad,
+  Impuestos, Cuentas por pagar, Códigos de barras, Liquidaciones, Notificaciones
+  y Ayuda y soporte; en tienda, Facturación, Cuentas por pagar, Códigos de
+  barras, Liquidaciones y Ayuda y soporte.
 
 La autorización real sigue en el backend/RLS: ocultar un módulo en la UI es
 UX, no una frontera de seguridad.

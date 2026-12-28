@@ -96,6 +96,26 @@ describe('capability-modules.constants', () => {
     expect(storeIds).not.toContain('company.sales');
   });
 
+  it('debe marcar como pronto los módulos financieros y de catálogo cuando su fase sigue pendiente', () => {
+    const pendingIds = [
+      'company.billing',
+      'company.accounting',
+      'company.taxes',
+      'company.payables',
+      'company.barcodes',
+      'company.commissions',
+      'store.billing',
+      'store.payables',
+      'store.barcodes',
+      'store.commissions',
+    ];
+
+    for (const id of pendingIds) {
+      expect(capabilityModuleById(id)?.status, id).toBe('soon');
+    }
+    expect(capabilityModuleById('company.sales')?.status).toBe('ready');
+  });
+
   it('debe respetar el predicado de visibilidad', () => {
     const groups = capabilityModuleGroups('company', (module) => !module.permission);
     const ids = groups.flatMap((group) => group.items.map((item) => item.id));
