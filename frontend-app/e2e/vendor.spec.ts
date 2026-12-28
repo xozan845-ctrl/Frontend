@@ -180,6 +180,18 @@ test('R-E-24: el vendedor consulta la ficha de su tienda', async ({ page }) => {
   );
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`El diálogo de producto tiene fondo opaco en tema ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await login(page, '/app/empresa/productos', 'empresario@tienda.test');
+    await page.getByTestId('new-product').click();
+    const dialog = page.getByTestId('company-product-dialog');
+    await expect(dialog).toBeVisible();
+    // Chromium serializa los colores sRGB con transparencia como rgba().
+    await expect(dialog).toHaveCSS('background-color', /^rgb\(/);
+  });
+}
+
 // R-E-26: el empresario consulta el catálogo maestro y crea un producto desde
 // su workspace de empresa (`GET/POST /catalog/productos`, ADR-32/53).
 test('R-E-26: el empresario crea un producto en el catálogo', async ({ page }) => {

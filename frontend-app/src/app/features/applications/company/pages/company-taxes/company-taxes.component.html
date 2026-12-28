@@ -265,7 +265,11 @@
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
       data-testid="tax-edit-dialog"
     >
-      <form class="card w-full max-w-lg rounded-3xl p-5" [formGroup]="form" (ngSubmit)="saveEdit()">
+      <form
+        class="card glass-floating w-full max-w-lg rounded-3xl p-5"
+        [formGroup]="form"
+        (ngSubmit)="saveEdit()"
+      >
         <h2 class="font-heading text-lg font-black uppercase">Editar {{ current.code }}</h2>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
           <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
