@@ -11,6 +11,15 @@
   padding-inline-end: 3.5rem;
 }
 
+:host-context(.dark) select {
+  color-scheme: dark;
+}
+
+:host-context(.dark) select option {
+  background-color: var(--color-slate-950);
+  color: var(--color-slate-100);
+}
+
 h2 {
   text-wrap: balance;
 }

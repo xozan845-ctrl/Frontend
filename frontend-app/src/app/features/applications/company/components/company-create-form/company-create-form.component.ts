@@ -20,6 +20,7 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, ImageDropzoneComponent],
   templateUrl: './company-create-form.component.html',
+  styleUrl: './company-create-form.component.css',
 })
 export default class CompanyCreateFormComponent {
   readonly saving = input(false);
