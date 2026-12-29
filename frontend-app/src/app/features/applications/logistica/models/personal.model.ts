@@ -4,6 +4,15 @@ export type PersonalCargo = 'conductor' | 'auxiliar' | 'supervisor' | 'coordinad
 /** Estados de disponibilidad del personal. */
 export type PersonalStatus = 'activo' | 'en_ruta' | 'descansando' | 'inactivo' | string;
 
+/** Datos para alta de personal (`POST /field/personal`). */
+export interface NuevoPersonal {
+  name: string;
+  lastName?: string;
+  cargo: string;
+  phone?: string;
+  email?: string;
+}
+
 /** Personal de logística de campo (`PersonalResponseDto`). */
 export interface FieldEmployee {
   id: string;

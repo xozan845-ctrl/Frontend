@@ -2443,3 +2443,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   backend a un BFF adicional; si el número de llamadas crece, se podrá
   consolidar luego sin cambiar el contrato de cada sección. Las pruebas cubren
   adapter, contrato, servicio HTTP, store, componentes y E2E mockeado.
+
+## ADR-98: Alta de repartidores desde la consola de logística
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la pantalla de repartidores solo listaba y filtraba personal;
+  `field-service` expone `POST /field/personal` con `nombre`, `cargo` y datos
+  opcionales de contacto.
+- **Decisión**:
+  - Ampliar `PersonalRepository`/`PersonalService` con `create`, que envía
+    `nombre`/`apellido`/`cargo`/`telefono`/`email` opcionales y desenvuelve el
+    envelope.
+  - `PersonalStore` incorpora `createEmployee` con estado `creating`,
+    inserción al inicio, selección automática y notificación.
+  - La página añade un formulario reactivo de alta (nombre, apellido, cargo,
+    teléfono, correo) con validación de correo opcional.
+- **Consecuencias**: el equipo incorpora repartidores desde la consola. Pruebas
+  de servicio, store, componente y E2E cubren el flujo nuevo.

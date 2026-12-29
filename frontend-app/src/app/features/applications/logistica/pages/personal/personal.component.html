@@ -17,20 +17,31 @@
         Equipo de reparto, disponibilidad y ubicación reportada.
       </p>
     </div>
-    <button
-      type="button"
-      class="btn btn-secondary self-start sm:self-auto"
-      [disabled]="personal.loading()"
-      data-testid="personal-refresh"
-      (click)="personal.load()"
-    >
-      <i
-        class="fa-solid fa-rotate text-xs"
-        [class.animate-spin]="personal.loading()"
-        aria-hidden="true"
-      ></i>
-      Actualizar
-    </button>
+    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="personal-new"
+        (click)="toggleForm()"
+      >
+        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+        Nuevo repartidor
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary self-start sm:self-auto"
+        [disabled]="personal.loading()"
+        data-testid="personal-refresh"
+        (click)="personal.load()"
+      >
+        <i
+          class="fa-solid fa-rotate text-xs"
+          [class.animate-spin]="personal.loading()"
+          aria-hidden="true"
+        ></i>
+        Actualizar
+      </button>
+    </div>
   </header>
 
   @if (personal.error(); as message) {
@@ -44,6 +55,78 @@
         Reintentar
       </button>
     </div>
+  }
+
+  @if (showForm()) {
+    <form
+      class="card flex flex-col gap-4 p-5"
+      [formGroup]="employeeForm"
+      (ngSubmit)="submitEmployee()"
+      novalidate
+      data-testid="personal-new-form"
+    >
+      <h2 class="font-heading text-lg font-black tracking-tight uppercase">Nuevo repartidor</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Nombre
+          <input
+            class="input"
+            formControlName="name"
+            data-testid="personal-new-name"
+            placeholder="Ana"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Apellido
+          <input
+            class="input"
+            formControlName="lastName"
+            data-testid="personal-new-lastname"
+            placeholder="Pérez"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Cargo
+          <select class="input" formControlName="cargo" data-testid="personal-new-cargo">
+            @for (cargo of cargos; track cargo.value) {
+              <option [value]="cargo.value">{{ cargo.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Teléfono
+          <input
+            class="input"
+            formControlName="phone"
+            data-testid="personal-new-phone"
+            placeholder="+505 7777 2222"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold sm:col-span-2">
+          Correo
+          <input
+            class="input"
+            type="email"
+            formControlName="email"
+            data-testid="personal-new-email"
+            placeholder="ana@empresa.test"
+          />
+        </label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleForm()">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="employeeForm.invalid || personal.creating()"
+          data-testid="personal-create-submit"
+        >
+          {{ personal.creating() ? 'Creando…' : 'Crear colaborador' }}
+        </button>
+      </div>
+    </form>
   }
 
   <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de personal">
