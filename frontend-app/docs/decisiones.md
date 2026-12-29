@@ -2443,3 +2443,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   backend a un BFF adicional; si el número de llamadas crece, se podrá
   consolidar luego sin cambiar el contrato de cada sección. Las pruebas cubren
   adapter, contrato, servicio HTTP, store, componentes y E2E mockeado.
+
+## ADR-100: Mapa de clientes con datos reales de field-service
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Mapa de clientes" era una página "En construcción";
+  `field-service` ya expone `GET /field/clientes` con contacto, dirección y
+  coordenadas.
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `ClienteLogistico` con
+    tolerancia a snake_case/camelCase/envelopes y `ClientesStore` con búsqueda,
+    selección y derivación de marcadores para el mapa.
+  - La ruta `/mapa-clientes` de logística reemplaza el placeholder por una
+    vista con resumen, búsqueda, lista de clientes y `MapPanelComponent`
+    reutilizado con marcadores de clientes geolocalizados.
+- **Consecuencias**: el subapartado consume datos reales y muestra ubicaciones
+  reportadas sin añadir un mapa nuevo. Pruebas de adapter/contrato/servicio/
+  store/componente y E2E (`R-E-43`) cubren el flujo.
