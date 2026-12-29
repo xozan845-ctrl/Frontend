@@ -7,4 +7,6 @@ export interface PersonalState {
   selectedEmployeeId: string | null;
   query: string;
   statusFilter: string | null;
+  /** Alta de colaborador en curso. */
+  creating: boolean;
 }

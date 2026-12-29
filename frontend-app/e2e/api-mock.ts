@@ -1581,6 +1581,43 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'POST' && path === '/field/personal') {
+        const payload = request.postDataJSON() as {
+          nombre?: string;
+          apellido?: string;
+          cargo?: string;
+          telefono?: string;
+          email?: string;
+        } | null;
+        if (!payload?.nombre) {
+          await route.fulfill({ status: 400, json: { mensaje: 'Nombre requerido.' } });
+          return;
+        }
+        const nuevo = {
+          ...fieldPersonal[0],
+          id: `personal-${Date.now()}`,
+          nombre: payload.nombre,
+          apellido: payload.apellido ?? '',
+          cargo: payload.cargo ?? 'conductor',
+          estado: 'activo',
+          telefono: payload.telefono ?? null,
+          email: payload.email ?? null,
+          ruta_asignada_id: null,
+          vehiculo_asignado_id: null,
+          hora_check_in: null,
+          hora_check_out: null,
+          ubicacion_lat: null,
+          ubicacion_lng: null,
+          ubicacion_precision: null,
+          ubicacion_ts: null,
+          created_at: '2026-12-29T12:00:00.000Z',
+          updated_at: '2026-12-29T12:00:00.000Z',
+        } as (typeof fieldPersonal)[number];
+        fieldPersonal.unshift(nuevo);
+        await route.fulfill({ json: nuevo });
+        return;
+      }
+
       if (method === 'GET' && path === '/field/incidencias') {
         await route.fulfill({ json: fieldIncidencias });
         return;

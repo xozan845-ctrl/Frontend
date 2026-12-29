@@ -4,7 +4,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { FieldEmployee } from '../../models/personal.model';
+import { FieldEmployee, NuevoPersonal } from '../../models/personal.model';
 import { PERSONAL_REPOSITORY } from '../../repositories/personal.repository';
 import type { PersonalState } from './personal.state';
 
@@ -15,6 +15,7 @@ const initialState: PersonalState = {
   selectedEmployeeId: null,
   query: '',
   statusFilter: null,
+  creating: false,
 };
 
 function normalize(value: string): string {
@@ -90,6 +91,31 @@ export const PersonalStore = signalStore(
               catchError((err: Error) => {
                 const message = err.message || 'No se pudo cargar el personal.';
                 patchState(store, { loading: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      ),
+
+      createEmployee: rxMethod<NuevoPersonal>(
+        pipe(
+          tap(() => patchState(store, { creating: true, error: null })),
+          switchMap((input) =>
+            personalRepo.create(input).pipe(
+              tap((created) => {
+                patchState(store, {
+                  employees: [created, ...store.employees()],
+                  selectedEmployeeId: created.id,
+                  creating: false,
+                  error: null,
+                });
+                notificationService.showSuccess('Colaborador creado.');
+              }),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudo crear el colaborador.';
+                patchState(store, { creating: false, error: message });
                 notificationService.showError(message);
                 return EMPTY;
               }),
