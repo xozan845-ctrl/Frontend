@@ -89,6 +89,7 @@ describe('BusinessContextService', () => {
 
     const businesses = await firstValueFrom(service.list());
     expect(businesses[0].id).toBe('negocio-demo');
+    expect(businesses[1]).toMatchObject({ id: 'negocio-norte', name: 'Negocio Norte' });
 
     const response = await firstValueFrom(service.switch('n-2', 'refresh-mock'));
     expect(response.user.negocioId).toBe('n-2');

@@ -486,10 +486,16 @@ describe('CompanyPersonalService', () => {
     environment.apiConfig.dataSource = 'mock';
     build();
 
-    expect((await firstValueFrom(service.listRoles('e-1'))).length).toBe(1);
-    expect((await firstValueFrom(service.listPositions('e-1'))).length).toBe(1);
-    expect((await firstValueFrom(service.listAssignments('e-1'))).length).toBe(0);
-    expect((await firstValueFrom(service.listInvitations('e-1'))).length).toBe(0);
+    const roles = await firstValueFrom(service.listRoles('e-1'));
+    const positions = await firstValueFrom(service.listPositions('e-1'));
+    const assignments = await firstValueFrom(service.listAssignments('e-1'));
+    const invitations = await firstValueFrom(service.listInvitations('e-1'));
+    expect(roles.map((role) => role.code)).toEqual(
+      expect.arrayContaining(['cajero', 'vendedor', 'empresario']),
+    );
+    expect(positions).toHaveLength(2);
+    expect(assignments.some((assignment) => assignment.status === 'finalizada')).toBe(true);
+    expect(invitations.some((invitation) => invitation.status === 'expirada')).toBe(true);
     expect((await firstValueFrom(service.listPermissions('e-1'))).length).toBeGreaterThan(0);
     expect(
       (
@@ -570,6 +576,356 @@ describe('CompanyPersonalService', () => {
     expect((await firstValueFrom(service.acceptExistingIncorporation('token'))).user.role).toBe(
       'operativo',
     );
+  });
+
+  it('debe conservar estado mutable en mock para roles, puestos y equipo', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'mock';
+    build();
+
+    const updatedRole = await firstValueFrom(
+      service.updateRole('e-1', 'rol-demo', {
+        code: 'cajero_senior',
+        name: 'Cajero Senior',
+        description: 'Caja senior',
+        permissions: ['catalogo.leer'],
+        active: false,
+      }),
+    );
+    expect(updatedRole).toMatchObject({
+      code: 'cajero_senior',
+      name: 'Cajero Senior',
+      description: 'Caja senior',
+      permissions: ['catalogo.leer'],
+      active: false,
+    });
+    expect(
+      (await firstValueFrom(service.listRoles('e-1'))).find((role) => role.id === 'rol-demo'),
+    ).toMatchObject({ code: 'cajero_senior', active: false });
+
+    const defaultRole = await firstValueFrom(service.updateRole('e-1', 'rol-x', {}));
+    expect(defaultRole).toMatchObject({
+      code: 'rol-x',
+      name: 'rol-x',
+      description: '',
+      permissions: [],
+      active: true,
+    });
+    await firstValueFrom(service.deleteRole('e-1', 'rol-supervisor'));
+    expect(
+      (await firstValueFrom(service.listRoles('e-1'))).some((role) => role.id === 'rol-supervisor'),
+    ).toBe(false);
+
+    const positions = await firstValueFrom(service.listPositions('e-1'));
+    expect(positions).toHaveLength(2);
+    expect(positions[0].metadata).toEqual({ zona: 'mostrador' });
+    const createdPosition = await firstValueFrom(
+      service.createPosition('e-1', {
+        code: 'soporte',
+        name: 'Soporte',
+        type: 'ventas',
+        storeId: 'tienda-demo',
+        businessId: 'negocio-demo',
+        metadata: { zona: 'soporte' },
+      }),
+    );
+    expect(createdPosition).toMatchObject({
+      type: 'ventas',
+      storeName: 'Tienda Demo',
+      metadata: { zona: 'soporte' },
+    });
+    const updatedPosition = await firstValueFrom(
+      service.updatePosition('e-1', createdPosition.id, {
+        code: 'soporte_2',
+        name: 'Soporte 2',
+        type: 'logistico',
+        storeId: 'tienda-norte',
+        metadata: { zona: 'bodega' },
+        active: false,
+      }),
+    );
+    expect(updatedPosition).toMatchObject({
+      code: 'soporte_2',
+      name: 'Soporte 2',
+      type: 'logistico',
+      storeId: 'tienda-norte',
+      storeName: 'Tienda Norte',
+      metadata: { zona: 'bodega' },
+      active: false,
+    });
+    expect(
+      (await firstValueFrom(service.updatePosition('e-1', createdPosition.id, { metadata: null })))
+        .metadata,
+    ).toBeNull();
+    const defaultPosition = await firstValueFrom(service.updatePosition('e-1', 'puesto-x', {}));
+    expect(defaultPosition).toMatchObject({
+      code: 'puesto-x',
+      name: 'puesto-x',
+      type: 'operativo',
+      storeId: null,
+      metadata: null,
+      active: true,
+    });
+    await firstValueFrom(service.deletePosition('e-1', createdPosition.id));
+    expect(
+      (await firstValueFrom(service.listPositions('e-1'))).some(
+        (position) => position.id === createdPosition.id,
+      ),
+    ).toBe(false);
+
+    const createdAssignment = await firstValueFrom(
+      service.createAssignment('e-1', {
+        userId: 'staff-ana',
+        roleId: 'rol-vendedor',
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        businessId: 'negocio-demo',
+        participationPercentage: 25,
+      }),
+    );
+    expect(createdAssignment).toMatchObject({
+      userName: 'Ana Pérez',
+      userEmail: 'ana@empresa.test',
+      roleCode: 'vendedor',
+      roleName: 'Vendedor de mostrador',
+      storeName: 'Tienda Demo',
+      positionName: 'Caja 1',
+      participationPercentage: 25,
+    });
+    expect(createdAssignment.startAt).toEqual(expect.any(String));
+
+    const unknownMemberAssignment = await firstValueFrom(
+      service.createAssignment('e-1', {
+        userId: 'nadie',
+        roleId: 'rol-x',
+        storeId: 'tienda-norte',
+        positionId: 'puesto-x',
+      }),
+    );
+    expect(unknownMemberAssignment).toMatchObject({
+      userName: 'Persona Demo',
+      userEmail: 'persona@demo.test',
+      roleCode: 'rol-x',
+      roleName: 'Rol demo',
+      storeName: 'Tienda Norte',
+      positionName: null,
+    });
+    const withoutStore = await firstValueFrom(
+      service.createAssignment('e-1', {
+        userId: 'nadie-2',
+        roleId: 'rol-demo',
+        storeId: 'tienda-x',
+        positionId: null,
+      }),
+    );
+    expect(withoutStore.storeName).toBeNull();
+
+    expect(
+      await firstValueFrom(
+        service.transferAssignment('e-1', 'staff-ana', {
+          originBusinessId: 'negocio-demo',
+          destinationBusinessId: 'negocio-norte',
+          roleId: 'rol-demo',
+          storeId: 'tienda-norte',
+          positionId: 'puesto-bodega',
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      (await firstValueFrom(service.listAssignments('e-1'))).find(
+        (assignment) => assignment.id === 'asignacion-ana',
+      ),
+    ).toMatchObject({
+      businessId: 'negocio-norte',
+      roleId: 'rol-demo',
+      roleName: 'Cajero Senior',
+      storeId: 'tienda-norte',
+      storeName: 'Tienda Norte',
+      positionId: 'puesto-bodega',
+      positionName: 'Bodega',
+    });
+    await firstValueFrom(
+      service.transferAssignment('e-1', 'staff-ana', {
+        originBusinessId: 'negocio-norte',
+        destinationBusinessId: 'negocio-demo',
+        roleId: 'rol-vendedor',
+      }),
+    );
+    expect(
+      (await firstValueFrom(service.listAssignments('e-1'))).find(
+        (assignment) => assignment.id === 'asignacion-ana',
+      ),
+    ).toMatchObject({
+      businessId: 'negocio-demo',
+      storeId: null,
+      storeName: null,
+      positionId: null,
+      positionName: null,
+    });
+
+    const updatedAssignment = await firstValueFrom(
+      service.updateAssignment('e-1', 'asignacion-luis', {
+        roleId: 'rol-vendedor',
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        participationPercentage: 30,
+        status: 'suspendida',
+      }),
+    );
+    expect(updatedAssignment).toMatchObject({
+      roleCode: 'vendedor',
+      roleName: 'Vendedor de mostrador',
+      storeName: 'Tienda Demo',
+      positionId: 'puesto-demo',
+      positionName: 'Caja 1',
+      participationPercentage: 30,
+      status: 'suspendida',
+    });
+    expect(updatedAssignment.endAt).toBeNull();
+    const finalizedAssignment = await firstValueFrom(
+      service.updateAssignment('e-1', 'asignacion-luis', { status: 'finalizada' }),
+    );
+    expect(finalizedAssignment.status).toBe('finalizada');
+    expect(finalizedAssignment.endAt).toEqual(expect.any(String));
+
+    const defaultAssignment = await firstValueFrom(
+      service.updateAssignment('e-1', 'asignacion-x', {
+        roleId: 'rol-demo',
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        participationPercentage: 5,
+        status: 'finalizada',
+      }),
+    );
+    expect(defaultAssignment).toMatchObject({
+      storeName: 'Tienda Demo',
+      positionName: 'Caja 1',
+      status: 'finalizada',
+    });
+    expect(defaultAssignment.endAt).toEqual(expect.any(String));
+
+    await firstValueFrom(service.deleteAssignment('e-1', 'asignacion-owner'));
+    expect(
+      (await firstValueFrom(service.listAssignments('e-1'))).find(
+        (assignment) => assignment.id === 'asignacion-owner',
+      ),
+    ).toMatchObject({
+      status: 'finalizada',
+      endAt: expect.any(String),
+    });
+  });
+
+  it('debe conservar estado mutable en mock para invitaciones', async () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'mock';
+    build();
+
+    const emailInvitation = await firstValueFrom(
+      service.createInvitation('e-1', {
+        email: 'correo@empresa.test',
+        name: 'Correo',
+        type: 'invitacion',
+        roleId: 'rol-vendedor',
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        businessId: 'negocio-demo',
+        channel: 'email',
+        participationPercentage: 12,
+      }),
+    );
+    expect(emailInvitation).toMatchObject({
+      email: 'correo@empresa.test',
+      name: 'Correo',
+      roleName: 'Vendedor de mostrador',
+      channel: 'email',
+      emailDelivered: true,
+      status: 'pendiente',
+      participationPercentage: 12,
+    });
+    expect(emailInvitation.url).toContain('/incorporacion/token-');
+
+    const whatsappInvitation = await firstValueFrom(
+      service.createInvitation('e-1', {
+        email: 'ws@empresa.test',
+        type: 'contratacion',
+        roleId: 'rol-demo',
+        channel: 'whatsapp',
+      }),
+    );
+    expect(whatsappInvitation).toMatchObject({
+      name: '',
+      channel: 'whatsapp',
+      storeId: null,
+      participationPercentage: null,
+    });
+    expect(whatsappInvitation.emailDelivered).toBeUndefined();
+
+    const updatedInvitation = await firstValueFrom(
+      service.updateInvitation('e-1', 'invitacion-demo', {
+        name: null,
+        type: 'contratacion',
+        roleId: 'rol-vendedor',
+        storeId: 'tienda-norte',
+        positionId: 'puesto-demo',
+        participationPercentage: 33,
+      }),
+    );
+    expect(updatedInvitation).toMatchObject({
+      name: '',
+      type: 'contratacion',
+      roleId: 'rol-vendedor',
+      roleName: 'Vendedor de mostrador',
+      storeId: 'tienda-norte',
+      positionId: 'puesto-demo',
+      participationPercentage: 33,
+    });
+
+    const defaultInvitation = await firstValueFrom(
+      service.updateInvitation('e-1', 'inv-x', {
+        name: 'X',
+        type: 'contratacion',
+        roleId: 'rol-demo',
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        participationPercentage: 5,
+      }),
+    );
+    expect(defaultInvitation).toMatchObject({
+      email: 'nuevo@empresa.test',
+      name: 'X',
+      type: 'contratacion',
+      roleId: 'rol-demo',
+      storeId: 'tienda-demo',
+      positionId: 'puesto-demo',
+      participationPercentage: 5,
+    });
+
+    await firstValueFrom(service.revokeInvitation('e-1', 'invitacion-vencida'));
+    expect(
+      (await firstValueFrom(service.listInvitations('e-1'))).find(
+        (invitation) => invitation.id === 'invitacion-vencida',
+      )?.status,
+    ).toBe('revocada');
+
+    const resent = await firstValueFrom(service.resendInvitation('e-1', 'invitacion-vencida'));
+    expect(resent).toMatchObject({
+      id: 'invitacion-vencida',
+      status: 'pendiente',
+      channel: 'whatsapp',
+    });
+    expect(resent.url).toContain('token-invitacion-vencida-');
+    expect(
+      (await firstValueFrom(service.listInvitations('e-1'))).find(
+        (invitation) => invitation.id === 'invitacion-vencida',
+      )?.status,
+    ).toBe('pendiente');
+
+    await firstValueFrom(service.deleteInvitation('e-1', 'invitacion-demo'));
+    expect(
+      (await firstValueFrom(service.listInvitations('e-1'))).some(
+        (invitation) => invitation.id === 'invitacion-demo',
+      ),
+    ).toBe(false);
   });
 
   it('debe fallar sin apiUrl en todos los métodos', async () => {
