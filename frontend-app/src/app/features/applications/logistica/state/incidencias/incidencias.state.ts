@@ -7,4 +7,6 @@ export interface IncidenciasState {
   selectedIncidentId: string | null;
   statusFilter: string | null;
   savingId: string | null;
+  /** Alta de incidencia en curso. */
+  creating: boolean;
 }

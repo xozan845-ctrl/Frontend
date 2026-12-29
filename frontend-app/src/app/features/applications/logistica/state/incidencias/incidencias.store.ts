@@ -5,7 +5,10 @@ import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { FieldIncident } from '../../models/incidencia.model';
-import { INCIDENCIA_REPOSITORY } from '../../repositories/incidencia.repository';
+import {
+  INCIDENCIA_REPOSITORY,
+  type NuevaIncidencia,
+} from '../../repositories/incidencia.repository';
 import type { IncidenciasState } from './incidencias.state';
 
 const initialState: IncidenciasState = {
@@ -15,6 +18,7 @@ const initialState: IncidenciasState = {
   selectedIncidentId: null,
   statusFilter: null,
   savingId: null,
+  creating: false,
 };
 
 /**
@@ -85,6 +89,32 @@ export const IncidenciasStore = signalStore(
       setStatusFilter(status: string | null): void {
         patchState(store, { statusFilter: status });
       },
+
+      /** Reporta una incidencia nueva y la deja seleccionada. */
+      createIncident: rxMethod<NuevaIncidencia>(
+        pipe(
+          tap(() => patchState(store, { creating: true, error: null })),
+          switchMap((input) =>
+            incidenciaRepo.create(input).pipe(
+              tap((created) => {
+                patchState(store, {
+                  incidents: [created, ...store.incidents()],
+                  selectedIncidentId: created.id,
+                  creating: false,
+                  error: null,
+                });
+                notificationService.showSuccess('Incidencia reportada.');
+              }),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudo reportar la incidencia.';
+                patchState(store, { creating: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      ),
 
       /** Actualiza el estado y la resolución de una incidencia. */
       updateIncident: rxMethod<{ id: string; status: string; resolution?: string }>(
