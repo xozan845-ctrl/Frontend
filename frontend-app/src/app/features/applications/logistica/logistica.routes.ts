@@ -7,16 +7,19 @@ import { ENVIO_REPOSITORY } from './repositories/envio.repository';
 import { INCIDENCIA_REPOSITORY } from './repositories/incidencia.repository';
 import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
+import { ZONA_REPOSITORY } from './repositories/zona.repository';
 import { EnvioService } from './services/envio/envio.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
 import { PersonalService } from './services/personal/personal.service';
 import { RutaService } from './services/ruta/ruta.service';
+import { ZonaService } from './services/zona/zona.service';
 import { EnviosStore } from './state/envios/envios.store';
 import { IncidenciasStore } from './state/incidencias/incidencias.store';
 import { LogisticaDashboardStore } from './state/logistica-dashboard/logistica-dashboard.store';
 import { LogisticsCompanyStore } from './state/logistics-company/logistics-company.store';
 import { PersonalStore } from './state/personal/personal.store';
 import { RutasStore } from './state/rutas/rutas.store';
+import { ZonasStore } from './state/zonas/zonas.store';
 
 /** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
 /** Carga perezosa de una pantalla por capacidad. */
@@ -117,12 +120,12 @@ export const LOGISTICA_ROUTES: Routes = [
         providers: [PersonalStore, { provide: PERSONAL_REPOSITORY, useClass: PersonalService }],
         loadComponent: () => import('./pages/personal/personal.component'),
       },
-      comingSoonRoute(
-        'zonas',
-        'Zonas',
-        'La cobertura de entrega y sus límites.',
-        'fa-solid fa-location-dot',
-      ),
+      {
+        path: 'zonas',
+        canActivate: [fieldGuard],
+        providers: [ZonasStore, { provide: ZONA_REPOSITORY, useClass: ZonaService }],
+        loadComponent: () => import('./pages/zonas/zonas.component'),
+      },
       {
         path: 'incidencias',
         canActivate: [fieldGuard],
