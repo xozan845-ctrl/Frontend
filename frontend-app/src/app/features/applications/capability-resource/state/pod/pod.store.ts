@@ -19,6 +19,8 @@ const initialState: PodState = {
   saving: false,
   error: null,
   success: null,
+  downloadingId: null,
+  downloadUrl: null,
 };
 
 const ADMIN_ROLES = ['admin', 'super_admin', 'platform_admin'];
@@ -40,6 +42,9 @@ export const PodStore = signalStore(
             shipment.status !== 'entregada' &&
             shipment.status !== 'cancelada',
         ),
+    ),
+    registeredShipments: computed(() =>
+      state.shipments().filter((shipment) => shipment.podRegistered),
     ),
   })),
   withMethods(
@@ -147,7 +152,7 @@ export const PodStore = signalStore(
             const photoId = photo ? await upload(photo) : null;
             const signatureId = signature ? await upload(signature) : null;
             patchState(store, { uploading: false, saving: true });
-            await firstValueFrom(
+            const response = await firstValueFrom(
               repository.action(
                 'POST',
                 `/envios/${encodeURIComponent(shipmentId.trim())}/prueba-entrega`,
@@ -159,16 +164,60 @@ export const PodStore = signalStore(
                 },
               ),
             );
-            patchState(store, {
-              saving: false,
-              success: 'Prueba de entrega registrada.',
-            });
-            loadShipments();
+            const raw =
+              response && typeof response === 'object' && !Array.isArray(response)
+                ? ((response as Record<string, unknown>)['data'] ?? response)
+                : response;
+            const updated =
+              raw && typeof raw === 'object' && !Array.isArray(raw)
+                ? adaptPodShipment(raw as Record<string, unknown>)
+                : null;
+            if (updated) {
+              const shipments = store
+                .shipments()
+                .map((shipment) => (shipment.id === updated.id ? updated : shipment));
+              const next = shipments.find(
+                (shipment) =>
+                  !shipment.podRegistered &&
+                  shipment.status !== 'entregada' &&
+                  shipment.status !== 'cancelada',
+              );
+              patchState(store, {
+                shipments,
+                selectedShipmentId: next?.id ?? null,
+                saving: false,
+                success: 'Prueba de entrega registrada.',
+                error: null,
+              });
+            } else {
+              patchState(store, {
+                saving: false,
+                success: 'Prueba de entrega registrada.',
+              });
+              loadShipments();
+            }
             return true;
           } catch (error) {
             const message =
               error instanceof Error ? error.message : 'No se pudo registrar la entrega.';
             patchState(store, { uploading: false, saving: false, error: message });
+            return false;
+          }
+        },
+
+        async downloadEvidence(objectId: string): Promise<boolean> {
+          patchState(store, { downloadingId: objectId, error: null, downloadUrl: null });
+          try {
+            const download = await firstValueFrom(storage.download(objectId));
+            patchState(store, {
+              downloadingId: null,
+              downloadUrl: download.url,
+            });
+            return true;
+          } catch (error) {
+            const message =
+              error instanceof Error ? error.message : 'No se pudo descargar la evidencia.';
+            patchState(store, { downloadingId: null, error: message });
             return false;
           }
         },
