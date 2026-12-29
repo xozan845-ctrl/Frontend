@@ -1,13 +1,9 @@
-.prisma-artwork {
-  isolation: isolate;
-  overflow: hidden;
-  background-color: var(--color-slate-950);
-  color: white;
+.prisma-logo {
+  filter: drop-shadow(0 0.5rem 0.75rem rgb(15 23 42 / 25%));
 }
 
-.prisma-artwork img {
-  object-fit: cover;
-  object-position: center 54%;
+:host-context(.dark) .prisma-logo {
+  filter: drop-shadow(0 0 2px var(--color-slate-200)) drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 45%));
 }
 
 .prisma-field {
@@ -16,19 +12,4 @@
 
 .prisma-field--password {
   padding-inline-end: 3.5rem;
-}
-
-@media (width >= 48rem) {
-  .prisma-artwork img {
-    object-fit: contain;
-    object-position: center top;
-  }
-
-  .prisma-artwork::after {
-    position: absolute;
-    inset: 40% 0 0;
-    z-index: -1;
-    background: linear-gradient(transparent, var(--color-slate-950));
-    content: '';
-  }
 }
