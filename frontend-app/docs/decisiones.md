@@ -2392,6 +2392,30 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
 
+## ADR-94: Tablero de logística tolerante a capacidades parciales
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: el tablero cargaba envíos, rutas, personal e incidencias con
+  un único `forkJoin` todo-o-nada. Un tenant con solo `fulfillment_delivery`
+  (por ejemplo `pack_retail_ecommerce`) no tiene `operacion_campo` ni
+  `logistica_rutas`, así que los endpoints de campo responden 403 y el tablero
+  completo quedaba vacío y sin datos de envíos. Además los botones de acción
+  del encabezado no tenían comportamiento y el contador de personal disponible
+  incluía colaboradores `en_ruta`.
+- **Decisión**:
+  - Cargar cada fuente de forma independiente: se omite la que el manifiesto de
+    capacidades excluye y, si falla, se degrada a lista vacía conservando el
+    resto. El estado expone `error` con alerta y reintento.
+  - Enlazar "Nueva ruta" y "Asignar repartidor" a las secciones de rutas y
+    repartidores del contexto logístico actual; se retira la acción visual sin
+    función.
+  - `availableCount` cuenta solo personal `activo`; `en_ruta` tiene su propio
+    contador.
+- **Consecuencias**: el tablero muestra datos parciales útiles en cualquier
+  pack y permite reintentar un fallo sin recargar la página. Pruebas de store y
+  componente cubren fallos parciales, estado de error y navegación.
+
 ## ADR-95: Selector de envíos pendientes en la prueba de entrega (POD)
 
 - **Fecha**: 2026-12-29

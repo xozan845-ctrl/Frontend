@@ -1,9 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { EMPTY, forkJoin, pipe } from 'rxjs';
+import { forkJoin, Observable, of, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { CapabilitiesStore } from '@domains/capabilities/public-api';
 import { AuthStore } from '../../../auth/public-api';
 import { adaptDashboardSnapshot } from '../../adapters/dashboard/logistica-dashboard.adapter';
 import { ALL_ZONES, LOGISTICA_DATES } from '../../constants/logistica.constants';
@@ -15,6 +16,7 @@ import type { LogisticaDashboardState } from './logistica-dashboard.state';
 
 const initialState: LogisticaDashboardState = {
   loading: false,
+  error: null,
   zoneFilter: ALL_ZONES,
   dateLabel: LOGISTICA_DATES[0],
   kpis: [],
@@ -56,30 +58,54 @@ export const LogisticaDashboardStore = signalStore(
       incidenciaRepo = inject(INCIDENCIA_REPOSITORY),
       authStore = inject(AuthStore),
       notificationService = inject(NotificationService),
+      capabilities = inject(CapabilitiesStore),
     ) => {
       const load = rxMethod<void>(
         pipe(
-          tap(() => patchState(store, { loading: true })),
+          tap(() => patchState(store, { loading: true, error: null })),
           switchMap(() => {
             const role = authStore.user()?.role;
             const isAdmin = role === 'admin' || role === 'super_admin';
+            const errors: string[] = [];
+            // Un tenant sin `operacion_campo`/`logistica_rutas` no debe romper el
+            // tablero entero: se omite la fuente si el manifiesto la excluye y,
+            // si falla, se degrada a lista vacía conservando el resto.
+            const canSee = (features: readonly string[]): boolean =>
+              !capabilities.ready() || capabilities.hasAnyFeature(features);
+            const safe = <T>(
+              loadSource: () => Observable<T[]>,
+              enabled: boolean,
+            ): Observable<T[]> =>
+              enabled
+                ? loadSource().pipe(
+                    catchError((error: Error) => {
+                      errors.push(error.message || 'No se pudo cargar una sección del tablero.');
+                      return of([] as T[]);
+                    }),
+                  )
+                : of([] as T[]);
             return forkJoin({
-              shipments: isAdmin ? envioRepo.listAdmin() : envioRepo.listCompany(),
-              routes: rutaRepo.list(),
-              employees: personalRepo.list(),
-              incidents: incidenciaRepo.list(),
+              shipments: safe(
+                () => (isAdmin ? envioRepo.listAdmin() : envioRepo.listCompany()),
+                canSee(['fulfillment.delivery', 'logistica.guias']),
+              ),
+              routes: safe(() => rutaRepo.list(), canSee(['logistica.rutas'])),
+              employees: safe(() => personalRepo.list(), canSee(['campo.personal'])),
+              incidents: safe(() => incidenciaRepo.list(), canSee(['campo.incidencias'])),
             }).pipe(
-              tap((snapshot) =>
+              tap((snapshot) => {
+                const message =
+                  errors.length > 0
+                    ? errors.length === 1
+                      ? errors[0]
+                      : 'No se pudieron cargar todas las secciones del tablero de logística.'
+                    : null;
                 patchState(store, {
                   ...adaptDashboardSnapshot(snapshot),
                   loading: false,
-                }),
-              ),
-              catchError((error: Error) => {
-                const message = error.message || 'No se pudo cargar el tablero de logística.';
-                patchState(store, { loading: false });
-                notificationService.showError(message);
-                return EMPTY;
+                  error: message,
+                });
+                if (message) notificationService.showError(message);
               }),
             );
           }),

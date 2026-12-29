@@ -69,8 +69,29 @@ describe('PersonalStore', () => {
     expect(store.selectedEmployee()?.id).toBe('personal-1');
     expect(store.totalEmployees()).toBe(2);
     expect(store.onRouteCount()).toBe(1);
-    expect(store.availableCount()).toBe(1);
+    expect(store.availableCount()).toBe(0);
     expect(store.offlineCount()).toBe(1);
+  });
+
+  it('debe contar como disponibles solo al personal activo', async () => {
+    repo = {
+      list: vi.fn(() =>
+        of<FieldEmployee[]>([{ ...employee, id: 'activo-1', status: 'activo' }, employee]),
+      ),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        PersonalStore,
+        { provide: PERSONAL_REPOSITORY, useValue: repo },
+        { provide: NotificationService, useValue: notification },
+      ],
+    });
+    const store = TestBed.inject(PersonalStore);
+    store.load();
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(2));
+
+    expect(store.availableCount()).toBe(1);
+    expect(store.onRouteCount()).toBe(1);
   });
 
   it('debe filtrar por nombre y estado', async () => {

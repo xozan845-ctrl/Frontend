@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { ClientsTableComponent } from '../../components/clients-table/clients-table.component';
 import { CouriersListComponent } from '../../components/couriers-list/couriers-list.component';
@@ -30,6 +31,7 @@ import { LogisticaDashboardStore } from '../../state/logistica-dashboard/logisti
 })
 export default class LogisticaDashboardComponent {
   readonly store = inject(LogisticaDashboardStore);
+  private readonly router = inject(Router);
 
   protected readonly zones = LOGISTICA_ZONES;
   protected readonly dates = LOGISTICA_DATES;
@@ -48,5 +50,23 @@ export default class LogisticaDashboardComponent {
 
   protected onZoneChange(event: Event): void {
     this.store.setZoneFilter((event.target as HTMLSelectElement).value);
+  }
+
+  protected retry(): void {
+    this.store.load();
+  }
+
+  protected goToNewRoute(): void {
+    this.navigateToSection('rutas');
+  }
+
+  protected goToAssignCourier(): void {
+    this.navigateToSection('repartidores');
+  }
+
+  private navigateToSection(section: string): void {
+    const path = this.router.url.split('?')[0];
+    const base = path.replace(/\/[^/]+$/, '') || '/app/logistica';
+    void this.router.navigateByUrl(`${base}/${section}`);
   }
 }
