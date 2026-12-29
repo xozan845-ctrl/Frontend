@@ -247,6 +247,91 @@
               </span>
             </header>
 
+            <div class="mt-4 grid gap-3 lg:grid-cols-2">
+              <form
+                class="glass-subtle flex flex-col gap-3 rounded-xl p-4"
+                [formGroup]="editRouteForm"
+                (ngSubmit)="submitRouteEdit()"
+                novalidate
+                data-testid="ruta-edit-form"
+              >
+                <h3 class="text-[10px] font-black tracking-widest text-slate-500 uppercase">
+                  Editar ruta
+                </h3>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Nombre
+                  <input class="input" formControlName="name" data-testid="ruta-edit-name" />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Descripción
+                  <input
+                    class="input"
+                    formControlName="description"
+                    data-testid="ruta-edit-description"
+                  />
+                </label>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="rutas.savingRouteId() === route.id"
+                    data-testid="ruta-delete"
+                    (click)="deleteSelectedRoute()"
+                  >
+                    Eliminar
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="editRouteForm.invalid || rutas.savingRouteId() === route.id"
+                    data-testid="ruta-edit-save"
+                  >
+                    Guardar ruta
+                  </button>
+                </div>
+              </form>
+
+              <form
+                class="glass-subtle flex flex-col gap-3 rounded-xl p-4"
+                [formGroup]="assignForm"
+                (ngSubmit)="submitAssignment()"
+                novalidate
+                data-testid="ruta-assign-form"
+              >
+                <h3 class="text-[10px] font-black tracking-widest text-slate-500 uppercase">
+                  Asignar equipo y vehículo
+                </h3>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  IDs de personal (separados por coma)
+                  <input
+                    class="input font-mono"
+                    formControlName="personalIds"
+                    data-testid="ruta-assign-personal"
+                    placeholder="personal-1, personal-2"
+                  />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  ID de vehículo
+                  <input
+                    class="input font-mono"
+                    formControlName="vehicleId"
+                    data-testid="ruta-assign-vehicle"
+                    placeholder="vehiculo-1"
+                  />
+                </label>
+                <div class="flex justify-end">
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="rutas.savingRouteId() === route.id"
+                    data-testid="ruta-assign-save"
+                  >
+                    Asignar
+                  </button>
+                </div>
+              </form>
+            </div>
+
             <dl class="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <div class="rounded-xl border border-slate-200 p-3 dark:border-surface-700">
                 <dt class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
@@ -364,6 +449,33 @@
                         <option value="cliente">Cliente</option>
                         <option value="logistica">Logística</option>
                       </select>
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Envío vinculado (opcional)
+                      <input
+                        class="input font-mono"
+                        formControlName="envioId"
+                        data-testid="parada-new-envio"
+                        placeholder="uuid del envío"
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Receptor POD (opcional)
+                      <input
+                        class="input"
+                        formControlName="podReceptor"
+                        data-testid="parada-new-receptor"
+                        placeholder="Ana Pérez"
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold sm:col-span-2">
+                      Notas POD (opcional)
+                      <input
+                        class="input"
+                        formControlName="podNotas"
+                        data-testid="parada-new-pod-notas"
+                        placeholder="Entregado en portería"
+                      />
                     </label>
                   </div>
                   <div class="flex justify-end gap-2">

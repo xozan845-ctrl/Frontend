@@ -150,4 +150,109 @@ describe('RutaService', () => {
     expect(missing).toHaveLength(2);
     missing.forEach((error) => expect(error.message).toContain('apiUrl no configurado'));
   });
+
+  it('debe editar, asignar y eliminar una ruta', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let editada: unknown;
+    service
+      .updateRoute('ruta-1', { name: 'Ruta Nueva', description: 'Descripción' })
+      .subscribe((route) => (editada = route));
+    const patch = httpMock.expectOne('https://api.test/field/rutas/ruta-1');
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toEqual({ nombre: 'Ruta Nueva', descripcion: 'Descripción' });
+    patch.flush(envelope({ ...RUTAS_FIXTURE[0], nombre: 'Ruta Nueva', paradas: undefined }));
+    expect(editada).toMatchObject({ id: 'ruta-1', name: 'Ruta Nueva' });
+
+    let asignada: unknown;
+    service
+      .assignRoute('ruta-1', { personalIds: ['personal-1', 'personal-2'], vehicleId: 'vehiculo-2' })
+      .subscribe((route) => (asignada = route));
+    const assign = httpMock.expectOne('https://api.test/field/rutas/ruta-1/asignar');
+    expect(assign.request.method).toBe('POST');
+    expect(assign.request.body).toEqual({
+      personalIds: ['personal-1', 'personal-2'],
+      vehiculoId: 'vehiculo-2',
+    });
+    assign.flush(
+      envelope({
+        ...RUTAS_FIXTURE[0],
+        personal_asignado_ids: ['personal-1', 'personal-2'],
+        vehiculo_asignado_id: 'vehiculo-2',
+        paradas: undefined,
+      }),
+    );
+    expect(asignada).toMatchObject({ assignedPersonalIds: ['personal-1', 'personal-2'] });
+
+    let eliminada = false;
+    service.deleteRoute('ruta-1').subscribe(() => (eliminada = true));
+    const del = httpMock.expectOne('https://api.test/field/rutas/ruta-1');
+    expect(del.request.method).toBe('DELETE');
+    del.flush({ data: { ok: true }, meta: {} });
+    expect(eliminada).toBe(true);
+
+    service.assignRoute('ruta-1', { personalIds: [], vehicleId: null }).subscribe();
+    const assignSinVehiculo = httpMock.expectOne('https://api.test/field/rutas/ruta-1/asignar');
+    expect(assignSinVehiculo.request.body).toEqual({ personalIds: [] });
+    assignSinVehiculo.flush(envelope({ ...RUTAS_FIXTURE[0], paradas: undefined }));
+  });
+
+  it('debe incluir vínculo de envío y POD al agregar una parada', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    service
+      .addStop('ruta-1', {
+        name: 'Cliente Logístico',
+        order: 3,
+        type: 'logistica',
+        envioId: 'e-1',
+        podReceptor: 'Ana',
+        podNotas: 'Recibido',
+      })
+      .subscribe();
+    const request = httpMock.expectOne('https://api.test/field/rutas/ruta-1/paradas');
+    expect(request.request.body).toEqual({
+      nombre: 'Cliente Logístico',
+      orden: 3,
+      tipo: 'logistica',
+      envioId: 'e-1',
+      podReceptor: 'Ana',
+      podNotas: 'Recibido',
+    });
+    request.flush(envelope({ ...RUTAS_FIXTURE[0].paradas[0], id: 'parada-3' }));
+  });
+
+  it('debe traducir errores de edición, asignación y baja', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    const errors: Error[] = [];
+    service
+      .updateRoute('ruta-1', { name: 'X', description: '' })
+      .subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas/ruta-1')
+      .flush({ mensaje: 'Sin permiso.' }, { status: 403, statusText: 'Forbidden' });
+    service
+      .assignRoute('ruta-1', { personalIds: [], vehicleId: null })
+      .subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas/ruta-1/asignar')
+      .flush({ mensaje: 'No existe.' }, { status: 404, statusText: 'Not Found' });
+    service.deleteRoute('ruta-1').subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas/ruta-1')
+      .flush({ mensaje: 'Error.' }, { status: 500, statusText: 'Error' });
+    expect(errors.map((e) => e.message)).toEqual(['Sin permiso.', 'No existe.', 'Error.']);
+
+    environment.apiUrl = '';
+    const missing: Error[] = [];
+    service
+      .updateRoute('ruta-1', { name: 'A', description: '' })
+      .subscribe({ error: (e: Error) => missing.push(e) });
+    service
+      .assignRoute('ruta-1', { personalIds: [], vehicleId: null })
+      .subscribe({ error: (e: Error) => missing.push(e) });
+    service.deleteRoute('ruta-1').subscribe({ error: (e: Error) => missing.push(e) });
+    expect(missing).toHaveLength(3);
+  });
 });
