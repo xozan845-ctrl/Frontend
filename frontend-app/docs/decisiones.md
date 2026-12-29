@@ -2626,3 +2626,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: el subapartado deja de ser placeholder y consume datos
   reales de field-service. Pruebas de adapter/contrato/servicio/store/componente
   y E2E (`R-E-42`) cubren el flujo.
+
+## ADR-100: Mapa de clientes con datos reales de field-service
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Mapa de clientes" era una página "En construcción";
+  `field-service` ya expone `GET /field/clientes` con contacto, dirección y
+  coordenadas.
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `ClienteLogistico` con
+    tolerancia a snake_case/camelCase/envelopes y `ClientesStore` con búsqueda,
+    selección y derivación de marcadores para el mapa.
+  - La ruta `/mapa-clientes` de logística reemplaza el placeholder por una
+    vista con resumen, búsqueda, lista de clientes y `MapPanelComponent`
+    reutilizado con marcadores de clientes geolocalizados.
+- **Consecuencias**: el subapartado consume datos reales y muestra ubicaciones
+  reportadas sin añadir un mapa nuevo. Pruebas de adapter/contrato/servicio/
+  store/componente y E2E (`R-E-43`) cubren el flujo.
