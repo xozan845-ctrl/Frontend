@@ -49,6 +49,216 @@ export class CompanyPersonalService {
   private readonly companiesEndpoint = environment.apiConfig?.endpoints?.companies || '/empresas';
   private readonly companiesUrl = `${environment.apiUrl}${this.companiesEndpoint}`;
   private readonly incorporationsUrl = `${environment.apiUrl}/incorporaciones`;
+  private mockSequence = 0;
+
+  /** Fixtures sólo para desarrollo/E2E (`dataSource: 'mock'`), con estado mutable. */
+  private readonly mockRoles: CompanyRole[] = [
+    {
+      id: 'rol-demo',
+      code: 'cajero',
+      name: 'Cajero',
+      description: 'Atención en caja y cobros',
+      permissions: ['catalogo.leer', 'ordenes.leer'],
+      businessId: null,
+      active: true,
+    },
+    {
+      id: 'rol-vendedor',
+      code: 'vendedor',
+      name: 'Vendedor de mostrador',
+      description: 'Ventas y atención al cliente',
+      permissions: ['catalogo.leer', 'ordenes.leer', 'ordenes.crear'],
+      businessId: null,
+      active: true,
+    },
+    {
+      id: 'rol-supervisor',
+      code: 'supervisor',
+      name: 'Supervisor de tienda',
+      description: 'Supervisión operativa de tienda',
+      permissions: ['catalogo.leer', 'ordenes.leer', 'reportes.leer'],
+      businessId: null,
+      active: false,
+    },
+    {
+      id: 'rol-empresario',
+      code: 'empresario',
+      name: 'Empresario',
+      description: 'Rol base con acceso completo a la empresa',
+      permissions: ['personal.gestionar', 'catalogo.leer', 'ordenes.leer'],
+      businessId: null,
+      active: true,
+    },
+  ];
+
+  private readonly mockPositions: CompanyPosition[] = [
+    {
+      id: 'puesto-demo',
+      code: 'caja_1',
+      name: 'Caja 1',
+      type: 'operativo',
+      storeId: 'tienda-demo',
+      storeName: 'Tienda Demo',
+      businessId: null,
+      metadata: { zona: 'mostrador' },
+      active: true,
+    },
+    {
+      id: 'puesto-bodega',
+      code: 'bodega',
+      name: 'Bodega',
+      type: 'operativo',
+      storeId: 'tienda-norte',
+      storeName: 'Tienda Norte',
+      businessId: null,
+      metadata: null,
+      active: false,
+    },
+  ];
+
+  private readonly mockAssignments: CompanyAssignment[] = [
+    {
+      id: 'asignacion-ana',
+      userId: 'staff-ana',
+      userName: 'Ana Pérez',
+      userEmail: 'ana@empresa.test',
+      roleId: 'rol-vendedor',
+      roleCode: 'vendedor',
+      roleName: 'Vendedor de mostrador',
+      storeId: 'tienda-demo',
+      storeName: 'Tienda Demo',
+      positionId: 'puesto-demo',
+      positionName: 'Caja 1',
+      businessId: 'negocio-demo',
+      status: 'activa',
+      participationPercentage: 15,
+      startAt: '2026-01-15T12:00:00.000Z',
+      endAt: null,
+    },
+    {
+      id: 'asignacion-luis',
+      userId: 'staff-luis',
+      userName: 'Luis Méndez',
+      userEmail: 'luis@empresa.test',
+      roleId: 'rol-demo',
+      roleCode: 'cajero',
+      roleName: 'Cajero',
+      storeId: 'tienda-norte',
+      storeName: 'Tienda Norte',
+      positionId: null,
+      positionName: null,
+      businessId: 'negocio-demo',
+      status: 'suspendida',
+      participationPercentage: 10,
+      startAt: '2026-02-01T12:00:00.000Z',
+      endAt: null,
+    },
+    {
+      id: 'asignacion-owner',
+      userId: 'usuario-empresario',
+      userName: 'Rosa Empresaria',
+      userEmail: 'empresario@tienda.test',
+      roleId: 'rol-empresario',
+      roleCode: 'empresario',
+      roleName: 'Empresario',
+      storeId: null,
+      storeName: null,
+      positionId: null,
+      positionName: null,
+      businessId: null,
+      status: 'activa',
+      participationPercentage: null,
+      startAt: '2025-12-01T12:00:00.000Z',
+      endAt: null,
+    },
+    {
+      id: 'asignacion-historial',
+      userId: 'staff-carla',
+      userName: 'Carla Ruiz',
+      userEmail: 'carla@empresa.test',
+      roleId: 'rol-demo',
+      roleCode: 'cajero',
+      roleName: 'Cajero',
+      storeId: 'tienda-demo',
+      storeName: 'Tienda Demo',
+      positionId: 'puesto-demo',
+      positionName: 'Caja 1',
+      businessId: 'negocio-demo',
+      status: 'finalizada',
+      participationPercentage: 12,
+      startAt: '2025-06-01T12:00:00.000Z',
+      endAt: '2025-11-30T12:00:00.000Z',
+    },
+  ];
+
+  private readonly mockInvitations: CompanyInvitation[] = [
+    {
+      id: 'invitacion-demo',
+      email: 'nuevo@empresa.test',
+      name: 'Nuevo Talento',
+      type: 'invitacion',
+      roleId: 'rol-demo',
+      roleName: 'Cajero',
+      companyName: 'Empresa Demo',
+      storeId: 'tienda-demo',
+      positionId: 'puesto-demo',
+      businessId: 'negocio-demo',
+      channel: 'email',
+      emailDelivered: false,
+      status: 'pendiente',
+      participationPercentage: 10,
+      expiresAt: '2099-12-31T12:00:00.000Z',
+      createdAt: '2026-03-01T12:00:00.000Z',
+      url: `${environment.frontendUrl}/incorporacion/token-invitacion-demo`,
+    },
+    {
+      id: 'invitacion-vencida',
+      email: 'vencida@empresa.test',
+      name: 'Invitación vencida',
+      type: 'contratacion',
+      roleId: 'rol-vendedor',
+      roleName: 'Vendedor de mostrador',
+      companyName: 'Empresa Demo',
+      storeId: 'tienda-norte',
+      positionId: null,
+      businessId: 'negocio-demo',
+      channel: 'whatsapp',
+      status: 'expirada',
+      participationPercentage: null,
+      expiresAt: '2026-01-01T12:00:00.000Z',
+      createdAt: '2025-12-28T12:00:00.000Z',
+      url: `${environment.frontendUrl}/incorporacion/token-invitacion-vencida`,
+    },
+  ];
+
+  private mockNext(prefix: string): string {
+    this.mockSequence += 1;
+    return `${prefix}-${this.mockSequence}`;
+  }
+
+  private mockRole(roleId: string): { code: string; name: string } {
+    const role = this.mockRoles.find((item) => item.id === roleId);
+    return { code: role?.code ?? roleId, name: role?.name ?? 'Rol demo' };
+  }
+
+  private mockStoreName(storeId: string | null | undefined): string | null {
+    if (storeId === 'tienda-demo') return 'Tienda Demo';
+    if (storeId === 'tienda-norte') return 'Tienda Norte';
+    return null;
+  }
+
+  private mockPositionName(positionId: string | null | undefined): string | null {
+    if (!positionId) return null;
+    return this.mockPositions.find((item) => item.id === positionId)?.name ?? null;
+  }
+
+  private copyAssignment(assignment: CompanyAssignment): CompanyAssignment {
+    return { ...assignment };
+  }
+
+  private copyInvitation(invitation: CompanyInvitation): CompanyInvitation {
+    return { ...invitation };
+  }
 
   private isMock(): boolean {
     return environment.apiConfig?.dataSource === 'mock';
@@ -78,17 +288,9 @@ export class CompanyPersonalService {
 
   listRoles(companyId: string): Observable<CompanyRole[]> {
     if (this.isMock()) {
-      return of([
-        {
-          id: 'rol-demo',
-          code: 'cajero',
-          name: 'Cajero',
-          description: 'Atención en caja',
-          permissions: ['catalogo.leer', 'ordenes.leer'],
-          businessId: null,
-          active: true,
-        },
-      ]).pipe(delay(100));
+      return of(
+        this.mockRoles.map((role) => ({ ...role, permissions: [...role.permissions] })),
+      ).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -103,15 +305,17 @@ export class CompanyPersonalService {
 
   createRole(companyId: string, data: CreateCompanyRoleData): Observable<CompanyRole> {
     if (this.isMock()) {
-      return of({
-        id: `rol-${data.code}`,
+      const role: CompanyRole = {
+        id: this.mockNext(`rol-${data.code}`),
         code: data.code,
         name: data.name,
         description: data.description ?? '',
-        permissions: data.permissions,
+        permissions: [...data.permissions],
         businessId: data.businessId ?? null,
         active: true,
-      }).pipe(delay(100));
+      };
+      this.mockRoles.push(role);
+      return of({ ...role, permissions: [...role.permissions] }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -140,15 +344,28 @@ export class CompanyPersonalService {
     data: UpdateCompanyRoleData,
   ): Observable<CompanyRole> {
     if (this.isMock()) {
-      return of({
-        id: roleId,
-        code: data.code ?? roleId,
-        name: data.name ?? roleId,
-        description: data.description ?? '',
-        permissions: data.permissions ?? [],
-        businessId: null,
-        active: data.active ?? true,
-      }).pipe(delay(100));
+      const index = this.mockRoles.findIndex((role) => role.id === roleId);
+      const current = index >= 0 ? this.mockRoles[index] : null;
+      const updated: CompanyRole = current
+        ? {
+            ...current,
+            ...(data.code !== undefined ? { code: data.code } : {}),
+            ...(data.name !== undefined ? { name: data.name } : {}),
+            ...(data.description !== undefined ? { description: data.description } : {}),
+            ...(data.permissions !== undefined ? { permissions: [...data.permissions] } : {}),
+            ...(data.active !== undefined ? { active: data.active } : {}),
+          }
+        : {
+            id: roleId,
+            code: data.code ?? roleId,
+            name: data.name ?? roleId,
+            description: data.description ?? '',
+            permissions: data.permissions ?? [],
+            businessId: null,
+            active: data.active ?? true,
+          };
+      if (index >= 0) this.mockRoles[index] = updated;
+      return of({ ...updated, permissions: [...updated.permissions] }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     const body: Record<string, unknown> = {};
@@ -175,7 +392,11 @@ export class CompanyPersonalService {
   }
 
   deleteRole(companyId: string, roleId: string): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const index = this.mockRoles.findIndex((role) => role.id === roleId);
+      if (index >= 0) this.mockRoles.splice(index, 1);
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .delete<unknown>(
@@ -191,17 +412,12 @@ export class CompanyPersonalService {
 
   listPositions(companyId: string): Observable<CompanyPosition[]> {
     if (this.isMock()) {
-      return of([
-        {
-          id: 'puesto-demo',
-          code: 'caja_1',
-          name: 'Caja 1',
-          type: 'operativo',
-          storeId: null,
-          businessId: null,
-          active: true,
-        },
-      ]).pipe(delay(100));
+      return of(
+        this.mockPositions.map((position) => ({
+          ...position,
+          ...(position.metadata ? { metadata: { ...position.metadata } } : {}),
+        })),
+      ).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -216,15 +432,19 @@ export class CompanyPersonalService {
 
   createPosition(companyId: string, data: CreateCompanyPositionData): Observable<CompanyPosition> {
     if (this.isMock()) {
-      return of({
-        id: `puesto-${data.code}`,
+      const position: CompanyPosition = {
+        id: this.mockNext(`puesto-${data.code}`),
         code: data.code,
         name: data.name,
         type: data.type ?? 'operativo',
         storeId: data.storeId ?? null,
+        storeName: this.mockStoreName(data.storeId),
         businessId: data.businessId ?? null,
+        metadata: data.metadata ? { ...data.metadata } : null,
         active: true,
-      }).pipe(delay(100));
+      };
+      this.mockPositions.push(position);
+      return of({ ...position }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -254,15 +474,35 @@ export class CompanyPersonalService {
     data: UpdateCompanyPositionData,
   ): Observable<CompanyPosition> {
     if (this.isMock()) {
-      return of({
-        id: positionId,
-        code: data.code ?? positionId,
-        name: data.name ?? positionId,
-        type: data.type ?? 'operativo',
-        storeId: data.storeId ?? null,
-        businessId: null,
-        active: data.active ?? true,
-      }).pipe(delay(100));
+      const index = this.mockPositions.findIndex((position) => position.id === positionId);
+      const current = index >= 0 ? this.mockPositions[index] : null;
+      const updated: CompanyPosition = current
+        ? {
+            ...current,
+            ...(data.code !== undefined ? { code: data.code } : {}),
+            ...(data.name !== undefined ? { name: data.name } : {}),
+            ...(data.type !== undefined ? { type: data.type } : {}),
+            ...(data.storeId !== undefined
+              ? { storeId: data.storeId, storeName: this.mockStoreName(data.storeId) }
+              : {}),
+            ...(data.metadata !== undefined
+              ? { metadata: data.metadata ? { ...data.metadata } : null }
+              : {}),
+            ...(data.active !== undefined ? { active: data.active } : {}),
+          }
+        : {
+            id: positionId,
+            code: data.code ?? positionId,
+            name: data.name ?? positionId,
+            type: data.type ?? 'operativo',
+            storeId: data.storeId ?? null,
+            storeName: this.mockStoreName(data.storeId),
+            businessId: data.businessId ?? null,
+            metadata: data.metadata ? { ...data.metadata } : null,
+            active: data.active ?? true,
+          };
+      if (index >= 0) this.mockPositions[index] = updated;
+      return of({ ...updated }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     const body: Record<string, unknown> = {};
@@ -291,7 +531,11 @@ export class CompanyPersonalService {
   }
 
   deletePosition(companyId: string, positionId: string): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const index = this.mockPositions.findIndex((position) => position.id === positionId);
+      if (index >= 0) this.mockPositions.splice(index, 1);
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .delete<unknown>(
@@ -307,7 +551,9 @@ export class CompanyPersonalService {
 
   listAssignments(companyId: string): Observable<CompanyAssignment[]> {
     if (this.isMock()) {
-      return of([]).pipe(delay(100));
+      return of(this.mockAssignments.map((assignment) => this.copyAssignment(assignment))).pipe(
+        delay(100),
+      );
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -327,24 +573,28 @@ export class CompanyPersonalService {
     data: CreateCompanyAssignmentData,
   ): Observable<CompanyAssignment> {
     if (this.isMock()) {
-      return of({
-        id: `asignacion-${Date.now()}`,
+      const member = this.mockAssignments.find((item) => item.userId === data.userId);
+      const role = this.mockRole(data.roleId);
+      const assignment: CompanyAssignment = {
+        id: this.mockNext('asignacion'),
         userId: data.userId,
-        userName: 'Persona Demo',
-        userEmail: 'persona@demo.test',
+        userName: member?.userName ?? 'Persona Demo',
+        userEmail: member?.userEmail ?? 'persona@demo.test',
         roleId: data.roleId,
-        roleCode: 'cajero',
-        roleName: 'Cajero',
+        roleCode: role.code,
+        roleName: role.name,
         storeId: data.storeId ?? null,
-        storeName: null,
+        storeName: this.mockStoreName(data.storeId),
         positionId: data.positionId ?? null,
-        positionName: null,
+        positionName: this.mockPositionName(data.positionId),
         businessId: data.businessId ?? null,
         status: 'activa',
         participationPercentage: data.participationPercentage ?? null,
-        startAt: null,
+        startAt: new Date().toISOString(),
         endAt: null,
-      }).pipe(delay(100));
+      };
+      this.mockAssignments.push(assignment);
+      return of(this.copyAssignment(assignment)).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -378,7 +628,26 @@ export class CompanyPersonalService {
     userId: string,
     data: TransferCompanyAssignmentData,
   ): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const assignment = this.mockAssignments.find(
+        (item) =>
+          item.userId === userId &&
+          item.businessId === data.originBusinessId &&
+          item.status !== 'finalizada',
+      );
+      if (assignment) {
+        const role = this.mockRole(data.roleId);
+        assignment.businessId = data.destinationBusinessId;
+        assignment.roleId = data.roleId;
+        assignment.roleCode = role.code;
+        assignment.roleName = role.name;
+        assignment.storeId = data.storeId ?? null;
+        assignment.storeName = this.mockStoreName(data.storeId);
+        assignment.positionId = data.positionId ?? null;
+        assignment.positionName = this.mockPositionName(data.positionId);
+      }
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .post<unknown>(
@@ -405,24 +674,54 @@ export class CompanyPersonalService {
     data: UpdateCompanyAssignmentData,
   ): Observable<CompanyAssignment> {
     if (this.isMock()) {
-      return of({
-        id: assignmentId,
-        userId: 'staff-demo',
-        userName: 'Persona Demo',
-        userEmail: 'persona@demo.test',
-        roleId: data.roleId ?? 'rol-demo',
-        roleCode: 'vendedor',
-        roleName: 'Vendedor',
-        storeId: data.storeId ?? null,
-        storeName: null,
-        positionId: data.positionId ?? null,
-        positionName: null,
-        businessId: null,
-        status: data.status ?? 'activa',
-        participationPercentage: data.participationPercentage ?? null,
-        startAt: null,
-        endAt: null,
-      }).pipe(delay(100));
+      const index = this.mockAssignments.findIndex((item) => item.id === assignmentId);
+      const current = index >= 0 ? this.mockAssignments[index] : null;
+      const role = this.mockRole(data.roleId ?? current?.roleId ?? 'rol-demo');
+      const updated: CompanyAssignment = current
+        ? {
+            ...current,
+            ...(data.roleId !== undefined
+              ? { roleId: data.roleId, roleCode: role.code, roleName: role.name }
+              : {}),
+            ...(data.storeId !== undefined
+              ? { storeId: data.storeId, storeName: this.mockStoreName(data.storeId) }
+              : {}),
+            ...(data.positionId !== undefined
+              ? {
+                  positionId: data.positionId,
+                  positionName: this.mockPositionName(data.positionId),
+                }
+              : {}),
+            ...(data.participationPercentage !== undefined
+              ? { participationPercentage: data.participationPercentage }
+              : {}),
+            ...(data.status !== undefined
+              ? {
+                  status: data.status,
+                  ...(data.status === 'finalizada' ? { endAt: new Date().toISOString() } : {}),
+                }
+              : {}),
+          }
+        : {
+            id: assignmentId,
+            userId: 'staff-demo',
+            userName: 'Persona Demo',
+            userEmail: 'persona@demo.test',
+            roleId: data.roleId ?? 'rol-demo',
+            roleCode: 'vendedor',
+            roleName: 'Vendedor',
+            storeId: data.storeId ?? null,
+            storeName: this.mockStoreName(data.storeId),
+            positionId: data.positionId ?? null,
+            positionName: this.mockPositionName(data.positionId),
+            businessId: null,
+            status: data.status ?? 'activa',
+            participationPercentage: data.participationPercentage ?? null,
+            startAt: null,
+            endAt: data.status === 'finalizada' ? new Date().toISOString() : null,
+          };
+      if (index >= 0) this.mockAssignments[index] = updated;
+      return of(this.copyAssignment(updated)).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     const body: Record<string, unknown> = {};
@@ -451,7 +750,14 @@ export class CompanyPersonalService {
   }
 
   deleteAssignment(companyId: string, assignmentId: string): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const assignment = this.mockAssignments.find((item) => item.id === assignmentId);
+      if (assignment) {
+        assignment.status = 'finalizada';
+        assignment.endAt = new Date().toISOString();
+      }
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .delete<unknown>(
@@ -467,7 +773,9 @@ export class CompanyPersonalService {
 
   listInvitations(companyId: string): Observable<CompanyInvitation[]> {
     if (this.isMock()) {
-      return of([]).pipe(delay(100));
+      return of(this.mockInvitations.map((invitation) => this.copyInvitation(invitation))).pipe(
+        delay(100),
+      );
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -487,22 +795,30 @@ export class CompanyPersonalService {
     data: CreateCompanyInvitationData,
   ): Observable<CompanyInvitation> {
     if (this.isMock()) {
-      return of({
-        id: `invitacion-${Date.now()}`,
+      const id = this.mockNext('invitacion');
+      const role = this.mockRole(data.roleId);
+      const channel = data.channel ?? 'email';
+      const invitation: CompanyInvitation = {
+        id,
         email: data.email,
         name: data.name ?? '',
         type: data.type,
         roleId: data.roleId,
-        roleName: 'Rol demo',
+        roleName: role.name,
+        companyName: 'Empresa Demo',
         storeId: data.storeId ?? null,
         positionId: data.positionId ?? null,
         businessId: data.businessId ?? null,
+        channel,
+        ...(channel === 'email' ? { emailDelivered: true } : {}),
         status: 'pendiente',
         participationPercentage: data.participationPercentage ?? null,
-        expiresAt: null,
-        createdAt: null,
-        url: `${environment.frontendUrl}/incorporacion/mock-token`,
-      }).pipe(delay(100));
+        expiresAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+        createdAt: new Date().toISOString(),
+        url: `${environment.frontendUrl}/incorporacion/token-${id}`,
+      };
+      this.mockInvitations.unshift(invitation);
+      return of(this.copyInvitation(invitation)).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -543,21 +859,38 @@ export class CompanyPersonalService {
     data: UpdateCompanyInvitationData,
   ): Observable<CompanyInvitation> {
     if (this.isMock()) {
-      return of({
-        id: invitationId,
-        email: 'nuevo@empresa.test',
-        name: data.name ?? '',
-        type: data.type ?? 'invitacion',
-        roleId: data.roleId ?? 'rol-demo',
-        roleName: 'Rol demo',
-        storeId: data.storeId ?? null,
-        positionId: data.positionId ?? null,
-        businessId: null,
-        status: 'pendiente',
-        participationPercentage: data.participationPercentage ?? null,
-        expiresAt: null,
-        createdAt: null,
-      }).pipe(delay(100));
+      const index = this.mockInvitations.findIndex((item) => item.id === invitationId);
+      const current = index >= 0 ? this.mockInvitations[index] : null;
+      const role = this.mockRole(data.roleId ?? current?.roleId ?? 'rol-demo');
+      const updated: CompanyInvitation = current
+        ? {
+            ...current,
+            ...(data.name !== undefined ? { name: data.name ?? '' } : {}),
+            ...(data.type !== undefined ? { type: data.type } : {}),
+            ...(data.roleId !== undefined ? { roleId: data.roleId, roleName: role.name } : {}),
+            ...(data.storeId !== undefined ? { storeId: data.storeId } : {}),
+            ...(data.positionId !== undefined ? { positionId: data.positionId } : {}),
+            ...(data.participationPercentage !== undefined
+              ? { participationPercentage: data.participationPercentage }
+              : {}),
+          }
+        : {
+            id: invitationId,
+            email: 'nuevo@empresa.test',
+            name: data.name ?? '',
+            type: data.type ?? 'invitacion',
+            roleId: data.roleId ?? 'rol-demo',
+            roleName: role.name,
+            storeId: data.storeId ?? null,
+            positionId: data.positionId ?? null,
+            businessId: null,
+            status: 'pendiente',
+            participationPercentage: data.participationPercentage ?? null,
+            expiresAt: null,
+            createdAt: null,
+          };
+      if (index >= 0) this.mockInvitations[index] = updated;
+      return of(this.copyInvitation(updated)).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     const body: Record<string, unknown> = {};
@@ -587,7 +920,11 @@ export class CompanyPersonalService {
   }
 
   deleteInvitation(companyId: string, invitationId: string): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const index = this.mockInvitations.findIndex((item) => item.id === invitationId);
+      if (index >= 0) this.mockInvitations.splice(index, 1);
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .delete<unknown>(
@@ -602,7 +939,11 @@ export class CompanyPersonalService {
   }
 
   revokeInvitation(companyId: string, invitationId: string): Observable<boolean> {
-    if (this.isMock()) return of(true).pipe(delay(100));
+    if (this.isMock()) {
+      const invitation = this.mockInvitations.find((item) => item.id === invitationId);
+      if (invitation) invitation.status = 'revocada';
+      return of(true).pipe(delay(100));
+    }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
       .post<unknown>(
@@ -619,24 +960,35 @@ export class CompanyPersonalService {
 
   resendInvitation(companyId: string, invitationId: string): Observable<CompanyInvitation> {
     if (this.isMock()) {
-      return of({
-        id: invitationId,
-        email: 'nuevo@empresa.test',
-        name: 'Nuevo',
-        type: 'invitacion',
-        roleId: 'rol-demo',
-        roleName: 'Rol demo',
-        storeId: null,
-        positionId: null,
-        businessId: null,
-        channel: 'email' as const,
-        emailDelivered: true,
-        status: 'pendiente',
-        participationPercentage: null,
-        expiresAt: null,
-        createdAt: null,
-        url: `${environment.frontendUrl}/incorporacion/mock-token`,
-      }).pipe(delay(100));
+      const index = this.mockInvitations.findIndex((item) => item.id === invitationId);
+      const current = index >= 0 ? this.mockInvitations[index] : null;
+      const updated: CompanyInvitation = current
+        ? {
+            ...current,
+            status: 'pendiente',
+            expiresAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+            url: `${environment.frontendUrl}/incorporacion/token-${invitationId}-${Date.now()}`,
+          }
+        : {
+            id: invitationId,
+            email: 'nuevo@empresa.test',
+            name: 'Nuevo',
+            type: 'invitacion',
+            roleId: 'rol-demo',
+            roleName: 'Rol demo',
+            storeId: null,
+            positionId: null,
+            businessId: null,
+            channel: 'email' as const,
+            emailDelivered: true,
+            status: 'pendiente',
+            participationPercentage: null,
+            expiresAt: null,
+            createdAt: null,
+            url: `${environment.frontendUrl}/incorporacion/mock-token`,
+          };
+      if (index >= 0) this.mockInvitations[index] = updated;
+      return of(this.copyInvitation(updated)).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();
     return this.http
@@ -668,9 +1020,9 @@ export class CompanyPersonalService {
         type: 'invitacion',
         companyName: 'Empresa Demo',
         roleName: 'Cajero',
-        storeId: null,
-        positionId: null,
-        expiresAt: null,
+        storeId: 'tienda-demo',
+        positionId: 'puesto-demo',
+        expiresAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
       }).pipe(delay(100));
     }
     if (!environment.apiUrl) return this.missingApiUrl();

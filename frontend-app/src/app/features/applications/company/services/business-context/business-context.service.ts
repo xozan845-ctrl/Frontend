@@ -30,6 +30,15 @@ export class BusinessContextService {
         packVersion: 1,
         isDefault: true,
       },
+      {
+        id: 'negocio-norte',
+        code: 'norte',
+        name: 'Negocio Norte',
+        verticalId: 'retail',
+        packCode: 'pack_retail_ecommerce',
+        packVersion: 1,
+        isDefault: false,
+      },
     ];
   }
 
