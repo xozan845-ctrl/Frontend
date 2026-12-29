@@ -14,7 +14,6 @@ import { centsToPriceInput } from '@domains/company-catalog/public-api';
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-price-modal.component.html',
-  styleUrl: './company-price-modal.component.css',
 })
 export class CompanyPriceModalComponent {
   readonly open = input(false);

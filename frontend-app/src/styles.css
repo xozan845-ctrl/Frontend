@@ -16,7 +16,6 @@ body {
     Arial,
     sans-serif;
   @apply bg-white dark:bg-surface-900 text-slate-900 dark:text-slate-100 transition-colors duration-300;
-  background: linear-gradient(to bottom, #ffffff, #f8fafc);
   animation: pageFadeIn 0.4s ease both;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -32,22 +31,6 @@ body {
 .dark ::placeholder {
   color: #94a3b8; /* slate-400 */
   opacity: 1;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #64748b;
-  opacity: 1;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #94a3b8;
-  opacity: 1;
-}
-
-.dark body {
-  background: linear-gradient(to bottom, #0a0a0a, #0d0d0d);
 }
 
 @layer base {
@@ -475,6 +458,7 @@ textarea:focus-visible,
    ============================================================================= */
 
 :root {
+  color-scheme: light;
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-hover: rgba(255, 255, 255, 0.8);
   --glass-bg-strong: rgba(255, 255, 255, 0.82);
@@ -504,6 +488,7 @@ textarea:focus-visible,
 }
 
 .dark {
+  color-scheme: dark;
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-bg-hover: rgba(255, 255, 255, 0.08);
   --glass-bg-strong: rgba(255, 255, 255, 0.1);
@@ -708,6 +693,14 @@ body {
   border-color: var(--glass-accent-soft);
   background: var(--glass-bg);
   box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.15);
+}
+
+/* Las opciones nativas de los selectores siguen el tema claro/oscuro
+   (R-AC-5, R-UX-3, R-UX-7): el popup del sistema no hereda el fondo del input. */
+select option,
+select optgroup {
+  background-color: var(--glass-bg-floating);
+  color: var(--glass-text);
 }
 
 .badge {

@@ -14,7 +14,6 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './company-attribute-schema-modal.component.html',
-  styleUrl: './company-attribute-schema-modal.component.css',
 })
 export class CompanyAttributeSchemaModalComponent {
   readonly open = input(false);
