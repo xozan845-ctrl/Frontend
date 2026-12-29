@@ -27,6 +27,8 @@ describe('EnviosComponent', () => {
   const assigningId = signal<string | null>(null);
   const advancingId = signal<string | null>(null);
   const statusFilter = signal('');
+  const hasMore = signal(false);
+  const loadingMore = signal(false);
   const store = {
     shipments: shipments.asReadonly(),
     loading: loading.asReadonly(),
@@ -38,10 +40,16 @@ describe('EnviosComponent', () => {
     }),
     assigningId: assigningId.asReadonly(),
     advancingId: advancingId.asReadonly(),
+    hasMore: hasMore.asReadonly(),
+    loadingMore: loadingMore.asReadonly(),
     load: vi.fn(),
+    loadMore: vi.fn(),
     assignProvider: vi.fn(),
     advanceStatus: vi.fn(),
     setStatusFilter: vi.fn((status: string) => statusFilter.set(status)),
+    setCompanyFilter: vi.fn(),
+    setBusinessFilter: vi.fn(),
+    setPageSize: vi.fn(),
   };
   const authUser = signal<{ id: string; role: string }>({ id: 'u-1', role: 'admin' });
   const authStore = {
@@ -72,6 +80,8 @@ describe('EnviosComponent', () => {
     loading.set(false);
     error.set(null);
     statusFilter.set('');
+    hasMore.set(false);
+    loadingMore.set(false);
     assigningId.set(null);
     advancingId.set(null);
     authUser.set({ id: 'u-1', role: 'admin' });
@@ -156,5 +166,37 @@ describe('EnviosComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="envios-error"]').textContent,
     ).toContain('No se pudieron cargar los envíos.');
+  });
+
+  it('debe recargar con filtros server-side y cargar mas paginas', async () => {
+    shipments.set([shipment]);
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const status = host.querySelector('[data-testid="envios-status-filter"]') as HTMLSelectElement;
+    status.value = 'entregada';
+    status.dispatchEvent(new Event('change'));
+    expect(store.setStatusFilter).toHaveBeenCalledWith('entregada');
+    expect(store.load).toHaveBeenCalled();
+
+    const company = host.querySelector('[data-testid="envios-company-filter"]') as HTMLInputElement;
+    company.value = 'empresa-1';
+    company.dispatchEvent(new Event('change'));
+    expect(store.setCompanyFilter).toHaveBeenCalledWith('empresa-1');
+    const business = host.querySelector(
+      '[data-testid="envios-business-filter"]',
+    ) as HTMLInputElement;
+    business.value = 'negocio-1';
+    business.dispatchEvent(new Event('change'));
+    expect(store.setBusinessFilter).toHaveBeenCalledWith('negocio-1');
+    const pageSize = host.querySelector('[data-testid="envios-page-size"]') as HTMLSelectElement;
+    pageSize.value = '10';
+    pageSize.dispatchEvent(new Event('change'));
+    expect(store.setPageSize).toHaveBeenCalledWith(10);
+
+    statusFilter.set('');
+    hasMore.set(true);
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="envios-load-more"]') as HTMLButtonElement).click();
+    expect(store.loadMore).toHaveBeenCalled();
   });
 });

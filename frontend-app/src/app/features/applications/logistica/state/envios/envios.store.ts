@@ -5,7 +5,7 @@ import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { AuthStore } from '../../../auth/public-api';
-import { ShipmentProvider } from '../../models/envio.model';
+import { FiltrosEnvio, Shipment, ShipmentProvider } from '../../models/envio.model';
 import { ENVIO_REPOSITORY } from '../../repositories/envio.repository';
 import type { EnviosState } from './envios.state';
 
@@ -16,6 +16,12 @@ const initialState: EnviosState = {
   statusFilter: '',
   assigningId: null,
   advancingId: null,
+  companyFilter: '',
+  businessFilter: '',
+  pageSize: 20,
+  loadingMore: false,
+  hasMore: false,
+  nextCursor: null,
 };
 
 /**
@@ -43,6 +49,14 @@ export const EnviosStore = signalStore(
         return role === 'admin' || role === 'super_admin';
       };
 
+      const filtrosActuales = (cursor?: string): FiltrosEnvio => ({
+        ...(store.statusFilter() ? { estado: store.statusFilter() } : {}),
+        ...(store.companyFilter().trim() ? { empresaId: store.companyFilter().trim() } : {}),
+        ...(store.businessFilter().trim() ? { negocioId: store.businessFilter().trim() } : {}),
+        limite: store.pageSize(),
+        ...(cursor ? { cursor } : {}),
+      });
+
       const load = rxMethod<void>(
         pipe(
           tap(() => patchState(store, { loading: true, error: null })),
@@ -55,8 +69,18 @@ export const EnviosStore = signalStore(
               });
               return EMPTY;
             }
-            return (isAdmin() ? envioRepo.listAdmin() : envioRepo.listCompany()).pipe(
-              tap((shipments) => patchState(store, { shipments, loading: false, error: null })),
+            const filtros = filtrosActuales();
+            return (isAdmin() ? envioRepo.listAdmin(filtros) : envioRepo.listCompany(filtros)).pipe(
+              tap((shipments) => {
+                const last = shipments[shipments.length - 1];
+                patchState(store, {
+                  shipments,
+                  loading: false,
+                  error: null,
+                  hasMore: shipments.length >= store.pageSize(),
+                  nextCursor: last?.id ?? null,
+                });
+              }),
               catchError((err: Error) => {
                 const message = err.message || 'No se pudieron cargar los envíos.';
                 patchState(store, { loading: false, error: message });
@@ -68,9 +92,46 @@ export const EnviosStore = signalStore(
         ),
       );
 
+      const loadMore = rxMethod<void>(
+        pipe(
+          tap(() => {
+            if (!store.hasMore() || store.loadingMore() || !store.nextCursor()) return;
+            patchState(store, { loadingMore: true, error: null });
+          }),
+          switchMap(() => {
+            const cursor = store.nextCursor();
+            if (!cursor || !store.hasMore() || !store.loadingMore()) return EMPTY;
+            const filtros = filtrosActuales(cursor);
+            return (isAdmin() ? envioRepo.listAdmin(filtros) : envioRepo.listCompany(filtros)).pipe(
+              tap((nuevas: Shipment[]) => {
+                const existentes = new Map(store.shipments().map((item) => [item.id, item]));
+                for (const item of nuevas) existentes.set(item.id, item);
+                const shipments = [...existentes.values()];
+                const last = nuevas[nuevas.length - 1];
+                patchState(store, {
+                  shipments,
+                  loadingMore: false,
+                  error: null,
+                  hasMore: nuevas.length >= store.pageSize(),
+                  nextCursor: last?.id ?? store.nextCursor(),
+                });
+              }),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudieron cargar más envíos.';
+                patchState(store, { loadingMore: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            );
+          }),
+        ),
+      );
+
       return {
         /** Carga los envíos según el rol de la sesión. */
         load,
+        /** Carga la siguiente página keyset usando el último id como cursor. */
+        loadMore,
 
         /** Asigna la flota de un envío híbrido. */
         assignProvider: rxMethod<{ id: string; provider: ShipmentProvider }>(
@@ -133,6 +194,18 @@ export const EnviosStore = signalStore(
         /** Aplica el filtro por estado de la lista (`''` = todas). */
         setStatusFilter(statusFilter: string): void {
           patchState(store, { statusFilter });
+        },
+
+        setCompanyFilter(companyFilter: string): void {
+          patchState(store, { companyFilter });
+        },
+
+        setBusinessFilter(businessFilter: string): void {
+          patchState(store, { businessFilter });
+        },
+
+        setPageSize(pageSize: number): void {
+          patchState(store, { pageSize: Math.max(1, Math.min(200, Math.trunc(pageSize))) });
         },
 
         clearError(): void {

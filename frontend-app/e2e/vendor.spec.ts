@@ -417,6 +417,27 @@ test('R-E-31: el empresario asigna la flota de un envío híbrido', async ({ pag
   await expect(page.getByTestId('envio-provider-label-e-1')).toContainText('empresa');
 });
 
+// R-E-50: el empresario filtra y pagina envíos con query params del backend
+// (`GET /empresarios/me/envios?estado=&limite=`, ADR-107).
+test('R-E-50: el empresario filtra envios con parametros del backend', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/envios', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('envios-page')).toBeVisible();
+  await expect(page.locator('[data-testid="envio-row"]')).toHaveCount(2);
+
+  await page.getByTestId('envios-page-size').selectOption('10');
+  const requestFiltrado = page.waitForRequest(
+    (request) =>
+      request.url().includes('/empresarios/me/envios') &&
+      request.url().includes('limite=10') &&
+      request.url().includes('estado=en_preparacion'),
+  );
+  await page.getByTestId('envios-status-filter').selectOption('en_preparacion');
+  await requestFiltrado;
+  await expect(page.locator('[data-testid="envio-row"]')).toHaveCount(1);
+  await expect(page.getByTestId('envios-table')).toContainText('BGH-ABC123-DEF456');
+});
+
 // R-E-33: el empresario consulta las rutas de campo, completa una parada y
 // cambia el estado de la ruta (`GET/PATCH /field/rutas`, ADR-39).
 test('R-E-33: el empresario opera las rutas de campo', async ({ page }) => {

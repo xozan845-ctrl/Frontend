@@ -112,4 +112,44 @@ describe('EnvioService', () => {
     expect(errors).toHaveLength(4);
     errors.forEach((error) => expect(error.message).toContain('apiUrl no configurado'));
   });
+
+  it('debe enviar filtros y paginacion como query params', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let admin: unknown;
+    let company: unknown;
+    service
+      .listAdmin({
+        estado: 'entregada',
+        empresaId: 'empresa-1',
+        negocioId: 'negocio-1',
+        cursor: 'envio-1',
+        limite: 10,
+      })
+      .subscribe((items) => (admin = items));
+    service
+      .listCompany({ estado: 'en_preparacion', limite: 5 })
+      .subscribe((items) => (company = items));
+
+    const adminRequest = httpMock.expectOne(
+      (request) =>
+        request.url === 'https://api.test/admin/envios' &&
+        request.params.get('estado') === 'entregada' &&
+        request.params.get('empresa_id') === 'empresa-1' &&
+        request.params.get('negocio_id') === 'negocio-1' &&
+        request.params.get('cursor') === 'envio-1' &&
+        request.params.get('limite') === '10',
+    );
+    adminRequest.flush(envelope([{ id: 'e-1' }]));
+    const companyRequest = httpMock.expectOne(
+      (request) =>
+        request.url === 'https://api.test/empresarios/me/envios' &&
+        request.params.get('estado') === 'en_preparacion' &&
+        request.params.get('limite') === '5' &&
+        !request.params.has('cursor'),
+    );
+    companyRequest.flush(envelope([{ id: 'e-2' }]));
+    expect(admin).toHaveLength(1);
+    expect(company).toHaveLength(1);
+  });
 });

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
@@ -9,7 +9,7 @@ import {
   adaptShipmentFromBackend,
   adaptShipmentsFromBackend,
 } from '../../adapters/envio/envio.adapter';
-import { Shipment, ShipmentProvider } from '../../models/envio.model';
+import { FiltrosEnvio, Shipment, ShipmentProvider } from '../../models/envio.model';
 import { EnvioRepository } from '../../repositories/envio.repository';
 
 /** Guías de despacho de logística (`/admin/envios`, `/empresarios/me/envios`, `/envios`). */
@@ -20,12 +20,12 @@ export class EnvioService implements EnvioRepository {
   private readonly http = inject(HttpClient);
   private readonly endpoints = environment.apiConfig.endpoints;
 
-  listAdmin(): Observable<Shipment[]> {
-    return this.list(`${environment.apiUrl}${this.endpoints.adminShipments}`);
+  listAdmin(filtros?: FiltrosEnvio): Observable<Shipment[]> {
+    return this.list(`${environment.apiUrl}${this.endpoints.adminShipments}`, filtros);
   }
 
-  listCompany(): Observable<Shipment[]> {
-    return this.list(`${environment.apiUrl}${this.endpoints.companyShipments}`);
+  listCompany(filtros?: FiltrosEnvio): Observable<Shipment[]> {
+    return this.list(`${environment.apiUrl}${this.endpoints.companyShipments}`, filtros);
   }
 
   assignProvider(id: string, provider: ShipmentProvider): Observable<Shipment> {
@@ -62,10 +62,16 @@ export class EnvioService implements EnvioRepository {
       );
   }
 
-  private list(url: string): Observable<Shipment[]> {
+  private list(url: string, filtros?: FiltrosEnvio): Observable<Shipment[]> {
     if (!environment.apiUrl) return this.missingApiUrl();
+    let params = new HttpParams();
+    if (filtros?.estado) params = params.set('estado', filtros.estado);
+    if (filtros?.empresaId) params = params.set('empresa_id', filtros.empresaId);
+    if (filtros?.negocioId) params = params.set('negocio_id', filtros.negocioId);
+    if (filtros?.cursor) params = params.set('cursor', filtros.cursor);
+    if (filtros?.limite) params = params.set('limite', String(filtros.limite));
 
-    return this.http.get<unknown>(url).pipe(
+    return this.http.get<unknown>(url, { params }).pipe(
       map((response) => adaptShipmentsFromBackend(response)),
       catchError((error: unknown) =>
         throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los envíos.'))),
