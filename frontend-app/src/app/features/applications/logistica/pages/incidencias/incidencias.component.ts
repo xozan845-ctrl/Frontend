@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectSeoPage } from '@core/services/seo/seo.service';
@@ -49,9 +49,38 @@ export default class IncidenciasComponent {
   readonly incidentForm = this.fb.nonNullable.group({
     type: ['mecanica', [Validators.required]],
     description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(500)]],
+    personalId: [''],
+    vehicleId: [''],
+    routeId: [''],
+  });
+  readonly referenceForm = this.fb.nonNullable.group({
+    personalId: [''],
+    vehicleId: [''],
+    routeId: [''],
   });
 
   private readonly loadIncidents = this.incidencias.load();
+  private lastSyncedSignature: string | null = null;
+
+  private readonly syncSelectedIncident = effect(() => {
+    const incident = this.incidencias.selectedIncident();
+    const signature = incident ? `${incident.id}:${incident.updatedAt}` : null;
+    if (signature === this.lastSyncedSignature) return;
+    this.syncReferenceForm(incident);
+  });
+
+  private syncReferenceForm(incident: FieldIncident | null): void {
+    this.lastSyncedSignature = incident ? `${incident.id}:${incident.updatedAt}` : null;
+    if (!incident) {
+      this.referenceForm.reset({ personalId: '', vehicleId: '', routeId: '' });
+      return;
+    }
+    this.referenceForm.patchValue({
+      personalId: incident.personalId ?? '',
+      vehicleId: incident.vehicleId ?? '',
+      routeId: incident.routeId ?? '',
+    });
+  }
 
   toggleForm(): void {
     this.showForm.update((open) => !open);
@@ -66,8 +95,17 @@ export default class IncidenciasComponent {
     this.incidencias.createIncident({
       type: raw.type,
       description: raw.description.trim(),
+      ...(raw.personalId.trim() ? { personalId: raw.personalId.trim() } : {}),
+      ...(raw.vehicleId.trim() ? { vehicleId: raw.vehicleId.trim() } : {}),
+      ...(raw.routeId.trim() ? { routeId: raw.routeId.trim() } : {}),
     });
-    this.incidentForm.reset({ type: 'mecanica', description: '' });
+    this.incidentForm.reset({
+      type: 'mecanica',
+      description: '',
+      personalId: '',
+      vehicleId: '',
+      routeId: '',
+    });
     this.showForm.set(false);
   }
 
@@ -78,6 +116,7 @@ export default class IncidenciasComponent {
 
   selectIncident(incident: FieldIncident): void {
     this.incidencias.selectIncident(incident.id);
+    this.syncReferenceForm(incident);
   }
 
   statusFor(incident: FieldIncident): string {
@@ -99,10 +138,14 @@ export default class IncidenciasComponent {
   }
 
   saveIncident(incident: FieldIncident): void {
+    const refs = this.referenceForm.getRawValue();
     this.incidencias.updateIncident({
       id: incident.id,
       status: this.statusFor(incident),
       resolution: this.resolutionFor(incident).trim() || undefined,
+      personalId: refs.personalId.trim(),
+      vehicleId: refs.vehicleId.trim(),
+      routeId: refs.routeId.trim(),
     });
     this.statusDrafts.update((drafts) => {
       const next = { ...drafts };

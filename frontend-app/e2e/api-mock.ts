@@ -1534,6 +1534,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const payload = request.postDataJSON() as {
           estado?: string;
           resolucion?: string;
+          personalId?: string | null;
+          vehiculoId?: string | null;
+          rutaId?: string | null;
         } | null;
         const incident = fieldIncidencias.find((candidate) => candidate.id === id);
         if (!incident) {
@@ -1542,6 +1545,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         }
         if (payload?.estado !== undefined) incident.estado = payload.estado;
         if (payload?.resolucion !== undefined) incident.resolucion = payload.resolucion;
+        if (payload?.personalId !== undefined) incident.personal_id = payload.personalId;
+        if (payload?.vehiculoId !== undefined) incident.vehiculo_id = payload.vehiculoId;
+        if (payload?.rutaId !== undefined) incident.ruta_id = payload.rutaId;
         incident.updated_at = '2026-10-23T10:00:00.000Z';
         await route.fulfill({ json: incident });
         return;
