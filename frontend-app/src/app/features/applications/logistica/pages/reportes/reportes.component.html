@@ -1,0 +1,127 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="reportes-page">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <nav
+        aria-label="Ruta de navegación"
+        class="mb-2 flex items-center gap-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase"
+      >
+        <span>Logística</span>
+        <span aria-current="page" class="text-accent-600 dark:text-accent-400">Reportes</span>
+      </nav>
+      <h1
+        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+      >
+        Reportes
+      </h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Resumen de guías de despacho por estado y montos consolidados.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary self-start sm:self-auto"
+      [disabled]="reportes.loading()"
+      data-testid="reportes-refresh"
+      (click)="reportes.load()"
+    >
+      <i
+        class="fa-solid fa-rotate text-xs"
+        [class.animate-spin]="reportes.loading()"
+        aria-hidden="true"
+      ></i>
+      Actualizar
+    </button>
+  </header>
+
+  @if (reportes.error(); as message) {
+    <div
+      class="alert alert-danger flex flex-col gap-2 p-4"
+      role="alert"
+      data-testid="reportes-error"
+    >
+      <p class="text-sm font-bold">{{ message }}</p>
+      <button type="button" class="btn btn-secondary btn-sm self-start" (click)="reportes.load()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (reportes.loading()) {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-live="polite">
+      <span class="sr-only">Cargando reporte…</span>
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+    </div>
+  } @else if (reportes.resumen(); as resumen) {
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de reportes">
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Total envíos</p>
+        <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="reportes-total">
+          {{ reportes.total() }}
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Entregadas</p>
+        <p
+          class="mt-1 font-heading text-xl font-black tabular-nums"
+          data-testid="reportes-delivered"
+        >
+          {{ resumen.entregada }} · {{ reportes.deliveredPercent() }}%
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Monto total</p>
+        <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="reportes-amount">
+          {{ resumen.montoTotal | appCurrency }}
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+          Monto entregado
+        </p>
+        <p
+          class="mt-1 font-heading text-xl font-black tabular-nums"
+          data-testid="reportes-delivered-amount"
+        >
+          {{ resumen.montoEntregado | appCurrency }}
+        </p>
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-4 p-5" aria-labelledby="reportes-estados-title">
+      <h2
+        id="reportes-estados-title"
+        class="font-heading text-lg font-black tracking-tight uppercase"
+      >
+        Envíos por estado
+      </h2>
+      <ul class="flex flex-col gap-4" data-testid="reportes-breakdown">
+        @for (item of reportes.statusBreakdown(); track item.status) {
+          <li class="flex flex-col gap-2" [attr.data-testid]="'reporte-estado-' + item.status">
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="font-bold">{{ item.label }}</span>
+              <span class="tabular-nums text-slate-500 dark:text-slate-400">
+                {{ item.count }} · {{ item.percent }}%
+              </span>
+            </div>
+            <div class="glass-subtle h-2 overflow-hidden rounded-full" role="presentation">
+              <div
+                class="h-full rounded-full"
+                [class]="toneClasses[item.tone]"
+                [style.width.%]="item.percent"
+              ></div>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <div class="card p-8 text-center" data-testid="reportes-empty">
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        No hay datos de logística para generar el reporte.
+      </p>
+    </div>
+  }
+</div>

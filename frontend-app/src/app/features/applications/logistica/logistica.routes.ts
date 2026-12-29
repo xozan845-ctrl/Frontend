@@ -8,12 +8,14 @@ import { CLIENTE_REPOSITORY } from './repositories/cliente.repository';
 import { INCIDENCIA_REPOSITORY } from './repositories/incidencia.repository';
 import { PEDIDO_REPOSITORY } from './repositories/pedido.repository';
 import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
+import { REPORTE_REPOSITORY } from './repositories/reporte.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
 import { EnvioService } from './services/envio/envio.service';
 import { ClienteService } from './services/cliente/cliente.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
 import { PedidoService } from './services/pedido/pedido.service';
 import { PersonalService } from './services/personal/personal.service';
+import { ReporteService } from './services/reporte/reporte.service';
 import { RutaService } from './services/ruta/ruta.service';
 import { EnviosStore } from './state/envios/envios.store';
 import { ClientesStore } from './state/clientes/clientes.store';
@@ -22,6 +24,7 @@ import { LogisticaDashboardStore } from './state/logistica-dashboard/logistica-d
 import { LogisticsCompanyStore } from './state/logistics-company/logistics-company.store';
 import { PedidosStore } from './state/pedidos/pedidos.store';
 import { PersonalStore } from './state/personal/personal.store';
+import { ReportesStore } from './state/reportes/reportes.store';
 import { RutasStore } from './state/rutas/rutas.store';
 
 /** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
@@ -138,12 +141,12 @@ export const LOGISTICA_ROUTES: Routes = [
         ],
         loadComponent: () => import('./pages/incidencias/incidencias.component'),
       },
-      comingSoonRoute(
-        'reportes',
-        'Reportes',
-        'Las métricas de entregas, tiempos y cumplimiento.',
-        'fa-solid fa-chart-column',
-      ),
+      {
+        path: 'reportes',
+        canActivate: [fieldGuard],
+        providers: [ReportesStore, { provide: REPORTE_REPOSITORY, useClass: ReporteService }],
+        loadComponent: () => import('./pages/reportes/reportes.component'),
+      },
       comingSoonRoute(
         'configuracion',
         'Configuración',
