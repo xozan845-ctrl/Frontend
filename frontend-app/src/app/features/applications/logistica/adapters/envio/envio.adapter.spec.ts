@@ -27,6 +27,30 @@ describe('envio.adapter', () => {
     expect(adaptShipmentFromBackend(SHIPMENTS_FIXTURE[1])?.amount).toBeUndefined();
   });
 
+  it('debe derivar la modalidad del proveedor cuando el backend omite modalidad_logistica', () => {
+    expect(
+      adaptShipmentFromBackend({
+        id: 'e-hibrida',
+        guia: 'G-H',
+        order_id: 'o-h',
+        empresa_id: 'emp-1',
+        proveedor_tipo: null,
+        estado: 'en_preparacion',
+      }),
+    ).toMatchObject({ id: 'e-hibrida', logisticsMode: 'hibrida', providerType: null });
+
+    expect(
+      adaptShipmentFromBackend({
+        id: 'e-empresa',
+        guia: 'G-E',
+        order_id: 'o-e',
+        empresa_id: 'emp-1',
+        proveedor_tipo: 'empresa',
+        estado: 'enviada',
+      }),
+    ).toMatchObject({ id: 'e-empresa', logisticsMode: 'propia', providerType: 'empresa' });
+  });
+
   it('debe tolerar camelCase, envelopes y descartar sin id', () => {
     expect(
       adaptShipmentFromBackend({

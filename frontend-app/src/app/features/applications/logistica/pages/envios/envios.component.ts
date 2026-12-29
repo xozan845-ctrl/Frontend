@@ -41,7 +41,9 @@ export default class EnviosComponent {
   private readonly loadShipments = this.envios.load();
 
   canAssign(shipment: Shipment): boolean {
-    return this.isEmpresario() && shipment.logisticsMode === 'hibrida';
+    // Solo un envío híbrido sin proveedor fijo acepta asignación; una vez fijado
+    // el backend responde ASIGNACION_FIJA.
+    return this.isEmpresario() && !shipment.providerType && shipment.logisticsMode === 'hibrida';
   }
 
   canAdvance(shipment: Shipment): boolean {
