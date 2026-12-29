@@ -9,6 +9,15 @@ describe('PersonalService', () => {
   let service: PersonalService;
   let httpMock: HttpTestingController;
   const originalApiUrl = environment.apiUrl;
+  const envelope = (data: unknown) => ({
+    data,
+    meta: {
+      timestamp: '2026-12-29T12:00:00.000Z',
+      path: '/api/v2/field/personal',
+      method: 'POST',
+      statusCode: 200,
+    },
+  });
 
   const build = () => {
     TestBed.configureTestingModule({
@@ -34,6 +43,44 @@ describe('PersonalService', () => {
     httpMock.expectOne('https://api.test/field/personal').flush(PERSONAL_FIXTURE);
 
     expect(result).toHaveLength(2);
+  });
+
+  it('debe crear un colaborador y desenvolver la respuesta', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .create({
+        name: 'Carla',
+        lastName: 'Ruiz',
+        cargo: 'conductor',
+        phone: '8888',
+        email: 'carla@test.dev',
+      })
+      .subscribe((employee) => (result = employee));
+
+    const request = httpMock.expectOne('https://api.test/field/personal');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      nombre: 'Carla',
+      apellido: 'Ruiz',
+      cargo: 'conductor',
+      telefono: '8888',
+      email: 'carla@test.dev',
+    });
+    request.flush(
+      envelope({
+        ...PERSONAL_FIXTURE[0],
+        id: 'personal-3',
+        nombre: 'Carla',
+        apellido: 'Ruiz',
+        cargo: 'conductor',
+        estado: 'activo',
+      }),
+    );
+
+    expect(result).toMatchObject({ id: 'personal-3', name: 'Carla', lastName: 'Ruiz' });
   });
 
   it('debe traducir errores y fallar sin apiUrl', () => {

@@ -450,6 +450,15 @@ test('R-E-34: el empresario consulta el personal de reparto', async ({ page }) =
   await expect(page.locator('[data-testid="personal-row"]')).toHaveCount(1);
   await page.getByTestId('personal-select-personal-2').click();
   await expect(page.getByTestId('personal-detail')).toContainText('Luis Méndez');
+
+  await page.getByTestId('personal-status-filter').selectOption('');
+  await page.getByTestId('personal-new').click();
+  await page.getByTestId('personal-new-name').fill('Carla');
+  await page.getByTestId('personal-new-lastname').fill('Ruiz');
+  await page.getByTestId('personal-new-cargo').selectOption('auxiliar');
+  await page.getByTestId('personal-create-submit').click();
+  await expect(page.getByTestId('personal-detail')).toContainText('Carla Ruiz');
+  await expect(page.locator('[data-testid="personal-row"]')).toHaveCount(3);
 });
 
 // R-E-35: el empresario consulta las incidencias de campo y actualiza su

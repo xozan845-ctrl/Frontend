@@ -46,6 +46,7 @@ describe('PersonalComponent', () => {
   const selectedEmployeeId = signal<string | null>(null);
   const query = signal('');
   const statusFilter = signal<string | null>(null);
+  const creating = signal(false);
   const filteredEmployees = computed(() =>
     employees().filter(
       (item) =>
@@ -57,6 +58,7 @@ describe('PersonalComponent', () => {
     () => employees().find((item) => item.id === selectedEmployeeId()) ?? null,
   );
   const store = {
+    creating: creating.asReadonly(),
     employees: employees.asReadonly(),
     loading: loading.asReadonly(),
     error: error.asReadonly(),
@@ -74,6 +76,7 @@ describe('PersonalComponent', () => {
       () => employees().filter((item) => ['descansando', 'inactivo'].includes(item.status)).length,
     ),
     load: vi.fn(),
+    createEmployee: vi.fn(),
     selectEmployee: vi.fn((id: string | null) => selectedEmployeeId.set(id)),
     setQuery: vi.fn((value: string) => query.set(value)),
     setStatusFilter: vi.fn((value: string | null) => statusFilter.set(value)),
@@ -101,6 +104,7 @@ describe('PersonalComponent', () => {
     selectedEmployeeId.set(null);
     query.set('');
     statusFilter.set(null);
+    creating.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -108,6 +112,32 @@ describe('PersonalComponent', () => {
     await setup();
 
     expect(store.load).toHaveBeenCalled();
+  });
+
+  it('debe crear un colaborador desde el formulario', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="personal-new"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const name = host.querySelector('[data-testid="personal-new-name"]') as HTMLInputElement;
+    name.value = 'Carla';
+    name.dispatchEvent(new Event('input'));
+    const lastName = host.querySelector(
+      '[data-testid="personal-new-lastname"]',
+    ) as HTMLInputElement;
+    lastName.value = 'Ruiz';
+    lastName.dispatchEvent(new Event('input'));
+    const cargo = host.querySelector('[data-testid="personal-new-cargo"]') as HTMLSelectElement;
+    cargo.value = 'auxiliar';
+    cargo.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="personal-create-submit"]') as HTMLButtonElement).click();
+
+    expect(store.createEmployee).toHaveBeenCalledWith({
+      name: 'Carla',
+      lastName: 'Ruiz',
+      cargo: 'auxiliar',
+    });
   });
 
   it('debe listar y mostrar la ficha seleccionada', async () => {

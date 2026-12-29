@@ -44,7 +44,18 @@ describe('PersonalStore', () => {
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
 
   const setup = () => {
-    repo = { list: vi.fn(() => of<FieldEmployee[]>([employee, resting])) };
+    repo = {
+      list: vi.fn(() => of<FieldEmployee[]>([employee, resting])),
+      create: vi.fn(() =>
+        of<FieldEmployee>({
+          ...resting,
+          id: 'personal-3',
+          name: 'Carla',
+          lastName: 'Ruiz',
+          status: 'activo',
+        }),
+      ),
+    };
     TestBed.configureTestingModule({
       providers: [
         PersonalStore,
@@ -87,6 +98,36 @@ describe('PersonalStore', () => {
 
     store.setStatusFilter(null);
     expect(store.filteredEmployees()).toHaveLength(2);
+  });
+
+  it('debe crear un colaborador y seleccionarlo', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(2));
+
+    store.createEmployee({ name: 'Carla', lastName: 'Ruiz', cargo: 'conductor' });
+
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(3));
+    expect(repo.create).toHaveBeenCalledWith({
+      name: 'Carla',
+      lastName: 'Ruiz',
+      cargo: 'conductor',
+    });
+    expect(store.selectedEmployeeId()).toBe('personal-3');
+    expect(store.creating()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Colaborador creado.');
+  });
+
+  it('debe registrar el error al crear un colaborador', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(2));
+    vi.mocked(repo.create).mockReturnValue(throwError(() => new Error('correo invalido')));
+
+    store.createEmployee({ name: 'Carla', cargo: 'conductor', email: 'mal' });
+
+    await vi.waitFor(() => expect(store.error()).toBe('correo invalido'));
+    expect(store.creating()).toBe(false);
   });
 
   it('debe seleccionar un colaborador', async () => {

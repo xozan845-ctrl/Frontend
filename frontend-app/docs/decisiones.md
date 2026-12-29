@@ -2391,3 +2391,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-98: Alta de repartidores desde la consola de logística
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la pantalla de repartidores solo listaba y filtraba personal;
+  `field-service` expone `POST /field/personal` con `nombre`, `cargo` y datos
+  opcionales de contacto.
+- **Decisión**:
+  - Ampliar `PersonalRepository`/`PersonalService` con `create`, que envía
+    `nombre`/`apellido`/`cargo`/`telefono`/`email` opcionales y desenvuelve el
+    envelope.
+  - `PersonalStore` incorpora `createEmployee` con estado `creating`,
+    inserción al inicio, selección automática y notificación.
+  - La página añade un formulario reactivo de alta (nombre, apellido, cargo,
+    teléfono, correo) con validación de correo opcional.
+- **Consecuencias**: el equipo incorpora repartidores desde la consola. Pruebas
+  de servicio, store, componente y E2E cubren el flujo nuevo.
