@@ -128,4 +128,25 @@ describe('IncidenciaService', () => {
     expect(missing).toHaveLength(2);
     missing.forEach((error) => expect(error.message).toContain('apiUrl no configurado'));
   });
+
+  it('debe enviar y limpiar referencias al actualizar una incidencia', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    service
+      .update('incidencia-1', {
+        status: 'en_progreso',
+        personalId: 'personal-2',
+        vehicleId: '',
+        routeId: 'ruta-2',
+      })
+      .subscribe();
+    const request = httpMock.expectOne('https://api.test/field/incidencias/incidencia-1');
+    expect(request.request.body).toEqual({
+      estado: 'en_progreso',
+      personalId: 'personal-2',
+      vehiculoId: null,
+      rutaId: 'ruta-2',
+    });
+    request.flush({ data: { ...INCIDENCIAS_FIXTURE[0], estado: 'en_progreso' }, meta: {} });
+  });
 });

@@ -65,6 +65,13 @@ export class IncidenciaService implements IncidenciaRepository {
       .patch<unknown>(`${environment.apiUrl}${this.endpoint}/${encodeURIComponent(id)}`, {
         ...(changes.status !== undefined ? { estado: changes.status } : {}),
         ...(changes.resolution !== undefined ? { resolucion: changes.resolution } : {}),
+        ...(changes.personalId !== undefined
+          ? { personalId: changes.personalId.trim() || null }
+          : {}),
+        ...(changes.vehicleId !== undefined
+          ? { vehiculoId: changes.vehicleId.trim() || null }
+          : {}),
+        ...(changes.routeId !== undefined ? { rutaId: changes.routeId.trim() || null } : {}),
       })
       .pipe(
         map((response) => {

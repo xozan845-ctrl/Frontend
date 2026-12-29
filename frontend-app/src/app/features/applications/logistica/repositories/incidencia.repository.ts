@@ -6,6 +6,9 @@ import { FieldIncident } from '../models/incidencia.model';
 export interface IncidenciaChanges {
   status?: string;
   resolution?: string;
+  personalId?: string;
+  vehicleId?: string;
+  routeId?: string;
 }
 
 /** Datos para reportar una incidencia (`POST /field/incidencias`). */
