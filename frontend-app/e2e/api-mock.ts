@@ -1165,6 +1165,39 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     );
   };
 
+  const fieldPedidos = [
+    {
+      id: 'pedido-1',
+      tenant_id: 'empresa-demo',
+      cliente: 'Farmacia Central',
+      direccion_entrega: 'Calle 1 #100',
+      lat: 12.136,
+      lng: -86.251,
+      estado: 'en_camino',
+      ruta_id: 'ruta-1',
+      notas: 'Entregar antes de mediodía',
+      synced: true,
+      deleted_at: null,
+      created_at: '2026-10-23T09:00:00.000Z',
+      updated_at: '2026-10-23T10:00:00.000Z',
+    },
+    {
+      id: 'pedido-2',
+      tenant_id: 'empresa-demo',
+      cliente: 'Bodega Norte',
+      direccion_entrega: 'Carretera Norte km 5',
+      lat: null,
+      lng: null,
+      estado: 'pendiente',
+      ruta_id: null,
+      notas: null,
+      synced: true,
+      deleted_at: null,
+      created_at: '2026-10-23T08:00:00.000Z',
+      updated_at: '2026-10-23T08:00:00.000Z',
+    },
+  ];
+
   const fieldIncidencias = [
     {
       id: 'incidencia-1',
@@ -1489,6 +1522,25 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'GET' && path === '/field/personal') {
         await route.fulfill({ json: fieldPersonal });
+        return;
+      }
+
+      if (method === 'GET' && path === '/field/pedidos') {
+        await route.fulfill({ json: fieldPedidos });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/field\/pedidos\/[^/]+\/estado$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as { estado?: string } | null;
+        const pedido = fieldPedidos.find((candidate) => candidate.id === id);
+        if (!pedido || !payload?.estado) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Pedido no encontrado.' } });
+          return;
+        }
+        pedido.estado = payload.estado;
+        pedido.updated_at = '2026-12-29T12:00:00.000Z';
+        await route.fulfill({ json: pedido });
         return;
       }
 

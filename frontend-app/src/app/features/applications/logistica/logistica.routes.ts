@@ -5,16 +5,19 @@ import { LogisticsCompanyService } from './services/logistics-company/logistics-
 import { fieldGuard } from '../auth/public-api';
 import { ENVIO_REPOSITORY } from './repositories/envio.repository';
 import { INCIDENCIA_REPOSITORY } from './repositories/incidencia.repository';
+import { PEDIDO_REPOSITORY } from './repositories/pedido.repository';
 import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
 import { EnvioService } from './services/envio/envio.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
+import { PedidoService } from './services/pedido/pedido.service';
 import { PersonalService } from './services/personal/personal.service';
 import { RutaService } from './services/ruta/ruta.service';
 import { EnviosStore } from './state/envios/envios.store';
 import { IncidenciasStore } from './state/incidencias/incidencias.store';
 import { LogisticaDashboardStore } from './state/logistica-dashboard/logistica-dashboard.store';
 import { LogisticsCompanyStore } from './state/logistics-company/logistics-company.store';
+import { PedidosStore } from './state/pedidos/pedidos.store';
 import { PersonalStore } from './state/personal/personal.store';
 import { RutasStore } from './state/rutas/rutas.store';
 
@@ -105,12 +108,12 @@ export const LOGISTICA_ROUTES: Routes = [
         providers: [RutasStore, { provide: RUTA_REPOSITORY, useClass: RutaService }],
         loadComponent: () => import('./pages/rutas/rutas.component'),
       },
-      comingSoonRoute(
-        'pedidos',
-        'Pedidos en ruta',
-        'El detalle de cada pedido que va camino al cliente.',
-        'fa-solid fa-box',
-      ),
+      {
+        path: 'pedidos',
+        canActivate: [fieldGuard],
+        providers: [PedidosStore, { provide: PEDIDO_REPOSITORY, useClass: PedidoService }],
+        loadComponent: () => import('./pages/pedidos/pedidos.component'),
+      },
       {
         path: 'repartidores',
         canActivate: [fieldGuard],
