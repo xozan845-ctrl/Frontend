@@ -55,6 +55,20 @@ export function paradaTypeLabel(type: string | undefined | null): string {
   return type || '—';
 }
 
+/** Datos para crear una ruta (`POST /field/rutas`). */
+export interface NuevaRuta {
+  name: string;
+  description: string;
+}
+
+/** Datos para agregar una parada (`POST /field/rutas/:id/paradas`). */
+export interface NuevaParada {
+  name: string;
+  address?: string;
+  order?: number;
+  type?: 'cliente' | 'logistica';
+}
+
 /** Porcentaje de paradas completadas (0–100). */
 export function rutaProgress(route: Ruta): number {
   if (route.stops.length === 0) return 0;

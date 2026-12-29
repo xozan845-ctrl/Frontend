@@ -2391,3 +2391,23 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-96: Alta de rutas y paradas en el módulo de logística
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la pantalla de rutas solo listaba, cambiaba estado y completaba
+  paradas existentes; no permitía crear rutas ni agregar paradas desde la
+  consola, aunque `field-service` expone `POST /field/rutas` y
+  `POST /field/rutas/:id/paradas`.
+- **Decisión**:
+  - Ampliar `RutaRepository`/`RutaService` con `create` y `addStop`, enviando
+    `nombre`/`descripcion` y `nombre`/`direccion`/`orden`/`tipo`
+    respectivamente y desenvolviendo el envelope de respuesta (`R-C-1`).
+  - `RutasStore` incorpora `createRoute` y `addStop` con estados
+    `creatingRoute`/`addingStop`, selección automática de la ruta creada y
+    manejo de errores con notificación.
+  - La página usa formularios reactivos tipados: alta de ruta en el encabezado
+    y alta de parada dentro del detalle de la ruta seleccionada.
+- **Consecuencias**: el equipo logístico crea rutas y paradas sin salir de la
+  consola. Pruebas de servicio, store, componente y E2E cubren el flujo nuevo.

@@ -4,12 +4,13 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptParadaFromBackend,
   adaptRutaFromBackend,
   adaptRutasFromBackend,
 } from '../../adapters/ruta/ruta.adapter';
-import { Parada, Ruta } from '../../models/ruta.model';
+import { NuevaParada, NuevaRuta, Parada, Ruta } from '../../models/ruta.model';
 import { RutaRepository } from '../../repositories/ruta.repository';
 
 /** Rutas y paradas de logística de campo (`/field/rutas`). */
@@ -29,6 +30,48 @@ export class RutaService implements RutaRepository {
         throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar las rutas.'))),
       ),
     );
+  }
+
+  create(input: NuevaRuta): Observable<Ruta> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    return this.http
+      .post<unknown>(`${environment.apiUrl}${this.endpoint}`, {
+        nombre: input.name,
+        descripcion: input.description,
+      })
+      .pipe(
+        map((response) => this.requireRoute(response)),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo crear la ruta.'))),
+        ),
+      );
+  }
+
+  addStop(routeId: string, input: NuevaParada): Observable<Parada> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    const body: Record<string, unknown> = {
+      nombre: input.name,
+      ...(input.address ? { direccion: input.address } : {}),
+      ...(input.order !== undefined ? { orden: input.order } : {}),
+      ...(input.type ? { tipo: input.type } : {}),
+    };
+    return this.http
+      .post<unknown>(
+        `${environment.apiUrl}${this.endpoint}/${encodeURIComponent(routeId)}/paradas`,
+        body,
+      )
+      .pipe(
+        map((response) => {
+          const stop = adaptParadaFromBackend(unwrapApiSingleResponse(response), routeId);
+          if (!stop) throw new Error('No se pudo interpretar la parada.');
+          return stop;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo agregar la parada.'))),
+        ),
+      );
   }
 
   updateStatus(routeId: string, status: string): Observable<Ruta> {
@@ -60,7 +103,7 @@ export class RutaService implements RutaRepository {
       )
       .pipe(
         map((response) => {
-          const stop = adaptParadaFromBackend(response, routeId);
+          const stop = adaptParadaFromBackend(unwrapApiSingleResponse(response), routeId);
           if (!stop) throw new Error('No se pudo interpretar la parada.');
           return stop;
         }),
@@ -71,7 +114,7 @@ export class RutaService implements RutaRepository {
   }
 
   private requireRoute(response: unknown): Ruta {
-    const route = adaptRutaFromBackend(response);
+    const route = adaptRutaFromBackend(unwrapApiSingleResponse(response));
     if (!route) throw new Error('No se pudo interpretar la ruta.');
     return route;
   }

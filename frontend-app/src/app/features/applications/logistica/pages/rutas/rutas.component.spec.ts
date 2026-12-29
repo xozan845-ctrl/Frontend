@@ -44,6 +44,8 @@ describe('RutasComponent', () => {
   const selectedRouteId = signal<string | null>(null);
   const savingRouteId = signal<string | null>(null);
   const savingStopId = signal<string | null>(null);
+  const creatingRoute = signal(false);
+  const addingStop = signal(false);
   const statusFilter = signal('');
   const selectedRoute = computed(
     () => routes().find((item) => item.id === selectedRouteId()) ?? null,
@@ -60,6 +62,8 @@ describe('RutasComponent', () => {
     }),
     savingRouteId: savingRouteId.asReadonly(),
     savingStopId: savingStopId.asReadonly(),
+    creatingRoute: creatingRoute.asReadonly(),
+    addingStop: addingStop.asReadonly(),
     selectedRoute,
     routeCount: computed(() => routes().length),
     totalStops: computed(() => routes().reduce((sum, item) => sum + item.stops.length, 0)),
@@ -69,6 +73,8 @@ describe('RutasComponent', () => {
     load: vi.fn(),
     selectRoute: vi.fn((id: string | null) => selectedRouteId.set(id)),
     setStatusFilter: vi.fn((status: string) => statusFilter.set(status)),
+    createRoute: vi.fn(),
+    addStop: vi.fn(),
     updateStatus: vi.fn(),
     toggleStop: vi.fn(),
   };
@@ -96,6 +102,8 @@ describe('RutasComponent', () => {
     statusFilter.set('');
     savingRouteId.set(null);
     savingStopId.set(null);
+    creatingRoute.set(false);
+    addingStop.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -103,6 +111,65 @@ describe('RutasComponent', () => {
     await setup();
 
     expect(store.load).toHaveBeenCalled();
+  });
+
+  it('debe crear una ruta desde el formulario', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="rutas-new"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="ruta-new-form"]')).not.toBeNull();
+    const name = host.querySelector('[data-testid="ruta-new-name"]') as HTMLInputElement;
+    name.value = 'Ruta Norte';
+    name.dispatchEvent(new Event('input'));
+    const desc = host.querySelector('[data-testid="ruta-new-description"]') as HTMLInputElement;
+    desc.value = 'Nueva ruta';
+    desc.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="ruta-create-submit"]') as HTMLButtonElement).click();
+
+    expect(store.createRoute).toHaveBeenCalledWith({
+      name: 'Ruta Norte',
+      description: 'Nueva ruta',
+    });
+  });
+
+  it('debe agregar una parada a la ruta seleccionada', async () => {
+    routes.set([route]);
+    selectedRouteId.set('ruta-1');
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="parada-new-toggle"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const name = host.querySelector('[data-testid="parada-new-name"]') as HTMLInputElement;
+    name.value = 'Cliente Nuevo';
+    name.dispatchEvent(new Event('input'));
+    const address = host.querySelector('[data-testid="parada-new-address"]') as HTMLInputElement;
+    address.value = 'Calle 2';
+    address.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="parada-add-submit"]') as HTMLButtonElement).click();
+
+    expect(store.addStop).toHaveBeenCalledWith({
+      routeId: 'ruta-1',
+      input: {
+        name: 'Cliente Nuevo',
+        address: 'Calle 2',
+        order: 2,
+        type: 'cliente',
+      },
+    });
+  });
+
+  it('debe impedir crear una ruta con nombre vacío', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="rutas-new"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const submit = host.querySelector('[data-testid="ruta-create-submit"]') as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    submit.click();
+    expect(store.createRoute).not.toHaveBeenCalled();
   });
 
   it('debe listar rutas y mostrar el detalle seleccionado', async () => {

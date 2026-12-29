@@ -434,6 +434,20 @@ test('R-E-33: el empresario opera las rutas de campo', async ({ page }) => {
   await page.getByTestId('ruta-target-status').selectOption('en_curso');
   await page.getByTestId('ruta-save-status').click();
   await expect(page.getByTestId('ruta-status-ruta-1')).toContainText('En curso');
+
+  await page.getByTestId('rutas-new').click();
+  await page.getByTestId('ruta-new-name').fill('Ruta Nueva');
+  await page.getByTestId('ruta-new-description').fill('Reparto zona sur');
+  await page.getByTestId('ruta-create-submit').click();
+  await expect(page.locator('[data-testid="ruta-row"]')).toHaveCount(2);
+  await expect(page.getByTestId('ruta-detail')).toContainText('Ruta Nueva');
+
+  await page.getByTestId('parada-new-toggle').click();
+  await page.getByTestId('parada-new-name').fill('Cliente Nuevo');
+  await page.getByTestId('parada-new-address').fill('Calle 2');
+  await page.getByTestId('parada-add-submit').click();
+  await expect(page.locator('[data-testid="parada-row"]')).toHaveCount(1);
+  await expect(page.getByTestId('ruta-detail')).toContainText('Cliente Nuevo');
 });
 
 // R-E-34: el empresario consulta el personal de campo, su disponibilidad y su

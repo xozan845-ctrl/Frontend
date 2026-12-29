@@ -4,7 +4,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { Parada, Ruta } from '../../models/ruta.model';
+import { NuevaParada, NuevaRuta, Parada, Ruta } from '../../models/ruta.model';
 import { RUTA_REPOSITORY } from '../../repositories/ruta.repository';
 import type { RutasState } from './rutas.state';
 
@@ -16,6 +16,8 @@ const initialState: RutasState = {
   statusFilter: '',
   savingRouteId: null,
   savingStopId: null,
+  creatingRoute: false,
+  addingStop: false,
 };
 
 /**
@@ -112,6 +114,63 @@ export const RutasStore = signalStore(
         setStatusFilter(statusFilter: string): void {
           patchState(store, { statusFilter });
         },
+
+        /** Crea una ruta y la deja seleccionada. */
+        createRoute: rxMethod<NuevaRuta>(
+          pipe(
+            tap(() => patchState(store, { creatingRoute: true, error: null })),
+            switchMap((input) =>
+              rutaRepo.create(input).pipe(
+                tap((created) => {
+                  patchState(store, {
+                    routes: [created, ...store.routes()],
+                    selectedRouteId: created.id,
+                    creatingRoute: false,
+                    error: null,
+                  });
+                  notificationService.showSuccess('Ruta creada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo crear la ruta.';
+                  patchState(store, { creatingRoute: false, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        /** Agrega una parada a la ruta y la incorpora al detalle. */
+        addStop: rxMethod<{ routeId: string; input: NuevaParada }>(
+          pipe(
+            tap(() => patchState(store, { addingStop: true, error: null })),
+            switchMap(({ routeId, input }) =>
+              rutaRepo.addStop(routeId, input).pipe(
+                tap((created) => {
+                  patchState(store, {
+                    routes: store
+                      .routes()
+                      .map((route) =>
+                        route.id === routeId
+                          ? { ...route, stops: [...route.stops, created] }
+                          : route,
+                      ),
+                    addingStop: false,
+                    error: null,
+                  });
+                  notificationService.showSuccess('Parada agregada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo agregar la parada.';
+                  patchState(store, { addingStop: false, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
 
         /** Cambia el estado de una ruta. */
         updateStatus: rxMethod<{ routeId: string; status: string }>(
