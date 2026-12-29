@@ -88,6 +88,33 @@
             placeholder="Describe lo ocurrido…"
           ></textarea>
         </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Personal (opcional)
+          <input
+            class="input font-mono"
+            formControlName="personalId"
+            data-testid="incidencia-new-personal"
+            placeholder="personal-1"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Vehículo (opcional)
+          <input
+            class="input font-mono"
+            formControlName="vehicleId"
+            data-testid="incidencia-new-vehicle"
+            placeholder="vehiculo-1"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold sm:col-span-2">
+          Ruta (opcional)
+          <input
+            class="input font-mono"
+            formControlName="routeId"
+            data-testid="incidencia-new-route"
+            placeholder="ruta-1"
+          />
+        </label>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn btn-secondary btn-sm" (click)="toggleForm()">
@@ -285,7 +312,33 @@
               <h3 class="text-[10px] font-black tracking-widest text-slate-500 uppercase">
                 Resolución
               </h3>
-              <div class="mt-3 flex flex-col gap-2">
+              <div class="mt-3 flex flex-col gap-2" [formGroup]="referenceForm">
+                <div class="grid gap-2 sm:grid-cols-3">
+                  <label class="flex flex-col gap-1 text-[10px] font-bold">
+                    Personal
+                    <input
+                      class="input py-1.5 font-mono text-xs"
+                      formControlName="personalId"
+                      data-testid="incidencia-personal"
+                    />
+                  </label>
+                  <label class="flex flex-col gap-1 text-[10px] font-bold">
+                    Vehículo
+                    <input
+                      class="input py-1.5 font-mono text-xs"
+                      formControlName="vehicleId"
+                      data-testid="incidencia-vehicle"
+                    />
+                  </label>
+                  <label class="flex flex-col gap-1 text-[10px] font-bold">
+                    Ruta
+                    <input
+                      class="input py-1.5 font-mono text-xs"
+                      formControlName="routeId"
+                      data-testid="incidencia-route"
+                    />
+                  </label>
+                </div>
                 <label for="incidencia-target-status" class="sr-only">Estado</label>
                 <select
                   id="incidencia-target-status"

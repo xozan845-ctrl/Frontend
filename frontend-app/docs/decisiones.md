@@ -2461,3 +2461,22 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: el equipo puede reportar incidencias desde la consola sin
   salir del módulo. Pruebas de servicio, store, componente y E2E cubren el
   flujo.
+
+## ADR-106: Referencias de personal, vehículo y ruta en incidencias
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: `field-service` admite `personalId`, `vehiculoId` y `rutaId` al
+  crear/actualizar incidencias, pero la consola solo capturaba tipo y
+  descripción y la resolución no permitía corregir las referencias.
+- **Decisión**:
+  - El formulario de alta incluye campos opcionales de personal, vehículo y
+    ruta; se envían en `POST /field/incidencias`.
+  - `IncidenciaChanges`, `IncidenciaService` y `IncidenciasStore` aceptan las
+    referencias en `PATCH /field/incidencias/:id`, enviando `null` cuando se
+    limpian.
+  - La ficha sincroniza un formulario reactivo de referencias con la incidencia
+    seleccionada y lo guarda junto con estado/resolución.
+- **Consecuencias**: las incidencias quedan vinculadas a recursos operativos y
+  pueden corregirse desde la consola. Pruebas de componente/servicio y E2E
+  (`R-E-49`) cubren alta y edición.
