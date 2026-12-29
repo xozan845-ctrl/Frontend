@@ -1,10 +1,18 @@
-.company-artwork {
-  background-color: var(--color-slate-950);
+.company-artwork::before {
+  position: absolute;
+  inset: 0;
+  background: url('/images/prisma/ondas-empresa.webp') center / 100% 100% no-repeat;
+  background-color: var(--color-slate-100);
+  content: '';
 }
 
 .company-artwork img {
-  max-height: min(58%, 100% - 21rem);
-  mask-image: radial-gradient(ellipse at center, black 54%, transparent 72%);
+  position: absolute;
+  top: max(20rem, 44%);
+  left: 50%;
+  width: min(62%, 22rem);
+  height: auto;
+  transform: translateX(-50%);
 }
 
 .company-password {
@@ -46,7 +54,7 @@ h2 {
   .company-progress {
     align-self: start;
     height: max(36rem, 100svh - 4rem);
-    color: white;
+    color: var(--color-slate-900);
   }
 }
 

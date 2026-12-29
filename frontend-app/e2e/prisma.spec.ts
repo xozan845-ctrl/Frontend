@@ -13,6 +13,8 @@ test('Prisma muestra solo el soporte flotante junto a los formularios en móvil'
 
   const layout = page.locator('app-header, app-footer');
   const help = page.getByRole('button', { name: 'Abrir soporte y contacto directo' });
+  const logo = page.getByRole('img', { name: 'TectoWave' });
+  await expect(logo).toBeInViewport();
   await expect(help).toBeVisible();
   await expect(layout).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Ingresar' })).toBeDisabled();
@@ -30,6 +32,7 @@ test('Prisma muestra solo el soporte flotante junto a los formularios en móvil'
 
   await page.getByRole('link', { name: 'Regístrate', exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);
+  await expect(logo).toBeInViewport();
   await expect(page.getByLabel('Nombre completo')).toBeVisible();
   await expect(layout).toHaveCount(0);
   await expect(help).toBeVisible();
@@ -45,12 +48,14 @@ test('Prisma muestra solo el soporte flotante junto a los formularios en móvil'
     page.getByRole('list', { name: 'Pasos para crear tu empresa' }).getByRole('listitem'),
   ).toHaveCount(4);
   await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
-  await expect(page.locator('img[src="/images/prisma/rayo.webp"]')).toBeHidden();
+  await expect(page.getByTestId('prisma-logo')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Crear cuenta y continuar' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('el progreso de empresa aparece en el panel del rayo en escritorio', async ({ page }) => {
+test('el progreso de empresa aparece junto al logo de TectoWave en escritorio', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/crear-empresa?vertical=retail&pack=pack_retail&intent=create');
   await expect(
@@ -58,6 +63,7 @@ test('el progreso de empresa aparece en el panel del rayo en escritorio', async 
   ).toBeVisible();
   await expect(page.locator('app-header, app-footer')).toHaveCount(0);
   const list = page.getByRole('list', { name: 'Pasos para crear tu empresa' });
+  const logo = page.getByRole('img', { name: 'TectoWave' });
   await expect(list.locator('[aria-current="step"]')).toContainText('Cuenta');
   await expect(list.getByRole('listitem').last()).toContainText('Listo');
   for (const step of ['Cuenta', 'Empresa y tienda', 'Productos', 'Listo']) {
@@ -65,19 +71,9 @@ test('el progreso de empresa aparece en el panel del rayo en escritorio', async 
     await expect(label).toBeInViewport();
     expect(await label.evaluate((node) => node.clientWidth)).toBeGreaterThan(1);
   }
-  const panel = page
-    .locator('div')
-    .filter({ has: list })
-    .filter({
-      has: page.locator('img[src="/images/prisma/rayo.webp"]'),
-    })
-    .last();
-  await expect(panel.locator('img[src="/images/prisma/rayo.webp"]')).toBeVisible();
+  const panel = page.locator('div').filter({ has: list }).filter({ has: logo }).last();
+  await expect(panel.getByRole('img', { name: 'TectoWave' })).toBeInViewport();
   await expect
-    .poll(() =>
-      panel
-        .locator('img[src="/images/prisma/rayo.webp"]')
-        .evaluate((image: HTMLImageElement) => image.naturalWidth),
-    )
+    .poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
 });

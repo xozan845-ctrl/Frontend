@@ -1,13 +1,18 @@
 .prisma-artwork {
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--color-slate-950);
+  background: url('/images/prisma/ondas-movil.webp') center / 100% 100% no-repeat;
+  background-color: var(--color-slate-100);
   color: white;
 }
 
 .prisma-artwork img {
-  object-fit: cover;
-  object-position: center 48%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(11rem, 72%);
+  height: auto;
+  transform: translate(-50%, -50%);
 }
 
 .prisma-field {
@@ -19,16 +24,17 @@
 }
 
 @media (width >= 48rem) {
-  .prisma-artwork img {
-    object-fit: contain;
-    object-position: center top;
+  .prisma-artwork {
+    background-image: url('/images/prisma/ondas-acceso.webp');
   }
 
-  .prisma-artwork::after {
-    position: absolute;
-    inset: 40% 0 0;
-    z-index: -1;
+  .prisma-artwork img {
+    top: 16%;
+    width: min(62%, 25rem);
+    transform: translateX(-50%);
+  }
+
+  .prisma-artwork p {
     background: linear-gradient(transparent, var(--color-slate-950));
-    content: '';
   }
 }
