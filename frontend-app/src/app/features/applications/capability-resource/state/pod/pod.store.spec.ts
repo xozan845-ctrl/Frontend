@@ -16,6 +16,7 @@ describe('PodStore', () => {
     requestUpload: ReturnType<typeof vi.fn>;
     uploadToUrl: ReturnType<typeof vi.fn>;
     confirm: ReturnType<typeof vi.fn>;
+    download: ReturnType<typeof vi.fn>;
   };
 
   const setup = (role = 'empresario') => {
@@ -31,6 +32,15 @@ describe('PodStore', () => {
       ),
       uploadToUrl: vi.fn(() => of(undefined)),
       confirm: vi.fn(() => of({ id: 'o-1' })),
+      download: vi.fn(() =>
+        of({
+          url: 'https://minio.test/evidencia',
+          expiresAt: '2026-12-29T12:10:00.000Z',
+          name: 'foto.png',
+          contentType: 'image/png',
+          sizeBytes: 4,
+        }),
+      ),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -103,5 +113,55 @@ describe('PodStore', () => {
 
     await expect(store.submit('e-1', 'Ana', '', photo, null)).resolves.toBe(false);
     expect(store.error()).toBe('boom');
+  });
+
+  it('actualiza la fila con la respuesta POD y selecciona el siguiente pendiente', async () => {
+    const store = setup();
+    repository.list.mockReturnValue(
+      of([
+        { id: 'e-1', guia: 'G-1', order_id: 'o-1', estado: 'en_preparacion' },
+        { id: 'e-2', guia: 'G-2', order_id: 'o-2', estado: 'en_preparacion' },
+      ]),
+    );
+    repository.action.mockReturnValue(
+      of({
+        data: {
+          id: 'e-1',
+          guia: 'G-1',
+          order_id: 'o-1',
+          estado: 'en_preparacion',
+          pod_receptor: 'Ana',
+          pod_notas: 'Portería',
+          pod_foto_objeto_id: 'obj-1',
+          pod_capturado_en: '2026-12-29T12:00:00.000Z',
+        },
+        meta: {},
+      }),
+    );
+    store.loadShipments();
+    await vi.waitFor(() => expect(store.shipments()).toHaveLength(2));
+    const photo = new File(['foto'], 'foto.jpg', { type: 'image/jpeg' });
+
+    await expect(store.submit('e-1', 'Ana', 'Portería', photo, null)).resolves.toBe(true);
+    expect(store.registeredShipments()).toHaveLength(1);
+    expect(store.registeredShipments()[0]).toMatchObject({
+      id: 'e-1',
+      podReceptor: 'Ana',
+      podPhotoId: 'obj-1',
+      podNotas: 'Portería',
+    });
+    expect(store.selectedShipmentId()).toBe('e-2');
+  });
+
+  it('descarga evidencia desde storage y expone la URL', async () => {
+    const store = setup();
+    await expect(store.downloadEvidence('obj-1')).resolves.toBe(true);
+    expect(storage.download).toHaveBeenCalledWith('obj-1');
+    expect(store.downloadUrl()).toBe('https://minio.test/evidencia');
+    expect(store.downloadingId()).toBeNull();
+
+    storage.download.mockReturnValue(throwError(() => new Error('sin acceso')));
+    await expect(store.downloadEvidence('obj-2')).resolves.toBe(false);
+    expect(store.error()).toBe('sin acceso');
   });
 });

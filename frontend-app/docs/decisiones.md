@@ -2410,3 +2410,23 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: el operador elige el envío real y evita intentos sobre
   envíos ya entregados/cancelados o con POD registrado. Pruebas de store y
   componente cubren la carga, el filtrado y el envío del formulario.
+
+## ADR-108: Visualización y descarga de evidencia POD
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: el selector de envíos pendientes de POD permite registrar
+  receptor y evidencia, pero los envíos con POD desaparecían del selector sin
+  que la consola mostrara la evidencia registrada ni permitiera descargarla.
+- **Decisión**:
+  - `PodShipment` expone `podNotas`, `podFotoObjetoId`, `podFirmaObjetoId` y
+    `podCapturadoEn` normalizados desde `EnvioResponseDto`.
+  - `PodStore` actualiza la fila con la respuesta del POST localmente,
+    selecciona el siguiente envío pendiente y calcula `registeredShipments`.
+  - Nueva acción `downloadEvidence` consulta `GET /storage/objetos/:id/descarga`
+    y expone la URL firmada para abrir la evidencia.
+  - La página muestra la lista de POD registrados con receptor, notas y botones
+    de descarga de foto/firma.
+- **Consecuencias**: el flujo de POD se cierra sin perder la evidencia tras el
+  registro. Pruebas de store/componente y E2E (`R-E-51`) cubren registro,
+  actualización local y descarga vía storage.

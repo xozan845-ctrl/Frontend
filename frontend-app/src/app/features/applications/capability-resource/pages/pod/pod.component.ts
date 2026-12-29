@@ -40,6 +40,10 @@ export default class PodComponent {
     this.store.loadShipments();
   }
 
+  downloadEvidence(objectId: string | null): void {
+    if (objectId) void this.store.downloadEvidence(objectId);
+  }
+
   async submit(): Promise<void> {
     const saved = await this.store.submit(
       this.store.selectedShipmentId() ?? '',

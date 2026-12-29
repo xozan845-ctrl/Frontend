@@ -26,7 +26,20 @@ describe('PodComponent', () => {
               ]),
             options: () => of([]),
             create: () => of({}),
-            action: () => of({}),
+            action: () =>
+              of({
+                data: {
+                  id: 'e-1',
+                  guia: 'BGH-1',
+                  order_id: 'o-1',
+                  estado: 'en_preparacion',
+                  pod_receptor: 'Ana',
+                  pod_notas: '',
+                  pod_foto_objeto_id: 'o-1',
+                  pod_capturado_en: '2026-12-29T12:00:00.000Z',
+                },
+                meta: {},
+              }),
           },
         },
         { provide: AuthStore, useValue: { user: () => ({ role: 'empresario' }) } },
@@ -36,6 +49,14 @@ describe('PodComponent', () => {
             requestUpload: () => of({ objectId: 'o-1', uploadUrl: 'x', headers: {} }),
             uploadToUrl: () => of(undefined),
             confirm: () => of({ id: 'o-1' }),
+            download: () =>
+              of({
+                url: 'https://minio.test/evidencia',
+                expiresAt: '2026-12-29T12:10:00.000Z',
+                name: 'foto.png',
+                contentType: 'image/png',
+                sizeBytes: 4,
+              }),
           },
         },
       ],
@@ -56,5 +77,19 @@ describe('PodComponent', () => {
     const select = host.querySelector('[data-testid="pod-shipment-select"]') as HTMLSelectElement;
     expect(select).not.toBeNull();
     expect(select.textContent).toContain('BGH-1');
+  });
+
+  it('muestra los POD registrados y permite descargar evidencia', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.componentInstance.store.loadShipments();
+    await vi.waitFor(() => expect(fixture.componentInstance.store.shipments()).toHaveLength(1));
+    const photo = new File(['foto'], 'foto.jpg', { type: 'image/jpeg' });
+    await expect(
+      fixture.componentInstance.store.submit('e-1', 'Ana', '', photo, null),
+    ).resolves.toBe(true);
+    fixture.detectChanges();
+    expect(host.querySelector('[data-testid="pod-registered"]')).not.toBeNull();
+    expect(host.textContent).toContain('Ana');
   });
 });

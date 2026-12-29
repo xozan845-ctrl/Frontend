@@ -1444,6 +1444,32 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'POST' && /^\/envios\/[^/]+\/prueba-entrega$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[2]);
+        const payload = request.postDataJSON() as {
+          receptor?: string;
+          notas?: string;
+          foto_objeto_id?: string;
+          firma_objeto_id?: string;
+        } | null;
+        const envio = envios.find((candidate) => candidate.id === id);
+        if (!envio || !payload?.receptor) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Envío no encontrado.' } });
+          return;
+        }
+        Object.assign(envio as Record<string, unknown>, {
+          pod_receptor: payload.receptor,
+          pod_notas: payload.notas ?? '',
+          pod_foto_objeto_id: payload.foto_objeto_id ?? null,
+          pod_firma_objeto_id: payload.firma_objeto_id ?? null,
+          pod_capturado_en: '2026-12-29T12:00:00.000Z',
+        });
+        await route.fulfill({
+          json: sinMonto(envio),
+        });
+        return;
+      }
+
       if (method === 'GET' && path === '/empresarios/me/envios') {
         await route.fulfill({ json: envios.map((envio) => sinMonto(envio)) });
         return;

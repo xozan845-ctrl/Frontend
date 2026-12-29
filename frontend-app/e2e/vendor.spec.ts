@@ -417,6 +417,31 @@ test('R-E-31: el empresario asigna la flota de un envío híbrido', async ({ pag
   await expect(page.getByTestId('envio-provider-label-e-1')).toContainText('empresa');
 });
 
+// R-E-51: el empresario registra POD y descarga la evidencia consultando storage
+// (`POST /envios/:id/prueba-entrega`, `GET /storage/objetos/:id/descarga`, ADR-108).
+test('R-E-51: el empresario registra POD y descarga la evidencia', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/prueba-entrega', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('pod-shipment-select')).toBeVisible();
+  await page.getByTestId('pod-shipment-select').selectOption('e-1');
+  await page.getByTestId('pod-receptor').fill('Ana Pérez');
+  await page.getByTestId('pod-notes').fill('Entregado en portería');
+  await page.locator('#pod-photo').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('foto'),
+  });
+  await page.getByTestId('pod-submit').click();
+
+  await expect(page.getByTestId('pod-registered')).toBeVisible();
+  await expect(page.getByTestId('pod-registered-row-e-1')).toContainText('Ana Pérez');
+  await page.getByTestId('pod-download-photo-e-1').click();
+  await expect(page.getByTestId('pod-download-link')).toHaveAttribute(
+    'href',
+    'https://minio.test/t-empresa-demo/objeto-1',
+  );
+});
+
 // R-E-33: el empresario consulta las rutas de campo, completa una parada y
 // cambia el estado de la ruta (`GET/PATCH /field/rutas`, ADR-39).
 test('R-E-33: el empresario opera las rutas de campo', async ({ page }) => {

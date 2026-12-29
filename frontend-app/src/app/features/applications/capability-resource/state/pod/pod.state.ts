@@ -8,6 +8,10 @@ export interface PodShipment {
   status: string;
   podRegistered: boolean;
   podReceptor: string | null;
+  podNotas: string;
+  podPhotoId: string | null;
+  podSignatureId: string | null;
+  podCapturedAt: string | null;
 }
 
 export interface PodState {
@@ -18,6 +22,8 @@ export interface PodState {
   saving: boolean;
   error: string | null;
   success: string | null;
+  downloadingId: string | null;
+  downloadUrl: string | null;
 }
 
 export function adaptPodShipment(row: ResourceRow): PodShipment | null {
@@ -28,7 +34,11 @@ export function adaptPodShipment(row: ResourceRow): PodShipment | null {
     return typeof value === 'string' ? value : '';
   };
   const podReceptor = texto('pod_receptor');
-  const podRegistered = Boolean(podReceptor) || Boolean(texto('pod_capturado_en'));
+  const podNotas = texto('pod_notas');
+  const podPhotoId = texto('pod_foto_objeto_id');
+  const podSignatureId = texto('pod_firma_objeto_id');
+  const podCapturedAt = texto('pod_capturado_en');
+  const podRegistered = Boolean(podReceptor) || Boolean(podCapturedAt);
   return {
     id,
     guia: texto('guia') || id,
@@ -36,5 +46,9 @@ export function adaptPodShipment(row: ResourceRow): PodShipment | null {
     status: texto('estado') || 'en_preparacion',
     podRegistered,
     podReceptor: podReceptor || null,
+    podNotas,
+    podPhotoId: podPhotoId || null,
+    podSignatureId: podSignatureId || null,
+    podCapturedAt: podCapturedAt || null,
   };
 }
