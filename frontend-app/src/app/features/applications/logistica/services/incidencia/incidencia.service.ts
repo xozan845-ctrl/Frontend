@@ -4,12 +4,17 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptIncidenciaFromBackend,
   adaptIncidenciasFromBackend,
 } from '../../adapters/incidencia/incidencia.adapter';
 import { FieldIncident } from '../../models/incidencia.model';
-import { IncidenciaChanges, IncidenciaRepository } from '../../repositories/incidencia.repository';
+import {
+  IncidenciaChanges,
+  IncidenciaRepository,
+  NuevaIncidencia,
+} from '../../repositories/incidencia.repository';
 
 /** Incidencias de logística de campo (`/field/incidencias`). */
 @Injectable({
@@ -30,6 +35,29 @@ export class IncidenciaService implements IncidenciaRepository {
     );
   }
 
+  create(input: NuevaIncidencia): Observable<FieldIncident> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    return this.http
+      .post<unknown>(`${environment.apiUrl}${this.endpoint}`, {
+        tipo: input.type,
+        descripcion: input.description,
+        ...(input.personalId ? { personalId: input.personalId } : {}),
+        ...(input.vehicleId ? { vehiculoId: input.vehicleId } : {}),
+        ...(input.routeId ? { rutaId: input.routeId } : {}),
+      })
+      .pipe(
+        map((response) => {
+          const incident = adaptIncidenciaFromBackend(unwrapApiSingleResponse(response));
+          if (!incident) throw new Error('No se pudo interpretar la incidencia.');
+          return incident;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo reportar la incidencia.'))),
+        ),
+      );
+  }
+
   update(id: string, changes: IncidenciaChanges): Observable<FieldIncident> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
@@ -40,7 +68,7 @@ export class IncidenciaService implements IncidenciaRepository {
       })
       .pipe(
         map((response) => {
-          const incident = adaptIncidenciaFromBackend(response);
+          const incident = adaptIncidenciaFromBackend(unwrapApiSingleResponse(response));
           if (!incident) throw new Error('No se pudo interpretar la incidencia.');
           return incident;
         }),

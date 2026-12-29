@@ -2391,3 +2391,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-97: Reporte de incidencias desde la consola de logística
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la pantalla de incidencias solo permitía filtrar, consultar y
+  actualizar incidencias existentes; `field-service` ya expone
+  `POST /field/incidencias` con `tipo` y `descripcion` obligatorios.
+- **Decisión**:
+  - Ampliar `IncidenciaRepository`/`IncidenciaService` con `create`, que envía
+    `tipo`/`descripcion` y referencias opcionales (`personalId`, `vehiculoId`,
+    `rutaId`) y desenvuelve el envelope.
+  - `IncidenciasStore` incorpora `createIncident` con estado `creating`,
+    inserción al inicio, selección automática y notificación de éxito/error.
+  - La página añade un formulario reactivo de alta con tipo y descripción.
+- **Consecuencias**: el equipo puede reportar incidencias desde la consola sin
+  salir del módulo. Pruebas de servicio, store, componente y E2E cubren el
+  flujo.

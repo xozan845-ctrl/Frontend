@@ -8,9 +8,19 @@ export interface IncidenciaChanges {
   resolution?: string;
 }
 
+/** Datos para reportar una incidencia (`POST /field/incidencias`). */
+export interface NuevaIncidencia {
+  type: string;
+  description: string;
+  personalId?: string;
+  vehicleId?: string;
+  routeId?: string;
+}
+
 /** Puerto de incidencias de logística de campo (`/field/incidencias`). */
 export interface IncidenciaRepository {
   list(): Observable<FieldIncident[]>;
+  create(input: NuevaIncidencia): Observable<FieldIncident>;
   update(id: string, changes: IncidenciaChanges): Observable<FieldIncident>;
 }
 

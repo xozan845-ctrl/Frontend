@@ -34,6 +34,7 @@ describe('IncidenciasComponent', () => {
   const selectedIncidentId = signal<string | null>(null);
   const statusFilter = signal<string | null>(null);
   const savingId = signal<string | null>(null);
+  const creating = signal(false);
   const filteredIncidents = computed(() =>
     statusFilter() ? incidents().filter((item) => item.status === statusFilter()) : incidents(),
   );
@@ -47,6 +48,7 @@ describe('IncidenciasComponent', () => {
     selectedIncidentId: selectedIncidentId.asReadonly(),
     statusFilter: statusFilter.asReadonly(),
     savingId: savingId.asReadonly(),
+    creating: creating.asReadonly(),
     filteredIncidents,
     selectedIncident,
     totalIncidents: computed(() => incidents().length),
@@ -58,6 +60,7 @@ describe('IncidenciasComponent', () => {
     load: vi.fn(),
     selectIncident: vi.fn((id: string | null) => selectedIncidentId.set(id)),
     setStatusFilter: vi.fn((value: string | null) => statusFilter.set(value)),
+    createIncident: vi.fn(),
     updateIncident: vi.fn(),
   };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
@@ -83,6 +86,7 @@ describe('IncidenciasComponent', () => {
     selectedIncidentId.set(null);
     statusFilter.set(null);
     savingId.set(null);
+    creating.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -90,6 +94,28 @@ describe('IncidenciasComponent', () => {
     await setup();
 
     expect(store.load).toHaveBeenCalled();
+  });
+
+  it('debe reportar una incidencia desde el formulario', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="incidencias-new"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const type = host.querySelector('[data-testid="incidencia-new-type"]') as HTMLSelectElement;
+    type.value = 'clima';
+    type.dispatchEvent(new Event('change'));
+    const desc = host.querySelector(
+      '[data-testid="incidencia-new-description"]',
+    ) as HTMLTextAreaElement;
+    desc.value = 'Lluvia fuerte';
+    desc.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="incidencia-create-submit"]') as HTMLButtonElement).click();
+
+    expect(store.createIncident).toHaveBeenCalledWith({
+      type: 'clima',
+      description: 'Lluvia fuerte',
+    });
   });
 
   it('debe listar y mostrar el detalle', async () => {

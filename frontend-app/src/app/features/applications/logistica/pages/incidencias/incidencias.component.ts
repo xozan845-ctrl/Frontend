@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import {
@@ -15,27 +16,60 @@ const INCIDENT_STATES = [
   { value: 'resuelta', label: 'Resuelta' },
 ] as const;
 
+const INCIDENT_TYPES = [
+  { value: 'mecanica', label: 'Mecánica' },
+  { value: 'accidente', label: 'Accidente' },
+  { value: 'salud', label: 'Salud' },
+  { value: 'clima', label: 'Clima' },
+  { value: 'otro', label: 'Otro' },
+] as const;
+
 /** Incidencias de logística de campo (ADR-41). */
 @Component({
   selector: 'app-incidencias-page',
   standalone: true,
-  imports: [DatePipe, SkeletonLoaderComponent],
+  imports: [DatePipe, ReactiveFormsModule, SkeletonLoaderComponent],
   templateUrl: './incidencias.component.html',
 })
 export default class IncidenciasComponent {
   readonly incidencias = inject(IncidenciasStore);
+  private readonly fb = inject(FormBuilder);
   private readonly seoService = injectSeoPage(
     'Incidencias — Logística',
-    'Consulta y resuelve las incidencias reportadas por el equipo de reparto.',
+    'Reporta, consulta y resuelve las incidencias del equipo de reparto.',
   );
 
   readonly incidentStates = INCIDENT_STATES;
+  readonly incidentTypes = INCIDENT_TYPES;
   readonly typeLabel = incidenciaTypeLabel;
   readonly statusLabel = incidenciaStatusLabel;
   readonly statusDrafts = signal<Partial<Record<string, string>>>({});
   readonly resolutionDrafts = signal<Partial<Record<string, string>>>({});
+  readonly showForm = signal(false);
+  readonly incidentForm = this.fb.nonNullable.group({
+    type: ['mecanica', [Validators.required]],
+    description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(500)]],
+  });
 
   private readonly loadIncidents = this.incidencias.load();
+
+  toggleForm(): void {
+    this.showForm.update((open) => !open);
+  }
+
+  submitIncident(): void {
+    if (this.incidentForm.invalid || this.incidencias.creating()) {
+      this.incidentForm.markAllAsTouched();
+      return;
+    }
+    const raw = this.incidentForm.getRawValue();
+    this.incidencias.createIncident({
+      type: raw.type,
+      description: raw.description.trim(),
+    });
+    this.incidentForm.reset({ type: 'mecanica', description: '' });
+    this.showForm.set(false);
+  }
 
   onStatusFilterChange(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
