@@ -35,11 +35,6 @@ export function adaptStoreFromBackend(raw: unknown): Store | null {
     tienda.propietario_usuario_id !== ''
       ? { ownerUserId: String(tienda.propietario_usuario_id) }
       : {}),
-    ...(tienda.participacion_porcentaje !== null &&
-    tienda.participacion_porcentaje !== undefined &&
-    Number.isFinite(Number(tienda.participacion_porcentaje))
-      ? { participationPercentage: Number(tienda.participacion_porcentaje) }
-      : {}),
     ...(typeof tienda.creado_en === 'string' && tienda.creado_en
       ? { createdAt: tienda.creado_en }
       : {}),

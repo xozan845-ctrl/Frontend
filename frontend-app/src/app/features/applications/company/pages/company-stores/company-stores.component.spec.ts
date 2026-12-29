@@ -17,17 +17,7 @@ const store: CompanyStore = {
   sellerId: 'vendedor-1',
   name: 'Tienda Centro',
   description: 'Sucursal central',
-  participationPercentage: 100,
   createdAt: '2026-10-21T10:00:00.000Z',
-};
-
-const companyOwnedStore: CompanyStore = {
-  ...store,
-  id: 'tienda-2',
-  sellerId: '',
-  name: 'Tienda Propia',
-  description: '',
-  participationPercentage: 0,
 };
 
 describe('CompanyStoresComponent', () => {
@@ -94,7 +84,7 @@ describe('CompanyStoresComponent', () => {
     expect(portal.loadStores).toHaveBeenCalled();
   });
 
-  it('debe listar tiendas con participación y storefront', async () => {
+  it('debe listar tiendas con storefront', async () => {
     stores.set([store]);
     const fixture = await setup();
 
@@ -103,10 +93,6 @@ describe('CompanyStoresComponent', () => {
     ).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Tienda Centro');
     expect(fixture.nativeElement.textContent).toContain('Tiendas del negocio activo');
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="company-store-participation"]')
-        .textContent,
-    ).toContain('100%');
     expect(
       fixture.nativeElement
         .querySelector('[data-testid="company-store-link-tienda-1"]')
@@ -136,15 +122,6 @@ describe('CompanyStoresComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="company-store-logo-fallback"]'),
     ).not.toBeNull();
-  });
-
-  it('debe ocultar la participación cuando la tienda no tiene vendedor', async () => {
-    stores.set([companyOwnedStore]);
-    const fixture = await setup();
-
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="company-store-participation"]'),
-    ).toBeNull();
   });
 
   it('debe mostrar enlaces de ubicación para Google Maps y Waze', async () => {

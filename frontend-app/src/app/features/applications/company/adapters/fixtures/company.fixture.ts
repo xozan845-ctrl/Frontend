@@ -41,6 +41,5 @@ export const COMPANY_SELLER_FIXTURE = {
   correo: 'vendedor@tienda.test',
   rol: 'vendedor',
   tenant_id: 'dfe0cfe4-8ddc-42bf-8dd2-6c3cb43544b3',
-  participacion_porcentaje: 25,
   creado_en: '2026-10-21T19:43:28.255Z',
 } as const;

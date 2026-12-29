@@ -23,7 +23,6 @@ const seller: CompanySeller = {
   name: 'Vera',
   email: 'vera@tienda.test',
   role: 'vendedor',
-  participationPercentage: 25,
 };
 
 describe('CompanyStore', () => {
@@ -262,7 +261,6 @@ describe('CompanyStore', () => {
       name: 'Vera',
       email: 'vera@tienda.test',
       password: 'secreto123',
-      participationPercentage: 25,
     });
 
     await vi.waitFor(() => expect(store.sellers()).toEqual([seller]));
@@ -270,7 +268,6 @@ describe('CompanyStore', () => {
       name: 'Vera',
       email: 'vera@tienda.test',
       password: 'secreto123',
-      participationPercentage: 25,
     });
     expect(notification.showSuccess).toHaveBeenCalledWith('Vendedor Vera creado.');
   });
@@ -282,7 +279,6 @@ describe('CompanyStore', () => {
       name: 'Vera',
       email: 'vera@tienda.test',
       password: 'secreto123',
-      participationPercentage: 25,
     });
 
     expect(repo.createSeller).not.toHaveBeenCalled();
@@ -300,7 +296,6 @@ describe('CompanyStore', () => {
       name: 'Vera',
       email: 'vera@tienda.test',
       password: 'secreto123',
-      participationPercentage: 25,
     });
 
     await vi.waitFor(() => expect(store.error()).toBe('ya existe una cuenta con ese correo'));
@@ -374,7 +369,6 @@ describe('CompanyStore', () => {
       name: 'Vera',
       email: 'vera@tienda.test',
       password: 'secreto123',
-      participationPercentage: 25,
     });
 
     await vi.waitFor(() => expect(store.error()).toBe('No se pudo crear el vendedor.'));

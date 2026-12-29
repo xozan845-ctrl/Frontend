@@ -5,7 +5,6 @@ import type { CompanySeller } from './company.model';
 export interface CreateSellerInvitationData {
   email: string;
   storeId: string;
-  participationPercentage: number;
   name?: string;
 }
 
@@ -16,7 +15,6 @@ export interface SellerInvitation {
   storeId: string;
   storeName: string;
   email: string;
-  participationPercentage: number;
   status: string;
   expiresAt: string;
   invitationUrl: string;
@@ -28,7 +26,6 @@ export interface SellerInvitationSummary {
   email: string;
   storeId: string;
   storeName: string;
-  participationPercentage: number;
   status: string;
   expiresAt: string;
 }
@@ -44,7 +41,6 @@ export interface PublicSellerInvitation {
   email: string;
   companyName: string;
   storeName: string;
-  participationPercentage: number;
   expiresAt: string;
 }
 

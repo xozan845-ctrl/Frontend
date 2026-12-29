@@ -41,7 +41,6 @@ describe('company.contract', () => {
       name: 'Vendedor Prueba',
       email: 'vendedor@tienda.test',
       role: 'vendedor',
-      participationPercentage: 25,
     });
   });
 

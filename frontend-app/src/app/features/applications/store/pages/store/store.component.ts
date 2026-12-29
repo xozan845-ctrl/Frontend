@@ -18,7 +18,7 @@ import { StoreLogoStore } from '../../state/store-logo/store-logo.store';
 
 /**
  * Ficha de la tienda del vendedor (`GET /vendedores/me/tienda`, ADR-31):
- * identidad, empresa, participación y accesos a la tienda pública y al panel.
+ * identidad, empresa y accesos a la tienda pública y al panel.
  */
 @Component({
   selector: 'app-vendor-store',
@@ -39,7 +39,7 @@ export default class VendorStoreComponent {
   private readonly mediaUploads = inject(MediaBackgroundUploadService);
   private readonly seoService = injectSeoPage(
     'Mi tienda — Panel del vendedor',
-    'Consulta la ficha de tu tienda, su empresa, participación y enlace público.',
+    'Consulta la ficha de tu tienda, su empresa y enlace público.',
   );
 
   /** Refleja el nombre de la tienda en la pestaña. */

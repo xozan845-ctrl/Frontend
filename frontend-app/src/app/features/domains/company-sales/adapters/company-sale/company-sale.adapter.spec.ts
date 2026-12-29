@@ -115,7 +115,6 @@ function store(overrides: Partial<CompanyStore> = {}): CompanyStore {
     sellerId: '',
     name: 'Tienda Norte',
     description: '',
-    participationPercentage: 10,
     createdAt: daysAgo(100),
     ...overrides,
   };

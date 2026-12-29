@@ -200,7 +200,7 @@ export const CompanyStore = signalStore(
           ),
         ),
 
-        /** Crea un vendedor con participación dentro de la empresa activa. */
+        /** Crea un vendedor dentro de la empresa activa. */
         createSeller: rxMethod<CreateCompanySellerData>(
           pipe(
             tap(() => patchState(store, { saving: true, error: null })),

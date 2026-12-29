@@ -42,7 +42,7 @@ const DOMAIN_PART = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   templateUrl: './company-vendors.component.html',
 })
 export default class CompanyVendorsComponent {
-  /** Oculta la cabecera de página cuando se embebe en la pestaña Participación. */
+  /** Oculta la cabecera de página cuando se embebe en otra vista. */
   readonly embedded = input(false);
 
   readonly companyStore = inject(CompanyStore);
@@ -55,7 +55,7 @@ export default class CompanyVendorsComponent {
   private readonly notifications = inject(NotificationService);
   private readonly seoService = injectSeoPage(
     'Vendedores — Empresa',
-    'Invita y administra vendedores con participación en las tiendas de tu empresa.',
+    'Invita y administra vendedores en las tiendas de tu empresa.',
   );
 
   readonly company = this.companyStore.company;
@@ -91,7 +91,6 @@ export default class CompanyVendorsComponent {
       emailDomain: ['gmail.com', Validators.required],
       emailDomainCustom: [''],
       storeId: ['', Validators.required],
-      participationPercentage: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     },
     { validators: [this.emailGroupValidator] },
   );
@@ -139,7 +138,6 @@ export default class CompanyVendorsComponent {
       '',
       `*${this.companyName()}* te invita a administrar la tienda *${invitation.storeName}*.`,
       '',
-      `📊 Participación: *${invitation.participationPercentage} %*`,
       `⏳ Invitación válida hasta: *${this.formatExpiry(invitation.expiresAt)}*`,
       '',
       'Crea tu cuenta aquí:',
@@ -180,7 +178,6 @@ export default class CompanyVendorsComponent {
       emailDomain: 'gmail.com',
       emailDomainCustom: '',
       storeId: '',
-      participationPercentage: 0,
     });
     this.invitationForm.markAsPristine();
     this.invitationForm.markAsUntouched();
@@ -229,13 +226,12 @@ export default class CompanyVendorsComponent {
     const companyId = this.tenantId();
     if (!companyId) return;
 
-    const { storeId, participationPercentage } = this.invitationForm.getRawValue();
+    const { storeId } = this.invitationForm.getRawValue();
     this.vendors.createInvitation({
       companyId,
       data: {
         email,
         storeId,
-        participationPercentage,
       },
     });
   }

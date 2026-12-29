@@ -7,9 +7,8 @@ import { CompanyPersonalService } from '../../services/company-personal/company-
 import { CompanyPersonalStore } from '../../state/company-personal/company-personal.store';
 
 /**
- * Ruta lazy de Personal. La pestaña Participación administra el porcentaje
- * sobre ventas de cada asignación desde el mismo store. El portal de tiendas
- * sigue siendo necesario para asignar una tienda al invitar personal.
+ * Ruta lazy de Personal. El portal de tiendas sigue siendo necesario para
+ * asignar una tienda al invitar personal.
  */
 export const COMPANY_PERSONAL_ROUTES: Routes = [
   {

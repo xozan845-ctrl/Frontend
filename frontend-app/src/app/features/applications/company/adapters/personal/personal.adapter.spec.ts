@@ -32,12 +32,10 @@ describe('personal.adapter', () => {
       roleName: 'Cajero',
       storeName: 'Centro',
       status: 'activa',
-      participationPercentage: 25,
     });
     expect(adaptInvitationFromBackend(PERSONAL_INVITATIONS_FIXTURE.data[0])).toMatchObject({
       email: 'nuevo@empresa.test',
       status: 'pendiente',
-      participationPercentage: 20,
       url: 'https://app.test/incorporacion/token-1',
     });
     expect(adaptIncorporationFromBackend(INCORPORATION_FIXTURE)).toMatchObject({
@@ -60,32 +58,6 @@ describe('personal.adapter', () => {
       valid: true,
       companyName: 'Empresa Demo',
     });
-  });
-
-  it('debe normalizar porcentajes alternativos y descartar valores inválidos', () => {
-    const base = PERSONAL_ASSIGNMENTS_FIXTURE.data[0];
-    expect(
-      adaptAssignmentFromBackend({
-        ...base,
-        participacion_porcentaje: 120,
-        participationPercentage: '30',
-      }),
-    ).toMatchObject({ participationPercentage: 30 });
-    expect(
-      adaptAssignmentFromBackend({ ...base, participacion_porcentaje: '' })
-        ?.participationPercentage,
-    ).toBeNull();
-    expect(
-      adaptAssignmentFromBackend({ ...base, participacion_porcentaje: 'no-numero' })
-        ?.participationPercentage,
-    ).toBeNull();
-    expect(
-      adaptInvitationFromBackend({
-        ...PERSONAL_INVITATIONS_FIXTURE.data[0],
-        participacion_porcentaje: null,
-        participationPercentage: -5,
-      })?.participationPercentage,
-    ).toBeNull();
   });
 
   it('debe normalizar canal, estado de correo, metadata y catálogo de permisos', () => {

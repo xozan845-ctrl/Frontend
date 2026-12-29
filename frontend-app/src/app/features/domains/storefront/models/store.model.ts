@@ -78,8 +78,6 @@ export interface Store {
   companySlug?: string;
   /** Usuario propietario operativo (`propietario_usuario_id`). */
   ownerUserId?: string;
-  /** Participación del vendedor sobre las ventas (0–100). */
-  participationPercentage?: number;
   /** UUID del objeto de storage con el logo de la tienda. */
   logoObjectId?: string;
   /** URL pública del logo; puede venir derivada del backend. */

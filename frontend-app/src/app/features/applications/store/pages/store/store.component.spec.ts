@@ -19,7 +19,6 @@ const store: Store = {
   description: 'Ropa y accesorios',
   companyId: 'e-1',
   ownerUserId: 'u-1',
-  participationPercentage: 100,
   createdAt: '2026-10-21T20:57:47.870Z',
 };
 
@@ -93,7 +92,7 @@ describe('VendorStoreComponent', () => {
     ).toBe('https://cdn.test/tienda.png');
   });
 
-  it('debe mostrar la ficha de la tienda con participación y enlace público', async () => {
+  it('debe mostrar la ficha de la tienda con enlace público', async () => {
     storeSignal.set(store);
     loaded.set(true);
     const fixture = await setup();
@@ -104,9 +103,6 @@ describe('VendorStoreComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="store-description"]').textContent,
     ).toContain('Ropa y accesorios');
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="store-participation"]').textContent,
-    ).toContain('100');
     expect(
       fixture.nativeElement.querySelector('[data-testid="store-public-link"]').getAttribute('href'),
     ).toBe('/tienda/t-1/shop');

@@ -81,16 +81,26 @@ la tienda siempre pertenece al negocio activo.
 
 ## Personal
 
-`pages/company-personal` concentra el equipo, los roles, los puestos, las
-invitaciones y la participación sobre ventas. Consume `/empresas/:id/roles`,
-`/permisos`, `/puestos`, `/asignaciones-personal` y `/invitaciones/personal`;
-roles, puestos, asignaciones e invitaciones permiten alta, edición y
-baja/revocación. El rol base **Empresario** y la propia asignación del usuario
-quedan protegidos frente a edición o borrado para evitar que la empresa pierda
-a su último propietario. Los códigos base reservados (`empresario`,
-`vendedor`, roles de plataforma) se bloquean antes de enviar y el catálogo de
-permisos se carga desde `/empresas/:id/permisos` con la lista estática como
-respaldo; roles, puestos e invitaciones permiten elegir alcance empresa/negocio.
+`pages/company-personal` concentra el equipo, los roles, los puestos y las
+invitaciones. Consume `/empresas/:id/roles`,
+`/puestos`, `/asignaciones-personal` y `/invitaciones/personal`; roles, puestos,
+asignaciones e invitaciones permiten alta, edición y baja/revocación. El rol
+base **Empresario** y la propia asignación del usuario quedan protegidos frente
+a edición o borrado para evitar que la empresa pierda a su último propietario.
+Las invitaciones no llevan porcentaje de participación: asignan rol, tienda y
+puesto. El modelo económico se resuelve con el margen de reventa, la comisión
+de plataforma del 12 % sobre ese margen y la participación empresarial
+automática por oferta (7–35 % según rotación; editable como override en
+`/app/tienda/productos`). El enlace de incorporación se acepta en la ruta pública
+`/incorporacion/:token` (`GET/POST /incorporaciones/:token`). Las invitaciones
+permiten elegir canal **correo** o **WhatsApp**; con WhatsApp se comparte un
+mensaje con el enlace personalizado por `wa.me` y los orígenes loopback del
+backend se normalizan al frontend público. La pantalla pública de incorporación
+muestra empresa, rol, correo, vigencia y pasos de activación; el mensaje de
+WhatsApp resume esos datos sin emojis (para evitar caracteres corruptos) y la
+vista previa de `/incorporacion/**` usa una tarjeta Open Graph propia de
+invitación de equipo. El módulo del sidebar es `company.personal` con permiso
+`company:manage-personal`; el store y el servicio se proveen en la ruta lazy.
 
 La pestaña **Equipo** permite crear asignaciones adicionales para miembros
 activos (`POST /asignaciones-personal`), suspender/reactivar, transferir entre
@@ -159,8 +169,8 @@ tratar su ausencia como no disponible.
 
 La empresa es el tenant fiscal; la operación vive en `identity.negocios`
 (ADR-0021). La UI de negocios y personal está en migración por fases: esta
-sección conserva el flujo legacy de invitaciones de vendedor con participación,
-que asigna una tienda y un porcentaje. El modelo nuevo de personal usa roles,
+sección conserva el flujo legacy de invitaciones de vendedor, que asigna una
+tienda. El modelo nuevo de personal usa roles,
 puestos, asignaciones e invitaciones por negocio/tienda y se gestionará en el
 módulo Personal. Crear la empresa cambia el `tenant_id`/rol del usuario en el
 backend, así que el store **renueva la sesión** después del alta para que el JWT

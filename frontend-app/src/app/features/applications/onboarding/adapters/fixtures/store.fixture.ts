@@ -38,7 +38,6 @@ export const TIENDA_VENDEDOR_FIXTURE = {
   id: 't-1',
   empresa_id: 'e-1',
   propietario_usuario_id: 'u-1',
-  participacion_porcentaje: 100,
   vendedor_id: 'u-1',
   nombre: 'Mi Tienda',
   descripcion: 'Ropa y accesorios',

@@ -50,7 +50,6 @@ const assignment: CompanyAssignment = {
   positionName: null,
   businessId: null,
   status: 'activa',
-  participationPercentage: 20,
   startAt: null,
   endAt: null,
 };
@@ -66,7 +65,6 @@ const invitation: CompanyInvitation = {
   positionId: null,
   businessId: null,
   status: 'pendiente',
-  participationPercentage: 20,
   expiresAt: null,
   createdAt: null,
 };
@@ -378,37 +376,6 @@ describe('CompanyPersonalComponent', () => {
     ).toBeNull();
   });
 
-  it('debe mostrar y actualizar la participación desde su pestaña', async () => {
-    const fixture = await setup();
-    fixture.componentInstance.setTab('participacion');
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    expect(
-      host.querySelector('[data-testid="personal-participation-value"]')?.textContent,
-    ).toContain('20%');
-    (
-      host.querySelector('[data-testid="personal-participation-edit-asignacion-1"]') as HTMLElement
-    ).click();
-    fixture.detectChanges();
-
-    const component = fixture.componentInstance;
-    component.assignmentForm.patchValue({
-      roleId: 'rol-1',
-      storeId: 'tienda-1',
-      positionId: '',
-      participationPercentage: 35,
-    });
-    component.submitAssignment();
-
-    expect(store.updateAssignment).toHaveBeenCalledWith('e-1', 'asignacion-1', {
-      roleId: 'rol-1',
-      storeId: 'tienda-1',
-      positionId: null,
-      participationPercentage: 35,
-    });
-  });
-
   it('debe proteger la propia asignación del usuario', async () => {
     const own = { ...assignment, id: 'asignacion-own', userId: 'owner-1' };
     assignments.set([own]);
@@ -482,7 +449,6 @@ describe('CompanyPersonalComponent', () => {
     component.invitationForm.patchValue({
       name: 'Actualizado',
       roleId: 'rol-1',
-      participationPercentage: 40,
     });
     component.submitInvitation();
     expect(store.updateInvitation).toHaveBeenCalledWith('e-1', 'inv-1', {
@@ -491,7 +457,6 @@ describe('CompanyPersonalComponent', () => {
       roleId: 'rol-1',
       storeId: null,
       positionId: null,
-      participationPercentage: 40,
     });
 
     invitations.set([{ ...invitation, id: 'inv-revocada', status: 'revocada' }]);
@@ -563,7 +528,6 @@ describe('CompanyPersonalComponent', () => {
       storeId: 'tienda-1',
       positionId: '',
       businessId: 'negocio-2',
-      participationPercentage: 25,
     });
     component.submitAssignment();
 
@@ -573,7 +537,6 @@ describe('CompanyPersonalComponent', () => {
       storeId: 'tienda-1',
       positionId: null,
       businessId: 'negocio-2',
-      participationPercentage: 25,
     });
   });
 

@@ -72,7 +72,6 @@ export interface CompanyAssignment {
   positionName: string | null;
   businessId: string | null;
   status: string;
-  participationPercentage: number | null;
   startAt: string | null;
   endAt: string | null;
 }
@@ -81,7 +80,6 @@ export interface UpdateCompanyAssignmentData {
   roleId?: string;
   storeId?: string | null;
   positionId?: string | null;
-  participationPercentage?: number | null;
   status?: 'activa' | 'suspendida' | 'finalizada';
 }
 
@@ -92,7 +90,6 @@ export interface CreateCompanyAssignmentData {
   storeId?: string | null;
   positionId?: string | null;
   businessId?: string | null;
-  participationPercentage?: number | null;
 }
 
 /** Traslado de una asignación a otro negocio de la misma empresa. */
@@ -129,7 +126,6 @@ export interface CompanyInvitation {
   channel?: InvitationChannel;
   emailDelivered?: boolean;
   status: string;
-  participationPercentage: number | null;
   expiresAt: string | null;
   createdAt: string | null;
   url?: string;
@@ -155,7 +151,6 @@ export interface CreateCompanyInvitationData {
   positionId?: string | null;
   businessId?: string | null;
   channel?: InvitationChannel;
-  participationPercentage?: number | null;
 }
 
 export interface UpdateCompanyInvitationData {
@@ -164,7 +159,6 @@ export interface UpdateCompanyInvitationData {
   roleId?: string;
   storeId?: string | null;
   positionId?: string | null;
-  participationPercentage?: number | null;
 }
 
 /** Datos públicos de una incorporación (`GET /incorporaciones/:token`). */
@@ -194,4 +188,4 @@ export interface PersonalPermission {
 }
 
 /** Pestañas del workspace de personal. */
-export type PersonalTab = 'equipo' | 'roles' | 'puestos' | 'invitaciones' | 'participacion';
+export type PersonalTab = 'equipo' | 'roles' | 'puestos' | 'invitaciones';

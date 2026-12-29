@@ -20,7 +20,6 @@ describe('company-invitation.contract', () => {
       storeId: SELLER_INVITATION_CREATED_FIXTURE.tienda_id,
       storeName: SELLER_INVITATION_CREATED_FIXTURE.tienda_nombre,
       email: SELLER_INVITATION_CREATED_FIXTURE.correo,
-      participationPercentage: 25,
       status: 'pendiente',
       expiresAt: SELLER_INVITATION_CREATED_FIXTURE.expira_en,
       invitationUrl: SELLER_INVITATION_CREATED_FIXTURE.url_invitacion,
@@ -37,7 +36,6 @@ describe('company-invitation.contract', () => {
           role: 'vendedor',
           storeId: 'tienda-1',
           storeName: 'Tienda Centro',
-          participationPercentage: 25,
           status: 'activo',
           avatarObjectId: '3f1c0a8e-7d2b-4c6a-9f10-2b8d5e4a7c01',
           avatarUrl: '/api/v1/storage/public/objetos/3f1c0a8e-7d2b-4c6a-9f10-2b8d5e4a7c01',
@@ -49,7 +47,6 @@ describe('company-invitation.contract', () => {
           email: 'vendedor@tienda.test',
           storeId: 'tienda-1',
           storeName: 'Tienda Centro',
-          participationPercentage: 25,
           status: 'pendiente',
           expiresAt: SELLER_INVITATION_CREATED_FIXTURE.expira_en,
         },
@@ -63,7 +60,6 @@ describe('company-invitation.contract', () => {
       email: 'vendedor@tienda.test',
       companyName: 'Empresa Prueba',
       storeName: 'Tienda Centro',
-      participationPercentage: 25,
       expiresAt: PUBLIC_SELLER_INVITATION_FIXTURE.expira_en,
     });
     expect(

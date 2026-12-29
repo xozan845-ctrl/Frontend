@@ -13,7 +13,6 @@ function createStore() {
       email: 'v@test',
       companyName: 'Empresa',
       storeName: 'Centro',
-      participationPercentage: 25,
       expiresAt: '2026-10-26',
     }).asReadonly(),
     session: signal(null).asReadonly(),

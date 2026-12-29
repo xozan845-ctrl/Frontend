@@ -58,7 +58,7 @@
     @if (availableStores().length === 0) {
       <div class="alert alert-warning p-4 text-sm" data-testid="no-available-stores">
         <p class="font-bold">No hay tiendas disponibles para asignar.</p>
-        <p class="mt-1">Selecciona la tienda y la participación del vendedor.</p>
+        <p class="mt-1">Selecciona la tienda del vendedor.</p>
         <a routerLink="/app/empresa/tiendas" class="btn btn-secondary btn-sm mt-3">
           Ver tiendas del negocio
         </a>
@@ -179,25 +179,6 @@
           @if (invalid('storeId')) {
             <p class="text-xs font-bold text-red-600">Selecciona una tienda disponible.</p>
           }
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <label
-            for="invitation-participation"
-            class="text-xs font-bold text-slate-600 dark:text-slate-300"
-          >
-            Participación (%)
-          </label>
-          <input
-            id="invitation-participation"
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            class="input"
-            formControlName="participationPercentage"
-            data-testid="invitation-participation"
-          />
         </div>
 
         <button
@@ -342,7 +323,7 @@
           Vendedores activos
         </h2>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Vendedores con participación en las tiendas de la empresa.
+          Vendedores activos en las tiendas de la empresa.
         </p>
       </div>
 
@@ -381,9 +362,6 @@
                   </p>
                 </div>
               </div>
-              <span class="text-xs font-black text-accent-600 dark:text-accent-400">
-                {{ seller.participationPercentage }} %
-              </span>
             </li>
           }
         </ul>
@@ -430,7 +408,7 @@
                   {{ invitation.email }}
                 </p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                  {{ invitation.storeName }} · {{ invitation.participationPercentage }} % · expira
+                  {{ invitation.storeName }} · expira
                   {{ invitation.expiresAt | date: 'mediumDate' }}
                 </p>
               </div>
@@ -488,7 +466,7 @@
                   {{ invitation.email }}
                 </p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                  {{ invitation.storeName }} · {{ invitation.participationPercentage }} % · expiró
+                  {{ invitation.storeName }} · expiró
                   {{ invitation.expiresAt | date: 'mediumDate' }}
                 </p>
               </div>

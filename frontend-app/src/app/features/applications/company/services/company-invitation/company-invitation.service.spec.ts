@@ -26,17 +26,16 @@ describe('CompanyInvitationService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('genera una invitación con tienda y participación', () => {
+  it('genera una invitación con tienda', () => {
     let result: unknown;
     service
-      .create('c-1', { email: 'v@test', storeId: 't-1', participationPercentage: 25 })
+      .create('c-1', { email: 'v@test', storeId: 't-1' })
       .subscribe((value) => (result = value));
     const request = httpMock.expectOne('https://api.test/empresas/c-1/invitaciones/vendedores');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       correo: 'v@test',
       tienda_id: 't-1',
-      participacion_porcentaje: 25,
     });
     request.flush({
       id: 'i-1',
@@ -44,7 +43,6 @@ describe('CompanyInvitationService', () => {
       tienda_id: 't-1',
       tienda_nombre: 'Centro',
       correo: 'v@test',
-      participacion_porcentaje: 25,
       estado: 'pendiente',
       expira_en: '2026-10-26',
       url_invitacion: 'https://app.test/invite',
@@ -65,6 +63,12 @@ describe('CompanyInvitationService', () => {
         'https://kb-coleccion-internacional-ni.web.app',
       ),
     ).toBe('https://kb-coleccion-internacional-ni.web.app/i/abc');
+    expect(
+      normalizeInvitationUrl(
+        'http://localhost:5173/registro/vendedor?token=abc&origen=web',
+        'https://app.test',
+      ),
+    ).toBe('https://app.test/i/abc?origen=web');
   });
 
   it('funciona en desarrollo y conserva enlaces ya cortos', () => {
@@ -93,7 +97,6 @@ describe('CompanyInvitationService', () => {
       correo: 'v@test',
       empresa_nombre: 'Empresa',
       tienda_nombre: 'Centro',
-      participacion_porcentaje: 25,
       expira_en: '2026-10-26',
     });
     service.accept('token', { name: 'Ana', password: 'secreto123' }).subscribe();
@@ -111,7 +114,7 @@ describe('CompanyInvitationService', () => {
 
     let result: unknown;
     service
-      .create('c-1', { email: 'v@test', storeId: 't-1', participationPercentage: 25 })
+      .create('c-1', { email: 'v@test', storeId: 't-1' })
       .subscribe((value) => (result = value));
 
     await vi.waitFor(() => expect(result).toMatchObject({ companyId: 'c-1', status: 'pendiente' }));
@@ -140,11 +143,9 @@ describe('CompanyInvitationService', () => {
     expect(revoked).toBe(true);
 
     let error: Error | undefined;
-    service
-      .create('c-1', { email: 'v@test', storeId: 't-1', participationPercentage: 25 })
-      .subscribe({
-        error: (value: Error) => (error = value),
-      });
+    service.create('c-1', { email: 'v@test', storeId: 't-1' }).subscribe({
+      error: (value: Error) => (error = value),
+    });
     httpMock
       .expectOne('https://api.test/empresas/c-1/invitaciones/vendedores')
       .flush({ mensaje: 'Correo ya registrado.' }, { status: 409, statusText: 'Conflict' });
@@ -167,13 +168,21 @@ describe('CompanyInvitationService', () => {
     expect(acceptError?.message).toBe('La invitación expiró.');
   });
 
+  it('rechaza una respuesta inválida al crear la invitación', () => {
+    let error: Error | undefined;
+    service.create('c-1', { email: 'v@test', storeId: 't-1' }).subscribe({
+      error: (value: Error) => (error = value),
+    });
+    httpMock.expectOne('https://api.test/empresas/c-1/invitaciones/vendedores').flush({});
+    expect(error?.message).toBe('No se pudo interpretar la invitación creada.');
+  });
+
   it('envía el nombre opcional normalizado', () => {
     service
       .create('c-1', {
         name: '  Ana  ',
         email: 'ana@test',
         storeId: 't-1',
-        participationPercentage: 25,
       })
       .subscribe();
     const request = httpMock.expectOne('https://api.test/empresas/c-1/invitaciones/vendedores');
@@ -181,7 +190,6 @@ describe('CompanyInvitationService', () => {
       nombre: 'Ana',
       correo: 'ana@test',
       tienda_id: 't-1',
-      participacion_porcentaje: 25,
     });
     request.flush({ id: 'i-2', correo: 'ana@test', tienda_id: 't-1' });
   });
@@ -191,13 +199,16 @@ describe('CompanyInvitationService', () => {
     const messages: string[] = [];
     service.list('c-1').subscribe({ error: (error: Error) => messages.push(error.message) });
     service
+      .create('c-1', { email: 'v@test', storeId: 't-1' })
+      .subscribe({ error: (error: Error) => messages.push(error.message) });
+    service
       .revoke('c-1', 'i-1')
       .subscribe({ error: (error: Error) => messages.push(error.message) });
     service.getPublic('token').subscribe({ error: (error: Error) => messages.push(error.message) });
     service.accept('token', { name: 'Ana', password: 'secreto123' }).subscribe({
       error: (error: Error) => messages.push(error.message),
     });
-    expect(messages).toHaveLength(4);
+    expect(messages).toHaveLength(5);
     expect(messages[0]).toContain('apiUrl no configurado');
   });
 });

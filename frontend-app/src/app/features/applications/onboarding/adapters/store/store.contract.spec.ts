@@ -29,7 +29,7 @@ describe('store.contract', () => {
     });
   });
 
-  it('debe normalizar la ficha del vendedor con empresa y participación', () => {
+  it('debe normalizar la ficha del vendedor con empresa', () => {
     expect(adaptStoreFromBackend(TIENDA_VENDEDOR_FIXTURE)).toEqual({
       id: 't-1',
       vendorId: 'u-1',
@@ -37,7 +37,6 @@ describe('store.contract', () => {
       description: 'Ropa y accesorios',
       companyId: 'e-1',
       ownerUserId: 'u-1',
-      participationPercentage: 100,
       logoObjectId: '3f1c0a8e-7d2b-4c6a-9f10-2b8d5e4a7c01',
       logoUrl: 'https://cdn.empresa.test/tienda.png',
       createdAt: '2026-10-21T20:57:47.870Z',

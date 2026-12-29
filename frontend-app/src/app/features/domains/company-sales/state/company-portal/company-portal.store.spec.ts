@@ -51,7 +51,6 @@ const store: CompanyStore = {
   sellerId: 'vendedor-1',
   name: 'Tienda Centro',
   description: 'Sucursal central',
-  participationPercentage: 100,
   createdAt: '2026-10-21T10:00:00.000Z',
 };
 

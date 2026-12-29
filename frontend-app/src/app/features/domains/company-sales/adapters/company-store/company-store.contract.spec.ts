@@ -15,7 +15,6 @@ describe('company-store.contract', () => {
       companyId: 'empresa-1',
       ownerUserId: 'user-1',
       sellerId: 'vendedor-1',
-      participationPercentage: 100,
       createdAt: '2026-10-21T10:00:00.000Z',
     });
   });

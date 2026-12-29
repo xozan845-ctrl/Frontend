@@ -17,7 +17,7 @@
         Personal
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Equipo, roles, puestos, invitaciones y participación del negocio activo.
+        Equipo, roles, puestos e invitaciones del negocio activo.
       </p>
     </div>
   </header>
@@ -66,8 +66,8 @@
                 Equipo
               </h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto,
-                tienda y participación, suspenderlas, transferirlas o retirarlas del equipo.
+                Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto o
+                tienda, suspenderlas, transferirlas o retirarlas del equipo.
               </p>
             </div>
             @if (canManage()) {
@@ -182,29 +182,6 @@
                       </option>
                     }
                   </select>
-                </div>
-                <div class="flex flex-col gap-1">
-                  <label for="assignment-participation" class="text-xs font-bold">
-                    Participación sobre ventas (%)
-                  </label>
-                  <input
-                    id="assignment-participation"
-                    class="input"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    formControlName="participationPercentage"
-                    placeholder="Sin definir"
-                    data-testid="personal-assignment-participation"
-                  />
-                  <p class="text-[11px] text-slate-400">
-                    Déjalo vacío si el rol no recibe participación sobre ventas. Debes elegir al
-                    menos una tienda o un puesto.
-                  </p>
-                  @if (invalid('assignment', 'participationPercentage')) {
-                    <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
-                  }
                 </div>
                 <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                   <button
@@ -1275,28 +1252,6 @@
                       }
                     </select>
                   </div>
-                  <div class="flex flex-col gap-1">
-                    <label for="invitation-participation" class="text-xs font-bold">
-                      Participación sobre ventas (%) (opcional)
-                    </label>
-                    <input
-                      id="invitation-participation"
-                      class="input"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="1"
-                      formControlName="participationPercentage"
-                      placeholder="Ej. 20"
-                      data-testid="personal-invitation-participation"
-                    />
-                    <p class="text-[11px] text-slate-400">
-                      Se aplica al incorporar a la persona y puedes ajustarla luego.
-                    </p>
-                    @if (invalid('invitation', 'participationPercentage')) {
-                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
-                    }
-                  </div>
                   <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                     <button
                       type="button"
@@ -1523,11 +1478,6 @@
                       </td>
                       <td class="px-3 py-3">
                         {{ row.invitation.roleName || '—' }}
-                        @if (row.invitation.participationPercentage !== null) {
-                          <p class="text-xs text-slate-400">
-                            {{ row.invitation.participationPercentage }}% participación
-                          </p>
-                        }
                       </td>
                       <td class="px-3 py-3">{{ row.storeName }}</td>
                       <td class="px-3 py-3">{{ row.positionName }}</td>
@@ -1671,218 +1621,6 @@
                 </tbody>
               </table>
             </div>
-          }
-        </section>
-      }
-
-      @case ('participacion') {
-        <section class="flex flex-col gap-4" aria-labelledby="personal-participation-title">
-          <div>
-            <h2 id="personal-participation-title" class="font-heading text-lg font-black uppercase">
-              Participación
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Define el porcentaje de participación sobre ventas de cada integrante. Los cambios
-              aplican a ventas futuras y no modifican ventas ya registradas.
-            </p>
-          </div>
-
-          @if (canManage() && editingAssignment()) {
-            @if (editingAssignment(); as assignment) {
-              <section class="card p-5" data-testid="personal-assignment-form-card">
-                <h3 class="font-heading text-base font-black uppercase">Editar asignación</h3>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  {{ assignment.userName || assignment.userEmail || assignment.userId }} ·
-                  {{ assignment.roleName || assignment.roleCode || 'Sin rol' }}
-                </p>
-                <form
-                  [formGroup]="assignmentForm"
-                  (ngSubmit)="submitAssignment()"
-                  class="mt-4 grid gap-4 sm:grid-cols-2"
-                  novalidate
-                  data-testid="personal-assignment-form"
-                >
-                  <div class="flex flex-col gap-1">
-                    <label for="assignment-role" class="text-xs font-bold">Rol</label>
-                    <select id="assignment-role" class="input" formControlName="roleId">
-                      <option value="">Selecciona un rol</option>
-                      @for (role of roles(); track role.id) {
-                        <option
-                          [value]="role.id"
-                          [disabled]="!role.active && role.id !== assignment.roleId"
-                        >
-                          {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
-                        </option>
-                      }
-                    </select>
-                    @if (invalid('assignment', 'roleId')) {
-                      <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
-                    }
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <label for="assignment-store" class="text-xs font-bold"
-                      >Tienda (opcional)</label
-                    >
-                    <select id="assignment-store" class="input" formControlName="storeId">
-                      <option value="">Sin tienda</option>
-                      @for (store of stores(); track store.id) {
-                        <option [value]="store.id">{{ store.name }}</option>
-                      }
-                    </select>
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <label for="assignment-position" class="text-xs font-bold"
-                      >Puesto (opcional)</label
-                    >
-                    <select id="assignment-position" class="input" formControlName="positionId">
-                      <option value="">Sin puesto</option>
-                      @for (position of positions(); track position.id) {
-                        <option
-                          [value]="position.id"
-                          [disabled]="!position.active && position.id !== assignment.positionId"
-                        >
-                          {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
-                        </option>
-                      }
-                    </select>
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <label for="assignment-participation" class="text-xs font-bold">
-                      Participación sobre ventas (%)
-                    </label>
-                    <input
-                      id="assignment-participation"
-                      class="input"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="1"
-                      formControlName="participationPercentage"
-                      placeholder="Sin definir"
-                      data-testid="personal-assignment-participation"
-                    />
-                    <p class="text-[11px] text-slate-400">
-                      Déjalo vacío si el rol no recibe participación sobre ventas.
-                    </p>
-                    @if (invalid('assignment', 'participationPercentage')) {
-                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
-                    }
-                  </div>
-                  <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
-                    <button
-                      type="button"
-                      class="btn btn-secondary"
-                      [disabled]="saving()"
-                      (click)="closeAssignment()"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="submit"
-                      class="btn btn-primary"
-                      [disabled]="saving()"
-                      data-testid="personal-assignment-submit"
-                    >
-                      {{ saving() ? 'Guardando…' : 'Guardar asignación' }}
-                    </button>
-                  </footer>
-                </form>
-              </section>
-            }
-          }
-
-          @if (activeAssignments().length === 0) {
-            <div class="card p-8 text-center" data-testid="personal-participation-empty">
-              <span
-                class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-100 text-accent-700 dark:bg-accent-900/30 dark:text-accent-300"
-              >
-                <i class="fa-solid fa-user-plus text-lg" aria-hidden="true"></i>
-              </span>
-              <h3 class="font-heading text-lg font-black uppercase">
-                Invita a tu equipo desde Invitaciones
-              </h3>
-              <p class="mx-auto mt-2 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-                Cuando incorpores personas podrás asignarles su porcentaje de participación desde
-                esta pestaña.
-              </p>
-              <button
-                type="button"
-                class="btn btn-primary mt-5"
-                data-testid="personal-participation-go-invitations"
-                (click)="setTab('invitaciones')"
-              >
-                <i class="fa-solid fa-envelope text-xs" aria-hidden="true"></i>
-                Ir a Invitaciones
-              </button>
-            </div>
-          } @else {
-            <div class="card overflow-x-auto p-2">
-              <table class="w-full min-w-[680px] text-left text-sm">
-                <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
-                  <tr>
-                    <th class="px-3 py-2">Persona</th>
-                    <th class="px-3 py-2">Rol</th>
-                    <th class="px-3 py-2">Estado</th>
-                    <th class="px-3 py-2">Participación</th>
-                    <th class="px-3 py-2 text-right">Acción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (assignment of activeAssignments(); track assignment.id) {
-                    <tr class="border-t border-slate-100 dark:border-surface-700">
-                      <td class="px-3 py-3">
-                        <b>{{
-                          assignment.userName || assignment.userEmail || assignment.userId
-                        }}</b>
-                        <p class="text-xs text-slate-400">{{ assignment.userEmail }}</p>
-                      </td>
-                      <td class="px-3 py-3">
-                        {{ assignment.roleName || assignment.roleCode || '—' }}
-                      </td>
-                      <td class="px-3 py-3">
-                        <span
-                          class="badge"
-                          [class.badge-success]="assignment.status === 'activa'"
-                          [class.badge-warning]="assignment.status !== 'activa'"
-                        >
-                          {{ assignment.status }}
-                        </span>
-                      </td>
-                      <td class="px-3 py-3" data-testid="personal-participation-value">
-                        {{
-                          assignment.participationPercentage !== null
-                            ? assignment.participationPercentage + '%'
-                            : 'Sin definir'
-                        }}
-                      </td>
-                      <td class="px-3 py-3 text-right">
-                        @if (canManage()) {
-                          @if (
-                            isAssignmentProtected(assignment) || assignment.status === 'finalizada'
-                          ) {
-                            <span class="text-xs text-slate-400">—</span>
-                          } @else {
-                            <button
-                              type="button"
-                              class="btn btn-secondary btn-sm"
-                              [disabled]="saving()"
-                              [attr.data-testid]="'personal-participation-edit-' + assignment.id"
-                              (click)="openEditAssignment(assignment)"
-                            >
-                              Editar
-                            </button>
-                          }
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <p class="text-xs text-slate-400">
-              La participación del propietario no aplica. El porcentaje queda congelado en cada
-              venta al momento de registrarla.
-            </p>
           }
         </section>
       }

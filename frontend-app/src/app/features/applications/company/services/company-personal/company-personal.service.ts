@@ -131,7 +131,6 @@ export class CompanyPersonalService {
       positionName: 'Caja 1',
       businessId: 'negocio-demo',
       status: 'activa',
-      participationPercentage: 15,
       startAt: '2026-01-15T12:00:00.000Z',
       endAt: null,
     },
@@ -149,7 +148,6 @@ export class CompanyPersonalService {
       positionName: null,
       businessId: 'negocio-demo',
       status: 'suspendida',
-      participationPercentage: 10,
       startAt: '2026-02-01T12:00:00.000Z',
       endAt: null,
     },
@@ -167,7 +165,6 @@ export class CompanyPersonalService {
       positionName: null,
       businessId: null,
       status: 'activa',
-      participationPercentage: null,
       startAt: '2025-12-01T12:00:00.000Z',
       endAt: null,
     },
@@ -185,7 +182,6 @@ export class CompanyPersonalService {
       positionName: 'Caja 1',
       businessId: 'negocio-demo',
       status: 'finalizada',
-      participationPercentage: 12,
       startAt: '2025-06-01T12:00:00.000Z',
       endAt: '2025-11-30T12:00:00.000Z',
     },
@@ -206,7 +202,6 @@ export class CompanyPersonalService {
       channel: 'email',
       emailDelivered: false,
       status: 'pendiente',
-      participationPercentage: 10,
       expiresAt: '2099-12-31T12:00:00.000Z',
       createdAt: '2026-03-01T12:00:00.000Z',
       url: `${environment.frontendUrl}/incorporacion/token-invitacion-demo`,
@@ -224,7 +219,6 @@ export class CompanyPersonalService {
       businessId: 'negocio-demo',
       channel: 'whatsapp',
       status: 'expirada',
-      participationPercentage: null,
       expiresAt: '2026-01-01T12:00:00.000Z',
       createdAt: '2025-12-28T12:00:00.000Z',
       url: `${environment.frontendUrl}/incorporacion/token-invitacion-vencida`,
@@ -589,7 +583,6 @@ export class CompanyPersonalService {
         positionName: this.mockPositionName(data.positionId),
         businessId: data.businessId ?? null,
         status: 'activa',
-        participationPercentage: data.participationPercentage ?? null,
         startAt: new Date().toISOString(),
         endAt: null,
       };
@@ -606,9 +599,6 @@ export class CompanyPersonalService {
           ...(data.storeId ? { tienda_id: data.storeId } : {}),
           ...(data.positionId ? { puesto_id: data.positionId } : {}),
           ...(data.businessId ? { negocio_id: data.businessId } : {}),
-          ...(data.participationPercentage !== undefined && data.participationPercentage !== null
-            ? { participacion_porcentaje: data.participationPercentage }
-            : {}),
         },
       )
       .pipe(
@@ -692,9 +682,6 @@ export class CompanyPersonalService {
                   positionName: this.mockPositionName(data.positionId),
                 }
               : {}),
-            ...(data.participationPercentage !== undefined
-              ? { participationPercentage: data.participationPercentage }
-              : {}),
             ...(data.status !== undefined
               ? {
                   status: data.status,
@@ -716,7 +703,6 @@ export class CompanyPersonalService {
             positionName: this.mockPositionName(data.positionId),
             businessId: null,
             status: data.status ?? 'activa',
-            participationPercentage: data.participationPercentage ?? null,
             startAt: null,
             endAt: data.status === 'finalizada' ? new Date().toISOString() : null,
           };
@@ -728,9 +714,6 @@ export class CompanyPersonalService {
     if (data.roleId !== undefined) body['rol_empresa_id'] = data.roleId;
     if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
     if (data.positionId !== undefined) body['puesto_id'] = data.positionId;
-    if (data.participationPercentage !== undefined) {
-      body['participacion_porcentaje'] = data.participationPercentage;
-    }
     if (data.status !== undefined) body['estado'] = data.status;
     return this.http
       .patch<unknown>(
@@ -812,7 +795,6 @@ export class CompanyPersonalService {
         channel,
         ...(channel === 'email' ? { emailDelivered: true } : {}),
         status: 'pendiente',
-        participationPercentage: data.participationPercentage ?? null,
         expiresAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
         createdAt: new Date().toISOString(),
         url: `${environment.frontendUrl}/incorporacion/token-${id}`,
@@ -833,9 +815,6 @@ export class CompanyPersonalService {
           ...(data.storeId ? { tienda_id: data.storeId } : {}),
           ...(data.positionId ? { puesto_id: data.positionId } : {}),
           ...(data.businessId ? { negocio_id: data.businessId } : {}),
-          ...(data.participationPercentage !== undefined && data.participationPercentage !== null
-            ? { participacion_porcentaje: data.participationPercentage }
-            : {}),
         },
       )
       .pipe(
@@ -870,9 +849,6 @@ export class CompanyPersonalService {
             ...(data.roleId !== undefined ? { roleId: data.roleId, roleName: role.name } : {}),
             ...(data.storeId !== undefined ? { storeId: data.storeId } : {}),
             ...(data.positionId !== undefined ? { positionId: data.positionId } : {}),
-            ...(data.participationPercentage !== undefined
-              ? { participationPercentage: data.participationPercentage }
-              : {}),
           }
         : {
             id: invitationId,
@@ -885,7 +861,6 @@ export class CompanyPersonalService {
             positionId: data.positionId ?? null,
             businessId: null,
             status: 'pendiente',
-            participationPercentage: data.participationPercentage ?? null,
             expiresAt: null,
             createdAt: null,
           };
@@ -899,9 +874,6 @@ export class CompanyPersonalService {
     if (data.roleId !== undefined) body['rol_empresa_id'] = data.roleId;
     if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
     if (data.positionId !== undefined) body['puesto_id'] = data.positionId;
-    if (data.participationPercentage !== undefined) {
-      body['participacion_porcentaje'] = data.participationPercentage;
-    }
     return this.http
       .patch<unknown>(
         `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/personal/${encodeURIComponent(invitationId)}`,
@@ -982,7 +954,6 @@ export class CompanyPersonalService {
             channel: 'email' as const,
             emailDelivered: true,
             status: 'pendiente',
-            participationPercentage: null,
             expiresAt: null,
             createdAt: null,
             url: `${environment.frontendUrl}/incorporacion/mock-token`,

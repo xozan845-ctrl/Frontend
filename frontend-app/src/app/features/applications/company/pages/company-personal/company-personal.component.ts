@@ -37,7 +37,6 @@ const TABS: readonly { id: PersonalTab; label: string; icon: string }[] = [
   { id: 'roles', label: 'Roles', icon: 'fa-solid fa-user-shield' },
   { id: 'puestos', label: 'Puestos', icon: 'fa-solid fa-briefcase' },
   { id: 'invitaciones', label: 'Invitaciones', icon: 'fa-solid fa-envelope' },
-  { id: 'participacion', label: 'Participación', icon: 'fa-solid fa-handshake' },
 ];
 
 const TAB_IDS = new Set<PersonalTab>(TABS.map((tab) => tab.id));
@@ -75,9 +74,9 @@ function whatsappPhoneValidator(control: AbstractControl): ValidationErrors | nu
 }
 
 /**
- * Personal de la empresa (ADR-0021): equipo, roles, puestos, invitaciones y
- * participación sobre ventas. La autorización fina vive en identity-service;
- * esta página consume el store lazy de la ruta.
+ * Personal de la empresa (ADR-0021): equipo, roles, puestos e invitaciones.
+ * La autorización fina vive en identity-service; esta página consume el store
+ * lazy de la ruta.
  */
 @Component({
   selector: 'app-company-personal',
@@ -288,10 +287,6 @@ export default class CompanyPersonalComponent {
     storeId: this.fb.nonNullable.control(''),
     positionId: this.fb.nonNullable.control(''),
     businessId: this.fb.nonNullable.control(''),
-    participationPercentage: this.fb.control<number | null>(null, [
-      Validators.min(0),
-      Validators.max(100),
-    ]),
   });
 
   readonly transferForm = this.fb.group({
@@ -311,10 +306,6 @@ export default class CompanyPersonalComponent {
     storeId: this.fb.nonNullable.control(''),
     positionId: this.fb.nonNullable.control(''),
     businessId: this.fb.nonNullable.control(''),
-    participationPercentage: this.fb.control<number | null>(null, [
-      Validators.min(0),
-      Validators.max(100),
-    ]),
   });
 
   readonly shareMessage = computed(() => {
@@ -629,7 +620,6 @@ export default class CompanyPersonalComponent {
       storeId: '',
       positionId: '',
       businessId: this.activeBusinessId() || '',
-      participationPercentage: null,
     });
     this.store.clearSaveError();
   }
@@ -644,7 +634,6 @@ export default class CompanyPersonalComponent {
       storeId: assignment.storeId ?? '',
       positionId: assignment.positionId ?? '',
       businessId: assignment.businessId ?? '',
-      participationPercentage: assignment.participationPercentage,
     });
     this.store.clearSaveError();
   }
@@ -664,12 +653,6 @@ export default class CompanyPersonalComponent {
       this.assignmentForm.markAllAsTouched();
       return;
     }
-    const parsed = this.parsePercentage(this.assignmentForm.controls.participationPercentage.value);
-    if (parsed === undefined) {
-      this.assignmentForm.controls.participationPercentage.markAsTouched();
-      this.notifications.showError('La participación debe ser un número entero entre 0 y 100.');
-      return;
-    }
     const { userId, roleId, storeId, positionId, businessId } = this.assignmentForm.getRawValue();
     if (!storeId && !positionId) {
       this.notifications.showError('Elige una tienda o un puesto para la asignación.');
@@ -687,7 +670,6 @@ export default class CompanyPersonalComponent {
           storeId: storeId || null,
           positionId: positionId || null,
           businessId: businessId || null,
-          participationPercentage: parsed,
         })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((created) => {
@@ -704,7 +686,6 @@ export default class CompanyPersonalComponent {
         roleId,
         storeId: storeId || null,
         positionId: positionId || null,
-        participationPercentage: parsed,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((updated) => {
@@ -806,7 +787,6 @@ export default class CompanyPersonalComponent {
       storeId: '',
       positionId: '',
       businessId: this.activeBusinessId() || '',
-      participationPercentage: null,
     });
     this.invitationChannel.set('email');
     this.syncWhatsappPhoneValidator();
@@ -831,7 +811,6 @@ export default class CompanyPersonalComponent {
       storeId: invitation.storeId ?? '',
       positionId: invitation.positionId ?? '',
       businessId: invitation.businessId ?? '',
-      participationPercentage: invitation.participationPercentage,
     });
     this.invitationForm.controls.businessId.disable();
     this.invitationChannel.set('email');
@@ -877,12 +856,6 @@ export default class CompanyPersonalComponent {
       this.invitationForm.markAllAsTouched();
       return;
     }
-    const parsed = this.parsePercentage(this.invitationForm.controls.participationPercentage.value);
-    if (parsed === undefined) {
-      this.invitationForm.controls.participationPercentage.markAsTouched();
-      this.notifications.showError('La participación debe ser un número entero entre 0 y 100.');
-      return;
-    }
     const normalizedName = name.trim();
     const normalizedType: 'invitacion' | 'contratacion' =
       type === 'contratacion' ? 'contratacion' : 'invitacion';
@@ -894,7 +867,6 @@ export default class CompanyPersonalComponent {
           roleId,
           storeId: storeId || null,
           positionId: positionId || null,
-          participationPercentage: parsed,
         })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((invitation) => {
@@ -914,7 +886,6 @@ export default class CompanyPersonalComponent {
         positionId: positionId || null,
         businessId: businessId || null,
         channel,
-        ...(parsed !== null ? { participationPercentage: parsed } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((invitation) => {
@@ -1016,13 +987,6 @@ export default class CompanyPersonalComponent {
               ? this.assignmentForm.get(field)
               : this.invitationForm.get(field);
     return !!control && control.invalid && (control.dirty || control.touched);
-  }
-
-  private parsePercentage(raw: number | string | null | undefined): number | null | undefined {
-    if (raw === null || raw === undefined || `${raw}`.trim() === '') return null;
-    const parsed = Number(raw);
-    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) return undefined;
-    return parsed;
   }
 
   private parseMetadata(raw: string): Record<string, unknown> | null | undefined {

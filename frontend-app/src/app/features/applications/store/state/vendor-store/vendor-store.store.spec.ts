@@ -13,7 +13,6 @@ const store: Store = {
   description: 'Ropa y accesorios',
   companyId: 'e-1',
   ownerUserId: 'u-1',
-  participationPercentage: 100,
   createdAt: '2026-10-21T20:57:47.870Z',
 };
 
