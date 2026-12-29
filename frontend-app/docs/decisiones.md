@@ -2443,3 +2443,23 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   backend a un BFF adicional; si el número de llamadas crece, se podrá
   consolidar luego sin cambiar el contrato de cada sección. Las pruebas cubren
   adapter, contrato, servicio HTTP, store, componentes y E2E mockeado.
+
+## ADR-108: Visualización y descarga de evidencia POD
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: el selector de envíos pendientes de POD permite registrar
+  receptor y evidencia, pero los envíos con POD desaparecían del selector sin
+  que la consola mostrara la evidencia registrada ni permitiera descargarla.
+- **Decisión**:
+  - `PodShipment` expone `podNotas`, `podFotoObjetoId`, `podFirmaObjetoId` y
+    `podCapturadoEn` normalizados desde `EnvioResponseDto`.
+  - `PodStore` actualiza la fila con la respuesta del POST localmente,
+    selecciona el siguiente envío pendiente y calcula `registeredShipments`.
+  - Nueva acción `downloadEvidence` consulta `GET /storage/objetos/:id/descarga`
+    y expone la URL firmada para abrir la evidencia.
+  - La página muestra la lista de POD registrados con receptor, notas y botones
+    de descarga de foto/firma.
+- **Consecuencias**: el flujo de POD se cierra sin perder la evidencia tras el
+  registro. Pruebas de store/componente y E2E (`R-E-51`) cubren registro,
+  actualización local y descarga vía storage.
