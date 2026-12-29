@@ -19,8 +19,8 @@
         Tiendas del negocio
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Tiendas del negocio activo: canales de venta (storefront o punto de venta), participación y
-        acceso público. Un negocio puede tener varias tiendas o ninguna.
+        Tiendas del negocio activo: canales de venta (storefront o punto de venta) y acceso público.
+        Un negocio puede tener varias tiendas o ninguna.
       </p>
     </div>
     <div class="flex flex-wrap gap-2 self-start sm:self-auto">
@@ -111,14 +111,6 @@
                 </p>
               </div>
             </div>
-            @if (store.sellerId) {
-              <span
-                class="rounded-full bg-accent-100 px-2.5 py-1 text-[10px] font-black tracking-widest text-accent-800 uppercase dark:bg-accent-900/30 dark:text-accent-300"
-                data-testid="company-store-participation"
-              >
-                {{ store.participationPercentage }}%
-              </span>
-            }
           </header>
 
           <div class="grid gap-4 md:grid-cols-2 md:items-end">

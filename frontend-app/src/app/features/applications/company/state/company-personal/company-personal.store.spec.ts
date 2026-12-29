@@ -47,7 +47,6 @@ const assignment: CompanyAssignment = {
   positionName: null,
   businessId: null,
   status: 'activa',
-  participationPercentage: 20,
   startAt: null,
   endAt: null,
 };
@@ -63,7 +62,6 @@ const invitation: CompanyInvitation = {
   positionId: null,
   businessId: null,
   status: 'pendiente',
-  participationPercentage: 20,
   expiresAt: null,
   createdAt: null,
   url: 'https://app.test/incorporacion/token',
@@ -89,7 +87,7 @@ describe('CompanyPersonalStore', () => {
     updatePosition: vi.fn(() => of(position)),
     deletePosition: vi.fn(() => of(true)),
     createAssignment: vi.fn(() => of(assignment)),
-    updateAssignment: vi.fn(() => of({ ...assignment, participationPercentage: 35 })),
+    updateAssignment: vi.fn(() => of(assignment)),
     transferAssignment: vi.fn(() => of(true)),
     deleteAssignment: vi.fn(() => of(true)),
     createInvitation: vi.fn(() => of(invitation)),
@@ -263,13 +261,13 @@ describe('CompanyPersonalStore', () => {
     expect(await firstValueFrom(store.deletePosition('e-1', 'puesto-1'))).toBe(true);
 
     const updatedAssignment = await firstValueFrom(
-      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 35 }),
+      store.updateAssignment('e-1', 'asignacion-1', { roleId: 'rol-1' }),
     );
-    expect(updatedAssignment?.participationPercentage).toBe(35);
+    expect(updatedAssignment?.id).toBe('asignacion-1');
     expect(await firstValueFrom(store.deleteAssignment('e-1', 'asignacion-1'))).toBe(true);
 
     const updatedInvitation = await firstValueFrom(
-      store.updateInvitation('e-1', 'inv-1', { participationPercentage: 40 }),
+      store.updateInvitation('e-1', 'inv-1', { name: 'Actualizado' }),
     );
     expect(updatedInvitation?.id).toBe('inv-1');
     expect(await firstValueFrom(store.deleteInvitation('e-1', 'inv-1'))).toBe(true);
@@ -354,9 +352,7 @@ describe('CompanyPersonalStore', () => {
     expect(store.saveError()).toBe('eliminar puesto');
 
     service.updateAssignment.mockReturnValueOnce(throwError(() => new Error('editar asignación')));
-    await firstValueFrom(
-      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
-    );
+    await firstValueFrom(store.updateAssignment('e-1', 'asignacion-1', { roleId: 'rol-1' }));
     expect(store.saveError()).toBe('editar asignación');
 
     service.deleteAssignment.mockReturnValueOnce(
@@ -420,9 +416,7 @@ describe('CompanyPersonalStore', () => {
     expect(store.saveError()).toBe('No se pudo eliminar el rol.');
 
     service.updateAssignment.mockReturnValueOnce(throwError(() => new Error('')));
-    await firstValueFrom(
-      store.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
-    );
+    await firstValueFrom(store.updateAssignment('e-1', 'asignacion-1', { roleId: 'rol-1' }));
     expect(store.saveError()).toBe('No se pudo actualizar la asignación.');
   });
 

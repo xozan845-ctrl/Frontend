@@ -170,7 +170,6 @@ describe('CompanySalesStore', () => {
             sellerId: '',
             name: 'Tienda Norte',
             description: '',
-            participationPercentage: 10,
             createdAt: isoDaysAgo(100),
           },
         ]),

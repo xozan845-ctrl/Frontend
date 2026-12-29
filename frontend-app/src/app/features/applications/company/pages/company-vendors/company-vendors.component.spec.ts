@@ -66,7 +66,6 @@ function setup() {
       sellerId: '',
       name: 'Centro',
       description: '',
-      participationPercentage: 0,
       createdAt: '',
     },
   ]);
@@ -118,7 +117,6 @@ describe('CompanyVendorsComponent', () => {
     fixture.componentInstance.invitationForm.patchValue({
       emailLocal: 'v',
       storeId: 't-1',
-      participationPercentage: 25,
     });
     fixture.detectChanges();
 
@@ -127,7 +125,7 @@ describe('CompanyVendorsComponent', () => {
     fixture.componentInstance.submitInvitation();
     expect(vendors.createInvitation).toHaveBeenCalledWith({
       companyId: 'c-1',
-      data: { email: 'v@gmail.com', storeId: 't-1', participationPercentage: 25 },
+      data: { email: 'v@gmail.com', storeId: 't-1' },
     });
   });
 
@@ -173,7 +171,6 @@ describe('CompanyVendorsComponent', () => {
       storeId: 't-1',
       storeName: 'Centro',
       email: 'ana@gmail.com',
-      participationPercentage: 25,
       status: 'pendiente',
       expiresAt: '2026-10-29T12:00:00.000Z',
       invitationUrl: 'https://app.test/i/abc',
@@ -183,7 +180,6 @@ describe('CompanyVendorsComponent', () => {
     const message = fixture.componentInstance.shareMessage();
     expect(message).toContain('*Empresa Demo*');
     expect(message).toContain('*Centro*');
-    expect(message).toContain('*25 %*');
     expect(message).toContain('https://app.test/i/abc');
 
     const whatsapp = fixture.componentInstance.whatsappShareUrl();

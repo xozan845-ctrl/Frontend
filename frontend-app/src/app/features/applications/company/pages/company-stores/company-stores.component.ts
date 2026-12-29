@@ -33,7 +33,7 @@ export default class CompanyStoresComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly seoService = injectSeoPage(
     'Tiendas del negocio — Empresa',
-    'Consulta y crea las tiendas del negocio activo, su participación y su storefront público.',
+    'Consulta y crea las tiendas del negocio activo y su storefront público.',
   );
 
   readonly creating = signal(false);

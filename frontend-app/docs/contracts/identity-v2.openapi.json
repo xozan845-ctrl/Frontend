@@ -1714,7 +1714,7 @@
             "bearer": []
           }
         ],
-        "summary": "Crear vendedor con participación predeterminada",
+        "summary": "Crear vendedor en una empresa",
         "tags": ["Empresas"]
       }
     },
@@ -7582,14 +7582,9 @@
           "contrasena": {
             "type": "string",
             "minLength": 8
-          },
-          "participacion_porcentaje": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
           }
         },
-        "required": ["nombre", "correo", "contrasena", "participacion_porcentaje"]
+        "required": ["nombre", "correo", "contrasena"]
       },
       "CrearVerticalRequestDto": {
         "type": "object",
@@ -9373,14 +9368,9 @@
           "rol": {
             "type": "string",
             "enum": ["vendedor"]
-          },
-          "participacion_porcentaje": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
           }
         },
-        "required": ["id", "nombre", "correo", "rol", "participacion_porcentaje"]
+        "required": ["id", "nombre", "correo", "rol"]
       },
       "VerticalOperacionResponseDto": {
         "type": "object",

@@ -137,20 +137,18 @@ describe('company.adapter', () => {
       expect(adaptCompanySellerFromBackend({ nombre: 'Sin id' })).toBeNull();
     });
 
-    it('debe mapear la participación numérica y en texto', () => {
+    it('debe mapear los datos del vendedor', () => {
       expect(
         adaptCompanySellerFromBackend({
           id: 's-1',
           nombre: 'Vera',
           correo: 'vera@tienda.test',
-          participacion_porcentaje: '30',
         }),
       ).toMatchObject({
         id: 's-1',
         name: 'Vera',
         email: 'vera@tienda.test',
         role: 'vendedor',
-        participationPercentage: 30,
       });
     });
 
@@ -167,7 +165,6 @@ describe('company.adapter', () => {
         name: 'Cami',
         email: 'cami@tienda.test',
         role: 'vendedor',
-        participationPercentage: 0,
       });
     });
   });

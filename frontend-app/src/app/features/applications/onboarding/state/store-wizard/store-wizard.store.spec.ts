@@ -60,7 +60,6 @@ describe('StoreWizardStore', () => {
           name: 'Vera',
           email: 'vera@tienda.test',
           role: 'vendedor',
-          participationPercentage: 10,
         }),
       ),
       updateSellerAvatar: vi.fn(),

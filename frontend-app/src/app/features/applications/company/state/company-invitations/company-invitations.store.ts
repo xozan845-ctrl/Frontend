@@ -90,7 +90,6 @@ export const CompanyInvitationsStore = signalStore(
                       email: invitation.email,
                       storeId: invitation.storeId,
                       storeName: invitation.storeName,
-                      participationPercentage: invitation.participationPercentage,
                       status: invitation.status,
                       expiresAt: invitation.expiresAt,
                     },

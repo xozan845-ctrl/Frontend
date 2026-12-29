@@ -20,7 +20,6 @@ export interface CompanyStore {
   logoObjectId?: string;
   /** URL pública del logo; puede venir derivada del backend (`logo_url`). */
   logoUrl?: string;
-  participationPercentage: number;
   createdAt: string;
 }
 

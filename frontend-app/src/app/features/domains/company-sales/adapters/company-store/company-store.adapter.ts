@@ -9,11 +9,6 @@ function toText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-function toNumber(value: unknown): number {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
-}
-
 function readText(...values: unknown[]): string {
   for (const value of values) {
     if (typeof value === 'string' && value.trim()) return value.trim();
@@ -108,9 +103,6 @@ export function adaptCompanyStoreFromBackend(raw: unknown): CompanyStore | null 
     ...(phone ? { phone } : {}),
     ...(logoObjectId ? { logoObjectId } : {}),
     ...(logoUrl ? { logoUrl } : {}),
-    participationPercentage: toNumber(
-      store.participacion_porcentaje ?? store.participacionPorcentaje,
-    ),
     createdAt: toText(store.creado_en ?? store.creadoEn),
   };
 }

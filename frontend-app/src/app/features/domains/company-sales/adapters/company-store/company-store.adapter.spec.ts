@@ -13,7 +13,6 @@ describe('company-store.adapter', () => {
       sellerId: 'vendedor-1',
       name: 'Tienda Centro',
       description: 'Sucursal central',
-      participationPercentage: 100,
       createdAt: '2026-10-21T10:00:00.000Z',
     });
   });
@@ -50,21 +49,19 @@ describe('company-store.adapter', () => {
     expect(store).not.toHaveProperty('logoUrl');
   });
 
-  it('debe tolerar campos ausentes y participación inválida', () => {
+  it('debe tolerar campos ausentes', () => {
     expect(
       adaptCompanyStoreFromBackend({
         id: 'tienda-4',
         empresa_id: null,
         vendedor_id: null,
         nombre: null,
-        participacion_porcentaje: 'no-numero',
       }),
     ).toMatchObject({
       id: 'tienda-4',
       companyId: '',
       sellerId: '',
       name: 'Tienda',
-      participationPercentage: 0,
     });
   });
 
@@ -84,9 +81,8 @@ describe('company-store.adapter', () => {
         empresaId: 'e',
         vendedorId: 'v',
         nombre: 'Norte',
-        participacionPorcentaje: 150,
       }),
-    ).toMatchObject({ id: 'tienda-3', participationPercentage: 100 });
+    ).toMatchObject({ id: 'tienda-3', name: 'Norte' });
     expect(adaptCompanyStoresFromBackend({ data: COMPANY_STORES_FIXTURE })).toHaveLength(2);
     expect(adaptCompanyStoresFromBackend([{ nombre: 'sin id' }])).toEqual([]);
     expect(adaptCompanyStoresFromBackend(null)).toEqual([]);

@@ -17,11 +17,6 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-function number(value: unknown): number {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 0;
-}
-
 function unwrap(value: unknown): Record<string, unknown> | null {
   const root = record(value);
   if (!root) return null;
@@ -38,9 +33,6 @@ export function adaptSellerInvitationFromBackend(raw: unknown): SellerInvitation
     storeId: text(item['tienda_id'] ?? item['storeId']),
     storeName: text(item['tienda_nombre'] ?? item['storeName']),
     email: text(item['correo'] ?? item['email']),
-    participationPercentage: number(
-      item['participacion_porcentaje'] ?? item['participationPercentage'],
-    ),
     status: text(item['estado'] ?? item['status']) || 'pendiente',
     expiresAt: text(item['expira_en'] ?? item['expiresAt']),
     invitationUrl: text(item['url_invitacion'] ?? item['invitationUrl']),
@@ -58,9 +50,6 @@ export function adaptSellerInvitationSummaryFromBackend(
     email: text(item['correo'] ?? item['email']),
     storeId: text(item['tienda_id'] ?? item['storeId']),
     storeName: text(item['tienda_nombre'] ?? item['storeName']),
-    participationPercentage: number(
-      item['participacion_porcentaje'] ?? item['participationPercentage'],
-    ),
     status: text(item['estado'] ?? item['status']) || 'pendiente',
     expiresAt: text(item['expira_en'] ?? item['expiresAt']),
   };
@@ -75,9 +64,6 @@ function adaptSeller(raw: unknown): CompanySeller | null {
     name: text(item['nombre'] ?? item['name']) || 'Vendedor',
     email: text(item['correo'] ?? item['email']),
     role: text(item['rol'] ?? item['role']) || 'vendedor',
-    participationPercentage: number(
-      item['participacion_porcentaje'] ?? item['participationPercentage'],
-    ),
     ...(text(item['tienda_id'] ?? item['storeId'])
       ? { storeId: text(item['tienda_id'] ?? item['storeId']) }
       : {}),
@@ -123,9 +109,6 @@ export function adaptPublicSellerInvitationFromBackend(
     email: text(item['correo'] ?? item['email']),
     companyName: text(item['empresa_nombre'] ?? item['companyName']),
     storeName: text(item['tienda_nombre'] ?? item['storeName']),
-    participationPercentage: number(
-      item['participacion_porcentaje'] ?? item['participationPercentage'],
-    ),
     expiresAt: text(item['expira_en'] ?? item['expiresAt']),
   };
 }

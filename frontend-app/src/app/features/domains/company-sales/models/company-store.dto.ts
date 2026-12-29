@@ -24,8 +24,6 @@ export interface BackendCompanyStoreDTO extends BackendCompanyStoreLocationDTO {
   empresaId?: string | null;
   propietario_usuario_id?: string | null;
   propietarioUsuarioId?: string | null;
-  participacion_porcentaje?: string | number | null;
-  participacionPorcentaje?: string | number | null;
   vendedor_id?: string | null;
   vendedorId?: string | null;
   nombre?: string | null;

@@ -14,12 +14,11 @@ describe('company-invitation.adapter', () => {
         tienda_id: 't-1',
         tienda_nombre: 'Centro',
         correo: 'v@correo.test',
-        participacion_porcentaje: 25,
         estado: 'pendiente',
         expira_en: '2026-10-26T00:00:00.000Z',
         url_invitacion: 'https://app.test/registro/vendedor?token=x',
       }),
-    ).toMatchObject({ id: 'i-1', storeId: 't-1', participationPercentage: 25 });
+    ).toMatchObject({ id: 'i-1', storeId: 't-1' });
   });
 
   it('normaliza vendedores e invitaciones del listado', () => {
@@ -32,7 +31,6 @@ describe('company-invitation.adapter', () => {
             correo: 'b@test',
             tienda_id: 't-2',
             tienda_nombre: 'Norte',
-            participacion_porcentaje: 20,
             estado: 'pendiente',
             expira_en: '2026-10-26',
           },
@@ -65,7 +63,6 @@ describe('company-invitation.adapter', () => {
     ).toMatchObject({
       id: 'i-2',
       status: 'pendiente',
-      participationPercentage: 0,
     });
     expect(
       adaptCompanyVendorsFromBackend({ data: { vendedores: null, invitaciones: null } }),
@@ -75,19 +72,15 @@ describe('company-invitation.adapter', () => {
     });
     expect(
       adaptCompanyVendorsFromBackend({
-        vendedores: [
-          { id: 'v-2', correo: 'b@test', participacion_porcentaje: 120, tienda_id: 't-2' },
-          {},
-        ],
-        invitaciones: [{ id: 'i-2', correo: 'c@test', participacion_porcentaje: -5 }, {}],
+        vendedores: [{ id: 'v-2', correo: 'b@test', tienda_id: 't-2' }, {}],
+        invitaciones: [{ id: 'i-2', correo: 'c@test' }, {}],
       }),
     ).toMatchObject({
-      sellers: [{ id: 'v-2', name: 'Vendedor', participationPercentage: 100, storeId: 't-2' }],
-      invitations: [{ id: 'i-2', participationPercentage: 0 }],
+      sellers: [{ id: 'v-2', name: 'Vendedor', storeId: 't-2' }],
+      invitations: [{ id: 'i-2' }],
     });
     expect(adaptPublicSellerInvitationFromBackend({ valid: false })).toMatchObject({
       valid: false,
-      participationPercentage: 0,
     });
     expect(adaptPublicSellerInvitationFromBackend('invalid')).toBeNull();
   });

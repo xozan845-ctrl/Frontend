@@ -70,7 +70,6 @@ export class CompanyInvitationService implements CompanyInvitationRepository {
         storeId: data.storeId,
         storeName: 'Tienda disponible',
         email: data.email,
-        participationPercentage: data.participationPercentage,
         status: 'pendiente',
         expiresAt: new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString(),
         invitationUrl: `${globalThis.location?.origin ?? environment.frontendUrl}/i/mock-token`,
@@ -82,7 +81,6 @@ export class CompanyInvitationService implements CompanyInvitationRepository {
       .post<unknown>(`${this.apiUrl}/${encodeURIComponent(companyId)}/invitaciones/vendedores`, {
         correo: data.email,
         tienda_id: data.storeId,
-        participacion_porcentaje: data.participationPercentage,
         ...(data.name?.trim() ? { nombre: data.name.trim() } : {}),
       })
       .pipe(

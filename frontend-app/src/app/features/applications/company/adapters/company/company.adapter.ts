@@ -173,12 +173,6 @@ export function adaptCompanySellerFromBackend(raw: unknown): CompanySeller | nul
     name: readString(record, ['nombre', 'name']) ?? 'Vendedor',
     email: readString(record, ['correo', 'email']) ?? '',
     role: readString(record, ['rol', 'role']) ?? 'vendedor',
-    participationPercentage:
-      readNumber(record, [
-        'participacion_porcentaje',
-        'participationPercentage',
-        'participation_percentage',
-      ]) ?? 0,
     ...(readString(record, ['tienda_id', 'storeId', 'store_id'])
       ? { storeId: readString(record, ['tienda_id', 'storeId', 'store_id'])! }
       : {}),

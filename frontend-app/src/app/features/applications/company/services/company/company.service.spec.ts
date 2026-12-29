@@ -85,7 +85,7 @@ describe('CompanyService', () => {
     expect(result?.logisticsMode).toBe('hibrida');
   });
 
-  it('debe crear un vendedor con participación', () => {
+  it('debe crear un vendedor', () => {
     environment.apiUrl = 'https://api.test';
     build();
     let result: CompanySeller | undefined;
@@ -95,7 +95,6 @@ describe('CompanyService', () => {
         name: 'Vera',
         email: 'vera@tienda.test',
         password: 'secreto123',
-        participationPercentage: 25,
       })
       .subscribe((seller) => (result = seller));
 
@@ -105,18 +104,15 @@ describe('CompanyService', () => {
       nombre: 'Vera',
       correo: 'vera@tienda.test',
       contrasena: 'secreto123',
-      participacion_porcentaje: 25,
     });
     request.flush({
       id: 's-1',
       nombre: 'Vera',
       correo: 'vera@tienda.test',
       rol: 'vendedor',
-      participacion_porcentaje: 25,
     });
 
     expect(result?.name).toBe('Vera');
-    expect(result?.participationPercentage).toBe(25);
   });
 
   it('debe crear la empresa con slug y metadatos, omitiendo vacíos', () => {
@@ -355,7 +351,6 @@ describe('CompanyService', () => {
         name: 'Vera',
         email: 'vera@tienda.test',
         password: 'secreto123',
-        participationPercentage: 10,
       })
       .subscribe({ error: (e: Error) => (error = e) });
     httpMock
@@ -402,7 +397,6 @@ describe('CompanyService', () => {
           name: 'Vera',
           email: 'vera@tienda.test',
           password: 'secreto123',
-          participationPercentage: 15,
         })
         .subscribe((s) => (seller = s));
 
@@ -444,7 +438,6 @@ describe('CompanyService', () => {
           name: 'Vera',
           email: 'vera@tienda.test',
           password: 'secreto123',
-          participationPercentage: 10,
         })
         .subscribe({ error: (e: Error) => errors.push(e) });
 

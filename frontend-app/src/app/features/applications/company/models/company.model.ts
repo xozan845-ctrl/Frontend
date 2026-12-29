@@ -93,7 +93,6 @@ export interface CompanySeller {
   name: string;
   email: string;
   role: string;
-  participationPercentage: number;
   /** Tienda que el empresario delegó a este vendedor. */
   storeId?: string;
   storeName?: string;
@@ -113,12 +112,11 @@ export interface SellerAvatar {
   avatarUrl: string | null;
 }
 
-/** Datos para crear un vendedor con participación predeterminada. */
+/** Datos para crear un vendedor dentro de la empresa. */
 export interface CreateCompanySellerData {
   name: string;
   email: string;
   password: string;
-  participationPercentage: number;
   storeId?: string;
   permissions?: readonly string[];
   logisticsOwnership?: 'company' | 'store' | 'logistics_company';

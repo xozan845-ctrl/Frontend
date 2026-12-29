@@ -14,7 +14,6 @@ const store: TenantStore = {
   description: 'Sucursal central',
   address: 'Calle 1 #100',
   city: 'Managua',
-  participationPercentage: 100,
   createdAt: '2026-10-21T10:00:00.000Z',
 };
 

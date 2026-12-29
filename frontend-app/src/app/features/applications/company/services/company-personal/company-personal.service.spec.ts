@@ -235,7 +235,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-1',
         storeId: 'tienda-1',
         businessId: 'n-1',
-        participationPercentage: 15,
       })
       .subscribe((assignment) => (created = assignment));
     const createReq = httpMock.expectOne(`${base}/asignaciones-personal`);
@@ -245,7 +244,6 @@ describe('CompanyPersonalService', () => {
       rol_empresa_id: 'rol-1',
       tienda_id: 'tienda-1',
       negocio_id: 'n-1',
-      participacion_porcentaje: 15,
     });
     createReq.flush(PERSONAL_ASSIGNMENTS_FIXTURE.data[0]);
     expect(created).toMatchObject({ id: 'asignacion-1' });
@@ -274,7 +272,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-1',
         storeId: 'tienda-1',
         positionId: null,
-        participationPercentage: 35,
       })
       .subscribe((assignment) => (updated = assignment));
     const updateReq = httpMock.expectOne(`${base}/asignaciones-personal/asignacion-1`);
@@ -283,13 +280,9 @@ describe('CompanyPersonalService', () => {
       rol_empresa_id: 'rol-1',
       tienda_id: 'tienda-1',
       puesto_id: null,
-      participacion_porcentaje: 35,
     });
-    updateReq.flush({
-      ...PERSONAL_ASSIGNMENTS_FIXTURE.data[0],
-      participacion_porcentaje: 35,
-    });
-    expect(updated).toMatchObject({ id: 'asignacion-1', participationPercentage: 35 });
+    updateReq.flush(PERSONAL_ASSIGNMENTS_FIXTURE.data[0]);
+    expect(updated).toMatchObject({ id: 'asignacion-1' });
 
     service.deleteAssignment('e-1', 'asignacion-1').subscribe((ok) => (deleted = ok));
     const deleteReq = httpMock.expectOne(`${base}/asignaciones-personal/asignacion-1`);
@@ -315,7 +308,6 @@ describe('CompanyPersonalService', () => {
         positionId: 'puesto-1',
         businessId: 'n-1',
         channel: 'whatsapp',
-        participationPercentage: 25,
       })
       .subscribe((invitation) => (created = invitation));
     const createReq = httpMock.expectOne(`${base}/invitaciones/personal`);
@@ -329,7 +321,6 @@ describe('CompanyPersonalService', () => {
       tienda_id: 'tienda-1',
       puesto_id: 'puesto-1',
       negocio_id: 'n-1',
-      participacion_porcentaje: 25,
     });
     createReq.flush(PERSONAL_INVITATIONS_FIXTURE.data[0]);
 
@@ -341,7 +332,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-1',
         storeId: null,
         positionId: 'puesto-1',
-        participationPercentage: null,
       })
       .subscribe((invitation) => (updatedInvitation = invitation));
     const updateInvitationReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1`);
@@ -352,17 +342,14 @@ describe('CompanyPersonalService', () => {
       rol_empresa_id: 'rol-1',
       tienda_id: null,
       puesto_id: 'puesto-1',
-      participacion_porcentaje: null,
     });
     updateInvitationReq.flush({
       ...PERSONAL_INVITATIONS_FIXTURE.data[0],
       nombre: 'Actualizado',
-      participacion_porcentaje: null,
     });
     expect(updatedInvitation).toMatchObject({
       id: 'invitacion-1',
       name: 'Actualizado',
-      participationPercentage: null,
     });
 
     let deletedInvitation = false;
@@ -527,10 +514,10 @@ describe('CompanyPersonalService', () => {
     expect(
       (
         await firstValueFrom(
-          service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 20 }),
+          service.updateAssignment('e-1', 'asignacion-1', { status: 'suspendida' }),
         )
-      ).participationPercentage,
-    ).toBe(20);
+      ).status,
+    ).toBe('suspendida');
     expect(await firstValueFrom(service.deleteAssignment('e-1', 'asignacion-1'))).toBe(true);
     expect(
       (
@@ -680,7 +667,6 @@ describe('CompanyPersonalService', () => {
         storeId: 'tienda-demo',
         positionId: 'puesto-demo',
         businessId: 'negocio-demo',
-        participationPercentage: 25,
       }),
     );
     expect(createdAssignment).toMatchObject({
@@ -690,7 +676,6 @@ describe('CompanyPersonalService', () => {
       roleName: 'Vendedor de mostrador',
       storeName: 'Tienda Demo',
       positionName: 'Caja 1',
-      participationPercentage: 25,
     });
     expect(createdAssignment.startAt).toEqual(expect.any(String));
 
@@ -768,7 +753,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-vendedor',
         storeId: 'tienda-demo',
         positionId: 'puesto-demo',
-        participationPercentage: 30,
         status: 'suspendida',
       }),
     );
@@ -778,7 +762,6 @@ describe('CompanyPersonalService', () => {
       storeName: 'Tienda Demo',
       positionId: 'puesto-demo',
       positionName: 'Caja 1',
-      participationPercentage: 30,
       status: 'suspendida',
     });
     expect(updatedAssignment.endAt).toBeNull();
@@ -793,7 +776,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-demo',
         storeId: 'tienda-demo',
         positionId: 'puesto-demo',
-        participationPercentage: 5,
         status: 'finalizada',
       }),
     );
@@ -830,7 +812,6 @@ describe('CompanyPersonalService', () => {
         positionId: 'puesto-demo',
         businessId: 'negocio-demo',
         channel: 'email',
-        participationPercentage: 12,
       }),
     );
     expect(emailInvitation).toMatchObject({
@@ -840,7 +821,6 @@ describe('CompanyPersonalService', () => {
       channel: 'email',
       emailDelivered: true,
       status: 'pendiente',
-      participationPercentage: 12,
     });
     expect(emailInvitation.url).toContain('/incorporacion/token-');
 
@@ -856,7 +836,6 @@ describe('CompanyPersonalService', () => {
       name: '',
       channel: 'whatsapp',
       storeId: null,
-      participationPercentage: null,
     });
     expect(whatsappInvitation.emailDelivered).toBeUndefined();
 
@@ -867,7 +846,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-vendedor',
         storeId: 'tienda-norte',
         positionId: 'puesto-demo',
-        participationPercentage: 33,
       }),
     );
     expect(updatedInvitation).toMatchObject({
@@ -877,7 +855,6 @@ describe('CompanyPersonalService', () => {
       roleName: 'Vendedor de mostrador',
       storeId: 'tienda-norte',
       positionId: 'puesto-demo',
-      participationPercentage: 33,
     });
 
     const defaultInvitation = await firstValueFrom(
@@ -887,7 +864,6 @@ describe('CompanyPersonalService', () => {
         roleId: 'rol-demo',
         storeId: 'tienda-demo',
         positionId: 'puesto-demo',
-        participationPercentage: 5,
       }),
     );
     expect(defaultInvitation).toMatchObject({
@@ -897,7 +873,6 @@ describe('CompanyPersonalService', () => {
       roleId: 'rol-demo',
       storeId: 'tienda-demo',
       positionId: 'puesto-demo',
-      participationPercentage: 5,
     });
 
     await firstValueFrom(service.revokeInvitation('e-1', 'invitacion-vencida'));
@@ -962,7 +937,7 @@ describe('CompanyPersonalService', () => {
           destinationBusinessId: 'n-2',
           roleId: 'rol-1',
         }),
-      () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+      () => service.updateAssignment('e-1', 'asignacion-1', { roleId: 'rol-1' }),
       () => service.deleteAssignment('e-1', 'asignacion-1'),
       () =>
         service.createInvitation('e-1', {
@@ -1104,7 +1079,7 @@ describe('CompanyPersonalService', () => {
         'No se pudo transferir la asignación.',
       ],
       [
-        () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
+        () => service.updateAssignment('e-1', 'asignacion-1', { roleId: 'rol-1' }),
         `${base}/asignaciones-personal/asignacion-1`,
         'No se pudo actualizar la asignación.',
       ],

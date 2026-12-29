@@ -28,7 +28,7 @@ export interface CompanyRepository {
   updateType(id: string, type: CompanyType): Observable<Company>;
   /** Cambia la modalidad logística (`PATCH /empresas/:id/logistica`). */
   updateLogistics(id: string, mode: LogisticsMode): Observable<Company>;
-  /** Crea un vendedor con participación (`POST /empresas/:id/vendedores`). */
+  /** Crea un vendedor dentro de la empresa (`POST /empresas/:id/vendedores`). */
   createSeller(id: string, data: CreateCompanySellerData): Observable<CompanySeller>;
   /** Asocia o quita el avatar del vendedor (`PATCH /usuarios/:id/avatar`). */
   updateSellerAvatar(sellerId: string, avatarObjectId: string | null): Observable<SellerAvatar>;
