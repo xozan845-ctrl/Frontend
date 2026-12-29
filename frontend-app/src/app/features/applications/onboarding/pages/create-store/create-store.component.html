@@ -1,29 +1,45 @@
-<div class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8">
-  <div class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:grid-cols-2 md:gap-10">
-    <div class="company-progress min-w-0 md:p-8 lg:p-12">
-      <div class="mb-4 flex items-baseline justify-between gap-2 md:mb-8">
-        <h1 class="font-heading text-lg font-bold md:text-4xl xl:text-5xl">Crea tu empresa</h1>
+<div
+  class="app-page-bg quantum-stage relative isolate overflow-clip transition-colors duration-300"
+>
+  <app-media-background
+    [config]="accessBackground"
+    testId="create-store-background"
+    class="quantum-backdrop"
+    aria-hidden="true"
+  />
+  <div class="quantum-scrim" aria-hidden="true"></div>
+
+  <div class="quantum-shell">
+    <div class="company-progress glass-strong quantum-rail min-w-0">
+      <div class="mb-3 flex items-baseline justify-between gap-2 md:mb-4">
+        <h1 class="quantum-rail-title font-heading">Crea tu empresa</h1>
         <p class="text-sm font-semibold text-slate-600 md:hidden dark:text-slate-300">
           Paso {{ step() }} de {{ steps.length }}
         </p>
       </div>
+      <p class="quantum-rail-text">
+        Tu cuenta, tu empresa y tu primera tienda en cuatro pasos guiados.
+      </p>
       <app-create-store-stepper [steps]="steps" [current]="step()" />
-      <img
-        ngSrc="/images/prisma/tectowave.webp"
-        width="768"
-        height="384"
-        priority
-        alt="TectoWave"
-        data-testid="prisma-logo"
-        class="prisma-logo mx-auto mt-10 hidden h-auto w-3/4 max-w-[22rem] md:block"
-      />
+      <div class="brand-aura quantum-rail-logo hidden md:block">
+        <img
+          ngSrc="/images/prisma/tectowave.webp"
+          width="768"
+          height="384"
+          priority
+          alt="TectoWave"
+          data-testid="prisma-logo"
+          class="prisma-logo"
+        />
+      </div>
     </div>
     <div
-      class="mx-auto my-auto w-full min-w-0 md:px-4 md:py-8"
+      class="glass-strong quantum-card mx-auto w-full min-w-0"
       [class.max-w-lg]="step() === 1"
       [class.max-w-xl]="step() !== 1"
     >
-      <p class="mb-2 hidden text-sm font-semibold text-accent-700 md:block dark:text-accent-300">
+      <p class="quantum-step-kicker">
+        <i class="fa-solid fa-list-check" aria-hidden="true"></i>
         Paso {{ step() }} de {{ steps.length }}
       </p>
       @switch (step()) {
