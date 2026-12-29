@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { CAPABILITY_MANIFEST_REPOSITORY } from '@domains/capabilities/public-api';
 import { AuthStore } from '../../../auth/public-api';
 import { ALL_ZONES } from '../../constants/logistica.constants';
 import { ENVIO_REPOSITORY } from '../../repositories/envio.repository';
@@ -193,6 +194,7 @@ describe('LogisticaDashboardStore', () => {
         { provide: INCIDENCIA_REPOSITORY, useValue: incidenciaRepo },
         { provide: AuthStore, useValue: auth },
         { provide: NotificationService, useValue: notification },
+        { provide: CAPABILITY_MANIFEST_REPOSITORY, useValue: { get: () => of(null) } },
       ],
     });
     return TestBed.inject(LogisticaDashboardStore);
@@ -268,6 +270,31 @@ describe('LogisticaDashboardStore', () => {
     store.load();
 
     expect(store.loading()).toBe(false);
+    expect(store.error()).toBe('sin rutas');
     expect(notification.showError).toHaveBeenCalledWith('sin rutas');
+  });
+
+  it('debe conservar los datos disponibles cuando una sección falla', () => {
+    rutaRepo.list.mockReturnValueOnce(throwError(() => new Error('sin rutas')));
+    const store = setup();
+
+    store.load();
+
+    expect(store.error()).toBe('sin rutas');
+    expect(store.kpis()).toHaveLength(4);
+    expect(store.routes()).toEqual([]);
+    expect(store.couriers()).toHaveLength(2);
+  });
+
+  it('debe conservar rutas y pedidos cuando falla la carga del personal', () => {
+    personalRepo.list.mockReturnValueOnce(throwError(() => new Error('sin personal')));
+    const store = setup();
+
+    store.load();
+
+    expect(store.error()).toBe('sin personal');
+    expect(store.routes()).toHaveLength(2);
+    expect(store.orders()).toHaveLength(2);
+    expect(store.couriers()).toEqual([]);
   });
 });

@@ -10,6 +10,7 @@ import type {
 
 export interface LogisticaDashboardState {
   loading: boolean;
+  error: string | null;
   zoneFilter: string;
   dateLabel: string;
   kpis: readonly DashboardKpi[];
