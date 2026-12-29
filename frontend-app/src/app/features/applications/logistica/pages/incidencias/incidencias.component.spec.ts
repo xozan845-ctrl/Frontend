@@ -174,6 +174,9 @@ describe('IncidenciasComponent', () => {
       id: 'incidencia-1',
       status: 'en_progreso',
       resolution: 'En taller',
+      personalId: 'personal-1',
+      vehicleId: 'vehiculo-1',
+      routeId: 'ruta-1',
     });
   });
 
@@ -191,5 +194,64 @@ describe('IncidenciasComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="incidencias-error"]').textContent,
     ).toContain('No se pudieron cargar las incidencias.');
+  });
+
+  it('debe enviar referencias al reportar y actualizarlas', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="incidencias-new"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const desc = host.querySelector(
+      '[data-testid="incidencia-new-description"]',
+    ) as HTMLTextAreaElement;
+    desc.value = 'Retraso por tráfico';
+    desc.dispatchEvent(new Event('input'));
+    const personal = host.querySelector(
+      '[data-testid="incidencia-new-personal"]',
+    ) as HTMLInputElement;
+    personal.value = 'personal-2';
+    personal.dispatchEvent(new Event('input'));
+    const vehicle = host.querySelector(
+      '[data-testid="incidencia-new-vehicle"]',
+    ) as HTMLInputElement;
+    vehicle.value = 'vehiculo-2';
+    vehicle.dispatchEvent(new Event('input'));
+    const route = host.querySelector('[data-testid="incidencia-new-route"]') as HTMLInputElement;
+    route.value = 'ruta-2';
+    route.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="incidencia-create-submit"]') as HTMLButtonElement).click();
+    expect(store.createIncident).toHaveBeenCalledWith({
+      type: 'mecanica',
+      description: 'Retraso por tráfico',
+      personalId: 'personal-2',
+      vehicleId: 'vehiculo-2',
+      routeId: 'ruta-2',
+    });
+
+    incidents.set([incident]);
+    selectedIncidentId.set('incidencia-1');
+    fixture.detectChanges();
+    const editPersonal = host.querySelector(
+      '[data-testid="incidencia-personal"]',
+    ) as HTMLInputElement;
+    expect(editPersonal.value).toBe('personal-1');
+    editPersonal.value = 'personal-9';
+    editPersonal.dispatchEvent(new Event('input'));
+    const editVehicle = host.querySelector(
+      '[data-testid="incidencia-vehicle"]',
+    ) as HTMLInputElement;
+    editVehicle.value = '';
+    editVehicle.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="incidencia-save"]') as HTMLButtonElement).click();
+    expect(store.updateIncident).toHaveBeenCalledWith({
+      id: 'incidencia-1',
+      status: 'abierta',
+      resolution: undefined,
+      personalId: 'personal-9',
+      vehicleId: '',
+      routeId: 'ruta-1',
+    });
   });
 });

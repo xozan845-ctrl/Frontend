@@ -532,6 +532,30 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   await expect(page.getByTestId('incidencia-detail')).toContainText('Ráfaga de viento');
 });
 
+// R-E-49: el empresario reporta una incidencia con referencias y las actualiza
+// (`POST/PATCH /field/incidencias`, ADR-106).
+test('R-E-49: el empresario gestiona referencias de una incidencia', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/incidencias', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('incidencias-page')).toBeVisible();
+  await page.getByTestId('incidencias-new').click();
+  await page.getByTestId('incidencia-new-type').selectOption('accidente');
+  await page.getByTestId('incidencia-new-description').fill('Colisión leve en ruta');
+  await page.getByTestId('incidencia-new-personal').fill('personal-2');
+  await page.getByTestId('incidencia-new-vehicle').fill('vehiculo-2');
+  await page.getByTestId('incidencia-new-route').fill('ruta-2');
+  await page.getByTestId('incidencia-create-submit').click();
+  await expect(page.locator('[data-testid="incidencia-row"]')).toHaveCount(3);
+  await expect(page.getByTestId('incidencia-detail')).toContainText('personal-2');
+  await expect(page.getByTestId('incidencia-detail')).toContainText('vehiculo-2');
+  await expect(page.getByTestId('incidencia-detail')).toContainText('ruta-2');
+
+  await page.getByTestId('incidencia-personal').fill('personal-9');
+  await page.getByTestId('incidencia-vehicle').fill('');
+  await page.getByTestId('incidencia-save').click();
+  await expect(page.getByTestId('incidencia-detail')).toContainText('personal-9');
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {

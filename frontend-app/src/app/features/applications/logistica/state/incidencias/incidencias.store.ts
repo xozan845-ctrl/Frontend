@@ -117,28 +117,43 @@ export const IncidenciasStore = signalStore(
       ),
 
       /** Actualiza el estado y la resolución de una incidencia. */
-      updateIncident: rxMethod<{ id: string; status: string; resolution?: string }>(
+      updateIncident: rxMethod<{
+        id: string;
+        status: string;
+        resolution?: string;
+        personalId?: string;
+        vehicleId?: string;
+        routeId?: string;
+      }>(
         pipe(
           tap(({ id }) => patchState(store, { savingId: id, error: null })),
-          switchMap(({ id, status, resolution }) =>
-            incidenciaRepo.update(id, { status, resolution }).pipe(
-              tap((updated: FieldIncident) => {
-                patchState(store, {
-                  savingId: null,
-                  error: null,
-                  incidents: store
-                    .incidents()
-                    .map((incident) => (incident.id === updated.id ? updated : incident)),
-                });
-                notificationService.showSuccess('Incidencia actualizada.');
-              }),
-              catchError((err: Error) => {
-                const message = err.message || 'No se pudo actualizar la incidencia.';
-                patchState(store, { savingId: null, error: message });
-                notificationService.showError(message);
-                return EMPTY;
-              }),
-            ),
+          switchMap(({ id, status, resolution, personalId, vehicleId, routeId }) =>
+            incidenciaRepo
+              .update(id, {
+                status,
+                resolution,
+                ...(personalId !== undefined ? { personalId } : {}),
+                ...(vehicleId !== undefined ? { vehicleId } : {}),
+                ...(routeId !== undefined ? { routeId } : {}),
+              })
+              .pipe(
+                tap((updated: FieldIncident) => {
+                  patchState(store, {
+                    savingId: null,
+                    error: null,
+                    incidents: store
+                      .incidents()
+                      .map((incident) => (incident.id === updated.id ? updated : incident)),
+                  });
+                  notificationService.showSuccess('Incidencia actualizada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo actualizar la incidencia.';
+                  patchState(store, { savingId: null, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
           ),
         ),
       ),
