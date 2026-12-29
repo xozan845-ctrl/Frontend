@@ -255,4 +255,56 @@ describe('RutaService', () => {
     service.deleteRoute('ruta-1').subscribe({ error: (e: Error) => missing.push(e) });
     expect(missing).toHaveLength(3);
   });
+
+  it('debe traducir errores y faltantes de apiUrl en todas las operaciones', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    const errors: Error[] = [];
+    service.list().subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas')
+      .flush({}, { status: 500, statusText: 'Error' });
+    service
+      .create({ name: 'Ruta', description: '' })
+      .subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas')
+      .flush({}, { status: 400, statusText: 'Bad' });
+    service.addStop('ruta-1', { name: 'P' }).subscribe({ error: (e: Error) => errors.push(e) });
+    httpMock
+      .expectOne('https://api.test/field/rutas/ruta-1/paradas')
+      .flush({}, { status: 400, statusText: 'Bad' });
+    service.updateStop('ruta-1', 'p-1', { name: 'P', completed: true }).subscribe({
+      error: (e: Error) => errors.push(e),
+    });
+    httpMock
+      .expectOne('https://api.test/field/rutas/ruta-1/paradas/p-1')
+      .flush({}, { status: 400, statusText: 'Bad' });
+    expect(errors).toHaveLength(4);
+    errors.forEach((error) => expect(error.message.length).toBeGreaterThan(0));
+
+    const emptyErrors: Error[] = [];
+    service
+      .create({ name: 'Ruta', description: '' })
+      .subscribe({ error: (e: Error) => emptyErrors.push(e) });
+    httpMock.expectOne('https://api.test/field/rutas').flush({});
+    service
+      .addStop('ruta-1', { name: 'P' })
+      .subscribe({ error: (e: Error) => emptyErrors.push(e) });
+    httpMock.expectOne('https://api.test/field/rutas/ruta-1/paradas').flush({});
+    service.updateStop('ruta-1', 'p-1', { name: 'P', completed: false }).subscribe({
+      error: (e: Error) => emptyErrors.push(e),
+    });
+    httpMock.expectOne('https://api.test/field/rutas/ruta-1/paradas/p-1').flush({});
+    expect(emptyErrors).toHaveLength(3);
+
+    environment.apiUrl = '';
+    const missing: Error[] = [];
+    service
+      .create({ name: 'R', description: '' })
+      .subscribe({ error: (e: Error) => missing.push(e) });
+    service.addStop('ruta-1', { name: 'P' }).subscribe({ error: (e: Error) => missing.push(e) });
+    service.updateStatus('ruta-1', 'en_curso').subscribe({ error: (e: Error) => missing.push(e) });
+    expect(missing).toHaveLength(3);
+  });
 });
