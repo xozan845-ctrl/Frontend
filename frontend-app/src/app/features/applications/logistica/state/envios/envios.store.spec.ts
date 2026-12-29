@@ -157,4 +157,56 @@ describe('EnviosStore', () => {
     expect(store.shipments()).toEqual([]);
     expect(store.loading()).toBe(false);
   });
+
+  it('debe aplicar filtros server-side y paginar con cursor', async () => {
+    const second: Shipment = { ...shipment, id: 'e-2', guia: 'BGH-2', status: 'enviada' };
+    const store = setup();
+    vi.mocked(repo.listAdmin)
+      .mockReturnValueOnce(of([shipment]))
+      .mockReturnValueOnce(of([shipment, second]));
+    store.setStatusFilter('en_preparacion');
+    store.setCompanyFilter('empresa-1');
+    store.setBusinessFilter('negocio-1');
+    store.setPageSize(1);
+    store.load();
+    await vi.waitFor(() => expect(store.shipments()).toHaveLength(1));
+    expect(repo.listAdmin).toHaveBeenCalledWith({
+      estado: 'en_preparacion',
+      empresaId: 'empresa-1',
+      negocioId: 'negocio-1',
+      limite: 1,
+    });
+    expect(store.hasMore()).toBe(true);
+    expect(store.nextCursor()).toBe('e-1');
+
+    store.loadMore();
+    await vi.waitFor(() => expect(store.shipments()).toHaveLength(2));
+    expect(repo.listAdmin).toHaveBeenLastCalledWith({
+      estado: 'en_preparacion',
+      empresaId: 'empresa-1',
+      negocioId: 'negocio-1',
+      limite: 1,
+      cursor: 'e-1',
+    });
+    expect(store.loadingMore()).toBe(false);
+  });
+
+  it('debe registrar error al cargar más y limpiar filtros', async () => {
+    const store = setup();
+    vi.mocked(repo.listAdmin)
+      .mockReturnValueOnce(of([shipment]))
+      .mockReturnValueOnce(throwError(() => new Error('')));
+    store.setPageSize(1);
+    store.load();
+    await vi.waitFor(() => expect(store.hasMore()).toBe(true));
+    store.loadMore();
+    await vi.waitFor(() => expect(store.error()).toBe('No se pudieron cargar más envíos.'));
+    expect(store.loadingMore()).toBe(false);
+    store.setCompanyFilter('');
+    store.setBusinessFilter('');
+    store.setPageSize(-5);
+    expect(store.pageSize()).toBe(1);
+    store.setStatusFilter('');
+    expect(store.statusFilter()).toBe('');
+  });
 });

@@ -56,7 +56,27 @@
           {{ filteredShipments().length }} de {{ envios.shipments().length }} envíos
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        @if (isAdmin()) {
+          <label for="envios-company-filter" class="sr-only">Filtrar por empresa</label>
+          <input
+            id="envios-company-filter"
+            type="text"
+            class="input py-1.5 font-mono text-xs"
+            placeholder="empresa_id"
+            data-testid="envios-company-filter"
+            (change)="onCompanyFilterChange($event)"
+          />
+          <label for="envios-business-filter" class="sr-only">Filtrar por negocio</label>
+          <input
+            id="envios-business-filter"
+            type="text"
+            class="input py-1.5 font-mono text-xs"
+            placeholder="negocio_id"
+            data-testid="envios-business-filter"
+            (change)="onBusinessFilterChange($event)"
+          />
+        }
         <label for="envios-status-filter" class="sr-only">Filtrar por estado</label>
         <select
           id="envios-status-filter"
@@ -70,6 +90,17 @@
           <option value="enviada">Enviada</option>
           <option value="entregada">Entregada</option>
           <option value="cancelada">Cancelada</option>
+        </select>
+        <label for="envios-page-size" class="sr-only">Tamaño de página</label>
+        <select
+          id="envios-page-size"
+          class="input py-1.5 text-xs"
+          data-testid="envios-page-size"
+          (change)="onPageSizeChange($event)"
+        >
+          <option value="10">10 por página</option>
+          <option value="20" selected>20 por página</option>
+          <option value="50">50 por página</option>
         </select>
       </div>
     </header>
@@ -225,6 +256,19 @@
           </tbody>
         </table>
       </div>
+      @if (envios.hasMore()) {
+        <div class="flex justify-center">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="envios.loadingMore()"
+            data-testid="envios-load-more"
+            (click)="loadMore()"
+          >
+            {{ envios.loadingMore() ? 'Cargando…' : 'Cargar más envíos' }}
+          </button>
+        </div>
+      }
     }
   </section>
 </div>

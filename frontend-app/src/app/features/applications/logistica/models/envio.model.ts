@@ -7,6 +7,15 @@ export type ShipmentProvider = 'plataforma' | 'empresa';
 /** Estados de la guía de despacho. */
 export type ShipmentStatus = 'en_preparacion' | 'enviada' | 'entregada' | 'cancelada';
 
+/** Filtros/paginación de envíos (`GET /admin/envios`, `/empresarios/me/envios`). */
+export interface FiltrosEnvio {
+  estado?: string;
+  empresaId?: string;
+  negocioId?: string;
+  cursor?: string;
+  limite?: number;
+}
+
 /** Guía de despacho (`EnvioResponseDto` / `EnvioConMontoResponseDto`). */
 export interface Shipment {
   id: string;
