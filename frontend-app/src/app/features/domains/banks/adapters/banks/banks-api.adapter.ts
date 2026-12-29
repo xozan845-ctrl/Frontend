@@ -1,3 +1,4 @@
+import { unwrapApiListResponse } from '@core/models/api-response.dto';
 import type {
   BankAccount,
   BankAccountType,
@@ -42,8 +43,7 @@ export function adaptBankAccountFromBackend(raw: unknown): BankAccount | null {
 
 /** Normaliza una lista de cuentas bancarias. */
 export function adaptBankAccountsFromBackend(response: unknown): BankAccount[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptBankAccountFromBackend(raw))
     .filter((account): account is BankAccount => account !== null);
 }

@@ -1,3 +1,4 @@
+import { unwrapApiListResponse } from '@core/models/api-response.dto';
 import type {
   CashClosure,
   CashCurrency,
@@ -73,8 +74,7 @@ function includes<T extends string>(values: readonly T[], value: unknown): value
 }
 
 function adaptList<T>(response: unknown, adapt: (raw: Record<string, unknown>) => T | null): T[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((item) => (isRecord(item) ? adapt(item) : null))
     .filter((item): item is T => item !== null);
 }

@@ -1,3 +1,4 @@
+import { unwrapApiListResponse } from '@core/models/api-response.dto';
 import type {
   CreateSupplierInput,
   PurchaseDocumentSettings,
@@ -100,8 +101,7 @@ export function adaptSupplierFromBackend(raw: unknown): Supplier | null {
 
 /** Normaliza una lista de proveedores. */
 export function adaptSuppliersFromBackend(response: unknown): Supplier[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptSupplierFromBackend(raw))
     .filter((supplier): supplier is Supplier => supplier !== null);
 }
@@ -151,8 +151,7 @@ export function adaptPurchaseFromBackend(raw: unknown): PurchaseRecord | null {
 
 /** Normaliza una lista de compras. */
 export function adaptPurchasesFromBackend(response: unknown): PurchaseRecord[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptPurchaseFromBackend(raw))
     .filter((purchase): purchase is PurchaseRecord => purchase !== null);
 }
