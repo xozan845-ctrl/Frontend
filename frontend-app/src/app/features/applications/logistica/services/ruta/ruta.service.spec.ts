@@ -40,7 +40,7 @@ describe('RutaService', () => {
 
     service.list().subscribe((routes) => (result = routes));
 
-    httpMock.expectOne('https://api.test/field/rutas').flush(RUTAS_FIXTURE);
+    httpMock.expectOne('https://api.test/field/rutas').flush(envelope(RUTAS_FIXTURE));
 
     expect(result).toHaveLength(1);
   });
@@ -97,7 +97,7 @@ describe('RutaService', () => {
     const request = httpMock.expectOne('https://api.test/field/rutas/ruta-1');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ estado: 'en_curso' });
-    request.flush({ ...RUTAS_FIXTURE[0], estado: 'en_curso', paradas: undefined });
+    request.flush(envelope({ ...RUTAS_FIXTURE[0], estado: 'en_curso', paradas: undefined }));
 
     expect(result).toMatchObject({ id: 'ruta-1', status: 'en_curso' });
   });
@@ -117,7 +117,7 @@ describe('RutaService', () => {
       nombre: 'Farmacia Central',
       completada: true,
     });
-    request.flush({ ...RUTAS_FIXTURE[0].paradas[0], completada: true });
+    request.flush(envelope({ ...RUTAS_FIXTURE[0].paradas[0], completada: true }));
 
     expect(result).toMatchObject({ id: 'parada-1', completed: true });
   });

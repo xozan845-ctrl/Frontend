@@ -968,7 +968,6 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       guia: 'BGH-ABC123-DEF456',
       order_id: 'o-100',
       empresa_id: 'empresa-demo',
-      modalidad_logistica: 'hibrida',
       proveedor_tipo: null as 'plataforma' | 'empresa' | null,
       proveedor_tenant_id: null as string | null,
       estado: 'en_preparacion',
@@ -980,7 +979,6 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       guia: 'BGH-XYZ789-GHI012',
       order_id: 'o-101',
       empresa_id: 'empresa-demo',
-      modalidad_logistica: 'plataforma',
       proveedor_tipo: 'plataforma' as 'plataforma' | 'empresa' | null,
       proveedor_tenant_id: 'tenant-plataforma',
       estado: 'enviada',
@@ -1439,13 +1437,29 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      const envelope = (data: unknown, pathname: string, methodName: string) => ({
+        data,
+        meta: {
+          timestamp: '2026-12-29T12:00:00.000Z',
+          path: pathname,
+          method: methodName,
+          statusCode: 200,
+        },
+      });
+
       if (method === 'GET' && path === '/admin/envios') {
-        await route.fulfill({ json: envios });
+        await route.fulfill({ json: envelope(envios, '/api/v2/admin/envios', 'GET') });
         return;
       }
 
       if (method === 'GET' && path === '/empresarios/me/envios') {
-        await route.fulfill({ json: envios.map((envio) => sinMonto(envio)) });
+        await route.fulfill({
+          json: envelope(
+            envios.map((envio) => sinMonto(envio)),
+            '/api/v2/empresarios/me/envios',
+            'GET',
+          ),
+        });
         return;
       }
 
@@ -1462,7 +1476,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         envio.proveedor_tipo = payload.proveedor_tipo;
         envio.proveedor_tenant_id =
           payload.proveedor_tipo === 'empresa' ? 'empresa-demo' : 'tenant-plataforma';
-        await route.fulfill({ json: sinMonto(envio) });
+        await route.fulfill({
+          json: envelope(sinMonto(envio), `/api/v2/empresarios/me/envios/${id}/asignacion`, 'POST'),
+        });
         return;
       }
 
@@ -1478,7 +1494,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
           return;
         }
         envio.estado = payload.estado;
-        await route.fulfill({ json: sinMonto(envio) });
+        await route.fulfill({
+          json: envelope(sinMonto(envio), `/api/v2/envios/${id}/estado`, 'PATCH'),
+        });
         return;
       }
 
