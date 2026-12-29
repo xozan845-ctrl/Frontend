@@ -8,6 +8,15 @@ describe('EnvioService', () => {
   let service: EnvioService;
   let httpMock: HttpTestingController;
   const originalApiUrl = environment.apiUrl;
+  const envelope = (data: unknown) => ({
+    data,
+    meta: {
+      timestamp: '2026-12-29T12:00:00.000Z',
+      path: '/api/v2/envios',
+      method: 'GET',
+      statusCode: 200,
+    },
+  });
 
   const build = () => {
     TestBed.configureTestingModule({
@@ -32,8 +41,8 @@ describe('EnvioService', () => {
     service.listAdmin().subscribe((items) => (admin = items));
     service.listCompany().subscribe((items) => (company = items));
 
-    httpMock.expectOne('https://api.test/admin/envios').flush([{ id: 'e-1' }]);
-    httpMock.expectOne('https://api.test/empresarios/me/envios').flush([{ id: 'e-2' }]);
+    httpMock.expectOne('https://api.test/admin/envios').flush(envelope([{ id: 'e-1' }]));
+    httpMock.expectOne('https://api.test/empresarios/me/envios').flush(envelope([{ id: 'e-2' }]));
 
     expect(admin).toHaveLength(1);
     expect(company).toHaveLength(1);
@@ -49,7 +58,7 @@ describe('EnvioService', () => {
     const request = httpMock.expectOne('https://api.test/empresarios/me/envios/e-1/asignacion');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ proveedor_tipo: 'empresa' });
-    request.flush({ id: 'e-1', estado: 'en_preparacion', proveedor_tipo: 'empresa' });
+    request.flush(envelope({ id: 'e-1', estado: 'en_preparacion', proveedor_tipo: 'empresa' }));
 
     expect(result).toMatchObject({ id: 'e-1', providerType: 'empresa' });
   });
@@ -66,7 +75,7 @@ describe('EnvioService', () => {
     const request = httpMock.expectOne('https://api.test/envios/e-1/estado');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ estado: 'enviada', motivo: 'despacho' });
-    request.flush({ id: 'e-1', estado: 'enviada' });
+    request.flush(envelope({ id: 'e-1', estado: 'enviada' }));
 
     expect(result).toMatchObject({ id: 'e-1', status: 'enviada' });
   });

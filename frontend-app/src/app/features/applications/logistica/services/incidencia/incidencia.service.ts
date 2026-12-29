@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptIncidenciaFromBackend,
   adaptIncidenciasFromBackend,
@@ -40,7 +41,7 @@ export class IncidenciaService implements IncidenciaRepository {
       })
       .pipe(
         map((response) => {
-          const incident = adaptIncidenciaFromBackend(response);
+          const incident = adaptIncidenciaFromBackend(unwrapApiSingleResponse(response));
           if (!incident) throw new Error('No se pudo interpretar la incidencia.');
           return incident;
         }),

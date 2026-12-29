@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptParadaFromBackend,
   adaptRutaFromBackend,
@@ -60,7 +61,7 @@ export class RutaService implements RutaRepository {
       )
       .pipe(
         map((response) => {
-          const stop = adaptParadaFromBackend(response, routeId);
+          const stop = adaptParadaFromBackend(unwrapApiSingleResponse(response), routeId);
           if (!stop) throw new Error('No se pudo interpretar la parada.');
           return stop;
         }),
@@ -71,7 +72,8 @@ export class RutaService implements RutaRepository {
   }
 
   private requireRoute(response: unknown): Ruta {
-    const route = adaptRutaFromBackend(response);
+    // El gateway envuelve las respuestas 2xx en `{ data, meta }` (R-C-1).
+    const route = adaptRutaFromBackend(unwrapApiSingleResponse(response));
     if (!route) throw new Error('No se pudo interpretar la ruta.');
     return route;
   }

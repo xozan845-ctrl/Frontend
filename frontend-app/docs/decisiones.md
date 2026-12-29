@@ -2391,3 +2391,30 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-93: Contrato real de logística en el frontend (envelope y modalidad híbrida)
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: Core Engine envuelve todas las respuestas públicas `/api/v2`
+  en `{ data, meta }` y retiró `modalidad_logistica` de `logistics.envios`
+  (el híbrido se representa con `proveedor_tipo = null`). El frontend de
+  logística leía las respuestas de mutación sin desenvolver el envelope
+  (`EnvioService`, `RutaService`, `IncidenciaService`) y derivaba la modalidad
+  de un campo inexistente, por lo que las mutaciones fallaban al interpretar la
+  respuesta y la asignación híbrida nunca se ofrecía.
+- **Decisión**:
+  - Desenvolver las respuestas individuales con `unwrapApiSingleResponse` en
+    los servicios de envíos, rutas/paradas e incidencias antes de pasarlas al
+    adapter; las listas ya usaban `unwrapApiListResponse`.
+  - Derivar `logisticsMode` desde `proveedor_tipo` cuando el backend no envía
+    `modalidad_logistica` (`null` → `hibrida`, `empresa` → `propia`,
+    `plataforma` → `plataforma`), manteniendo la modalidad explícita para
+    respuestas legacy/fixtures.
+  - `canAssign` exige además `providerType` nulo: un envío ya asignado no se
+    reasigna (`ASIGNACION_FIJA` en backend).
+  - Alinear `e2e/api-mock.ts` y las fixtures versionadas al contrato real:
+    envelope en las respuestas logísticas y sin `modalidad_logistica`.
+- **Consecuencias**: las mutaciones y la asignación híbrida funcionan contra el
+  backend real y los mocks dejan de ocultar el fallo. Las pruebas de servicio,
+  adapter, contrato y E2E cubren el envelope y la derivación de modalidad.

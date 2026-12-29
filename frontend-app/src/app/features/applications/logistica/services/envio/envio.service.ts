@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
+import { unwrapApiSingleResponse } from '@core/models/api-response.dto';
 import {
   adaptShipmentFromBackend,
   adaptShipmentsFromBackend,
@@ -73,7 +74,8 @@ export class EnvioService implements EnvioRepository {
   }
 
   private requireShipment(response: unknown): Shipment {
-    const shipment = adaptShipmentFromBackend(response);
+    // El gateway envuelve las respuestas 2xx en `{ data, meta }` (R-C-1).
+    const shipment = adaptShipmentFromBackend(unwrapApiSingleResponse(response));
     if (!shipment) throw new Error('No se pudo interpretar el envío.');
     return shipment;
   }
