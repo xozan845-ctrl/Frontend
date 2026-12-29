@@ -1,19 +1,6 @@
 <div class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8">
   <div class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:grid-cols-2 md:gap-10">
-    <div
-      class="company-progress relative isolate min-w-0 md:overflow-hidden md:rounded-3xl md:p-8 lg:p-12"
-    >
-      <div class="company-artwork glass absolute inset-0 -z-10 hidden overflow-hidden md:block">
-        <img
-          ngSrc="/images/prisma/rayo.webp"
-          width="1024"
-          height="1024"
-          priority
-          sizes="50vw"
-          alt=""
-          class="absolute inset-x-0 bottom-0 mx-auto h-auto w-auto max-w-full"
-        />
-      </div>
+    <div class="company-progress min-w-0 md:p-8 lg:p-12">
       <div class="mb-4 flex items-baseline justify-between gap-2 md:mb-8">
         <h1 class="font-heading text-lg font-bold md:text-4xl xl:text-5xl">Crea tu empresa</h1>
         <p class="text-sm font-semibold text-slate-600 md:hidden dark:text-slate-300">
@@ -21,6 +8,15 @@
         </p>
       </div>
       <app-create-store-stepper [steps]="steps" [current]="step()" />
+      <img
+        ngSrc="/images/prisma/tectowave.webp"
+        width="768"
+        height="384"
+        priority
+        alt="TectoWave"
+        data-testid="prisma-logo"
+        class="prisma-logo mx-auto mt-10 hidden h-auto w-3/4 max-w-[22rem] md:block"
+      />
     </div>
     <div
       class="mx-auto my-auto w-full min-w-0 md:px-4 md:py-8"

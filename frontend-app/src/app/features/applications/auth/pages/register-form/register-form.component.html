@@ -2,22 +2,15 @@
   <div
     class="mx-auto grid max-w-[90rem] gap-6 md:min-h-[calc(100svh-4rem)] md:grid-cols-2 md:gap-10"
   >
-    <div class="prisma-artwork glass-card relative h-28 rounded-3xl md:h-auto">
-      <img
-        ngSrc="/images/prisma/rayo.webp"
-        fill
-        priority
-        sizes="(min-width: 768px) 50vw, 100vw"
-        alt=""
-        class="-z-10"
-      />
-      <p
-        class="absolute inset-x-0 bottom-0 hidden px-9 pb-9 font-heading text-4xl leading-tight font-semibold md:block xl:text-5xl"
-      >
-        Tus favoritos,<br />
-        <span class="text-accent-300">siempre a mano.</span>
-      </p>
-    </div>
+    <img
+      ngSrc="/images/prisma/tectowave.webp"
+      width="768"
+      height="384"
+      priority
+      alt="TectoWave"
+      data-testid="prisma-logo"
+      class="prisma-logo h-auto w-44 place-self-center md:w-3/4 md:max-w-[25rem]"
+    />
     <section class="mx-auto my-auto w-full max-w-md min-w-0 py-3 md:py-8">
       <h2 class="mb-2 font-heading text-4xl font-bold tracking-tight lg:text-5xl">{{ heading }}</h2>
       <p class="mb-6 text-sm text-slate-600 dark:text-slate-300">{{ subheading }}</p>

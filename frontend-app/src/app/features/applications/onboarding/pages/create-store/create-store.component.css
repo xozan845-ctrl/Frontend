@@ -1,10 +1,9 @@
-.company-artwork {
-  background-color: var(--color-slate-950);
+.prisma-logo {
+  filter: drop-shadow(0 0.5rem 0.75rem rgb(15 23 42 / 25%));
 }
 
-.company-artwork img {
-  max-height: min(58%, 100% - 21rem);
-  mask-image: radial-gradient(ellipse at center, black 54%, transparent 72%);
+:host-context(.dark) .prisma-logo {
+  filter: drop-shadow(0 0 2px var(--color-slate-200)) drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 45%));
 }
 
 .company-password {
@@ -45,8 +44,6 @@ h2 {
 @media (width >= 48rem) {
   .company-progress {
     align-self: start;
-    height: max(36rem, 100svh - 4rem);
-    color: white;
   }
 }
 

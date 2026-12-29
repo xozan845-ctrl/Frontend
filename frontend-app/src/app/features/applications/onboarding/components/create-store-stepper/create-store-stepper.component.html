@@ -15,7 +15,7 @@
         [ngClass]="
           step.id <= current()
             ? 'bg-accent-600 text-white'
-            : 'glass-subtle border border-white/40 text-white'
+            : 'glass-subtle border border-slate-400/50 text-slate-900 dark:text-slate-100'
         "
         aria-hidden="true"
       >
@@ -25,7 +25,7 @@
           {{ step.id }}
         }
       </span>
-      <span class="font-semibold max-md:sr-only text-white">{{ step.label }}</span>
+      <span class="font-semibold max-md:sr-only">{{ step.label }}</span>
     </li>
   }
 </ol>
