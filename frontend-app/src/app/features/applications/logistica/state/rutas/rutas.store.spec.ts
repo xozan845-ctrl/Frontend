@@ -44,6 +44,8 @@ describe('RutasStore', () => {
   const setup = () => {
     repo = {
       list: vi.fn(() => of<Ruta[]>([route])),
+      create: vi.fn(() => of<Ruta>({ ...route, id: 'ruta-2', name: 'Ruta Norte', stops: [] })),
+      addStop: vi.fn(() => of<Parada>({ ...stop, id: 'parada-2', name: 'Cliente Nuevo' })),
       updateStatus: vi.fn(() => of<Ruta>({ ...route, status: 'en_curso', stops: [] })),
       updateStop: vi.fn(() => of<Parada>({ ...stop, completed: true })),
     };
@@ -98,6 +100,52 @@ describe('RutasStore', () => {
 
     store.setStatusFilter('');
     expect(store.filteredRoutes()).toEqual([route]);
+  });
+
+  it('debe crear una ruta y seleccionarla', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(1));
+
+    store.createRoute({ name: 'Ruta Norte', description: 'Nueva' });
+
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(2));
+    expect(repo.create).toHaveBeenCalledWith({ name: 'Ruta Norte', description: 'Nueva' });
+    expect(store.selectedRouteId()).toBe('ruta-2');
+    expect(store.creatingRoute()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Ruta creada.');
+  });
+
+  it('debe agregar una parada a la ruta seleccionada', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(1));
+
+    store.addStop({
+      routeId: 'ruta-1',
+      input: { name: 'Cliente Nuevo', address: 'Calle 2', order: 2, type: 'cliente' },
+    });
+
+    await vi.waitFor(() => expect(store.selectedRoute()?.stops).toHaveLength(2));
+    expect(store.selectedRoute()?.stops[1].name).toBe('Cliente Nuevo');
+    expect(store.addingStop()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Parada agregada.');
+  });
+
+  it('debe registrar errores al crear ruta o agregar parada', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(1));
+
+    vi.mocked(repo.create).mockReturnValue(throwError(() => new Error('sin permiso')));
+    store.createRoute({ name: 'X', description: '' });
+    await vi.waitFor(() => expect(store.error()).toBe('sin permiso'));
+    expect(store.creatingRoute()).toBe(false);
+
+    vi.mocked(repo.addStop).mockReturnValue(throwError(() => new Error('parada invalida')));
+    store.addStop({ routeId: 'ruta-1', input: { name: 'P', order: 2 } });
+    await vi.waitFor(() => expect(store.error()).toBe('parada invalida'));
+    expect(store.addingStop()).toBe(false);
   });
 
   it('debe cambiar el estado y conservar las paradas', async () => {

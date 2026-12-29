@@ -17,20 +17,31 @@
         Rutas de reparto del tenant, avance y estado de cada parada.
       </p>
     </div>
-    <button
-      type="button"
-      class="btn btn-secondary self-start sm:self-auto"
-      [disabled]="rutas.loading()"
-      data-testid="rutas-refresh"
-      (click)="rutas.load()"
-    >
-      <i
-        class="fa-solid fa-rotate text-xs"
-        [class.animate-spin]="rutas.loading()"
-        aria-hidden="true"
-      ></i>
-      Actualizar
-    </button>
+    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="rutas-new"
+        (click)="toggleRouteForm()"
+      >
+        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+        Nueva ruta
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary self-start sm:self-auto"
+        [disabled]="rutas.loading()"
+        data-testid="rutas-refresh"
+        (click)="rutas.load()"
+      >
+        <i
+          class="fa-solid fa-rotate text-xs"
+          [class.animate-spin]="rutas.loading()"
+          aria-hidden="true"
+        ></i>
+        Actualizar
+      </button>
+    </div>
   </header>
 
   @if (rutas.error(); as message) {
@@ -40,6 +51,51 @@
         Reintentar
       </button>
     </div>
+  }
+
+  @if (showRouteForm()) {
+    <form
+      class="card flex flex-col gap-4 p-5"
+      [formGroup]="routeForm"
+      (ngSubmit)="submitRoute()"
+      novalidate
+      data-testid="ruta-new-form"
+    >
+      <h2 class="font-heading text-lg font-black tracking-tight uppercase">Nueva ruta</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Nombre
+          <input
+            class="input"
+            formControlName="name"
+            data-testid="ruta-new-name"
+            placeholder="Ruta Centro"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Descripción
+          <input
+            class="input"
+            formControlName="description"
+            data-testid="ruta-new-description"
+            placeholder="Entregas del casco urbano"
+          />
+        </label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleRouteForm()">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="routeForm.invalid || rutas.creatingRoute()"
+          data-testid="ruta-create-submit"
+        >
+          {{ rutas.creatingRoute() ? 'Creando…' : 'Crear ruta' }}
+        </button>
+      </div>
+    </form>
   }
 
   <section class="grid gap-4 sm:grid-cols-3" aria-label="Resumen de rutas">
@@ -248,12 +304,87 @@
             </div>
 
             <div class="mt-5">
-              <header class="flex items-center justify-between gap-3">
-                <h3 class="font-heading text-sm font-black tracking-tight uppercase">Paradas</h3>
-                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                  {{ route.stops.length }} en total
-                </span>
+              <header class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <h3 class="font-heading text-sm font-black tracking-tight uppercase">Paradas</h3>
+                  <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    {{ route.stops.length }} en total
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  data-testid="parada-new-toggle"
+                  (click)="toggleStopForm()"
+                >
+                  Agregar parada
+                </button>
               </header>
+
+              @if (showStopForm()) {
+                <form
+                  class="card mt-3 flex flex-col gap-3 p-4"
+                  [formGroup]="stopForm"
+                  (ngSubmit)="submitStop()"
+                  novalidate
+                  data-testid="parada-new-form"
+                >
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Nombre
+                      <input
+                        class="input"
+                        formControlName="name"
+                        data-testid="parada-new-name"
+                        placeholder="Farmacia Central"
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Dirección
+                      <input
+                        class="input"
+                        formControlName="address"
+                        data-testid="parada-new-address"
+                        placeholder="Calle 1 #100"
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Orden
+                      <input
+                        class="input"
+                        type="number"
+                        min="0"
+                        formControlName="order"
+                        data-testid="parada-new-order"
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1 text-xs font-bold">
+                      Tipo
+                      <select class="input" formControlName="type" data-testid="parada-new-type">
+                        <option value="cliente">Cliente</option>
+                        <option value="logistica">Logística</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="toggleStopForm()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary btn-sm"
+                      [disabled]="stopForm.invalid || rutas.addingStop()"
+                      data-testid="parada-add-submit"
+                    >
+                      {{ rutas.addingStop() ? 'Agregando…' : 'Agregar' }}
+                    </button>
+                  </div>
+                </form>
+              }
 
               @if (route.stops.length === 0) {
                 <p

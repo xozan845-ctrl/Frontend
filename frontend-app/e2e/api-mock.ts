@@ -1487,6 +1487,71 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'POST' && path === '/field/rutas') {
+        const payload = request.postDataJSON() as {
+          nombre?: string;
+          descripcion?: string;
+        } | null;
+        if (!payload?.nombre) {
+          await route.fulfill({ status: 400, json: { mensaje: 'Nombre requerido.' } });
+          return;
+        }
+        const nueva = {
+          ...fieldRutas[0],
+          id: `ruta-${Date.now()}`,
+          nombre: payload.nombre,
+          descripcion: payload.descripcion ?? '',
+          estado: 'pendiente',
+          personal_asignado_ids: [],
+          vehiculo_asignado_id: null,
+          fecha_inicio: null,
+          fecha_fin: null,
+          creado_en: '2026-12-29T12:00:00.000Z',
+          actualizado_en: '2026-12-29T12:00:00.000Z',
+          paradas: [],
+        } as (typeof fieldRutas)[number];
+        fieldRutas.push(nueva);
+        await route.fulfill({ json: nueva });
+        return;
+      }
+
+      if (method === 'POST' && /^\/field\/rutas\/[^/]+\/paradas$/.test(path)) {
+        const routeId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as {
+          nombre?: string;
+          direccion?: string;
+          orden?: number;
+          tipo?: string;
+        } | null;
+        const ruta = fieldRutas.find((candidate) => candidate.id === routeId);
+        if (!ruta || !payload?.nombre) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Ruta no encontrada.' } });
+          return;
+        }
+        const base = fieldRutas[0].paradas[0];
+        const nuevaParada = {
+          ...base,
+          id: `parada-${Date.now()}`,
+          ruta_id: routeId,
+          orden: Number(payload.orden ?? ruta.paradas.length + 1),
+          nombre: payload.nombre,
+          direccion: payload.direccion ?? '',
+          completada: false,
+          tipo: payload.tipo === 'logistica' ? 'logistica' : 'cliente',
+          telefono: null,
+          referencias: null,
+          horario_atencion: null,
+          notas: null,
+          pedido_id: null,
+          cliente_id: null,
+          creado_en: '2026-12-29T12:00:00.000Z',
+          actualizado_en: '2026-12-29T12:00:00.000Z',
+        } as (typeof fieldRutas)[number]['paradas'][number];
+        ruta.paradas.push(nuevaParada);
+        await route.fulfill({ json: nuevaParada });
+        return;
+      }
+
       if (method === 'GET' && path === '/field/personal') {
         await route.fulfill({ json: fieldPersonal });
         return;
