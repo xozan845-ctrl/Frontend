@@ -2470,3 +2470,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   backend a un BFF adicional; si el número de llamadas crece, se podrá
   consolidar luego sin cambiar el contrato de cada sección. Las pruebas cubren
   adapter, contrato, servicio HTTP, store, componentes y E2E mockeado.
+
+## ADR-107: Filtros y paginación keyset de envíos conectados al backend
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: el backend de envíos incorpora filtros `estado`, `empresa_id`,
+  `negocio_id`, `cursor` y `limite` (PR core #1227), pero la consola filtraba
+  solo en memoria y no paginaba.
+- **Decisión**:
+  - `FiltrosEnvio` y `EnvioRepository.listAdmin/listCompany` aceptan filtros
+    opcionales; `EnvioService` los serializa como query params snake_case.
+  - `EnviosStore` carga con los filtros activos, calcula `hasMore`/`nextCursor`
+    con el último id y añade `loadMore` keyset que deduplica y appende.
+  - La página de envíos expone filtros de empresa/negocio (admin), tamaño de
+    página, recarga al cambiar filtros y botón "Cargar más".
+- **Consecuencias**: los listados grandes dejan de traer todo en memoria y
+  respetan el contrato del backend. Pruebas de servicio/store/componente y E2E
+  (`R-E-50`) cubren query params, filtro y carga incremental.

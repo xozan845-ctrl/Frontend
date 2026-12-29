@@ -991,6 +991,19 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
   const sinMonto = (envio: (typeof envios)[number]) =>
     Object.fromEntries(Object.entries(envio).filter(([key]) => key !== 'monto'));
 
+  const paginarEnvios = (lista: (typeof envios)[number][], url: URL) => {
+    const estado = url.searchParams.get('estado');
+    const cursor = url.searchParams.get('cursor');
+    const limiteRaw = Number(url.searchParams.get('limite') ?? lista.length);
+    const limite = Number.isFinite(limiteRaw) && limiteRaw > 0 ? limiteRaw : lista.length;
+    let filtrados = estado ? lista.filter((envio) => envio.estado === estado) : [...lista];
+    if (cursor) {
+      const indice = filtrados.findIndex((envio) => envio.id === cursor);
+      filtrados = indice >= 0 ? filtrados.slice(indice + 1) : [];
+    }
+    return filtrados.slice(0, limite);
+  };
+
   const fieldRutas = [
     {
       id: 'ruta-1',
@@ -1448,14 +1461,16 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       });
 
       if (method === 'GET' && path === '/admin/envios') {
-        await route.fulfill({ json: envelope(envios, '/api/v2/admin/envios', 'GET') });
+        await route.fulfill({
+          json: envelope(paginarEnvios(envios, url), '/api/v2/admin/envios', 'GET'),
+        });
         return;
       }
 
       if (method === 'GET' && path === '/empresarios/me/envios') {
         await route.fulfill({
           json: envelope(
-            envios.map((envio) => sinMonto(envio)),
+            paginarEnvios(envios, url).map((envio) => sinMonto(envio)),
             '/api/v2/empresarios/me/envios',
             'GET',
           ),

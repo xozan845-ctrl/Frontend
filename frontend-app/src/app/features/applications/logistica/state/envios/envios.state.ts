@@ -10,4 +10,11 @@ export interface EnviosState {
   assigningId: string | null;
   /** Envío con cambio de estado en curso. */
   advancingId: string | null;
+  /** Filtros server-side (admin/empresa/negocio) y paginación keyset. */
+  companyFilter: string;
+  businessFilter: string;
+  pageSize: number;
+  loadingMore: boolean;
+  hasMore: boolean;
+  nextCursor: string | null;
 }
