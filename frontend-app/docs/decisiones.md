@@ -2607,3 +2607,22 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: el empresario administra el ciclo de vida del personal
   desde la consola sin salir del módulo. Pruebas de servicio/store/componente y
   E2E (`R-E-47`) cubren edición, cambio de estado y baja.
+
+## ADR-99: Pedidos en ruta con datos reales de field-service
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Pedidos en ruta" era una página "En construcción",
+  aunque `field-service` expone `GET /field/pedidos` y
+  `PATCH /field/pedidos/:id/estado` para los pedidos de entrega en campo.
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `Pedido` con estados
+    `pendiente`, `asignado`, `en_camino`, `entregado`, `fallido`, `cancelado`
+    y tolerancia a snake_case/camelCase/envelopes.
+  - `PedidosStore` carga la lista, filtra por estado, resume totales y permite
+    cambiar estado con motivo notificando éxito/error.
+  - La ruta `/pedidos` de logística sustituye el placeholder por una vista
+    maestro-detalle real con estados de carga/vacío/error.
+- **Consecuencias**: el subapartado deja de ser placeholder y consume datos
+  reales de field-service. Pruebas de adapter/contrato/servicio/store/componente
+  y E2E (`R-E-42`) cubren el flujo.
