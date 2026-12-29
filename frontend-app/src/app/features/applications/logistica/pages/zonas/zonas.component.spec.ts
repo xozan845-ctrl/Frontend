@@ -179,4 +179,23 @@ describe('ZonasComponent', () => {
     expect(host.querySelector('[data-testid="zonas-error"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="zonas-action-error"]')).not.toBeNull();
   });
+
+  it('debe tolerar acciones sin selección y filtros vacíos', async () => {
+    selectedZonaId.set(null);
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const component = fixture.componentInstance;
+    component.onSaveSelected();
+    component.onDeleteSelected();
+    expect(store.update).not.toHaveBeenCalled();
+    expect(store.remove).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="zona-detail"]')).toBeNull();
+
+    const select = host.querySelector('[data-testid="zonas-status-filter"]') as HTMLSelectElement;
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    expect(store.setStatusFilter).toHaveBeenCalledWith('all');
+    component.onToggleActive(zonaActiva);
+    expect(store.update).toHaveBeenCalledWith({ id: 'zona-1', cambios: { activo: false } });
+  });
 });

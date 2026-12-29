@@ -113,4 +113,47 @@ describe('ZonasStore', () => {
     store.clearActionError();
     expect(store.actionError()).toBeNull();
   });
+
+  it('debe conservar selección válida, filtrar acentos y limpiar errores', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.zonas()).toHaveLength(2));
+    store.selectZona('zona-2');
+    store.load();
+    await vi.waitFor(() => expect(store.selectedZonaId()).toBe('zona-2'));
+    store.setQuery('  HISTÓRICO  ');
+    expect(store.filteredZonas().map((zona) => zona.id)).toEqual(['zona-1']);
+    store.setQuery('sin-coincidencias');
+    expect(store.filteredZonas()).toEqual([]);
+    store.setQuery('');
+    store.setStatusFilter('inactiva');
+    expect(store.filteredZonas().map((zona) => zona.id)).toEqual(['zona-2']);
+    store.setStatusFilter('all');
+    expect(store.filteredZonas()).toHaveLength(2);
+    store.clearActionError();
+    store.reset();
+    expect(store.zonas()).toEqual([]);
+    expect(store.selectedZonaId()).toBeNull();
+  });
+
+  it('debe manejar errores de actualizar y eliminar sin cambiar selección', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.zonas()).toHaveLength(2));
+    vi.mocked(repo.update).mockReturnValue(throwError(() => new Error('fallo update')));
+    store.update({ id: 'zona-1', cambios: { activo: false } });
+    await vi.waitFor(() => expect(store.actionError()).toBe('fallo update'));
+    expect(store.saving()).toBe(false);
+
+    vi.mocked(repo.remove).mockReturnValue(throwError(() => new Error('fallo remove')));
+    store.remove('zona-2');
+    await vi.waitFor(() => expect(store.actionError()).toBe('fallo remove'));
+    expect(store.zonas()).toHaveLength(2);
+    expect(store.selectedZonaId()).toBe('zona-1');
+
+    vi.mocked(repo.remove).mockReturnValue(of<void>(undefined));
+    store.remove('zona-2');
+    await vi.waitFor(() => expect(store.zonas()).toHaveLength(1));
+    expect(store.selectedZonaId()).toBe('zona-1');
+  });
 });
