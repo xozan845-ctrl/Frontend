@@ -1,9 +1,147 @@
-.prisma-logo {
-  filter: drop-shadow(0 0.5rem 0.75rem rgb(15 23 42 / 25%));
+.app-page-bg.quantum-stage {
+  min-height: 100svh;
+  background-color: #020617;
+  background-image:
+    radial-gradient(60rem 40rem at 8% 8%, rgb(124 58 237 / 55%), transparent 62%),
+    radial-gradient(52rem 38rem at 92% 92%, rgb(37 99 235 / 50%), transparent 62%),
+    linear-gradient(160deg, #0f172a, #020617 62%);
 }
 
-:host-context(.dark) .prisma-logo {
-  filter: drop-shadow(0 0 2px var(--color-slate-200)) drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 45%));
+.quantum-backdrop {
+  scale: 1.04;
+  filter: blur(2px);
+  opacity: 0.8;
+}
+
+:host-context(.dark) .quantum-backdrop {
+  opacity: 0.9;
+}
+
+.quantum-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: rgb(2 6 23 / 22%);
+  background-image:
+    radial-gradient(50rem 36rem at 12% 18%, rgb(124 58 237 / 28%), transparent 65%),
+    linear-gradient(180deg, rgb(2 6 23 / 68%) 0%, rgb(2 6 23 / 18%) 42%, rgb(2 6 23 / 72%) 100%);
+}
+
+.quantum-shell {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  align-items: center;
+  gap: 1.75rem;
+  padding: 1.5rem 1rem 6rem;
+}
+
+.quantum-brand {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.quantum-brand-logo {
+  width: min(16rem, 70vw);
+}
+
+.brand-aura {
+  position: relative;
+  isolation: isolate;
+}
+
+.brand-aura::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 112%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 88%),
+    rgb(219 234 254 / 52%) 44%,
+    rgb(219 234 254 / 0%) 74%
+  );
+  filter: blur(14px);
+  transform: translate(-50%, -50%);
+}
+
+.prisma-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1.25rem 2rem rgb(2 6 23 / 35%));
+}
+
+.quantum-brand-title,
+.quantum-brand-text,
+.quantum-brand-list {
+  display: none;
+}
+
+.quantum-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 2rem 4rem rgb(2 6 23 / 45%);
+}
+
+.quantum-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #a78bfa, #3b82f6 55%, #22d3ee);
+}
+
+.quantum-card-kicker {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(124 58 237 / 25%);
+  border-radius: 999px;
+  background: rgb(124 58 237 / 10%);
+  color: #6d28d9;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:host-context(.dark) .quantum-card-kicker {
+  border-color: rgb(167 139 250 / 35%);
+  background: rgb(167 139 250 / 12%);
+  color: #c4b5fd;
+}
+
+.quantum-card-title {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.quantum-card-subtitle {
+  margin-bottom: 1.5rem;
+  font-size: 0.925rem;
+  line-height: 1.55;
 }
 
 .prisma-field {
@@ -12,4 +150,92 @@
 
 .prisma-field--password {
   padding-inline-end: 3.5rem;
+}
+
+.quantum-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(148 163 184 / 30%);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+:host-context(.dark) .quantum-card-footer {
+  border-color: rgb(255 255 255 / 12%);
+}
+
+.quantum-seller {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quantum-seller-cta {
+  min-height: 2.75rem;
+  border-radius: 0.9rem;
+}
+
+@media (min-width: 40rem) {
+  .quantum-card {
+    padding: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .quantum-shell {
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    gap: 4rem;
+    padding: 2.5rem 2rem;
+  }
+
+  .quantum-brand {
+    align-items: flex-start;
+    gap: 1rem;
+    text-align: left;
+  }
+
+  .quantum-brand-logo {
+    width: 100%;
+    max-width: 31rem;
+  }
+
+  .quantum-brand-title {
+    display: block;
+    margin-top: 0.25rem;
+    color: #fff;
+    font-size: clamp(1.9rem, 3vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .quantum-brand-text {
+    display: block;
+    max-width: 32rem;
+    color: #e2e8f0;
+    font-size: 0.975rem;
+    line-height: 1.6;
+  }
+
+  .quantum-brand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    color: #f1f5f9;
+    font-size: 0.875rem;
+    list-style: none;
+  }
+
+  .quantum-brand-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
 }
