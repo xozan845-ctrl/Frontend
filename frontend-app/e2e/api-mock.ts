@@ -1492,6 +1492,24 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'GET' && path === '/logistica/reportes') {
+        await route.fulfill({
+          json: {
+            data: {
+              total_envios: 12,
+              en_preparacion: 2,
+              enviada: 3,
+              entregada: 6,
+              cancelada: 1,
+              monto_total: '12500.50',
+              monto_entregado: '6800.00',
+            },
+            meta: {},
+          },
+        });
+        return;
+      }
+
       if (method === 'GET' && path === '/field/incidencias') {
         await route.fulfill({ json: fieldIncidencias });
         return;
