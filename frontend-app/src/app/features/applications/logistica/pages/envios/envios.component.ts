@@ -86,5 +86,25 @@ export default class EnviosComponent {
 
   onStatusFilterChange(event: Event): void {
     this.envios.setStatusFilter((event.target as HTMLSelectElement).value);
+    this.envios.load();
+  }
+
+  onCompanyFilterChange(event: Event): void {
+    this.envios.setCompanyFilter((event.target as HTMLInputElement).value);
+    this.envios.load();
+  }
+
+  onBusinessFilterChange(event: Event): void {
+    this.envios.setBusinessFilter((event.target as HTMLInputElement).value);
+    this.envios.load();
+  }
+
+  onPageSizeChange(event: Event): void {
+    this.envios.setPageSize(Number((event.target as HTMLSelectElement).value) || 20);
+    this.envios.load();
+  }
+
+  loadMore(): void {
+    this.envios.loadMore();
   }
 }
