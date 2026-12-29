@@ -51,4 +51,30 @@ describe('ruta.adapter', () => {
     expect(adaptRutasFromBackend(null)).toEqual([]);
     expect(adaptParadaFromBackend({ nombre: 'sin id' }, 'ruta-1')).toBeNull();
   });
+
+  it('debe normalizar vínculo de envío y POD en paradas', () => {
+    expect(
+      adaptParadaFromBackend({
+        id: 'parada-3',
+        nombre: 'Punto',
+        envio_id: 'e-1',
+        pod_receptor: 'Ana',
+        pod_notas: 'Portería',
+      }),
+    ).toMatchObject({ envioId: 'e-1', podReceptor: 'Ana', podNotas: 'Portería' });
+    expect(
+      adaptParadaFromBackend({
+        id: 'parada-4',
+        nombre: 'Punto',
+        envioId: 'e-2',
+        podReceptor: 'Luis',
+        podNotas: 'Oficina',
+      }),
+    ).toMatchObject({ envioId: 'e-2', podReceptor: 'Luis', podNotas: 'Oficina' });
+    const sinEvidencia = adaptParadaFromBackend({ id: 'parada-5', nombre: 'Sin POD' });
+    expect(sinEvidencia).not.toBeNull();
+    expect(sinEvidencia).not.toHaveProperty('envioId');
+    expect(sinEvidencia).not.toHaveProperty('podReceptor');
+    expect(sinEvidencia).not.toHaveProperty('podNotas');
+  });
 });
