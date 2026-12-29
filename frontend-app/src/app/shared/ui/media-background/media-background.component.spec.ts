@@ -73,9 +73,10 @@ describe('MediaBackgroundComponent', () => {
     expect(source.getAttribute('type')).toBe('video/webm');
   });
 
-  it('debe caer al poster cuando el video falla', () => {
+  it('debe caer al poster cuando falla la fuente de video', () => {
     const fixture = setup(video);
-    fixture.componentInstance.onVideoError();
+    const source = fixture.nativeElement.querySelector('source') as HTMLSourceElement;
+    source.dispatchEvent(new Event('error'));
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('video')).toBeNull();

@@ -35,6 +35,22 @@ describe('RegisterFormComponent', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
+  it('debe mostrar el fondo de acceso en video, silenciado y en bucle', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const video = host.querySelector<HTMLVideoElement>(
+      '[data-testid="register-background-video"]',
+    )!;
+
+    expect(video).not.toBeNull();
+    expect(video.querySelector('source')?.getAttribute('src')).toBe(
+      '/videos/quantum-background.mp4',
+    );
+    expect(video.autoplay).toBe(true);
+    expect(video.muted).toBe(true);
+    expect(video.loop).toBe(true);
+  });
+
   it('debe crear el formulario con nombre, email y password', async () => {
     const fixture = await setup();
 
