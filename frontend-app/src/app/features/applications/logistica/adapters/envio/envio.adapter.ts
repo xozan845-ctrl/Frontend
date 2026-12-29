@@ -14,12 +14,19 @@ function toAmount(value: unknown): number | undefined {
     : undefined;
 }
 
-function toMode(value: unknown): LogisticsMode {
-  return value === 'propia' || value === 'hibrida' ? value : 'plataforma';
-}
-
 function toProvider(value: unknown): ShipmentProvider | null {
   return value === 'plataforma' || value === 'empresa' ? value : null;
+}
+
+/**
+ * El backend ya no expone `modalidad_logistica`: un envío sin proveedor fijo
+ * (`proveedor_tipo = null`) es el caso híbrido pendiente de elegir flota.
+ * Se conserva la modalidad explícita para respuestas legacy/fixtures.
+ */
+function toMode(value: unknown, provider: ShipmentProvider | null): LogisticsMode {
+  if (value === 'propia' || value === 'hibrida' || value === 'plataforma') return value;
+  if (provider === null) return 'hibrida';
+  return provider === 'empresa' ? 'propia' : 'plataforma';
 }
 
 /** Normaliza una guía de despacho; `null` si no tiene id. */
@@ -29,13 +36,14 @@ export function adaptShipmentFromBackend(raw: unknown): Shipment | null {
   if (!envio.id) return null;
 
   const amount = toAmount(envio.monto);
+  const providerType = toProvider(envio.proveedor_tipo ?? envio.proveedorTipo);
   return {
     id: String(envio.id),
     guia: toText(envio.guia, ''),
     orderId: toText(envio.order_id ?? envio.orderId, ''),
     companyId: toText(envio.empresa_id ?? envio.empresaId, ''),
-    logisticsMode: toMode(envio.modalidad_logistica ?? envio.modalidadLogistica),
-    providerType: toProvider(envio.proveedor_tipo ?? envio.proveedorTipo),
+    logisticsMode: toMode(envio.modalidad_logistica ?? envio.modalidadLogistica, providerType),
+    providerType,
     providerTenantId:
       envio.proveedor_tenant_id || envio.proveedorTenantId
         ? String(envio.proveedor_tenant_id ?? envio.proveedorTenantId)

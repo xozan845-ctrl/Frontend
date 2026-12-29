@@ -9,6 +9,15 @@ describe('IncidenciaService', () => {
   let service: IncidenciaService;
   let httpMock: HttpTestingController;
   const originalApiUrl = environment.apiUrl;
+  const envelope = (data: unknown) => ({
+    data,
+    meta: {
+      timestamp: '2026-12-29T12:00:00.000Z',
+      path: '/api/v2/field/incidencias',
+      method: 'GET',
+      statusCode: 200,
+    },
+  });
 
   const build = () => {
     TestBed.configureTestingModule({
@@ -31,7 +40,7 @@ describe('IncidenciaService', () => {
 
     service.list().subscribe((incidents) => (result = incidents));
 
-    httpMock.expectOne('https://api.test/field/incidencias').flush(INCIDENCIAS_FIXTURE);
+    httpMock.expectOne('https://api.test/field/incidencias').flush(envelope(INCIDENCIAS_FIXTURE));
 
     expect(result).toHaveLength(2);
   });
@@ -48,11 +57,13 @@ describe('IncidenciaService', () => {
     const request = httpMock.expectOne('https://api.test/field/incidencias/incidencia-1');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ estado: 'en_progreso', resolucion: 'En taller' });
-    request.flush({
-      ...INCIDENCIAS_FIXTURE[0],
-      estado: 'en_progreso',
-      resolucion: 'En taller',
-    });
+    request.flush(
+      envelope({
+        ...INCIDENCIAS_FIXTURE[0],
+        estado: 'en_progreso',
+        resolucion: 'En taller',
+      }),
+    );
 
     expect(result).toMatchObject({ id: 'incidencia-1', status: 'en_progreso' });
   });

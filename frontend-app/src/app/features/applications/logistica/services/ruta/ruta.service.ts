@@ -172,6 +172,7 @@ export class RutaService implements RutaRepository {
   }
 
   private requireRoute(response: unknown): Ruta {
+    // El gateway envuelve las respuestas 2xx en `{ data, meta }` (R-C-1).
     const route = adaptRutaFromBackend(unwrapApiSingleResponse(response));
     if (!route) throw new Error('No se pudo interpretar la ruta.');
     return route;
