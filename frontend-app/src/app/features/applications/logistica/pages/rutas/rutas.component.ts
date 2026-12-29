@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import {
@@ -22,14 +23,15 @@ const ROUTE_STATES = [
 @Component({
   selector: 'app-rutas-page',
   standalone: true,
-  imports: [DatePipe, SkeletonLoaderComponent],
+  imports: [DatePipe, ReactiveFormsModule, SkeletonLoaderComponent],
   templateUrl: './rutas.component.html',
 })
 export default class RutasComponent {
   readonly rutas = inject(RutasStore);
+  private readonly fb = inject(FormBuilder);
   private readonly seoService = injectSeoPage(
     'Rutas — Logística',
-    'Consulta las rutas de reparto, su avance y el estado de cada parada.',
+    'Consulta y crea rutas de reparto, su avance y el estado de cada parada.',
   );
 
   readonly routeStates = ROUTE_STATES;
@@ -39,8 +41,69 @@ export default class RutasComponent {
   readonly statusFilter = this.rutas.statusFilter;
   readonly filteredRoutes = this.rutas.filteredRoutes;
   readonly statusDrafts = signal<Partial<Record<string, string>>>({});
+  readonly showRouteForm = signal(false);
+  readonly showStopForm = signal(false);
+  readonly routeForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    description: ['', [Validators.maxLength(500)]],
+  });
+  readonly stopForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    address: ['', [Validators.maxLength(200)]],
+    order: [1, [Validators.min(0)]],
+    type: ['cliente'],
+  });
 
   private readonly loadRoutes = this.rutas.load();
+
+  toggleRouteForm(): void {
+    this.showRouteForm.update((open) => !open);
+  }
+
+  submitRoute(): void {
+    if (this.routeForm.invalid || this.rutas.creatingRoute()) {
+      this.routeForm.markAllAsTouched();
+      return;
+    }
+    const raw = this.routeForm.getRawValue();
+    this.rutas.createRoute({
+      name: raw.name.trim(),
+      description: raw.description.trim(),
+    });
+    this.routeForm.reset({ name: '', description: '' });
+    this.showRouteForm.set(false);
+  }
+
+  toggleStopForm(): void {
+    this.showStopForm.update((open) => {
+      const next = !open;
+      if (next) {
+        const route = this.rutas.selectedRoute();
+        this.stopForm.patchValue({ order: (route?.stops.length ?? 0) + 1 });
+      }
+      return next;
+    });
+  }
+
+  submitStop(): void {
+    const route = this.rutas.selectedRoute();
+    if (!route || this.stopForm.invalid || this.rutas.addingStop()) {
+      this.stopForm.markAllAsTouched();
+      return;
+    }
+    const raw = this.stopForm.getRawValue();
+    this.rutas.addStop({
+      routeId: route.id,
+      input: {
+        name: raw.name.trim(),
+        ...(raw.address.trim() ? { address: raw.address.trim() } : {}),
+        order: Number(raw.order) || 0,
+        type: raw.type === 'logistica' ? 'logistica' : 'cliente',
+      },
+    });
+    this.stopForm.reset({ name: '', address: '', order: route.stops.length + 1, type: 'cliente' });
+    this.showStopForm.set(false);
+  }
 
   statusBadgeClass(status: string): string {
     const base = 'rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase ';

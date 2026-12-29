@@ -11,4 +11,8 @@ export interface RutasState {
   savingRouteId: string | null;
   /** Parada con un cambio en curso. */
   savingStopId: string | null;
+  /** Alta de ruta en curso. */
+  creatingRoute: boolean;
+  /** Alta de parada en curso. */
+  addingStop: boolean;
 }

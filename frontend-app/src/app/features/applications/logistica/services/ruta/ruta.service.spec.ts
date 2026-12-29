@@ -9,6 +9,15 @@ describe('RutaService', () => {
   let service: RutaService;
   let httpMock: HttpTestingController;
   const originalApiUrl = environment.apiUrl;
+  const envelope = (data: unknown) => ({
+    data,
+    meta: {
+      timestamp: '2026-12-29T12:00:00.000Z',
+      path: '/api/v2/field/rutas',
+      method: 'GET',
+      statusCode: 200,
+    },
+  });
 
   const build = () => {
     TestBed.configureTestingModule({
@@ -34,6 +43,48 @@ describe('RutaService', () => {
     httpMock.expectOne('https://api.test/field/rutas').flush(RUTAS_FIXTURE);
 
     expect(result).toHaveLength(1);
+  });
+
+  it('debe crear una ruta y desenvolver la respuesta', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .create({ name: 'Ruta Norte', description: 'Nueva' })
+      .subscribe((route) => (result = route));
+
+    const request = httpMock.expectOne('https://api.test/field/rutas');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ nombre: 'Ruta Norte', descripcion: 'Nueva' });
+    request.flush(envelope({ ...RUTAS_FIXTURE[0], id: 'ruta-2', nombre: 'Ruta Norte' }));
+
+    expect(result).toMatchObject({ id: 'ruta-2', name: 'Ruta Norte' });
+  });
+
+  it('debe agregar una parada y desenvolver la respuesta', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .addStop('ruta-1', { name: 'Cliente Nuevo', address: 'Calle 2', order: 2, type: 'cliente' })
+      .subscribe((stop) => (result = stop));
+
+    const request = httpMock.expectOne('https://api.test/field/rutas/ruta-1/paradas');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      nombre: 'Cliente Nuevo',
+      direccion: 'Calle 2',
+      orden: 2,
+      tipo: 'cliente',
+    });
+    const base = RUTAS_FIXTURE[0].paradas[0];
+    request.flush(
+      envelope({ ...base, id: 'parada-2', nombre: 'Cliente Nuevo', ruta_id: 'ruta-1' }),
+    );
+
+    expect(result).toMatchObject({ id: 'parada-2', name: 'Cliente Nuevo', routeId: 'ruta-1' });
   });
 
   it('debe actualizar el estado de una ruta', () => {
