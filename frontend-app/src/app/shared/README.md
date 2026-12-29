@@ -19,3 +19,9 @@ nunca `features/`.
 - Sin lógica de negocio ni acceso a red.
 - `floating-support` presenta los canales de contacto desde un botón flotante.
   Se puede cerrar con Escape y devuelve el foco al botón.
+
+Las pantallas de acceso y creación de empresa comparten la configuración local
+`QUANTUM_ACCESS_BACKGROUND`, que apunta a `public/videos/quantum-background.mp4`.
+`MediaBackgroundComponent` reproduce el vídeo silenciado y en bucle; ante un
+error de carga o la preferencia de movimiento reducido conserva su degradado de
+respaldo. Este recurso de marca no depende del fondo configurable del backend.

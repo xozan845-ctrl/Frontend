@@ -1,9 +1,147 @@
-.prisma-logo {
-  filter: drop-shadow(0 0.5rem 0.75rem rgb(15 23 42 / 25%));
+.app-page-bg.quantum-stage {
+  min-height: 100svh;
+  background-color: #020617;
+  background-image:
+    radial-gradient(60rem 40rem at 8% 8%, rgb(124 58 237 / 55%), transparent 62%),
+    radial-gradient(52rem 38rem at 92% 92%, rgb(37 99 235 / 50%), transparent 62%),
+    linear-gradient(160deg, #0f172a, #020617 62%);
 }
 
-:host-context(.dark) .prisma-logo {
-  filter: drop-shadow(0 0 2px var(--color-slate-200)) drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 45%));
+.quantum-backdrop {
+  scale: 1.04;
+  filter: blur(2px);
+  opacity: 0.8;
+}
+
+:host-context(.dark) .quantum-backdrop {
+  opacity: 0.9;
+}
+
+.quantum-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: rgb(2 6 23 / 22%);
+  background-image:
+    radial-gradient(50rem 36rem at 12% 18%, rgb(124 58 237 / 28%), transparent 65%),
+    linear-gradient(180deg, rgb(2 6 23 / 68%) 0%, rgb(2 6 23 / 18%) 42%, rgb(2 6 23 / 72%) 100%);
+}
+
+.quantum-shell {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  align-items: start;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem 6rem;
+}
+
+.quantum-rail {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 2rem 4rem rgb(2 6 23 / 40%);
+}
+
+.quantum-rail::before,
+.quantum-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #a78bfa, #3b82f6 55%, #22d3ee);
+}
+
+.quantum-rail-title {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.quantum-rail-text {
+  margin-bottom: 1.25rem;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+:host-context(.dark) .quantum-rail-text {
+  color: #cbd5e1;
+}
+
+.quantum-rail-logo {
+  width: 100%;
+  max-width: 24rem;
+  margin: 2rem auto 0;
+}
+
+.brand-aura {
+  position: relative;
+  isolation: isolate;
+}
+
+.brand-aura::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 112%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 88%),
+    rgb(219 234 254 / 52%) 44%,
+    rgb(219 234 254 / 0%) 74%
+  );
+  filter: blur(14px);
+  transform: translate(-50%, -50%);
+}
+
+.prisma-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1.25rem 2rem rgb(2 6 23 / 35%));
+}
+
+.quantum-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 2rem 4rem rgb(2 6 23 / 45%);
+}
+
+.quantum-step-kicker {
+  display: none;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(124 58 237 / 25%);
+  border-radius: 999px;
+  background: rgb(124 58 237 / 10%);
+  color: #6d28d9;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:host-context(.dark) .quantum-step-kicker {
+  border-color: rgb(167 139 250 / 35%);
+  background: rgb(167 139 250 / 12%);
+  color: #c4b5fd;
 }
 
 .company-password {
@@ -42,14 +180,36 @@ h2 {
 }
 
 @media (width >= 48rem) {
-  .company-progress {
-    align-self: start;
+  .quantum-rail {
+    padding: 1.75rem;
+  }
+
+  .quantum-step-kicker {
+    display: inline-flex;
   }
 }
 
-@media (width >= 48rem) and (height >= 40rem) {
-  .company-progress {
+@media (width >= 64rem) {
+  .quantum-shell {
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
+    padding: 2.5rem 2rem;
+  }
+
+  .quantum-rail {
     position: sticky;
     top: 2rem;
+    align-self: start;
+    padding: 2rem;
+  }
+
+  .quantum-card {
+    padding: 2.25rem;
+  }
+
+  .quantum-rail-title {
+    font-size: clamp(2rem, 2.6vw, 2.5rem);
   }
 }

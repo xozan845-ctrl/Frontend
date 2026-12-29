@@ -186,6 +186,22 @@ describe('CreateStoreComponent', () => {
     TestBed.resetTestingModule();
   });
 
+  it('debe mostrar el fondo de acceso en video, silenciado y en bucle', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const video = host.querySelector<HTMLVideoElement>(
+      '[data-testid="create-store-background-video"]',
+    )!;
+
+    expect(video).not.toBeNull();
+    expect(video.querySelector('source')?.getAttribute('src')).toBe(
+      '/videos/quantum-background.mp4',
+    );
+    expect(video.autoplay).toBe(true);
+    expect(video.muted).toBe(true);
+    expect(video.loop).toBe(true);
+  });
+
   it('debe pedir verificar el correo cuando el registro no devuelve token', async () => {
     currentUser = { id: 1, email: 'a@a.com', name: 'Ana', role: 'empresario' };
     authenticated = false;
