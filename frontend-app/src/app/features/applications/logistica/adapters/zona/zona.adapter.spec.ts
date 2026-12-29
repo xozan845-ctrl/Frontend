@@ -39,4 +39,29 @@ describe('zona.adapter', () => {
     expect(adaptZonasFromBackend([{ id: null }])).toEqual([]);
     expect(adaptZonasFromBackend(null)).toEqual([]);
   });
+
+  it('debe tolerar entradas inválidas, defaults y listas envueltas', () => {
+    expect(adaptZonaFromBackend(null)).toBeNull();
+    expect(adaptZonaFromBackend([])).toBeNull();
+    expect(adaptZonaFromBackend({ id: null })).toBeNull();
+    expect(
+      adaptZonaFromBackend({
+        id: 'zona-4',
+        nombre: 123,
+        codigo: null,
+        color: '   ',
+        activo: undefined,
+      }),
+    ).toMatchObject({ id: 'zona-4', nombre: '', codigo: '', color: null, activo: true });
+    expect(
+      adaptZonaFromBackend({ id: 'zona-5', nombre: 'Norte', codigo: 'N', color: null }),
+    ).toMatchObject({
+      activo: true,
+    });
+    expect(adaptZonasFromBackend([{ id: 'zona-6', nombre: 'A', codigo: 'a' }])).toHaveLength(1);
+    expect(
+      adaptZonasFromBackend({ items: [{ id: 'zona-7', nombre: 'B', codigo: 'b' }] }),
+    ).toHaveLength(1);
+    expect(adaptZonasFromBackend({ results: [] })).toEqual([]);
+  });
 });
