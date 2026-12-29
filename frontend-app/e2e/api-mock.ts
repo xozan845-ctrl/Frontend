@@ -1529,6 +1529,41 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'PATCH' && /^\/field\/personal\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        const employee = fieldPersonal.find((candidate) => candidate.id === id);
+        if (!employee || !payload) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Colaborador no encontrado.' } });
+          return;
+        }
+        if (typeof payload['nombre'] === 'string') employee.nombre = payload['nombre'];
+        if (payload['apellido'] !== undefined)
+          employee.apellido = String(payload['apellido'] ?? '');
+        if (typeof payload['cargo'] === 'string') employee.cargo = payload['cargo'];
+        if (typeof payload['estado'] === 'string') employee.estado = payload['estado'];
+        if (payload['telefono'] !== undefined) {
+          employee.telefono = (payload['telefono'] as string | null) ?? null;
+        }
+        if (payload['email'] !== undefined)
+          employee.email = (payload['email'] as string | null) ?? null;
+        employee.updated_at = '2026-12-29T12:30:00.000Z';
+        await route.fulfill({ json: { data: employee, meta: {} } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/field\/personal\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = fieldPersonal.findIndex((candidate) => candidate.id === id);
+        if (index < 0) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Colaborador no encontrado.' } });
+          return;
+        }
+        fieldPersonal.splice(index, 1);
+        await route.fulfill({ json: { data: { id, eliminado: true }, meta: {} } });
+        return;
+      }
+
       if (method === 'GET' && path === '/field/incidencias') {
         await route.fulfill({ json: fieldIncidencias });
         return;
