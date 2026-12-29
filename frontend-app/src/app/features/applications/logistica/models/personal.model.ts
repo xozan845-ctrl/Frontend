@@ -13,6 +13,16 @@ export interface NuevoPersonal {
   email?: string;
 }
 
+/** Cambios parciales de un colaborador (`PATCH /field/personal/:id`). */
+export interface CambioPersonal {
+  name?: string;
+  lastName?: string;
+  cargo?: string;
+  status?: string;
+  phone?: string;
+  email?: string;
+}
+
 /** Personal de logística de campo (`PersonalResponseDto`). */
 export interface FieldEmployee {
   id: string;

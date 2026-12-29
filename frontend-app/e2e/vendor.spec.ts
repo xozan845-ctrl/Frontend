@@ -471,6 +471,28 @@ test('R-E-34: el empresario consulta el personal de reparto', async ({ page }) =
   await expect(page.locator('[data-testid="personal-row"]')).toHaveCount(3);
 });
 
+// R-E-47: el empresario edita y elimina personal de reparto
+// (`PATCH/DELETE /field/personal/:id`, ADR-104).
+test('R-E-47: el empresario edita y elimina personal de reparto', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/repartidores', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('personal-page')).toBeVisible();
+  await expect(page.locator('[data-testid="personal-row"]')).toHaveCount(2);
+  await expect(page.getByTestId('personal-edit-name')).toHaveValue('Ana');
+
+  await page.getByTestId('personal-edit-name').fill('Ana Actualizada');
+  await page.getByTestId('personal-edit-status').selectOption('activo');
+  await page.getByTestId('personal-edit-save').click();
+  await expect(page.getByTestId('personal-detail')).toContainText('Ana Actualizada');
+  await expect(page.getByTestId('personal-detail-status-personal-1')).toContainText('Activo');
+
+  await page.getByTestId('personal-select-personal-2').click();
+  await expect(page.getByTestId('personal-detail')).toContainText('Luis Méndez');
+  await page.getByTestId('personal-delete').click();
+  await expect(page.locator('[data-testid="personal-row"]')).toHaveCount(1);
+  await expect(page.getByTestId('personal-detail')).toContainText('Ana Actualizada');
+});
+
 // R-E-35: el empresario consulta las incidencias de campo y actualiza su
 // estado y resolución (`GET/PATCH /field/incidencias`, ADR-41).
 test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) => {

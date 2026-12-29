@@ -2461,3 +2461,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
     teléfono, correo) con validación de correo opcional.
 - **Consecuencias**: el equipo incorpora repartidores desde la consola. Pruebas
   de servicio, store, componente y E2E cubren el flujo nuevo.
+
+## ADR-104: Edición y baja de personal de reparto
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: el alta de repartidores ya existía, pero la ficha solo mostraba
+  información y no permitía corregir datos, cambiar disponibilidad ni dar de
+  baja lógica, aunque `field-service` expone `PATCH/DELETE /field/personal/{id}`.
+- **Decisión**:
+  - `CambioPersonal` y métodos `update`/`remove` en el puerto y servicio de
+    personal; `PersonalStore` añade `updateEmployee`/`deleteEmployee` con estado
+    `saving`, reemplazo en lista, selección de respaldo y notificaciones.
+  - La ficha del colaborador incorpora formulario reactivo de edición
+    (nombre, apellido, cargo, estado, teléfono, correo) sincronizado con la
+    selección y acción de eliminación lógica.
+- **Consecuencias**: el empresario administra el ciclo de vida del personal
+  desde la consola sin salir del módulo. Pruebas de servicio/store/componente y
+  E2E (`R-E-47`) cubren edición, cambio de estado y baja.

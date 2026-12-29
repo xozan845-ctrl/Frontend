@@ -289,6 +289,77 @@
               </span>
             </header>
 
+            <form
+              class="mt-4 flex flex-col gap-3"
+              [formGroup]="editForm"
+              (ngSubmit)="submitEdit()"
+              novalidate
+              data-testid="personal-edit-form"
+            >
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Nombre
+                  <input class="input" formControlName="name" data-testid="personal-edit-name" />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Apellido
+                  <input
+                    class="input"
+                    formControlName="lastName"
+                    data-testid="personal-edit-lastname"
+                  />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Cargo
+                  <select class="input" formControlName="cargo" data-testid="personal-edit-cargo">
+                    @for (cargo of cargos; track cargo.value) {
+                      <option [value]="cargo.value">{{ cargo.label }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Estado
+                  <select class="input" formControlName="status" data-testid="personal-edit-status">
+                    @for (estado of estados; track estado.value) {
+                      <option [value]="estado.value">{{ estado.label }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Teléfono
+                  <input class="input" formControlName="phone" data-testid="personal-edit-phone" />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-bold">
+                  Correo
+                  <input
+                    class="input"
+                    type="email"
+                    formControlName="email"
+                    data-testid="personal-edit-email"
+                  />
+                </label>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="personal.saving()"
+                  data-testid="personal-delete"
+                  (click)="deleteSelected()"
+                >
+                  Eliminar
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="editForm.invalid || personal.saving()"
+                  data-testid="personal-edit-save"
+                >
+                  {{ personal.saving() ? 'Guardando…' : 'Guardar cambios' }}
+                </button>
+              </div>
+            </form>
+
             <dl class="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <div class="rounded-xl border border-slate-200 p-3 dark:border-surface-700">
                 <dt class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
