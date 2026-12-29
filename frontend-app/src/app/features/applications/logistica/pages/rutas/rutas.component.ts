@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectSeoPage } from '@core/services/seo/seo.service';
@@ -47,14 +47,50 @@ export default class RutasComponent {
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     description: ['', [Validators.maxLength(500)]],
   });
+  readonly editRouteForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    description: ['', [Validators.maxLength(500)]],
+  });
+  readonly assignForm = this.fb.nonNullable.group({
+    personalIds: [''],
+    vehicleId: [''],
+  });
   readonly stopForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     address: ['', [Validators.maxLength(200)]],
     order: [1, [Validators.min(0)]],
     type: ['cliente'],
+    envioId: [''],
+    podReceptor: [''],
+    podNotas: [''],
   });
 
   private readonly loadRoutes = this.rutas.load();
+  private lastSyncedSignature: string | null = null;
+
+  private readonly syncSelectedRoute = effect(() => {
+    const route = this.rutas.selectedRoute();
+    const signature = route
+      ? `${route.id}:${route.updatedAt}:${route.assignedPersonalIds.join(',')}:${route.assignedVehicleId ?? ''}`
+      : null;
+    if (signature === this.lastSyncedSignature) return;
+    this.syncRouteForms(route);
+  });
+
+  private syncRouteForms(route: Ruta | null): void {
+    if (route) {
+      this.lastSyncedSignature = `${route.id}:${route.updatedAt}:${route.assignedPersonalIds.join(',')}:${route.assignedVehicleId ?? ''}`;
+      this.editRouteForm.patchValue({ name: route.name, description: route.description });
+      this.assignForm.patchValue({
+        personalIds: route.assignedPersonalIds.join(', '),
+        vehicleId: route.assignedVehicleId ?? '',
+      });
+    } else {
+      this.lastSyncedSignature = null;
+      this.editRouteForm.reset({ name: '', description: '' });
+      this.assignForm.reset({ personalIds: '', vehicleId: '' });
+    }
+  }
 
   toggleRouteForm(): void {
     this.showRouteForm.update((open) => !open);
@@ -99,10 +135,54 @@ export default class RutasComponent {
         ...(raw.address.trim() ? { address: raw.address.trim() } : {}),
         order: Number(raw.order) || 0,
         type: raw.type === 'logistica' ? 'logistica' : 'cliente',
+        ...(raw.envioId.trim() ? { envioId: raw.envioId.trim() } : {}),
+        ...(raw.podReceptor.trim() ? { podReceptor: raw.podReceptor.trim() } : {}),
+        ...(raw.podNotas.trim() ? { podNotas: raw.podNotas.trim() } : {}),
       },
     });
-    this.stopForm.reset({ name: '', address: '', order: route.stops.length + 1, type: 'cliente' });
+    this.stopForm.reset({
+      name: '',
+      address: '',
+      order: route.stops.length + 1,
+      type: 'cliente',
+      envioId: '',
+      podReceptor: '',
+      podNotas: '',
+    });
     this.showStopForm.set(false);
+  }
+
+  submitRouteEdit(): void {
+    const route = this.rutas.selectedRoute();
+    this.editRouteForm.markAllAsTouched();
+    if (!route || this.editRouteForm.invalid || this.rutas.savingRouteId() === route.id) return;
+    const raw = this.editRouteForm.getRawValue();
+    this.rutas.updateRoute({
+      routeId: route.id,
+      input: { name: raw.name.trim(), description: raw.description.trim() },
+    });
+  }
+
+  submitAssignment(): void {
+    const route = this.rutas.selectedRoute();
+    if (!route || this.rutas.savingRouteId() === route.id) return;
+    const raw = this.assignForm.getRawValue();
+    this.rutas.assignRoute({
+      routeId: route.id,
+      input: {
+        personalIds: raw.personalIds
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+        vehicleId: raw.vehicleId.trim() || null,
+      },
+    });
+  }
+
+  deleteSelectedRoute(): void {
+    const route = this.rutas.selectedRoute();
+    if (!route || this.rutas.savingRouteId() === route.id) return;
+    this.rutas.deleteRoute(route.id);
   }
 
   statusBadgeClass(status: string): string {
@@ -125,6 +205,7 @@ export default class RutasComponent {
 
   selectRoute(route: Ruta): void {
     this.rutas.selectRoute(route.id);
+    this.syncRouteForms(route);
   }
 
   statusFor(route: Ruta): string {

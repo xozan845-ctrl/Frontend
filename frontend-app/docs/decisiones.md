@@ -2463,3 +2463,23 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
     y alta de parada dentro del detalle de la ruta seleccionada.
 - **Consecuencias**: el equipo logístico crea rutas y paradas sin salir de la
   consola. Pruebas de servicio, store, componente y E2E cubren el flujo nuevo.
+
+## ADR-105: Edición, asignación y baja de rutas con vínculo a envíos
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: las rutas ya permitían crear y cambiar estado/paradas, pero no
+  editar nombre/descripción, asignar personal/vehículo ni eliminarlas desde la
+  consola. Además, las paradas no exponían `envio_id` ni evidencia POD que
+  `field-service` y `logistics-service` usan para coordinar entregas (ADR-0070).
+- **Decisión**:
+  - Puerto/servicio `RutaRepository` ampliados con `updateRoute`, `deleteRoute`
+    y `assignRoute` (`PATCH/DELETE /field/rutas/:id`, `POST .../asignar`).
+  - `RutasStore` añade esas mutaciones conservando paradas locales cuando la
+    respuesta de ruta no las incluye y actualizando la selección al eliminar.
+  - La ficha de ruta incorpora edición, asignación de personal/vehículo y baja;
+    el formulario de parada acepta `envioId`, `podReceptor` y `podNotas`.
+  - `Parada`/DTO/adapter toleran `envio_id` y campos POD opcionales.
+- **Consecuencias**: el flujo de rutas queda completo desde la consola y permite
+  vincular paradas a envíos para la integración por eventos. Pruebas de
+  servicio/store/componente y E2E (`R-E-48`) cubren el flujo.

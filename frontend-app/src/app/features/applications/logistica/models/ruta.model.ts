@@ -16,6 +16,9 @@ export interface Parada {
   references: string;
   schedule: string;
   notes: string;
+  envioId?: string;
+  podReceptor?: string;
+  podNotas?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -67,6 +70,21 @@ export interface NuevaParada {
   address?: string;
   order?: number;
   type?: 'cliente' | 'logistica';
+  envioId?: string;
+  podReceptor?: string;
+  podNotas?: string;
+}
+
+/** Cambios de una ruta (`PATCH /field/rutas/:id`). */
+export interface CambioRuta {
+  name: string;
+  description: string;
+}
+
+/** Asignación de equipo/vehículo a una ruta (`POST /field/rutas/:id/asignar`). */
+export interface AsignacionRuta {
+  personalIds: string[];
+  vehicleId: string | null;
 }
 
 /** Porcentaje de paradas completadas (0–100). */

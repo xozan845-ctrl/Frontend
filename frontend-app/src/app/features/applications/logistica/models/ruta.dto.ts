@@ -15,6 +15,12 @@ export interface BackendParadaDTO {
   horario_atencion?: string | null;
   horarioAtencion?: string | null;
   notas?: string | null;
+  envio_id?: string | null;
+  envioId?: string | null;
+  pod_receptor?: string | null;
+  podReceptor?: string | null;
+  pod_notas?: string | null;
+  podNotas?: string | null;
   creado_en?: string | null;
   creadoEn?: string | null;
   actualizado_en?: string | null;

@@ -1522,6 +1522,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
           direccion?: string;
           orden?: number;
           tipo?: string;
+          envioId?: string;
+          podReceptor?: string;
+          podNotas?: string;
         } | null;
         const ruta = fieldRutas.find((candidate) => candidate.id === routeId);
         if (!ruta || !payload?.nombre) {
@@ -1542,6 +1545,9 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
           referencias: null,
           horario_atencion: null,
           notas: null,
+          envio_id: payload.envioId ?? null,
+          pod_receptor: payload.podReceptor ?? null,
+          pod_notas: payload.podNotas ?? null,
           pedido_id: null,
           cliente_id: null,
           creado_en: '2026-12-29T12:00:00.000Z',
@@ -1596,15 +1602,51 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
-      if (method === 'PATCH' && /^\/field\/rutas\/[^/]+$/.test(path)) {
+      if (method === 'POST' && /^\/field\/rutas\/[^/]+\/asignar$/.test(path)) {
         const routeId = decodeURIComponent(path.split('/')[3]);
-        const payload = request.postDataJSON() as { estado?: string } | null;
+        const payload = request.postDataJSON() as {
+          personalIds?: string[];
+          vehiculoId?: string | null;
+        } | null;
         const ruta = fieldRutas.find((candidate) => candidate.id === routeId);
-        if (!ruta || !payload?.estado) {
+        if (!ruta || !payload) {
           await route.fulfill({ status: 404, json: { mensaje: 'Ruta no encontrada.' } });
           return;
         }
-        ruta.estado = payload.estado;
+        ruta.personal_asignado_ids = payload.personalIds ?? [];
+        ruta.vehiculo_asignado_id = payload.vehiculoId ?? null;
+        ruta.actualizado_en = '2026-12-29T12:30:00.000Z';
+        await route.fulfill({ json: { data: sinParadas(ruta), meta: {} } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/field\/rutas\/[^/]+$/.test(path)) {
+        const routeId = decodeURIComponent(path.split('/')[3]);
+        const index = fieldRutas.findIndex((candidate) => candidate.id === routeId);
+        if (index < 0) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Ruta no encontrada.' } });
+          return;
+        }
+        fieldRutas.splice(index, 1);
+        await route.fulfill({ json: { data: { id: routeId, eliminado: true }, meta: {} } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/field\/rutas\/[^/]+$/.test(path)) {
+        const routeId = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as {
+          estado?: string;
+          nombre?: string;
+          descripcion?: string;
+        } | null;
+        const ruta = fieldRutas.find((candidate) => candidate.id === routeId);
+        if (!ruta || !payload || (!payload.estado && !payload.nombre)) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Ruta no encontrada.' } });
+          return;
+        }
+        if (payload.estado) ruta.estado = payload.estado;
+        if (payload.nombre !== undefined) ruta.nombre = payload.nombre;
+        if (payload.descripcion !== undefined) ruta.descripcion = payload.descripcion;
         ruta.actualizado_en = '2026-10-23T10:00:00.000Z';
         await route.fulfill({ json: sinParadas(ruta) });
         return;

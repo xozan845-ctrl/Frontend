@@ -1,6 +1,13 @@
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { NuevaParada, NuevaRuta, Parada, Ruta } from '../models/ruta.model';
+import {
+  AsignacionRuta,
+  CambioRuta,
+  NuevaParada,
+  NuevaRuta,
+  Parada,
+  Ruta,
+} from '../models/ruta.model';
 
 /** Puerto de rutas de logística de campo (`/field/rutas`). */
 export interface RutaRepository {
@@ -12,6 +19,12 @@ export interface RutaRepository {
   addStop(routeId: string, input: NuevaParada): Observable<Parada>;
   /** Cambia el estado de una ruta (`PATCH /field/rutas/:id`). */
   updateStatus(routeId: string, status: string): Observable<Ruta>;
+  /** Edita nombre/descripción de una ruta (`PATCH /field/rutas/:id`). */
+  updateRoute(routeId: string, input: CambioRuta): Observable<Ruta>;
+  /** Elimina lógicamente una ruta (`DELETE /field/rutas/:id`). */
+  deleteRoute(routeId: string): Observable<void>;
+  /** Asigna personal/vehículo (`POST /field/rutas/:id/asignar`). */
+  assignRoute(routeId: string, input: AsignacionRuta): Observable<Ruta>;
   /** Actualiza una parada; el backend exige `nombre` en el body. */
   updateStop(
     routeId: string,

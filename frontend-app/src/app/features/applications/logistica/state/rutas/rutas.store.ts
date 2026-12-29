@@ -4,7 +4,14 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { NuevaParada, NuevaRuta, Parada, Ruta } from '../../models/ruta.model';
+import {
+  AsignacionRuta,
+  CambioRuta,
+  NuevaParada,
+  NuevaRuta,
+  Parada,
+  Ruta,
+} from '../../models/ruta.model';
 import { RUTA_REPOSITORY } from '../../repositories/ruta.repository';
 import type { RutasState } from './rutas.state';
 
@@ -185,6 +192,78 @@ export const RutasStore = signalStore(
                 }),
                 catchError((err: Error) => {
                   const message = err.message || 'No se pudo actualizar la ruta.';
+                  patchState(store, { savingRouteId: null, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        /** Edita nombre/descripción de la ruta y conserva sus paradas. */
+        updateRoute: rxMethod<{ routeId: string; input: CambioRuta }>(
+          pipe(
+            tap(({ routeId }) => patchState(store, { savingRouteId: routeId, error: null })),
+            switchMap(({ routeId, input }) =>
+              rutaRepo.updateRoute(routeId, input).pipe(
+                tap((updated) => {
+                  replaceRoute(updated);
+                  patchState(store, { savingRouteId: null, error: null });
+                  notificationService.showSuccess('Ruta actualizada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo actualizar la ruta.';
+                  patchState(store, { savingRouteId: null, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        /** Asigna personal/vehículo a la ruta. */
+        assignRoute: rxMethod<{ routeId: string; input: AsignacionRuta }>(
+          pipe(
+            tap(({ routeId }) => patchState(store, { savingRouteId: routeId, error: null })),
+            switchMap(({ routeId, input }) =>
+              rutaRepo.assignRoute(routeId, input).pipe(
+                tap((updated) => {
+                  replaceRoute(updated);
+                  patchState(store, { savingRouteId: null, error: null });
+                  notificationService.showSuccess('Ruta asignada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo asignar la ruta.';
+                  patchState(store, { savingRouteId: null, error: message });
+                  notificationService.showError(message);
+                  return EMPTY;
+                }),
+              ),
+            ),
+          ),
+        ),
+
+        /** Elimina la ruta y selecciona la siguiente disponible. */
+        deleteRoute: rxMethod<string>(
+          pipe(
+            tap((routeId) => patchState(store, { savingRouteId: routeId, error: null })),
+            switchMap((routeId) =>
+              rutaRepo.deleteRoute(routeId).pipe(
+                tap(() => {
+                  const routes = store.routes().filter((route) => route.id !== routeId);
+                  const current = store.selectedRouteId();
+                  patchState(store, {
+                    routes,
+                    selectedRouteId: current === routeId ? (routes[0]?.id ?? null) : current,
+                    savingRouteId: null,
+                    error: null,
+                  });
+                  notificationService.showSuccess('Ruta eliminada.');
+                }),
+                catchError((err: Error) => {
+                  const message = err.message || 'No se pudo eliminar la ruta.';
                   patchState(store, { savingRouteId: null, error: message });
                   notificationService.showError(message);
                   return EMPTY;
