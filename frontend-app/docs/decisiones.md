@@ -2391,3 +2391,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-103: Configuración operativa de logística con persistencia real
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Configuración" era una página "En construcción". El
+  backend incorpora `logistics.configuracion` y `GET/PATCH
+/api/v2/logistica/configuracion` con RLS por empresa (ADR-0069 del backend).
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `ConfiguracionLogistica`, con
+    defaults (`configurada=false`) y normalización de campos snake_case/camelCase.
+  - `ConfiguracionStore` carga el ajuste, deriva estado/contacto/hora de corte y
+    reglas activas, y guarda cambios parciales con estados de guardado/error.
+  - La ruta `/configuracion` reemplaza el placeholder por un formulario validado
+    (nombre, contacto, hora de corte HH:MM y reglas) con resumen y reintento.
+- **Consecuencias**: Configuración persiste por empresa y muestra datos reales.
+  Pruebas de adapter/contrato/servicio/store/componente y E2E (`R-E-46`) cubren
+  el flujo.

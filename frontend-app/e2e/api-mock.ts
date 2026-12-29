@@ -1197,6 +1197,18 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     },
   ];
 
+  const configuracionLogistica = {
+    empresa_id: 'empresa-demo',
+    nombre_operacion: 'Operación Centro',
+    telefono_contacto: '+505 8888 0000',
+    correo_contacto: 'ops@empresa.test',
+    hora_corte: '17:00',
+    permitir_contraentrega: false,
+    notificar_incidencias: true,
+    configurada: true,
+    actualizado_en: '2026-10-22T10:00:00.000Z',
+  };
+
   /** `PATCH /field/rutas/:id` devuelve la ruta sin `paradas`. */
   const sinParadas = (ruta: (typeof fieldRutas)[number]) =>
     Object.fromEntries(Object.entries(ruta).filter(([key]) => key !== 'paradas'));
@@ -1479,6 +1491,41 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         }
         envio.estado = payload.estado;
         await route.fulfill({ json: sinMonto(envio) });
+        return;
+      }
+
+      if (method === 'GET' && path === '/logistica/configuracion') {
+        await route.fulfill({ json: { data: configuracionLogistica, meta: {} } });
+        return;
+      }
+
+      if (method === 'PATCH' && path === '/logistica/configuracion') {
+        const payload = request.postDataJSON() as Record<string, unknown> | null;
+        if (!payload) {
+          await route.fulfill({ status: 400, json: { mensaje: 'Datos inválidos.' } });
+          return;
+        }
+        if (typeof payload['nombre_operacion'] === 'string') {
+          configuracionLogistica.nombre_operacion = payload['nombre_operacion'];
+        }
+        if (payload['telefono_contacto'] !== undefined) {
+          configuracionLogistica.telefono_contacto = payload['telefono_contacto'] as string | null;
+        }
+        if (payload['correo_contacto'] !== undefined) {
+          configuracionLogistica.correo_contacto = payload['correo_contacto'] as string | null;
+        }
+        if (payload['hora_corte'] !== undefined) {
+          configuracionLogistica.hora_corte = payload['hora_corte'] as string | null;
+        }
+        if (typeof payload['permitir_contraentrega'] === 'boolean') {
+          configuracionLogistica.permitir_contraentrega = payload['permitir_contraentrega'];
+        }
+        if (typeof payload['notificar_incidencias'] === 'boolean') {
+          configuracionLogistica.notificar_incidencias = payload['notificar_incidencias'];
+        }
+        configuracionLogistica.configurada = true;
+        configuracionLogistica.actualizado_en = '2026-10-23T10:00:00.000Z';
+        await route.fulfill({ json: { data: configuracionLogistica, meta: {} } });
         return;
       }
 
