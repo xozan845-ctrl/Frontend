@@ -2391,3 +2391,21 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-101: Reportes de logística con resumen agregado del backend
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Reportes" era una página "En construcción". El
+  backend incorpora `GET /api/v2/logistica/reportes` con conteos por estado y
+  montos consolidados bajo RLS.
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `ResumenLogistica`, con
+    normalización de conteos y montos string a número.
+  - `ReportesStore` carga el resumen y deriva porcentaje de entregadas y
+    desglose por estado.
+  - La ruta `/reportes` reemplaza el placeholder por tarjetas y barras por
+    estado con estados de carga/vacío/error.
+- **Consecuencias**: Reportes muestra cifras reales sin datos hardcodeados.
+  Pruebas de adapter/contrato/servicio/store/componente y E2E (`R-E-44`)
+  cubren el flujo.

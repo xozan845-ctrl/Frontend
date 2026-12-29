@@ -472,6 +472,16 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   );
 });
 
+// R-E-44: el empresario consulta el reporte agregado de logística
+// (`GET /logistica/reportes`, ADR-101).
+test('R-E-44: el empresario consulta el reporte de logística', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/reportes', 'empresario-logistica@tienda.test');
+  await expect(page.getByTestId('reportes-page')).toBeVisible();
+  await expect(page.getByTestId('reportes-total')).toContainText('12');
+  await expect(page.getByTestId('reportes-delivered')).toContainText('6');
+  await expect(page.locator('[data-testid^="reporte-estado-"]')).toHaveCount(4);
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {
