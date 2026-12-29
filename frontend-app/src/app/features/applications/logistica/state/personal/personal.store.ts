@@ -54,10 +54,7 @@ export const PersonalStore = signalStore(
       () => employees().filter((employee) => employee.status === 'en_ruta').length,
     ),
     availableCount: computed(
-      () =>
-        employees().filter(
-          (employee) => employee.status === 'activo' || employee.status === 'en_ruta',
-        ).length,
+      () => employees().filter((employee) => employee.status === 'activo').length,
     ),
     offlineCount: computed(
       () =>

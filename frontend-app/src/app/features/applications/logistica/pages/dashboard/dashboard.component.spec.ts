@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { SeoService } from '@core/services/seo/seo.service';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { CAPABILITY_MANIFEST_REPOSITORY } from '@domains/capabilities/public-api';
 import { AuthStore } from '../../../auth/public-api';
 import { ENVIO_REPOSITORY } from '../../repositories/envio.repository';
 import { INCIDENCIA_REPOSITORY } from '../../repositories/incidencia.repository';
@@ -138,6 +139,7 @@ describe('LogisticaDashboardComponent', () => {
         { provide: INCIDENCIA_REPOSITORY, useValue: { list: () => of([]), update: vi.fn() } },
         { provide: AuthStore, useValue: { user: () => ({ role: 'admin' }) } },
         { provide: NotificationService, useValue: { showError: vi.fn(), showSuccess: vi.fn() } },
+        { provide: CAPABILITY_MANIFEST_REPOSITORY, useValue: { get: () => of(null) } },
         { provide: LEAFLET_API, useValue: createLeafletMock() as unknown as LeafletApi },
         { provide: SeoService, useValue: seo },
       ],
@@ -154,6 +156,17 @@ describe('LogisticaDashboardComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     TestBed.resetTestingModule();
+  });
+
+  it('debe navegar a rutas y repartidores desde las acciones del tablero', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+
+    (host.querySelector('[data-testid="logistica-new-route"]') as HTMLButtonElement).click();
+    (host.querySelector('[data-testid="logistica-assign-courier"]') as HTMLButtonElement).click();
+
+    expect(navigate).toHaveBeenCalledTimes(2);
   });
 
   it('debe mostrar las cuatro tarjetas KPI con datos reales', async () => {
