@@ -4,15 +4,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthStore } from '@domains/session/public-api';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { MediaBackgroundComponent } from '@shared/ui/media-background/media-background.component';
+import { QUANTUM_ACCESS_BACKGROUND } from '@shared/ui/media-background/quantum-access-background.config';
 
 @Component({
   selector: 'app-register-form',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage],
+  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage, MediaBackgroundComponent],
   templateUrl: './register-form.component.html',
   styleUrl: './register-form.component.css',
 })
 export class RegisterFormComponent {
+  readonly accessBackground = QUANTUM_ACCESS_BACKGROUND;
   private readonly fb = inject(FormBuilder);
   readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
