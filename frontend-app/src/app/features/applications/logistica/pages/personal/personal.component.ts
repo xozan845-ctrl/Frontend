@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { injectSeoPage } from '@core/services/seo/seo.service';
@@ -18,6 +18,13 @@ const CARGOS = [
   { value: 'auxiliar', label: 'Auxiliar' },
   { value: 'supervisor', label: 'Supervisor' },
   { value: 'coordinador', label: 'Coordinador' },
+] as const;
+
+const ESTADOS = [
+  { value: 'activo', label: 'Activo' },
+  { value: 'en_ruta', label: 'En ruta' },
+  { value: 'descansando', label: 'Descansando' },
+  { value: 'inactivo', label: 'Inactivo' },
 ] as const;
 
 /** Personal de logística de campo (ADR-40). */
@@ -40,6 +47,7 @@ export default class PersonalComponent {
   readonly statusLabel = personalStatusLabel;
   readonly hasLocation = hasLocation;
   readonly cargos = CARGOS;
+  readonly estados = ESTADOS;
   readonly showForm = signal(false);
   readonly employeeForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
@@ -48,8 +56,71 @@ export default class PersonalComponent {
     phone: ['', [Validators.maxLength(40)]],
     email: ['', [Validators.email]],
   });
+  readonly editForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
+    lastName: ['', [Validators.maxLength(120)]],
+    cargo: ['conductor', [Validators.required]],
+    status: ['activo', [Validators.required]],
+    phone: ['', [Validators.maxLength(40)]],
+    email: ['', [Validators.email]],
+  });
 
   private readonly loadPersonal = this.personal.load();
+  private lastSyncedSignature: string | null = null;
+
+  private readonly syncSelectedEmployee = effect(() => {
+    const employee = this.personal.selectedEmployee();
+    const signature = employee ? `${employee.id}:${employee.updatedAt}` : null;
+    if (signature === this.lastSyncedSignature) return;
+    this.syncEditForm(employee);
+  });
+
+  private syncEditForm(employee: FieldEmployee | null): void {
+    this.lastSyncedSignature = employee ? `${employee.id}:${employee.updatedAt}` : null;
+    if (!employee) {
+      this.editForm.reset({
+        name: '',
+        lastName: '',
+        cargo: 'conductor',
+        status: 'activo',
+        phone: '',
+        email: '',
+      });
+      return;
+    }
+    this.editForm.patchValue({
+      name: employee.name,
+      lastName: employee.lastName,
+      cargo: employee.cargo,
+      status: employee.status,
+      phone: employee.phone,
+      email: employee.email,
+    });
+  }
+
+  submitEdit(): void {
+    const employee = this.personal.selectedEmployee();
+    this.editForm.markAllAsTouched();
+    if (!employee || this.editForm.invalid || this.personal.saving()) return;
+    const raw = this.editForm.getRawValue();
+    this.personal.updateEmployee({
+      id: employee.id,
+      input: {
+        name: raw.name.trim(),
+        lastName: raw.lastName.trim(),
+        cargo: raw.cargo,
+        status: raw.status,
+        phone: raw.phone.trim(),
+        email: raw.email.trim(),
+      },
+    });
+  }
+
+  deleteSelected(): void {
+    const employee = this.personal.selectedEmployee();
+    if (!employee || this.personal.saving()) return;
+    this.personal.deleteEmployee(employee.id);
+  }
 
   toggleForm(): void {
     this.showForm.update((open) => !open);
@@ -83,6 +154,7 @@ export default class PersonalComponent {
 
   selectEmployee(employee: FieldEmployee): void {
     this.personal.selectEmployee(employee.id);
+    this.syncEditForm(employee);
   }
 
   statusBadgeClass(status: string): string {

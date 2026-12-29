@@ -4,7 +4,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, pipe } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
-import { FieldEmployee, NuevoPersonal } from '../../models/personal.model';
+import { CambioPersonal, FieldEmployee, NuevoPersonal } from '../../models/personal.model';
 import { PERSONAL_REPOSITORY } from '../../repositories/personal.repository';
 import type { PersonalState } from './personal.state';
 
@@ -16,6 +16,7 @@ const initialState: PersonalState = {
   query: '',
   statusFilter: null,
   creating: false,
+  saving: false,
 };
 
 function normalize(value: string): string {
@@ -116,6 +117,59 @@ export const PersonalStore = signalStore(
               catchError((err: Error) => {
                 const message = err.message || 'No se pudo crear el colaborador.';
                 patchState(store, { creating: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      ),
+
+      updateEmployee: rxMethod<{ id: string; input: CambioPersonal }>(
+        pipe(
+          tap(() => patchState(store, { saving: true, error: null })),
+          switchMap(({ id, input }) =>
+            personalRepo.update(id, input).pipe(
+              tap((updated) => {
+                patchState(store, {
+                  employees: store
+                    .employees()
+                    .map((employee) => (employee.id === updated.id ? updated : employee)),
+                  saving: false,
+                  error: null,
+                });
+                notificationService.showSuccess('Colaborador actualizado.');
+              }),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudo actualizar el colaborador.';
+                patchState(store, { saving: false, error: message });
+                notificationService.showError(message);
+                return EMPTY;
+              }),
+            ),
+          ),
+        ),
+      ),
+
+      deleteEmployee: rxMethod<string>(
+        pipe(
+          tap(() => patchState(store, { saving: true, error: null })),
+          switchMap((id) =>
+            personalRepo.remove(id).pipe(
+              tap(() => {
+                const employees = store.employees().filter((employee) => employee.id !== id);
+                const current = store.selectedEmployeeId();
+                patchState(store, {
+                  employees,
+                  selectedEmployeeId: current === id ? (employees[0]?.id ?? null) : current,
+                  saving: false,
+                  error: null,
+                });
+                notificationService.showSuccess('Colaborador eliminado.');
+              }),
+              catchError((err: Error) => {
+                const message = err.message || 'No se pudo eliminar el colaborador.';
+                patchState(store, { saving: false, error: message });
                 notificationService.showError(message);
                 return EMPTY;
               }),
