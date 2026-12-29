@@ -60,6 +60,37 @@ describe('CompanyPersonalService', () => {
     expect([roles, positions, assignments, invitations]).toEqual([1, 1, 1, 1]);
   });
 
+  it('debe listar el catálogo de permisos de la empresa', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let permissions: unknown[] = [];
+
+    service.listPermissions('e-1').subscribe((items) => (permissions = items));
+    const request = httpMock.expectOne(`${base}/permisos`);
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      data: [
+        {
+          codigo: 'personal.gestionar',
+          modulo: 'identity',
+          nombre: 'Gestionar personal',
+          descripcion: 'Administrar personal.',
+        },
+      ],
+      meta: {},
+    });
+
+    expect(permissions).toEqual([
+      {
+        code: 'personal.gestionar',
+        module: 'identity',
+        label: 'Gestionar personal',
+        description: 'Administrar personal.',
+      },
+    ]);
+  });
+
   it('debe crear un rol y actualizar su estado', () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
@@ -137,6 +168,7 @@ describe('CompanyPersonalService', () => {
         type: 'operativo',
         storeId: 'tienda-1',
         businessId: 'n-1',
+        metadata: { zona: 'mostrador' },
       })
       .subscribe((position) => (result = position));
     const request = httpMock.expectOne(`${base}/puestos`);
@@ -146,8 +178,13 @@ describe('CompanyPersonalService', () => {
       tipo: 'operativo',
       tienda_id: 'tienda-1',
       negocio_id: 'n-1',
+      metadata: { zona: 'mostrador' },
     });
-    request.flush(PERSONAL_POSITIONS_FIXTURE.data[0]);
+    request.flush({
+      ...PERSONAL_POSITIONS_FIXTURE.data[0],
+      metadata: { zona: 'mostrador' },
+      tienda_nombre: 'Centro',
+    });
 
     expect(result).toMatchObject({ id: 'puesto-1' });
 
@@ -158,6 +195,7 @@ describe('CompanyPersonalService', () => {
         name: 'Caja 2',
         type: 'operativo',
         storeId: null,
+        metadata: { zona: 'bodega' },
         active: false,
       })
       .subscribe((position) => (updated = position));
@@ -168,6 +206,7 @@ describe('CompanyPersonalService', () => {
       nombre: 'Caja 2',
       tipo: 'operativo',
       tienda_id: null,
+      metadata: { zona: 'bodega' },
       activo: false,
     });
     updateReq.flush({ ...PERSONAL_POSITIONS_FIXTURE.data[0], nombre: 'Caja 2', activo: false });
@@ -185,8 +224,50 @@ describe('CompanyPersonalService', () => {
     environment.apiUrl = 'https://api.test';
     environment.apiConfig.dataSource = 'api';
     build();
+    let created: unknown;
+    let transferred = false;
     let updated: unknown;
     let deleted = false;
+
+    service
+      .createAssignment('e-1', {
+        userId: 'usuario-1',
+        roleId: 'rol-1',
+        storeId: 'tienda-1',
+        businessId: 'n-1',
+        participationPercentage: 15,
+      })
+      .subscribe((assignment) => (created = assignment));
+    const createReq = httpMock.expectOne(`${base}/asignaciones-personal`);
+    expect(createReq.request.method).toBe('POST');
+    expect(createReq.request.body).toEqual({
+      usuario_id: 'usuario-1',
+      rol_empresa_id: 'rol-1',
+      tienda_id: 'tienda-1',
+      negocio_id: 'n-1',
+      participacion_porcentaje: 15,
+    });
+    createReq.flush(PERSONAL_ASSIGNMENTS_FIXTURE.data[0]);
+    expect(created).toMatchObject({ id: 'asignacion-1' });
+
+    service
+      .transferAssignment('e-1', 'usuario-1', {
+        originBusinessId: 'n-1',
+        destinationBusinessId: 'n-2',
+        roleId: 'rol-1',
+        positionId: 'puesto-1',
+      })
+      .subscribe((ok) => (transferred = ok));
+    const transferReq = httpMock.expectOne(`${base}/personal/usuario-1/transferir`);
+    expect(transferReq.request.method).toBe('POST');
+    expect(transferReq.request.body).toEqual({
+      origen_id: 'n-1',
+      destino_id: 'n-2',
+      rol_empresa_id: 'rol-1',
+      puesto_id: 'puesto-1',
+    });
+    transferReq.flush({ ok: true });
+    expect(transferred).toBe(true);
 
     service
       .updateAssignment('e-1', 'asignacion-1', {
@@ -296,8 +377,28 @@ describe('CompanyPersonalService', () => {
     expect(revokeReq.request.method).toBe('POST');
     revokeReq.flush({ ok: true });
 
+    let resent: unknown;
+    service.resendInvitation('e-1', 'invitacion-1').subscribe((value) => (resent = value));
+    const resendReq = httpMock.expectOne(`${base}/invitaciones/personal/invitacion-1/reenviar`);
+    expect(resendReq.request.method).toBe('POST');
+    expect(resendReq.request.body).toEqual({});
+    resendReq.flush({
+      data: {
+        ...PERSONAL_INVITATIONS_FIXTURE.data[0],
+        url_invitacion: 'https://app.test/incorporacion/token-2',
+        correo_enviado: false,
+        canal: 'email',
+      },
+      meta: {},
+    });
+
     expect(created).toMatchObject({ id: 'invitacion-1' });
     expect(revoked).toBe(true);
+    expect(resent).toMatchObject({
+      url: 'https://app.test/incorporacion/token-2',
+      channel: 'email',
+      emailDelivered: false,
+    });
   });
 
   it('debe normalizar el enlace de incorporación devuelto con origen local', () => {
@@ -355,8 +456,29 @@ describe('CompanyPersonalService', () => {
       },
     });
 
+    let existingSession: unknown;
+    service.acceptExistingIncorporation('token-1').subscribe((value) => (existingSession = value));
+    const existingReq = httpMock.expectOne(
+      'https://api.test/incorporaciones/token-1/aceptar-existente',
+    );
+    expect(existingReq.request.method).toBe('POST');
+    expect(existingReq.request.body).toEqual({});
+    existingReq.flush({
+      access_token: 'token-2',
+      refresh_token: 'refresh-2',
+      usuario: {
+        id: 'u-2',
+        nombre: 'Existente',
+        correo: 'existente@empresa.test',
+        rol: 'comprador',
+        tenant_id: 'e-1',
+        negocio_id: 'n-2',
+      },
+    });
+
     expect(invitation).toMatchObject({ companyName: 'Empresa Demo' });
     expect(session).toMatchObject({ user: { role: 'operativo', negocioId: 'n-1' } });
+    expect(existingSession).toMatchObject({ user: { id: 'u-2', tenantId: 'e-1' } });
   });
 
   it('debe usar datos mock para todos los métodos', async () => {
@@ -368,6 +490,7 @@ describe('CompanyPersonalService', () => {
     expect((await firstValueFrom(service.listPositions('e-1'))).length).toBe(1);
     expect((await firstValueFrom(service.listAssignments('e-1'))).length).toBe(0);
     expect((await firstValueFrom(service.listInvitations('e-1'))).length).toBe(0);
+    expect((await firstValueFrom(service.listPermissions('e-1'))).length).toBeGreaterThan(0);
     expect(
       (
         await firstValueFrom(
@@ -406,6 +529,22 @@ describe('CompanyPersonalService', () => {
     expect(
       (
         await firstValueFrom(
+          service.createAssignment('e-1', { userId: 'u-1', roleId: 'rol-1', storeId: 't-1' }),
+        )
+      ).userId,
+    ).toBe('u-1');
+    expect(
+      await firstValueFrom(
+        service.transferAssignment('e-1', 'u-1', {
+          originBusinessId: 'n-1',
+          destinationBusinessId: 'n-2',
+          roleId: 'rol-1',
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      (
+        await firstValueFrom(
           service.createInvitation('e-1', {
             email: 'nuevo@empresa.test',
             type: 'invitacion',
@@ -419,6 +558,7 @@ describe('CompanyPersonalService', () => {
     ).toBe('Otro');
     expect(await firstValueFrom(service.deleteInvitation('e-1', 'i-1'))).toBe(true);
     expect(await firstValueFrom(service.revokeInvitation('e-1', 'i-1'))).toBe(true);
+    expect((await firstValueFrom(service.resendInvitation('e-1', 'i-1'))).channel).toBe('email');
     expect((await firstValueFrom(service.getIncorporation('token'))).valid).toBe(true);
     expect(
       (
@@ -427,6 +567,9 @@ describe('CompanyPersonalService', () => {
         )
       ).user.role,
     ).toBe('operativo');
+    expect((await firstValueFrom(service.acceptExistingIncorporation('token'))).user.role).toBe(
+      'operativo',
+    );
   });
 
   it('debe fallar sin apiUrl en todos los métodos', async () => {
@@ -439,6 +582,7 @@ describe('CompanyPersonalService', () => {
       () => service.listPositions('e-1'),
       () => service.listAssignments('e-1'),
       () => service.listInvitations('e-1'),
+      () => service.listPermissions('e-1'),
       () =>
         service.createRole('e-1', {
           code: 'cajero',
@@ -450,6 +594,18 @@ describe('CompanyPersonalService', () => {
       () => service.createPosition('e-1', { code: 'caja_1', name: 'Caja 1' }),
       () => service.updatePosition('e-1', 'puesto-1', { name: 'Caja 2' }),
       () => service.deletePosition('e-1', 'puesto-1'),
+      () =>
+        service.createAssignment('e-1', {
+          userId: 'u-1',
+          roleId: 'rol-1',
+          storeId: 't-1',
+        }),
+      () =>
+        service.transferAssignment('e-1', 'u-1', {
+          originBusinessId: 'n-1',
+          destinationBusinessId: 'n-2',
+          roleId: 'rol-1',
+        }),
       () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
       () => service.deleteAssignment('e-1', 'asignacion-1'),
       () =>
@@ -461,8 +617,10 @@ describe('CompanyPersonalService', () => {
       () => service.updateInvitation('e-1', 'i-1', { name: 'Otro' }),
       () => service.deleteInvitation('e-1', 'i-1'),
       () => service.revokeInvitation('e-1', 'i-1'),
+      () => service.resendInvitation('e-1', 'i-1'),
       () => service.getIncorporation('token'),
       () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
+      () => service.acceptExistingIncorporation('token'),
     ];
     for (const call of calls) {
       await expect(firstValueFrom(call())).rejects.toThrow('apiUrl no configurado');
@@ -496,6 +654,16 @@ describe('CompanyPersonalService', () => {
     httpMock.expectOne(`${base}/invitaciones/personal`).flush({});
     await expect(createdInvitation).rejects.toThrow('No se pudo interpretar la invitación creada.');
 
+    const createdAssignment = firstValueFrom(
+      service.createAssignment('e-1', { userId: 'u-1', roleId: 'rol-1', storeId: 't-1' }),
+    );
+    httpMock.expectOne(`${base}/asignaciones-personal`).flush({});
+    await expect(createdAssignment).rejects.toThrow('No se pudo interpretar la asignación creada.');
+
+    const resent = firstValueFrom(service.resendInvitation('e-1', 'inv-1'));
+    httpMock.expectOne(`${base}/invitaciones/personal/inv-1/reenviar`).flush({});
+    await expect(resent).rejects.toThrow('No se pudo interpretar la invitación reenviada.');
+
     const incorporation = firstValueFrom(service.getIncorporation('token'));
     httpMock.expectOne('https://api.test/incorporaciones/token').flush({});
     await expect(incorporation).rejects.toThrow('No se pudo interpretar la invitación.');
@@ -507,6 +675,11 @@ describe('CompanyPersonalService', () => {
     build();
 
     const cases: Array<[() => Observable<unknown>, string, string]> = [
+      [
+        () => service.listPermissions('e-1'),
+        `${base}/permisos`,
+        'No se pudieron cargar los permisos.',
+      ],
       [() => service.listRoles('e-1'), `${base}/roles`, 'No se pudieron cargar los roles.'],
       [() => service.listPositions('e-1'), `${base}/puestos`, 'No se pudieron cargar los puestos.'],
       [
@@ -555,6 +728,26 @@ describe('CompanyPersonalService', () => {
         'No se pudo eliminar el puesto.',
       ],
       [
+        () =>
+          service.createAssignment('e-1', {
+            userId: 'u-1',
+            roleId: 'rol-1',
+            storeId: 't-1',
+          }),
+        `${base}/asignaciones-personal`,
+        'No se pudo crear la asignación.',
+      ],
+      [
+        () =>
+          service.transferAssignment('e-1', 'u-1', {
+            originBusinessId: 'n-1',
+            destinationBusinessId: 'n-2',
+            roleId: 'rol-1',
+          }),
+        `${base}/personal/u-1/transferir`,
+        'No se pudo transferir la asignación.',
+      ],
+      [
         () => service.updateAssignment('e-1', 'asignacion-1', { participationPercentage: 10 }),
         `${base}/asignaciones-personal/asignacion-1`,
         'No se pudo actualizar la asignación.',
@@ -590,6 +783,11 @@ describe('CompanyPersonalService', () => {
         'No se pudo revocar la invitación.',
       ],
       [
+        () => service.resendInvitation('e-1', 'i-1'),
+        `${base}/invitaciones/personal/i-1/reenviar`,
+        'No se pudo reenviar la invitación.',
+      ],
+      [
         () => service.getIncorporation('token'),
         'https://api.test/incorporaciones/token',
         'La invitación no existe o ya expiró.',
@@ -598,6 +796,11 @@ describe('CompanyPersonalService', () => {
         () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
         'https://api.test/incorporaciones/token/aceptar',
         'No se pudo aceptar la incorporación.',
+      ],
+      [
+        () => service.acceptExistingIncorporation('token'),
+        'https://api.test/incorporaciones/token/aceptar-existente',
+        'No se pudo aceptar la incorporación con tu cuenta.',
       ],
     ];
 

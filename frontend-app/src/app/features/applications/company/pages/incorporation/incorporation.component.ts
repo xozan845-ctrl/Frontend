@@ -4,11 +4,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { AuthStore } from '../../../auth/public-api';
 import { IncorporationStore } from '../../state/incorporation/incorporation.store';
 
 /**
  * Aceptación pública de una incorporación de personal (`/incorporacion/:token`).
- * El backend valida el token, crea la cuenta, la asignación y devuelve la sesión.
+ * El backend valida el token, crea la cuenta o reutiliza la sesión existente,
+ * registra la asignación y devuelve la sesión.
  */
 @Component({
   selector: 'app-incorporation',
@@ -18,6 +20,7 @@ import { IncorporationStore } from '../../state/incorporation/incorporation.stor
 })
 export default class IncorporationComponent {
   readonly store = inject(IncorporationStore);
+  private readonly auth = inject(AuthStore);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -33,6 +36,8 @@ export default class IncorporationComponent {
   readonly accepting = this.store.accepting;
   readonly accepted = this.store.accepted;
   readonly error = this.store.error;
+  readonly authenticated = computed(() => this.auth.isAuthenticated());
+  readonly loginLink = computed(() => `/login?returnUrl=/incorporacion/${this.token()}`);
 
   readonly companyName = computed(() => this.invitation()?.companyName?.trim() || 'tu equipo');
   readonly companyInitial = computed(() => this.companyName().charAt(0).toUpperCase() || 'E');
@@ -72,6 +77,12 @@ export default class IncorporationComponent {
       .accept(token, { name, password })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe();
+  }
+
+  acceptExisting(): void {
+    const token = this.token();
+    if (!token || this.accepting()) return;
+    this.store.acceptExisting(token).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   goHome(): void {

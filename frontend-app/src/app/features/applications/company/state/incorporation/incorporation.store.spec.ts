@@ -19,21 +19,21 @@ const invitation: IncorporationInvitation = {
 };
 
 describe('IncorporationStore', () => {
+  const session = {
+    user: {
+      id: 'u-1',
+      name: 'Nuevo',
+      email: 'nuevo@empresa.test',
+      role: 'operativo',
+      tenantId: 'e-1',
+      negocioId: 'n-1',
+    },
+    token: 'token',
+  };
   const service = {
     getIncorporation: vi.fn(() => of(invitation)),
-    acceptIncorporation: vi.fn(() =>
-      of({
-        user: {
-          id: 'u-1',
-          name: 'Nuevo',
-          email: 'nuevo@empresa.test',
-          role: 'operativo',
-          tenantId: 'e-1',
-          negocioId: 'n-1',
-        },
-        token: 'token',
-      }),
-    ),
+    acceptIncorporation: vi.fn(() => of(session)),
+    acceptExistingIncorporation: vi.fn(() => of(session)),
   };
   const auth = { setSession: vi.fn() };
   const notifications = { showSuccess: vi.fn(), showError: vi.fn() };
@@ -102,6 +102,43 @@ describe('IncorporationStore', () => {
     expect(store.accepted()).toBe(false);
     expect(store.error()).toBe('boom');
     expect(notifications.showError).toHaveBeenCalled();
+  });
+
+  it('debe aceptar la incorporación con una cuenta existente', async () => {
+    const store = setup();
+
+    const accepted = await firstValueFrom(store.acceptExisting('token-1'));
+
+    expect(accepted).toBe(true);
+    expect(service.acceptExistingIncorporation).toHaveBeenCalledWith('token-1');
+    expect(auth.setSession).toHaveBeenCalledWith(session);
+    expect(store.accepted()).toBe(true);
+    expect(store.accepting()).toBe(false);
+    expect(notifications.showSuccess).toHaveBeenCalled();
+  });
+
+  it('debe registrar error al aceptar con cuenta existente y rechazar token vacío', async () => {
+    const store = setup();
+    service.acceptExistingIncorporation.mockReturnValueOnce(throwError(() => new Error('ajena')));
+
+    expect(await firstValueFrom(store.acceptExisting('token-1'))).toBe(false);
+    expect(store.error()).toBe('ajena');
+    expect(await firstValueFrom(store.acceptExisting(''))).toBe(false);
+  });
+
+  it('debe usar mensajes por defecto cuando el error llega vacío', async () => {
+    const store = setup();
+    service.getIncorporation.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.load('token-1'));
+    expect(store.error()).toBe('La invitación no existe o ya expiró.');
+
+    service.acceptIncorporation.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.accept('token-1', { name: 'Nuevo', password: 'secreto123' }));
+    expect(store.error()).toBe('No se pudo aceptar la incorporación.');
+
+    service.acceptExistingIncorporation.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.acceptExisting('token-1'));
+    expect(store.error()).toBe('No se pudo aceptar la incorporación con tu cuenta.');
   });
 
   it('debe rechazar token vacío y limpiar el estado', async () => {

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import IncorporationComponent from './incorporation.component';
+import { AuthStore } from '../../../auth/public-api';
 import { IncorporationStore } from '../../state/incorporation/incorporation.store';
 import { SeoService } from '@core/services/seo/seo.service';
 import type { IncorporationInvitation } from '../../models/personal.model';
@@ -33,7 +34,9 @@ describe('IncorporationComponent', () => {
     error: error.asReadonly(),
     load: vi.fn(() => of(invitation)),
     accept: vi.fn(() => of(true)),
+    acceptExisting: vi.fn(() => of(true)),
   };
+  const auth = { isAuthenticated: vi.fn(() => false) };
   const seo = { setPage: vi.fn(), updateTitle: vi.fn(), reset: vi.fn() };
   let token = 'token-1';
 
@@ -43,6 +46,7 @@ describe('IncorporationComponent', () => {
       providers: [
         provideRouter([]),
         { provide: IncorporationStore, useValue: store },
+        { provide: AuthStore, useValue: auth },
         { provide: SeoService, useValue: seo },
         {
           provide: ActivatedRoute,
@@ -63,6 +67,7 @@ describe('IncorporationComponent', () => {
     accepting.set(false);
     accepted.set(false);
     error.set(null);
+    auth.isAuthenticated.mockReturnValue(false);
     TestBed.resetTestingModule();
   });
 
@@ -87,6 +92,31 @@ describe('IncorporationComponent', () => {
       name: 'Nuevo',
       password: 'secreto123',
     });
+  });
+
+  it('debe ofrecer aceptar con la cuenta cuando la sesión ya está activa', async () => {
+    auth.isAuthenticated.mockReturnValue(true);
+    const fixture = await setup();
+
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[data-testid="incorporation-accept-existing"]',
+    );
+    expect(button).not.toBeNull();
+    button?.click();
+
+    expect(store.acceptExisting).toHaveBeenCalledWith('token-1');
+  });
+
+  it('debe enlazar al login con retorno a la incorporación cuando no hay sesión', async () => {
+    const fixture = await setup();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      '[data-testid="incorporation-login-link"]',
+    );
+    expect(link).not.toBeNull();
+    expect(decodeURIComponent(link?.getAttribute('href') ?? '')).toContain(
+      'returnUrl=/incorporacion/token-1',
+    );
   });
 
   it('no debe aceptar con formulario inválido', async () => {

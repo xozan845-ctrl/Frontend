@@ -10,6 +10,7 @@ import type {
   CompanyInvitation,
   CompanyPosition,
   CompanyRole,
+  PersonalPermission,
 } from '../../models/personal.model';
 
 const role: CompanyRole = {
@@ -69,7 +70,14 @@ const invitation: CompanyInvitation = {
 };
 
 describe('CompanyPersonalStore', () => {
+  const permission: PersonalPermission = {
+    code: 'personal.leer',
+    module: 'Personal',
+    label: 'Leer personal',
+    description: 'Consultar personal.',
+  };
   const service = {
+    listPermissions: vi.fn(() => of([permission])),
     listRoles: vi.fn(() => of([role])),
     listPositions: vi.fn(() => of([position])),
     listAssignments: vi.fn(() => of([assignment])),
@@ -80,10 +88,13 @@ describe('CompanyPersonalStore', () => {
     createPosition: vi.fn(() => of(position)),
     updatePosition: vi.fn(() => of(position)),
     deletePosition: vi.fn(() => of(true)),
+    createAssignment: vi.fn(() => of(assignment)),
     updateAssignment: vi.fn(() => of({ ...assignment, participationPercentage: 35 })),
+    transferAssignment: vi.fn(() => of(true)),
     deleteAssignment: vi.fn(() => of(true)),
     createInvitation: vi.fn(() => of(invitation)),
     updateInvitation: vi.fn(() => of(invitation)),
+    resendInvitation: vi.fn(() => of({ ...invitation, url: 'https://app.test/incorporacion/new' })),
     deleteInvitation: vi.fn(() => of(true)),
     revokeInvitation: vi.fn(() => of(true)),
   };
@@ -125,12 +136,81 @@ describe('CompanyPersonalStore', () => {
 
     await firstValueFrom(store.load('e-1'));
 
+    expect(store.permissions()).toEqual([permission]);
     expect(store.roles()).toHaveLength(1);
     expect(store.positions()).toHaveLength(1);
     expect(store.assignments()).toHaveLength(1);
     expect(store.invitations()).toHaveLength(1);
     expect(store.loading()).toBe(false);
     expect(store.error()).toBeNull();
+  });
+
+  it('debe derivar historial y miembros únicos de las asignaciones', async () => {
+    const finalized: CompanyAssignment = {
+      ...assignment,
+      id: 'asignacion-2',
+      status: 'finalizada',
+      endAt: '2026-12-01T10:00:00.000Z',
+    };
+    const second: CompanyAssignment = {
+      ...assignment,
+      id: 'asignacion-3',
+      roleId: 'rol-2',
+      roleName: 'Supervisor',
+    };
+    service.listAssignments.mockReturnValueOnce(of([assignment, finalized, second]));
+    const store = setup();
+
+    await firstValueFrom(store.load('e-1'));
+
+    expect(store.historyAssignments()).toEqual([finalized]);
+    expect(store.memberOptions()).toEqual([{ userId: 'u-1', name: 'Ana', email: 'ana@test' }]);
+  });
+
+  it('debe crear, transferir, suspender y reenviar desde el store', async () => {
+    const store = setup();
+    service.listAssignments.mockReturnValue(of([assignment]));
+
+    const created = await firstValueFrom(
+      store.createAssignment('e-1', {
+        userId: 'u-1',
+        roleId: 'rol-1',
+        storeId: 't-1',
+      }),
+    );
+    expect(created?.id).toBe('asignacion-1');
+    expect(service.createAssignment).toHaveBeenCalledWith('e-1', {
+      userId: 'u-1',
+      roleId: 'rol-1',
+      storeId: 't-1',
+    });
+
+    const transferred = await firstValueFrom(
+      store.transferAssignment('e-1', 'u-1', {
+        originBusinessId: 'n-1',
+        destinationBusinessId: 'n-2',
+        roleId: 'rol-1',
+      }),
+    );
+    expect(transferred).toBe(true);
+    expect(service.transferAssignment).toHaveBeenCalledWith('e-1', 'u-1', {
+      originBusinessId: 'n-1',
+      destinationBusinessId: 'n-2',
+      roleId: 'rol-1',
+    });
+
+    const suspended = await firstValueFrom(
+      store.setAssignmentStatus('e-1', 'asignacion-1', 'suspendida'),
+    );
+    expect(suspended?.id).toBe('asignacion-1');
+    expect(service.updateAssignment).toHaveBeenCalledWith('e-1', 'asignacion-1', {
+      status: 'suspendida',
+    });
+
+    const resent = await firstValueFrom(store.resendInvitation('e-1', 'inv-1'));
+    expect(resent?.url).toBe('https://app.test/incorporacion/new');
+    expect(service.resendInvitation).toHaveBeenCalledWith('e-1', 'inv-1');
+    expect(store.lastInvitation()?.id).toBe('inv-1');
   });
 
   it('debe crear un rol y recargar la lista', async () => {
@@ -216,6 +296,16 @@ describe('CompanyPersonalStore', () => {
     expect(service.listAssignments).toHaveBeenCalledWith('e-1');
   });
 
+  it('debe usar el catálogo estático cuando falla la carga de permisos', async () => {
+    service.listPermissions.mockReturnValueOnce(throwError(() => new Error('permisos')));
+    const store = setup();
+
+    await firstValueFrom(store.load('e-1'));
+
+    expect(store.permissions().length).toBeGreaterThan(0);
+    expect(store.error()).toBeNull();
+  });
+
   it('debe revocar una invitación y recargar la lista', async () => {
     const store = setup();
 
@@ -275,6 +365,26 @@ describe('CompanyPersonalStore', () => {
     await firstValueFrom(store.deleteAssignment('e-1', 'asignacion-1'));
     expect(store.saveError()).toBe('finalizar asignación');
 
+    service.createAssignment.mockReturnValueOnce(throwError(() => new Error('crear asignación')));
+    await firstValueFrom(
+      store.createAssignment('e-1', { userId: 'u-1', roleId: 'rol-1', storeId: 't-1' }),
+    );
+    expect(store.saveError()).toBe('crear asignación');
+
+    service.transferAssignment.mockReturnValueOnce(throwError(() => new Error('transferir')));
+    await firstValueFrom(
+      store.transferAssignment('e-1', 'u-1', {
+        originBusinessId: 'n-1',
+        destinationBusinessId: 'n-2',
+        roleId: 'rol-1',
+      }),
+    );
+    expect(store.saveError()).toBe('transferir');
+
+    service.updateAssignment.mockReturnValueOnce(throwError(() => new Error('estado asignación')));
+    await firstValueFrom(store.setAssignmentStatus('e-1', 'asignacion-1', 'suspendida'));
+    expect(store.saveError()).toBe('estado asignación');
+
     service.createInvitation.mockReturnValueOnce(throwError(() => new Error('invitacion')));
     await firstValueFrom(
       store.createInvitation('e-1', {
@@ -300,6 +410,10 @@ describe('CompanyPersonalStore', () => {
     service.revokeInvitation.mockReturnValueOnce(throwError(() => new Error('revocar')));
     await firstValueFrom(store.revokeInvitation('e-1', 'inv-1'));
     expect(store.saveError()).toBe('revocar');
+
+    service.resendInvitation.mockReturnValueOnce(throwError(() => new Error('reenviar')));
+    await firstValueFrom(store.resendInvitation('e-1', 'inv-1'));
+    expect(store.saveError()).toBe('reenviar');
 
     service.deleteRole.mockReturnValueOnce(throwError(() => new Error('')));
     await firstValueFrom(store.deleteRole('e-1', 'rol-1'));
@@ -345,9 +459,34 @@ describe('CompanyPersonalStore', () => {
     expect(store.canManage()).toBe(false);
   });
 
+  it('debe exponer usuario actual, asignaciones activas e historial y limpiar señales', async () => {
+    const finalized: CompanyAssignment = {
+      ...assignment,
+      id: 'asignacion-finalizada',
+      status: 'finalizada',
+    };
+    service.listAssignments.mockReturnValueOnce(of([assignment, finalized]));
+    const store = setup();
+
+    await firstValueFrom(store.load('e-1'));
+
+    expect(store.currentUserId()).toBe('u-1');
+    expect(store.activeAssignments()).toEqual([assignment]);
+    expect(store.historyAssignments()).toEqual([finalized]);
+    store.clearSaveError();
+    store.clearLastInvitation();
+    expect(store.saveError()).toBeNull();
+    expect(store.lastInvitation()).toBeNull();
+
+    service.updateRole.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.updateRole('e-1', 'rol-1', { name: 'Otro' }));
+    expect(store.saveError()).toBe('No se pudo actualizar el rol.');
+  });
+
   it('debe limpiar el estado', () => {
     const store = setup();
     store.reset();
+    expect(store.permissions()).toEqual([]);
     expect(store.roles()).toEqual([]);
     expect(store.positions()).toEqual([]);
     expect(store.assignments()).toEqual([]);

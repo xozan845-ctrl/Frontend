@@ -60,53 +60,231 @@
     @switch (tab()) {
       @case ('equipo') {
         <section class="flex flex-col gap-4" aria-labelledby="personal-team-title">
-          <div>
-            <h2 id="personal-team-title" class="font-heading text-lg font-black uppercase">
-              Equipo
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto,
-              tienda y participación, o retirarlas del equipo.
-            </p>
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="personal-team-title" class="font-heading text-lg font-black uppercase">
+                Equipo
+              </h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto,
+                tienda y participación, suspenderlas, transferirlas o retirarlas del equipo.
+              </p>
+            </div>
+            @if (canManage()) {
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                data-testid="personal-team-create"
+                (click)="openCreateAssignment()"
+              >
+                <i class="fa-solid fa-user-plus text-xs" aria-hidden="true"></i>
+                Nueva asignación
+              </button>
+            }
           </div>
 
-          @if (canManage() && editingAssignment()) {
-            @if (editingAssignment(); as assignment) {
-              <section class="card p-5" data-testid="personal-assignment-form-card">
-                <h3 class="font-heading text-base font-black uppercase">Editar asignación</h3>
+          @if (canManage() && (creatingAssignment() || editingAssignment())) {
+            <section class="card p-5" data-testid="personal-assignment-form-card">
+              <h3 class="font-heading text-base font-black uppercase">
+                {{ creatingAssignment() ? 'Nueva asignación' : 'Editar asignación' }}
+              </h3>
+              @if (editingAssignment(); as assignment) {
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {{ assignment.userName || assignment.userEmail || assignment.userId }} ·
                   {{ assignment.roleName || assignment.roleCode || 'Sin rol' }}
                 </p>
+              } @else {
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Añade otro rol o alcance a una persona que ya forma parte del equipo.
+                </p>
+              }
+              <form
+                [formGroup]="assignmentForm"
+                (ngSubmit)="submitAssignment()"
+                class="mt-4 grid gap-4 sm:grid-cols-2"
+                novalidate
+                data-testid="personal-assignment-form"
+              >
+                @if (creatingAssignment()) {
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-user" class="text-xs font-bold">Persona</label>
+                    <select
+                      id="assignment-user"
+                      class="input"
+                      formControlName="userId"
+                      data-testid="personal-assignment-user"
+                    >
+                      <option value="">Selecciona una persona</option>
+                      @for (member of memberOptions(); track member.userId) {
+                        <option [value]="member.userId">
+                          {{ member.name }}{{ member.email ? ' · ' + member.email : '' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="assignment-business" class="text-xs font-bold"
+                      >Negocio (opcional)</label
+                    >
+                    <select
+                      id="assignment-business"
+                      class="input"
+                      formControlName="businessId"
+                      data-testid="personal-assignment-business"
+                    >
+                      <option value="">Negocio activo</option>
+                      @for (business of businessOptions(); track business.id) {
+                        <option [value]="business.id">{{ business.label }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+                <div class="flex flex-col gap-1">
+                  <label for="assignment-role" class="text-xs font-bold">Rol</label>
+                  <select id="assignment-role" class="input" formControlName="roleId">
+                    <option value="">Selecciona un rol</option>
+                    @for (role of roles(); track role.id) {
+                      <option
+                        [value]="role.id"
+                        [disabled]="!role.active && role.id !== editingAssignment()?.roleId"
+                      >
+                        {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
+                      </option>
+                    }
+                  </select>
+                  @if (invalid('assignment', 'roleId')) {
+                    <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
+                  }
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="assignment-store" class="text-xs font-bold">Tienda (opcional)</label>
+                  <select id="assignment-store" class="input" formControlName="storeId">
+                    <option value="">Sin tienda</option>
+                    @for (store of stores(); track store.id) {
+                      <option [value]="store.id">{{ store.name }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="assignment-position" class="text-xs font-bold"
+                    >Puesto (opcional)</label
+                  >
+                  <select id="assignment-position" class="input" formControlName="positionId">
+                    <option value="">Sin puesto</option>
+                    @for (position of positions(); track position.id) {
+                      <option
+                        [value]="position.id"
+                        [disabled]="
+                          !position.active && position.id !== editingAssignment()?.positionId
+                        "
+                      >
+                        {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="assignment-participation" class="text-xs font-bold">
+                    Participación sobre ventas (%)
+                  </label>
+                  <input
+                    id="assignment-participation"
+                    class="input"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    formControlName="participationPercentage"
+                    placeholder="Sin definir"
+                    data-testid="personal-assignment-participation"
+                  />
+                  <p class="text-[11px] text-slate-400">
+                    Déjalo vacío si el rol no recibe participación sobre ventas. Debes elegir al
+                    menos una tienda o un puesto.
+                  </p>
+                  @if (invalid('assignment', 'participationPercentage')) {
+                    <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
+                  }
+                </div>
+                <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="saving()"
+                    (click)="closeAssignment()"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    [disabled]="saving()"
+                    data-testid="personal-assignment-submit"
+                  >
+                    {{
+                      saving()
+                        ? 'Guardando…'
+                        : creatingAssignment()
+                          ? 'Crear asignación'
+                          : 'Guardar asignación'
+                    }}
+                  </button>
+                </footer>
+              </form>
+            </section>
+          }
+
+          @if (canManage() && transferringAssignment()) {
+            @if (transferringAssignment(); as transfer) {
+              <section class="card p-5" data-testid="personal-transfer-form-card">
+                <h3 class="font-heading text-base font-black uppercase">Transferir asignación</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  {{ transfer.userName || transfer.userEmail || transfer.userId }} ·
+                  {{ transfer.roleName || transfer.roleCode || 'Sin rol' }}
+                </p>
                 <form
-                  [formGroup]="assignmentForm"
-                  (ngSubmit)="submitAssignment()"
+                  [formGroup]="transferForm"
+                  (ngSubmit)="submitTransfer()"
                   class="mt-4 grid gap-4 sm:grid-cols-2"
                   novalidate
-                  data-testid="personal-assignment-form"
+                  data-testid="personal-transfer-form"
                 >
                   <div class="flex flex-col gap-1">
-                    <label for="assignment-role" class="text-xs font-bold">Rol</label>
-                    <select id="assignment-role" class="input" formControlName="roleId">
+                    <label for="transfer-business" class="text-xs font-bold">Negocio destino</label>
+                    <select
+                      id="transfer-business"
+                      class="input"
+                      formControlName="businessId"
+                      data-testid="personal-transfer-business"
+                    >
+                      <option value="">Selecciona un negocio</option>
+                      @for (business of businessOptions(); track business.id) {
+                        @if (business.id !== transfer.businessId) {
+                          <option [value]="business.id">{{ business.label }}</option>
+                        }
+                      }
+                    </select>
+                    @if (invalid('transfer', 'businessId')) {
+                      <p class="text-xs font-bold text-red-600">Selecciona un negocio.</p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="transfer-role" class="text-xs font-bold">Rol</label>
+                    <select id="transfer-role" class="input" formControlName="roleId">
                       <option value="">Selecciona un rol</option>
                       @for (role of roles(); track role.id) {
-                        <option
-                          [value]="role.id"
-                          [disabled]="!role.active && role.id !== assignment.roleId"
-                        >
+                        <option [value]="role.id" [disabled]="!role.active">
                           {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
                         </option>
                       }
                     </select>
-                    @if (invalid('assignment', 'roleId')) {
+                    @if (invalid('transfer', 'roleId')) {
                       <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
                     }
                   </div>
                   <div class="flex flex-col gap-1">
-                    <label for="assignment-store" class="text-xs font-bold"
-                      >Tienda (opcional)</label
-                    >
-                    <select id="assignment-store" class="input" formControlName="storeId">
+                    <label for="transfer-store" class="text-xs font-bold">Tienda (opcional)</label>
+                    <select id="transfer-store" class="input" formControlName="storeId">
                       <option value="">Sin tienda</option>
                       @for (store of stores(); track store.id) {
                         <option [value]="store.id">{{ store.name }}</option>
@@ -114,49 +292,24 @@
                     </select>
                   </div>
                   <div class="flex flex-col gap-1">
-                    <label for="assignment-position" class="text-xs font-bold"
+                    <label for="transfer-position" class="text-xs font-bold"
                       >Puesto (opcional)</label
                     >
-                    <select id="assignment-position" class="input" formControlName="positionId">
+                    <select id="transfer-position" class="input" formControlName="positionId">
                       <option value="">Sin puesto</option>
                       @for (position of positions(); track position.id) {
-                        <option
-                          [value]="position.id"
-                          [disabled]="!position.active && position.id !== assignment.positionId"
-                        >
+                        <option [value]="position.id" [disabled]="!position.active">
                           {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
                         </option>
                       }
                     </select>
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <label for="assignment-participation" class="text-xs font-bold">
-                      Participación sobre ventas (%)
-                    </label>
-                    <input
-                      id="assignment-participation"
-                      class="input"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="1"
-                      formControlName="participationPercentage"
-                      placeholder="Sin definir"
-                      data-testid="personal-assignment-participation"
-                    />
-                    <p class="text-[11px] text-slate-400">
-                      Déjalo vacío si el rol no recibe participación sobre ventas.
-                    </p>
-                    @if (invalid('assignment', 'participationPercentage')) {
-                      <p class="text-xs font-bold text-red-600">Usa un porcentaje entre 0 y 100.</p>
-                    }
                   </div>
                   <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                     <button
                       type="button"
                       class="btn btn-secondary"
                       [disabled]="saving()"
-                      (click)="closeAssignment()"
+                      (click)="closeTransfer()"
                     >
                       Cancelar
                     </button>
@@ -164,15 +317,38 @@
                       type="submit"
                       class="btn btn-primary"
                       [disabled]="saving()"
-                      data-testid="personal-assignment-submit"
+                      data-testid="personal-transfer-submit"
                     >
-                      {{ saving() ? 'Guardando…' : 'Guardar asignación' }}
+                      {{ saving() ? 'Transfiriendo…' : 'Transferir' }}
                     </button>
                   </footer>
                 </form>
               </section>
             }
           }
+
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              class="input max-w-xs"
+              placeholder="Buscar persona, rol o tienda"
+              aria-label="Buscar en el equipo"
+              [value]="teamQuery()"
+              (input)="onTeamQuery($event)"
+              data-testid="personal-team-search"
+            />
+            @if (historyAssignments().length > 0) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                data-testid="personal-team-history-toggle"
+                (click)="toggleHistory()"
+              >
+                {{ showHistory() ? 'Ocultar historial' : 'Ver historial' }}
+                ({{ historyAssignments().length }})
+              </button>
+            }
+          </div>
 
           @if (activeAssignments().length === 0) {
             <div class="card p-8 text-center" data-testid="personal-team-empty">
@@ -182,7 +358,164 @@
               </p>
             </div>
           } @else {
-            <div class="card overflow-x-auto p-2">
+            @if (filteredActiveAssignments().length === 0) {
+              <div class="card p-6 text-center" data-testid="personal-team-no-results">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                  No hay asignaciones que coincidan con la búsqueda.
+                </p>
+              </div>
+            } @else {
+              <div class="card overflow-x-auto p-2">
+                <table class="w-full min-w-[820px] text-left text-sm">
+                  <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Persona</th>
+                      <th class="px-3 py-2">Rol</th>
+                      <th class="px-3 py-2">Puesto</th>
+                      <th class="px-3 py-2">Tienda</th>
+                      <th class="px-3 py-2">Negocio</th>
+                      <th class="px-3 py-2">Estado</th>
+                      <th class="px-3 py-2 text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (assignment of filteredActiveAssignments(); track assignment.id) {
+                      <tr class="border-t border-slate-100 dark:border-surface-700">
+                        <td class="px-3 py-3">
+                          <b>{{
+                            assignment.userName || assignment.userEmail || assignment.userId
+                          }}</b>
+                          <p class="text-xs text-slate-400">{{ assignment.userEmail }}</p>
+                        </td>
+                        <td class="px-3 py-3">
+                          {{ assignment.roleName || assignment.roleCode || '—' }}
+                        </td>
+                        <td class="px-3 py-3">{{ assignment.positionName || '—' }}</td>
+                        <td class="px-3 py-3">{{ assignment.storeName || '—' }}</td>
+                        <td class="px-3 py-3">
+                          {{
+                            assignment.businessId
+                              ? (businessNames().get(assignment.businessId) ?? 'Negocio')
+                              : 'Toda la empresa'
+                          }}
+                        </td>
+                        <td class="px-3 py-3">
+                          <span
+                            class="badge"
+                            [class.badge-success]="assignment.status === 'activa'"
+                            [class.badge-warning]="assignment.status !== 'activa'"
+                          >
+                            {{ assignment.status }}
+                          </span>
+                        </td>
+                        <td class="px-3 py-3 text-right">
+                          @if (canManage()) {
+                            @if (isAssignmentProtected(assignment)) {
+                              <span
+                                class="text-xs font-bold text-slate-400"
+                                [attr.data-testid]="
+                                  'personal-assignment-protected-' + assignment.id
+                                "
+                                title="Tu propia asignación está protegida para evitar bloquearte a ti mismo."
+                              >
+                                Cuenta protegida
+                              </span>
+                            } @else if (assignment.status !== 'finalizada') {
+                              @if (pendingRemoveAssignmentId() === assignment.id) {
+                                <div class="flex flex-wrap items-center justify-end gap-2">
+                                  <span class="text-xs font-bold text-red-600">
+                                    ¿Quitar del equipo?
+                                  </span>
+                                  <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm"
+                                    (click)="cancelRemoveAssignment()"
+                                  >
+                                    Cancelar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    [disabled]="saving()"
+                                    [attr.data-testid]="
+                                      'personal-assignment-remove-confirm-' + assignment.id
+                                    "
+                                    (click)="confirmRemoveAssignment(assignment)"
+                                  >
+                                    Quitar
+                                  </button>
+                                </div>
+                              } @else {
+                                <div class="flex flex-wrap justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    class="btn btn-secondary btn-sm"
+                                    [disabled]="saving()"
+                                    [attr.data-testid]="'personal-assignment-edit-' + assignment.id"
+                                    (click)="openEditAssignment(assignment)"
+                                  >
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="btn btn-secondary btn-sm"
+                                    [disabled]="saving()"
+                                    [attr.data-testid]="
+                                      'personal-assignment-status-' + assignment.id
+                                    "
+                                    (click)="toggleAssignmentStatus(assignment)"
+                                  >
+                                    {{
+                                      assignment.status === 'suspendida' ? 'Reactivar' : 'Suspender'
+                                    }}
+                                  </button>
+                                  @if (assignment.businessId && businessOptions().length > 1) {
+                                    <button
+                                      type="button"
+                                      class="btn btn-secondary btn-sm"
+                                      [disabled]="saving()"
+                                      [attr.data-testid]="
+                                        'personal-assignment-transfer-' + assignment.id
+                                      "
+                                      (click)="openTransfer(assignment)"
+                                    >
+                                      Transferir
+                                    </button>
+                                  }
+                                  <button
+                                    type="button"
+                                    class="btn btn-ghost btn-sm text-red-600"
+                                    [disabled]="saving()"
+                                    [attr.data-testid]="
+                                      'personal-assignment-remove-' + assignment.id
+                                    "
+                                    (click)="requestRemoveAssignment(assignment)"
+                                  >
+                                    Quitar
+                                  </button>
+                                </div>
+                              }
+                            } @else {
+                              <span class="text-xs text-slate-400">Finalizada</span>
+                            }
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+
+          @if (showHistory() && historyAssignments().length > 0) {
+            <div class="card overflow-x-auto p-2" data-testid="personal-team-history">
+              <div class="px-3 py-2">
+                <h3 class="font-heading text-sm font-black uppercase">Historial de asignaciones</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Asignaciones finalizadas que se conservan para trazabilidad.
+                </p>
+              </div>
               <table class="w-full min-w-[720px] text-left text-sm">
                 <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
                   <tr>
@@ -190,12 +523,12 @@
                     <th class="px-3 py-2">Rol</th>
                     <th class="px-3 py-2">Puesto</th>
                     <th class="px-3 py-2">Tienda</th>
-                    <th class="px-3 py-2">Estado</th>
-                    <th class="px-3 py-2 text-right">Acción</th>
+                    <th class="px-3 py-2">Inicio</th>
+                    <th class="px-3 py-2">Fin</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (assignment of activeAssignments(); track assignment.id) {
+                  @for (assignment of historyAssignments(); track assignment.id) {
                     <tr class="border-t border-slate-100 dark:border-surface-700">
                       <td class="px-3 py-3">
                         <b>{{
@@ -209,75 +542,10 @@
                       <td class="px-3 py-3">{{ assignment.positionName || '—' }}</td>
                       <td class="px-3 py-3">{{ assignment.storeName || '—' }}</td>
                       <td class="px-3 py-3">
-                        <span
-                          class="badge"
-                          [class.badge-success]="assignment.status === 'activa'"
-                          [class.badge-warning]="assignment.status !== 'activa'"
-                        >
-                          {{ assignment.status }}
-                        </span>
+                        {{ assignment.startAt ? (assignment.startAt | date: 'short') : '—' }}
                       </td>
-                      <td class="px-3 py-3 text-right">
-                        @if (canManage()) {
-                          @if (isAssignmentProtected(assignment)) {
-                            <span
-                              class="text-xs font-bold text-slate-400"
-                              [attr.data-testid]="'personal-assignment-protected-' + assignment.id"
-                              title="Tu propia asignación está protegida para evitar bloquearte a ti mismo."
-                            >
-                              Cuenta protegida
-                            </span>
-                          } @else if (assignment.status !== 'finalizada') {
-                            @if (pendingRemoveAssignmentId() === assignment.id) {
-                              <div class="flex flex-wrap items-center justify-end gap-2">
-                                <span class="text-xs font-bold text-red-600">
-                                  ¿Quitar del equipo?
-                                </span>
-                                <button
-                                  type="button"
-                                  class="btn btn-ghost btn-sm"
-                                  (click)="cancelRemoveAssignment()"
-                                >
-                                  Cancelar
-                                </button>
-                                <button
-                                  type="button"
-                                  class="btn btn-primary btn-sm"
-                                  [disabled]="saving()"
-                                  [attr.data-testid]="
-                                    'personal-assignment-remove-confirm-' + assignment.id
-                                  "
-                                  (click)="confirmRemoveAssignment(assignment)"
-                                >
-                                  Quitar
-                                </button>
-                              </div>
-                            } @else {
-                              <div class="flex justify-end gap-2">
-                                <button
-                                  type="button"
-                                  class="btn btn-secondary btn-sm"
-                                  [disabled]="saving()"
-                                  [attr.data-testid]="'personal-assignment-edit-' + assignment.id"
-                                  (click)="openEditAssignment(assignment)"
-                                >
-                                  Editar
-                                </button>
-                                <button
-                                  type="button"
-                                  class="btn btn-ghost btn-sm text-red-600"
-                                  [disabled]="saving()"
-                                  [attr.data-testid]="'personal-assignment-remove-' + assignment.id"
-                                  (click)="requestRemoveAssignment(assignment)"
-                                >
-                                  Quitar
-                                </button>
-                              </div>
-                            }
-                          } @else {
-                            <span class="text-xs text-slate-400">Finalizada</span>
-                          }
-                        }
+                      <td class="px-3 py-3">
+                        {{ assignment.endAt ? (assignment.endAt | date: 'short') : '—' }}
                       </td>
                     </tr>
                   }
@@ -367,9 +635,33 @@
                   ></textarea>
                 </div>
 
+                <div class="flex flex-col gap-1">
+                  <label for="role-business" class="text-xs font-bold">Alcance</label>
+                  <select
+                    id="role-business"
+                    class="input"
+                    formControlName="businessId"
+                    data-testid="personal-role-business"
+                  >
+                    <option value="">Toda la empresa</option>
+                    @for (business of businessOptions(); track business.id) {
+                      <option [value]="business.id">{{ business.label }}</option>
+                    }
+                  </select>
+                  @if (editingRole()) {
+                    <p class="text-[11px] text-slate-400">
+                      El alcance del rol no se modifica al editarlo.
+                    </p>
+                  } @else {
+                    <p class="text-[11px] text-slate-400">
+                      Déjalo en “Toda la empresa” para un rol transversal.
+                    </p>
+                  }
+                </div>
+
                 <fieldset formGroupName="permissions" class="flex flex-col gap-4">
                   <legend class="text-xs font-bold">Acciones permitidas</legend>
-                  @for (group of permissionModules; track group.module) {
+                  @for (group of permissionModules(); track group.module) {
                     <div class="rounded-xl border border-slate-200 p-3 dark:border-surface-700">
                       <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
                         {{ group.module }}
@@ -454,7 +746,11 @@
                   </p>
                   <p class="text-xs text-slate-500 dark:text-slate-400">
                     {{ role.permissions.length }} acciones ·
-                    {{ role.businessId ? 'Negocio' : 'Toda la empresa' }}
+                    {{
+                      role.businessId
+                        ? 'Negocio: ' + (businessNames().get(role.businessId) ?? 'Negocio')
+                        : 'Toda la empresa'
+                    }}
                   </p>
                   @if (canManage()) {
                     @if (isRoleProtected(role)) {
@@ -603,6 +899,40 @@
                     }
                   </select>
                 </div>
+                <div class="flex flex-col gap-1">
+                  <label for="position-business" class="text-xs font-bold">Alcance</label>
+                  <select
+                    id="position-business"
+                    class="input"
+                    formControlName="businessId"
+                    data-testid="personal-position-business"
+                  >
+                    <option value="">Toda la empresa</option>
+                    @for (business of businessOptions(); track business.id) {
+                      <option [value]="business.id">{{ business.label }}</option>
+                    }
+                  </select>
+                  @if (editingPosition()) {
+                    <p class="text-[11px] text-slate-400">
+                      El alcance del puesto no se modifica al editarlo.
+                    </p>
+                  }
+                </div>
+                <div class="flex flex-col gap-1 sm:col-span-2">
+                  <label for="position-metadata" class="text-xs font-bold"
+                    >Metadata JSON (opcional)</label
+                  >
+                  <textarea
+                    id="position-metadata"
+                    class="input min-h-20 font-mono text-xs"
+                    formControlName="metadata"
+                    placeholder='{"zona": "mostrador"}'
+                    data-testid="personal-position-metadata"
+                  ></textarea>
+                  <p class="text-[11px] text-slate-400">
+                    Objeto JSON libre para atributos operativos del puesto.
+                  </p>
+                </div>
                 <footer class="flex flex-wrap justify-end gap-2 sm:col-span-2">
                   <button
                     type="button"
@@ -659,8 +989,23 @@
                     </span>
                   </header>
                   <p class="text-xs text-slate-500 dark:text-slate-400">
-                    {{ position.type }} · {{ position.storeId ? 'Tienda asignada' : 'Sin tienda' }}
+                    {{ position.type }} ·
+                    {{
+                      position.storeName ||
+                        (position.storeId
+                          ? (storeNames().get(position.storeId) ?? 'Tienda asignada')
+                          : 'Sin tienda')
+                    }}
+                    ·
+                    {{
+                      position.businessId
+                        ? 'Negocio: ' + (businessNames().get(position.businessId) ?? 'Negocio')
+                        : 'Toda la empresa'
+                    }}
                   </p>
+                  @if (positionMetadataText().get(position.id); as metadataText) {
+                    <p class="font-mono text-[11px] text-slate-400">{{ metadataText }}</p>
+                  }
                   @if (canManage()) {
                     @if (pendingDeletePositionId() === position.id) {
                       <div class="flex flex-wrap items-center gap-2">
@@ -750,9 +1095,9 @@
               <h3 class="font-heading text-base font-black uppercase">
                 {{ editingInvitation() ? 'Editar invitación' : 'Nueva invitación' }}
               </h3>
-              @if (roles().length === 0) {
+              @if (activeRoles().length === 0 && !editingInvitation()) {
                 <div class="alert alert-warning mt-3 p-3 text-sm">
-                  Primero crea un rol para poder invitar personal.
+                  Primero crea un rol activo para poder invitar personal.
                 </div>
               } @else {
                 <form
@@ -870,11 +1215,35 @@
                     <select id="invitation-role" class="input" formControlName="roleId">
                       <option value="">Selecciona un rol</option>
                       @for (role of roles(); track role.id) {
-                        <option [value]="role.id">{{ role.name }}</option>
+                        <option
+                          [value]="role.id"
+                          [disabled]="!role.active && role.id !== editingInvitation()?.roleId"
+                        >
+                          {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
+                        </option>
                       }
                     </select>
                     @if (invalid('invitation', 'roleId')) {
                       <p class="text-xs font-bold text-red-600">Selecciona un rol.</p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="invitation-business" class="text-xs font-bold">Alcance</label>
+                    <select
+                      id="invitation-business"
+                      class="input"
+                      formControlName="businessId"
+                      data-testid="personal-invitation-business"
+                    >
+                      <option value="">Toda la empresa</option>
+                      @for (business of businessOptions(); track business.id) {
+                        <option [value]="business.id">{{ business.label }}</option>
+                      }
+                    </select>
+                    @if (editingInvitation()) {
+                      <p class="text-[11px] text-slate-400">
+                        El alcance no se modifica al editar la invitación.
+                      </p>
                     }
                   </div>
                   <div class="flex flex-col gap-1">
@@ -895,7 +1264,14 @@
                     <select id="invitation-position" class="input" formControlName="positionId">
                       <option value="">Sin puesto</option>
                       @for (position of positions(); track position.id) {
-                        <option [value]="position.id">{{ position.name }}</option>
+                        <option
+                          [value]="position.id"
+                          [disabled]="
+                            !position.active && position.id !== editingInvitation()?.positionId
+                          "
+                        >
+                          {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
+                        </option>
                       }
                     </select>
                   </div>
@@ -964,9 +1340,16 @@
                   <h3 class="font-heading text-base font-black uppercase">Invitación creada</h3>
                   <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     @if (lastInvitationChannel() === 'whatsapp') {
-                      Enlace listo para enviar por WhatsApp a
-                      <b>{{ lastInvitationPhone() }}</b>. La cuenta quedará asociada a
+                      Enlace listo para enviar por WhatsApp
+                      @if (lastInvitationPhone(); as phone) {
+                        a <b>{{ phone }}</b>
+                      }
+                      . La cuenta quedará asociada a
                       <b>{{ invitation.email }}</b>. Expira el
+                      {{ invitation.expiresAt | date: 'medium' }}.
+                    } @else if (invitation.emailDelivered === false) {
+                      El enlace quedó generado para <b>{{ invitation.email }}</b>, pero no pudimos
+                      confirmar el envío por correo. Expira el
                       {{ invitation.expiresAt | date: 'medium' }}.
                     } @else {
                       Enlace enviado por correo a <b>{{ invitation.email }}</b>. Expira el
@@ -981,6 +1364,15 @@
                   {{ lastInvitationChannel() === 'whatsapp' ? 'WhatsApp' : 'Correo' }}
                 </span>
               </div>
+              @if (lastInvitationEmailFailed()) {
+                <div
+                  class="alert alert-warning mt-3 p-3 text-sm"
+                  role="alert"
+                  data-testid="personal-invitation-email-warning"
+                >
+                  No pudimos confirmar el envío por correo. Copia o comparte el enlace manualmente.
+                </div>
+              }
               @if (invitation.url) {
                 <div class="glass-subtle mt-4 p-4" data-testid="personal-invitation-preview">
                   <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
@@ -1063,10 +1455,44 @@
             </section>
           }
 
+          <div class="flex flex-wrap items-center gap-3">
+            <input
+              type="search"
+              class="input max-w-xs"
+              placeholder="Buscar correo, nombre o rol"
+              aria-label="Buscar invitaciones"
+              [value]="invitationQuery()"
+              (input)="onInvitationQuery($event)"
+              data-testid="personal-invitations-search"
+            />
+            <select
+              class="input max-w-xs"
+              aria-label="Filtrar invitaciones por estado"
+              data-testid="personal-invitations-status-filter"
+              [value]="invitationStatusFilter()"
+              (change)="onInvitationStatusChange($event)"
+            >
+              @for (option of invitationStatusOptions; track option.value) {
+                <option
+                  [value]="option.value"
+                  [selected]="invitationStatusFilter() === option.value"
+                >
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          </div>
+
           @if (invitations().length === 0) {
             <div class="card p-8 text-center" data-testid="personal-invitations-empty">
               <p class="text-sm text-slate-500 dark:text-slate-400">
                 Todavía no hay invitaciones de personal.
+              </p>
+            </div>
+          } @else if (invitationRows().length === 0) {
+            <div class="card p-6 text-center" data-testid="personal-invitations-no-results">
+              <p class="text-sm text-slate-500 dark:text-slate-400">
+                No hay invitaciones que coincidan con el filtro.
               </p>
             </div>
           } @else {
@@ -1074,8 +1500,12 @@
               <table class="w-full min-w-[760px] text-left text-sm">
                 <thead class="text-[10px] tracking-widest text-slate-400 uppercase">
                   <tr>
-                    <th class="px-3 py-2">Correo</th>
+                    <th class="px-3 py-2">Persona</th>
                     <th class="px-3 py-2">Rol</th>
+                    <th class="px-3 py-2">Tienda</th>
+                    <th class="px-3 py-2">Puesto</th>
+                    <th class="px-3 py-2">Alcance</th>
+                    <th class="px-3 py-2">Canal</th>
                     <th class="px-3 py-2">Tipo</th>
                     <th class="px-3 py-2">Estado</th>
                     <th class="px-3 py-2">Expira</th>
@@ -1083,37 +1513,51 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (invitation of invitations(); track invitation.id) {
+                  @for (row of invitationRows(); track row.invitation.id) {
                     <tr class="border-t border-slate-100 dark:border-surface-700">
-                      <td class="px-3 py-3">{{ invitation.email }}</td>
                       <td class="px-3 py-3">
-                        {{ invitation.roleName || '—' }}
-                        @if (invitation.participationPercentage !== null) {
+                        @if (row.invitation.name) {
+                          <b>{{ row.invitation.name }}</b>
+                        }
+                        <p class="text-xs text-slate-400">{{ row.invitation.email }}</p>
+                      </td>
+                      <td class="px-3 py-3">
+                        {{ row.invitation.roleName || '—' }}
+                        @if (row.invitation.participationPercentage !== null) {
                           <p class="text-xs text-slate-400">
-                            {{ invitation.participationPercentage }}% participación
+                            {{ row.invitation.participationPercentage }}% participación
                           </p>
                         }
                       </td>
-                      <td class="px-3 py-3">{{ invitation.type }}</td>
+                      <td class="px-3 py-3">{{ row.storeName }}</td>
+                      <td class="px-3 py-3">{{ row.positionName }}</td>
+                      <td class="px-3 py-3">{{ row.businessLabel }}</td>
+                      <td class="px-3 py-3">{{ row.channelLabel }}</td>
+                      <td class="px-3 py-3">{{ row.typeLabel }}</td>
                       <td class="px-3 py-3">
                         <span
                           class="badge"
-                          [class.badge-warning]="invitation.status === 'pendiente'"
-                          [class.badge-success]="invitation.status === 'aceptada'"
+                          [class.badge-warning]="row.invitation.status === 'pendiente'"
+                          [class.badge-success]="row.invitation.status === 'aceptada'"
                           [class.badge-neutral]="
-                            invitation.status !== 'pendiente' && invitation.status !== 'aceptada'
+                            row.invitation.status !== 'pendiente' &&
+                            row.invitation.status !== 'aceptada'
                           "
                         >
-                          {{ invitation.status }}
+                          {{ row.statusLabel }}
                         </span>
                       </td>
                       <td class="px-3 py-3">
-                        {{ invitation.expiresAt ? (invitation.expiresAt | date: 'short') : '—' }}
+                        {{
+                          row.invitation.expiresAt
+                            ? (row.invitation.expiresAt | date: 'short')
+                            : '—'
+                        }}
                       </td>
                       <td class="px-3 py-3 text-right">
                         @if (canManage()) {
-                          @if (invitation.status === 'pendiente') {
-                            @if (pendingRevoke() === invitation.id) {
+                          @if (row.invitation.status === 'pendiente') {
+                            @if (pendingRevoke() === row.invitation.id) {
                               <div class="flex justify-end gap-2">
                                 <button
                                   type="button"
@@ -1127,36 +1571,51 @@
                                   class="btn btn-primary btn-sm"
                                   [disabled]="saving()"
                                   [attr.data-testid]="
-                                    'personal-invitation-confirm-' + invitation.id
+                                    'personal-invitation-confirm-' + row.invitation.id
                                   "
-                                  (click)="confirmRevoke(invitation)"
+                                  (click)="confirmRevoke(row.invitation)"
                                 >
                                   Revocar
                                 </button>
                               </div>
                             } @else {
-                              <div class="flex justify-end gap-2">
+                              <div class="flex flex-wrap justify-end gap-2">
                                 <button
                                   type="button"
                                   class="btn btn-secondary btn-sm"
                                   [disabled]="saving()"
-                                  [attr.data-testid]="'personal-invitation-edit-' + invitation.id"
-                                  (click)="editInvitation(invitation)"
+                                  [attr.data-testid]="
+                                    'personal-invitation-edit-' + row.invitation.id
+                                  "
+                                  (click)="editInvitation(row.invitation)"
                                 >
                                   Editar
                                 </button>
                                 <button
                                   type="button"
+                                  class="btn btn-secondary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="
+                                    'personal-invitation-resend-' + row.invitation.id
+                                  "
+                                  (click)="resendInvitation(row.invitation)"
+                                >
+                                  Reenviar
+                                </button>
+                                <button
+                                  type="button"
                                   class="btn btn-ghost btn-sm text-red-600"
                                   [disabled]="saving()"
-                                  [attr.data-testid]="'personal-invitation-revoke-' + invitation.id"
-                                  (click)="requestRevoke(invitation)"
+                                  [attr.data-testid]="
+                                    'personal-invitation-revoke-' + row.invitation.id
+                                  "
+                                  (click)="requestRevoke(row.invitation)"
                                 >
                                   Revocar
                                 </button>
                               </div>
                             }
-                          } @else if (pendingDeleteInvitationId() === invitation.id) {
+                          } @else if (pendingDeleteInvitationId() === row.invitation.id) {
                             <div class="flex justify-end gap-2">
                               <button
                                 type="button"
@@ -1170,23 +1629,40 @@
                                 class="btn btn-primary btn-sm"
                                 [disabled]="saving()"
                                 [attr.data-testid]="
-                                  'personal-invitation-delete-confirm-' + invitation.id
+                                  'personal-invitation-delete-confirm-' + row.invitation.id
                                 "
-                                (click)="confirmDeleteInvitation(invitation)"
+                                (click)="confirmDeleteInvitation(row.invitation)"
                               >
                                 Eliminar
                               </button>
                             </div>
                           } @else {
-                            <button
-                              type="button"
-                              class="btn btn-ghost btn-sm text-red-600"
-                              [disabled]="saving()"
-                              [attr.data-testid]="'personal-invitation-delete-' + invitation.id"
-                              (click)="requestDeleteInvitation(invitation)"
-                            >
-                              Eliminar
-                            </button>
+                            <div class="flex flex-wrap justify-end gap-2">
+                              @if (row.invitation.status === 'expirada') {
+                                <button
+                                  type="button"
+                                  class="btn btn-secondary btn-sm"
+                                  [disabled]="saving()"
+                                  [attr.data-testid]="
+                                    'personal-invitation-resend-' + row.invitation.id
+                                  "
+                                  (click)="resendInvitation(row.invitation)"
+                                >
+                                  Reenviar
+                                </button>
+                              }
+                              <button
+                                type="button"
+                                class="btn btn-ghost btn-sm text-red-600"
+                                [disabled]="saving()"
+                                [attr.data-testid]="
+                                  'personal-invitation-delete-' + row.invitation.id
+                                "
+                                (click)="requestDeleteInvitation(row.invitation)"
+                              >
+                                Eliminar
+                              </button>
+                            </div>
                           }
                         }
                       </td>
