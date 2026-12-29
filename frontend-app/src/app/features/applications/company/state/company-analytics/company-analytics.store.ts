@@ -42,26 +42,31 @@ export const CompanyAnalyticsStore = signalStore(
     ) => ({
       async load(): Promise<void> {
         patchState(store, { loading: true, error: null });
-        try {
-          const [analytics, retention, settlements, reports] = await Promise.all([
-            firstValueFrom(repo.getBusinessAnalytics()),
-            firstValueFrom(repo.getRetention()),
-            firstValueFrom(repo.listSettlements()),
-            firstValueFrom(repo.listBusinessReports()),
-          ]);
-          patchState(store, {
-            analytics,
-            retention,
-            settlements,
-            reports,
-            loading: false,
-            error: null,
-          });
-        } catch (error) {
-          const message = describeError(error, 'No se pudo cargar la analítica.');
-          patchState(store, { loading: false, error: message });
-          notificationService.showError(message);
-        }
+        const results = await Promise.allSettled([
+          firstValueFrom(repo.getBusinessAnalytics()),
+          firstValueFrom(repo.getRetention()),
+          firstValueFrom(repo.listSettlements()),
+          firstValueFrom(repo.listBusinessReports()),
+        ]);
+        const [analyticsResult, retentionResult, settlementsResult, reportsResult] = results;
+        const failed = results.find((result) => result.status === 'rejected');
+        const message = failed
+          ? describeError(
+              failed.status === 'rejected' ? failed.reason : undefined,
+              'No se pudo cargar la analítica.',
+            )
+          : null;
+        patchState(store, {
+          ...(analyticsResult.status === 'fulfilled' ? { analytics: analyticsResult.value } : {}),
+          ...(retentionResult.status === 'fulfilled' ? { retention: retentionResult.value } : {}),
+          ...(settlementsResult.status === 'fulfilled'
+            ? { settlements: settlementsResult.value }
+            : {}),
+          ...(reportsResult.status === 'fulfilled' ? { reports: reportsResult.value } : {}),
+          loading: false,
+          error: message,
+        });
+        if (message) notificationService.showError(message);
       },
     }),
   ),

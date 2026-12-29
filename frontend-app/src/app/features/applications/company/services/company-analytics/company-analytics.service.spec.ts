@@ -34,12 +34,14 @@ describe('CompanyAnalyticsService', () => {
 
     service.getBusinessAnalytics().subscribe();
     httpMock
-      .expectOne(`${BASE}/analytics/negocios`)
+      .expectOne(`${BASE}/analytics/empresa`)
       .flush({ totales: {}, negocios: [], evolucion: [] });
     service.getRetention().subscribe();
-    httpMock
-      .expectOne(`${BASE}/analytics/negocios/cohortes`)
-      .flush({ retencion_mes_1: 50, cohortes: [] });
+    const retentionReq = httpMock.expectOne(
+      (req) => req.url === `${BASE}/analytics/negocios/cohortes`,
+    );
+    expect(retentionReq.request.params.get('ambito')).toBe('empresa');
+    retentionReq.flush({ totales: { retencion_mes_1_pct: 50, cohortes: 0 }, cohortes: [] });
     service.listSettlements().subscribe();
     httpMock.expectOne(`${BASE}/empresarios/me/liquidaciones`).flush([]);
     service.listBusinessReports().subscribe();
@@ -53,7 +55,7 @@ describe('CompanyAnalyticsService', () => {
     service
       .getBusinessAnalytics()
       .subscribe({ error: (error: Error) => errors.push(error.message) });
-    httpMock.expectOne(`${BASE}/analytics/negocios`).flush('boom', boom);
+    httpMock.expectOne(`${BASE}/analytics/empresa`).flush('boom', boom);
     service.listSettlements().subscribe({ error: (error: Error) => errors.push(error.message) });
     httpMock.expectOne(`${BASE}/empresarios/me/liquidaciones`).flush('boom', boom);
     expect(errors).toEqual([

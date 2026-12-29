@@ -1131,7 +1131,7 @@ const FEATURES_BY_MODULE: Readonly<Record<string, readonly string[]>> = {
   'company.billing': ['finanzas.facturacion'],
   'company.accounting': ['finanzas.ledger', 'finanzas.proyecciones'],
   'company.taxes': ['finanzas.impuestos'],
-  'company.analytics': ['inteligencia.demanda'],
+  'company.analytics': ['analitica.negocios'],
   'company.logistics': [
     'logistica.rutas',
     'fulfillment.delivery',

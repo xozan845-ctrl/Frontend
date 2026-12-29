@@ -19,4 +19,8 @@ export default class CompanyAnalyticsComponent {
   );
 
   private readonly load = this.store.load();
+
+  refresh(): void {
+    void this.store.load();
+  }
 }
