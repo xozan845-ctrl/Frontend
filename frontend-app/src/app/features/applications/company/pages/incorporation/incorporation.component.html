@@ -348,7 +348,8 @@
               <p class="text-center text-[11px] text-slate-400">
                 ¿Ya tienes una cuenta?
                 <a
-                  [routerLink]="loginLink()"
+                  [routerLink]="['/login']"
+                  [queryParams]="{ returnUrl: loginReturnUrl() }"
                   class="font-bold text-accent-600 hover:underline"
                   data-testid="incorporation-login-link"
                   >Inicia sesión para aceptar</a

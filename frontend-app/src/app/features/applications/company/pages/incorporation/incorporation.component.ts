@@ -37,7 +37,7 @@ export default class IncorporationComponent {
   readonly accepted = this.store.accepted;
   readonly error = this.store.error;
   readonly authenticated = computed(() => this.auth.isAuthenticated());
-  readonly loginLink = computed(() => `/login?returnUrl=/incorporacion/${this.token()}`);
+  readonly loginReturnUrl = computed(() => `/incorporacion/${this.token()}`);
 
   readonly companyName = computed(() => this.invitation()?.companyName?.trim() || 'tu equipo');
   readonly companyInitial = computed(() => this.companyName().charAt(0).toUpperCase() || 'E');

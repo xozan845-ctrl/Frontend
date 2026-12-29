@@ -114,8 +114,8 @@ describe('IncorporationComponent', () => {
       '[data-testid="incorporation-login-link"]',
     );
     expect(link).not.toBeNull();
-    expect(decodeURIComponent(link?.getAttribute('href') ?? '')).toContain(
-      'returnUrl=/incorporacion/token-1',
+    expect(decodeURIComponent(link?.getAttribute('href') ?? '')).toBe(
+      '/login?returnUrl=/incorporacion/token-1',
     );
   });
 
