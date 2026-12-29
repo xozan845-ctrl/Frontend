@@ -61,31 +61,47 @@ export const CompanyAccountingStore = signalStore(
     ) => ({
       async load(): Promise<void> {
         patchState(store, { loading: true, error: null });
-        try {
-          const [accounts, journals, dashboard, projections, breakEven] = await Promise.all([
-            firstValueFrom(repo.listAccounts()),
-            firstValueFrom(repo.listJournals()),
-            firstValueFrom(repo.getDashboard()),
-            firstValueFrom(repo.listProjections()),
-            firstValueFrom(repo.getBreakEven()),
-          ]);
-          const selected = store.selectedAccount() || accounts[0]?.code || '';
-          patchState(store, {
-            accounts,
-            journals,
-            dashboard,
-            projections,
-            breakEven,
-            selectedAccount: selected,
-            loading: false,
-            error: null,
-          });
-          if (selected) await this.selectAccount(selected);
-        } catch (error) {
-          const message = describeError(error, 'No se pudo cargar la contabilidad.');
+        const [
+          accountsResult,
+          journalsResult,
+          dashboardResult,
+          projectionsResult,
+          breakEvenResult,
+        ] = await Promise.allSettled([
+          firstValueFrom(repo.listAccounts()),
+          firstValueFrom(repo.listJournals()),
+          firstValueFrom(repo.getDashboard()),
+          firstValueFrom(repo.listProjections()),
+          firstValueFrom(repo.getBreakEven()),
+        ]);
+        if (accountsResult.status === 'rejected' || journalsResult.status === 'rejected') {
+          const failed =
+            accountsResult.status === 'rejected'
+              ? accountsResult.reason
+              : journalsResult.status === 'rejected'
+                ? journalsResult.reason
+                : undefined;
+          const message = describeError(failed, 'No se pudo cargar la contabilidad.');
           patchState(store, { loading: false, error: message });
           notificationService.showError(message);
+          return;
         }
+        const accounts = accountsResult.value;
+        const selected = store.selectedAccount() || accounts[0]?.code || '';
+        patchState(store, {
+          accounts,
+          journals: journalsResult.value,
+          dashboard: dashboardResult.status === 'fulfilled' ? dashboardResult.value : null,
+          projections: projectionsResult.status === 'fulfilled' ? projectionsResult.value : [],
+          breakEven:
+            breakEvenResult.status === 'fulfilled'
+              ? breakEvenResult.value
+              : { cashBreakEven: 0, ordersBreakEven: 0, safetyMargin: [] },
+          selectedAccount: selected,
+          loading: false,
+          error: null,
+        });
+        if (selected) await this.selectAccount(selected);
       },
 
       async selectAccount(code: string): Promise<void> {

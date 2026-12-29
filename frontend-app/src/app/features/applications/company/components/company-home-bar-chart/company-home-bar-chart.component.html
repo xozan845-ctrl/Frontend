@@ -1,0 +1,30 @@
+<div class="flex flex-col gap-3" [attr.data-testid]="'home-bar-chart'">
+  @if (items().length === 0) {
+    <p class="text-sm text-slate-500 dark:text-slate-400">{{ emptyLabel() }}</p>
+  } @else {
+    <ul class="flex flex-col gap-3" role="img" [attr.aria-label]="ariaLabel()">
+      @for (bar of bars(); track bar.label) {
+        <li class="flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-3 text-xs">
+            <span class="truncate font-semibold text-slate-700 dark:text-slate-200">
+              {{ bar.label }}
+            </span>
+            <span class="shrink-0 font-bold tabular-nums">
+              @if (money()) {
+                {{ bar.value | appCurrency }}
+              } @else {
+                {{ bar.value }}
+              }
+            </span>
+          </div>
+          <div class="glass-subtle h-2 overflow-hidden rounded-full">
+            <div class="bar-fill h-full rounded-full" [style.width.%]="bar.percent"></div>
+          </div>
+          @if (bar.hint) {
+            <p class="text-[10px] text-slate-400">{{ bar.hint }}</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

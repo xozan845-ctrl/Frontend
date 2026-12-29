@@ -10,8 +10,9 @@ modalidad logística, tiendas e invitaciones de vendedores.
 | `adapters/`     | Normalización de empresa, tiendas, vendedores e invitaciones (R-AR-4).   |
 | `repositories/` | Puertos `COMPANY_REPOSITORY` y `COMPANY_INVITATION_REPOSITORY`.          |
 | `services/`     | HTTP contra `/empresas` e invitaciones y traducción de errores (R-AR-9). |
-| `state/`        | Empresa, portal consolidado, ventas, servicios e invitaciones.           |
-| `pages/`        | Configuración, negocios, vendedores, invitación y tiendas.               |
+| `state/`        | Empresa, inicio, portal consolidado, ventas, servicios e invitaciones.   |
+| `pages/`        | Inicio, configuración, negocios, vendedores, invitación y tiendas.       |
+| `components/`   | KPIs, gráficos SVG y piezas presentacionales del Inicio y el workspace.  |
 
 ## Metadatos de empresa
 
@@ -119,9 +120,15 @@ JWT. `hasPermission` traduce las acciones del backend (`catalogo.leer`,
 `ordenes.leer`, `personal.gestionar`, etc.) a los módulos de navegación; el
 backend sigue validando la acción fina. El sidebar agrupa los módulos por
 alcance **Empresa** y **Negocio**. En `/app/empresa/inicio`, `company-dashboard`
-muestra la bienvenida y el negocio activo. El menú lateral reúne los módulos
-habilitados por sesión y las páginas se abren en el área de trabajo. La configuración de la
-empresa vive en `/app/empresa/configuracion`.
+muestra el resumen global de la empresa (ADR-96): KPIs comerciales/financieros,
+serie de ventas, distribución por negocio/estado/gastos, retención, inventario,
+logística, equipo, alertas y accesos rápidos. Consume
+`/analytics/empresa/inicio`, `/orders/empresa/resumen?formato=inicio` y los
+repositorios de finanzas/inventario/envíos/liquidaciones con degradación
+parcial; `CompanyHomeStore` y `COMPANY_HOME_REPOSITORY` se proveen en la ruta
+lazy (`pages/company-dashboard/company-dashboard.routes.ts`). El menú lateral
+reúne los módulos habilitados por sesión y las páginas se abren en el área de
+trabajo. La configuración de la empresa vive en `/app/empresa/configuracion`.
 
 ## Decisión
 
@@ -143,9 +150,12 @@ en `features/modules/shared/credits` (ADR-70) y Reportes en
 `applications/company/pages/company-accounting` y consume `/finanzas/cuentas`,
 `/finanzas/asientos`, `/finanzas/libro-mayor`, `/finanzas/tablero` y
 `/finanzas/proyecciones`. Analítica y liquidaciones viven en
-`applications/company/pages/company-analytics` y consumen `/analytics/*` y
-`/empresarios/me/*`. Este feature conserva empresa,
+`applications/company/pages/company-analytics` y consumen
+`/analytics/empresa*` y `/empresarios/me/*`. Este feature conserva empresa,
 invitaciones, reportes, logística y la composición visual de su workspace.
+Los KPIs globales de `/finanzas/tablero` y `/finanzas/proyecciones` quedaron
+reservados a administradores en backend (ADR-0067); la UI de Contabilidad debe
+tratar su ausencia como no disponible.
 
 La empresa es el tenant fiscal; la operación vive en `identity.negocios`
 (ADR-0021). La UI de negocios y personal está en migración por fases: esta

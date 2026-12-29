@@ -1,0 +1,38 @@
+@if (points().length === 0) {
+  <p class="text-sm text-slate-500 dark:text-slate-400" data-testid="home-line-chart-empty">
+    {{ emptyLabel() }}
+  </p>
+} @else {
+  <div class="flex flex-col gap-2" data-testid="home-line-chart">
+    <svg
+      viewBox="0 0 100 40"
+      preserveAspectRatio="none"
+      class="h-36 w-full"
+      role="img"
+      [attr.aria-label]="ariaLabel()"
+    >
+      <polygon [attr.points]="geometry().area" class="chart-area"></polygon>
+      <polyline
+        [attr.points]="geometry().line"
+        fill="none"
+        class="chart-line"
+        stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+      ></polyline>
+      @for (point of geometry().coordinates; track $index) {
+        <circle [attr.cx]="point.x" [attr.cy]="point.y" r="1.1" class="chart-dot"></circle>
+      }
+    </svg>
+    <div
+      class="flex justify-between gap-2 text-[10px] font-bold tracking-wide text-slate-400 uppercase"
+    >
+      <span>{{ geometry().firstLabel }}</span>
+      @if (geometry().hasMiddle) {
+        <span>{{ geometry().middleLabel }}</span>
+      }
+      @if (geometry().hasLast) {
+        <span>{{ geometry().lastLabel }}</span>
+      }
+    </div>
+  </div>
+}

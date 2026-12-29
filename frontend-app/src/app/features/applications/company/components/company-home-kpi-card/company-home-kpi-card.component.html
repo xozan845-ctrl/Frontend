@@ -1,0 +1,23 @@
+<article class="card flex items-start gap-3 p-4" [attr.data-testid]="testId()">
+  <span [class]="iconClass()" aria-hidden="true">
+    <i [class]="icon()"></i>
+  </span>
+  <div class="min-w-0">
+    <p class="truncate text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+      {{ label() }}
+    </p>
+    <p
+      class="mt-1 truncate font-heading text-lg font-black tabular-nums"
+      [attr.data-testid]="testId() + '-value'"
+    >
+      @if (money()) {
+        {{ currencyValue() | appCurrency }}
+      } @else {
+        {{ value() }}
+      }
+    </p>
+    @if (hint()) {
+      <p class="truncate text-[10px] text-slate-400">{{ hint() }}</p>
+    }
+  </div>
+</article>

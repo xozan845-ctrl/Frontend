@@ -25,17 +25,21 @@ export class CompanyAnalyticsService implements CompanyAnalyticsRepository {
   private readonly base = environment.apiUrl;
 
   getBusinessAnalytics(): Observable<BusinessAnalytics> {
-    return this.http.get<unknown>(`${this.base}${this.endpoints.analyticsBusiness}`).pipe(
+    return this.http.get<unknown>(`${this.base}${this.endpoints.analyticsCompany}`).pipe(
       map((response) => adaptBusinessAnalyticsFromBackend(response)),
       catchError((error) => this.fail(error, 'No se pudo cargar la analítica.')),
     );
   }
 
   getRetention(): Observable<CohortRetention> {
-    return this.http.get<unknown>(`${this.base}${this.endpoints.analyticsCohorts}`).pipe(
-      map((response) => adaptRetentionFromBackend(response)),
-      catchError((error) => this.fail(error, 'No se pudo cargar la retención.')),
-    );
+    return this.http
+      .get<unknown>(`${this.base}${this.endpoints.analyticsCohorts}`, {
+        params: { ambito: 'empresa' },
+      })
+      .pipe(
+        map((response) => adaptRetentionFromBackend(response)),
+        catchError((error) => this.fail(error, 'No se pudo cargar la retención.')),
+      );
   }
 
   listSettlements(): Observable<CompanySettlement[]> {
