@@ -145,7 +145,11 @@ export function podRoutes(moduleId: string): Routes {
       path: '',
       canActivate: [moduleGuard(moduleId)],
       loadComponent: () => import('./pages/pod/pod.component'),
-      providers: [PodStore, { provide: STORAGE_REPOSITORY, useClass: StorageService }],
+      providers: [
+        PodStore,
+        { provide: CAPABILITY_RESOURCE_REPOSITORY, useClass: CapabilityResourceService },
+        { provide: STORAGE_REPOSITORY, useClass: StorageService },
+      ],
     },
   ];
 }
