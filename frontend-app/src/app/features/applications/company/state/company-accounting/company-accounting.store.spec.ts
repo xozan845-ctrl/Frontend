@@ -154,6 +154,18 @@ describe('CompanyAccountingStore', () => {
     ).toBe(true);
   });
 
+  it('debe conservar contabilidad si el tablero global no está disponible', async () => {
+    repo.getDashboard.mockReturnValueOnce(throwError(() => new Error('prohibido')));
+    repo.listProjections.mockReturnValueOnce(throwError(() => new Error('prohibido')));
+    const store = setup();
+    await store.load();
+    expect(store.accounts()).toHaveLength(1);
+    expect(store.journals()).toHaveLength(1);
+    expect(store.dashboard()).toBeNull();
+    expect(store.projections()).toEqual([]);
+    expect(store.error()).toBeNull();
+  });
+
   it('debe reportar errores', async () => {
     repo.listAccounts.mockReturnValueOnce(throwError(() => new Error('sin cuentas')));
     const store = setup();

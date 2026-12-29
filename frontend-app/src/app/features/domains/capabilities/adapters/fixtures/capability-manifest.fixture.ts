@@ -16,6 +16,8 @@ export const MOCK_CAPABILITY_MANIFEST: CapabilityManifest = {
   features: [
     'agenda.bloqueos',
     'agenda.citas',
+    'analitica.cohortes',
+    'analitica.negocios',
     'agenda.disponibilidad',
     'agenda.recordatorios',
     'agenda.recursos',

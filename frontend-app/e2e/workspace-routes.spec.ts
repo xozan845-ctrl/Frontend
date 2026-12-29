@@ -31,6 +31,9 @@ test('R-AR-12: workspace de empresa en /app/empresa', async ({ page }) => {
   await login(page, '/app/empresa/inicio', 'empresario@tienda.test');
   const welcome = page.getByTestId('company-dashboard-page');
   await expect(welcome.getByRole('heading', { name: /^Hola,/i })).toBeVisible();
+  await expect(page.getByTestId('home-kpi-sales')).toContainText('C$');
+  await expect(page.getByTestId('home-sales-section').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('home-alert-inventory-out')).toBeVisible();
 
   await page.getByTestId('company-nav-configuracion').click();
   await expect(page.getByTestId('company-settings-page')).toBeVisible();

@@ -2391,3 +2391,36 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-93: Inicio de empresa por secciones y composición en el frontend
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: `/app/empresa/inicio` era solo una bienvenida y no mostraba los
+  signos vitales de la empresa. El backend expone `/analytics/empresa/inicio` y
+  `/orders/empresa/resumen?formato=inicio` (ADR-0067 del backend), mientras que
+  caja, bancos, gastos, compras y cuentas por pagar viven en `/comercio/*`, el
+  inventario en `/admin/inventario`, los envíos en `/empresarios/me/envios` y
+  las liquidaciones en `/empresarios/me/liquidaciones`.
+- **Decisión**:
+  - Componer el Inicio en el frontend con lecturas independientes por sección
+    (`commercial`, `orders`, `finance`, `inventory`, `logistics`, `team`) y
+    degradación parcial: si una sección falla, las demás siguen visibles y cada
+    una conserva su estado de carga/error/vacío (`R-UX-1`).
+  - `CompanyHomeStore` (provisto en la ruta lazy) orquesta `rxMethod` y expone
+    KPIs, series, alertas y etiquetas en `withComputed`; la página solo pinta y
+    emite eventos. El puerto `COMPANY_HOME_REPOSITORY` permite sustituir la
+    fuente en pruebas.
+  - Los gráficos son componentes presentacionales SVG/CSS (`line-chart`,
+    `bar-chart`) con `role="img"`/`aria-label` y sin librerías pesadas, para
+    respetar el presupuesto de bundle y la carga diferida.
+  - El filtro de empresa es el ámbito por defecto del Inicio; `period` aplica a
+    comercial y pedidos (Hoy/7d/30d/Mes). Los repositorios existentes de
+    finanzas se reutilizan mediante sus tokens públicos, tolerando envelopes
+    `{ data }` en los adapters de solo lectura.
+  - El módulo `company.analytics` se gatea con la feature `analitica.negocios`
+    emitida por la capacidad homónima (en lugar de `inteligencia.demanda`).
+- **Consecuencias**: el Inicio muestra el resumen global sin acoplar el
+  backend a un BFF adicional; si el número de llamadas crece, se podrá
+  consolidar luego sin cambiar el contrato de cada sección. Las pruebas cubren
+  adapter, contrato, servicio HTTP, store, componentes y E2E mockeado.

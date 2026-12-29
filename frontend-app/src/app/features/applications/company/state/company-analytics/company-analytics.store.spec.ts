@@ -76,6 +76,15 @@ describe('CompanyAnalyticsStore', () => {
     expect(store.reports()).toHaveLength(1);
   });
 
+  it('debe conservar la analítica si una sección secundaria falla', async () => {
+    repo.listSettlements.mockReturnValueOnce(throwError(() => new Error('sin liquidaciones')));
+    const store = setup();
+    await store.load();
+    expect(store.totals().sales).toBe(2300);
+    expect(store.settlements()).toEqual([]);
+    expect(store.error()).toBe('sin liquidaciones');
+  });
+
   it('debe reportar errores', async () => {
     repo.getBusinessAnalytics.mockReturnValueOnce(throwError(() => new Error('sin analítica')));
     const store = setup();

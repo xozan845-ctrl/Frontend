@@ -12,6 +12,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+function unwrapEnvelope(value: unknown): unknown {
+  return isRecord(value) && 'data' in value ? value['data'] : value;
+}
+
 function toText(value: unknown, fallback = ''): string {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
@@ -38,7 +42,8 @@ function adaptTotals(raw: unknown): AnalyticsTotals {
 }
 
 export function adaptBusinessAnalyticsFromBackend(response: unknown): BusinessAnalytics {
-  if (!isRecord(response)) {
+  const value = unwrapEnvelope(response);
+  if (!isRecord(value)) {
     return {
       totals: {
         orders: 0,
@@ -52,8 +57,8 @@ export function adaptBusinessAnalyticsFromBackend(response: unknown): BusinessAn
       evolution: [],
     };
   }
-  const businesses: AnalyticsBusiness[] = Array.isArray(response['negocios'])
-    ? response['negocios'].filter(isRecord).map((raw) => ({
+  const businesses: AnalyticsBusiness[] = Array.isArray(value['negocios'])
+    ? value['negocios'].filter(isRecord).map((raw) => ({
         id: toText(raw['negocio_id']),
         name: toText(raw['negocio_nombre'], 'Negocio'),
         orders: toNumber(raw['ordenes']),
@@ -64,27 +69,40 @@ export function adaptBusinessAnalyticsFromBackend(response: unknown): BusinessAn
         averageTicket: fromCents(raw['ticket_promedio_cents']),
       }))
     : [];
-  const evolution: AnalyticsEvolution[] = Array.isArray(response['evolucion'])
-    ? response['evolucion'].filter(isRecord).map((raw) => ({
-        period: toText(raw['periodo']),
-        orders: toNumber(raw['ordenes']),
-        sales: fromCents(raw['ventas_cents']),
-      }))
-    : [];
-  return { totals: adaptTotals(response['totales']), businesses, evolution };
+  const evolutionSource = Array.isArray(value['evolucion_total'])
+    ? value['evolucion_total']
+    : value['evolucion'];
+  const grouped = new Map<string, AnalyticsEvolution>();
+  if (Array.isArray(evolutionSource)) {
+    for (const item of evolutionSource.filter(isRecord)) {
+      const period = toText(item['periodo']);
+      if (!period) continue;
+      const current = grouped.get(period) ?? { period, orders: 0, sales: 0 };
+      current.orders += toNumber(item['ordenes']);
+      current.sales += fromCents(item['ventas_cents']);
+      grouped.set(period, current);
+    }
+  }
+  const evolution = [...grouped.values()].sort((a, b) => a.period.localeCompare(b.period));
+  return { totals: adaptTotals(value['totales']), businesses, evolution };
 }
 
 export function adaptRetentionFromBackend(response: unknown): CohortRetention {
-  if (!isRecord(response)) return { firstMonth: 0, cohorts: 0 };
+  const value = unwrapEnvelope(response);
+  if (!isRecord(value)) return { firstMonth: 0, cohorts: 0 };
+  const totales = isRecord(value['totales']) ? value['totales'] : value;
   return {
-    firstMonth: toNumber(response['retencion_mes_1']),
-    cohorts: Array.isArray(response['cohortes']) ? response['cohortes'].length : 0,
+    firstMonth: toNumber(totales['retencion_mes_1_pct'] ?? totales['retencion_mes_1']),
+    cohorts: Array.isArray(value['cohortes'])
+      ? value['cohortes'].length
+      : toNumber(totales['cohortes']),
   };
 }
 
 export function adaptSettlementsFromBackend(response: unknown): CompanySettlement[] {
-  if (!Array.isArray(response)) return [];
-  return response.filter(isRecord).map((raw) => ({
+  const value = unwrapEnvelope(response);
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).map((raw) => ({
     id: toText(raw['id']),
     businessId: toText(raw['negocio_id']),
     periodStart: toText(raw['periodo_inicio']),
@@ -96,8 +114,9 @@ export function adaptSettlementsFromBackend(response: unknown): CompanySettlemen
 }
 
 export function adaptBusinessReportsFromBackend(response: unknown): BusinessReport[] {
-  if (!Array.isArray(response)) return [];
-  return response.filter(isRecord).map((raw) => ({
+  const value = unwrapEnvelope(response);
+  if (!Array.isArray(value)) return [];
+  return value.filter(isRecord).map((raw) => ({
     businessId: toText(raw['negocio_id']),
     businessName: toText(raw['negocio_nombre'], 'Negocio'),
     orders: toNumber(raw['ordenes']),

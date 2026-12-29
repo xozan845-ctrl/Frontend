@@ -1641,6 +1641,122 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'GET' && path === '/analytics/empresa') {
+        await route.fulfill({
+          json: {
+            data: {
+              empresa_id: 'empresa-demo',
+              totales: {
+                ordenes: 1,
+                clientes_unicos: 1,
+                ventas_cents: 230000,
+                comisiones_cents: 27600,
+                margen_estimado_cents: 202400,
+                ticket_promedio_cents: 230000,
+              },
+              negocios: [
+                {
+                  negocio_id: 'n-1',
+                  negocio_nombre: 'Tienda Demo',
+                  ordenes: 1,
+                  clientes_unicos: 1,
+                  ventas_cents: 230000,
+                  comisiones_cents: 27600,
+                  margen_estimado_cents: 202400,
+                  ticket_promedio_cents: 230000,
+                },
+              ],
+              evolucion: [
+                { negocio_id: 'n-1', periodo: '2026-12', ordenes: 1, ventas_cents: 230000 },
+              ],
+              evolucion_total: [{ periodo: '2026-12', ordenes: 1, ventas_cents: 230000 }],
+            },
+          },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/analytics/empresa/inicio') {
+        await route.fulfill({
+          json: {
+            data: {
+              empresa_id: 'empresa-demo',
+              actualizado_en: '2026-12-29T10:00:00.000Z',
+              comercial: {
+                totales: {
+                  ordenes: 1,
+                  clientes_unicos: 1,
+                  ventas_cents: 230000,
+                  comisiones_cents: 27600,
+                  margen_estimado_cents: 202400,
+                  ticket_promedio_cents: 230000,
+                },
+                evolucion: [{ periodo: '2026-12', ordenes: 1, ventas_cents: 230000 }],
+                negocios: [
+                  {
+                    negocio_id: 'n-1',
+                    negocio_nombre: 'Tienda Demo',
+                    ordenes: 1,
+                    clientes_unicos: 1,
+                    ventas_cents: 230000,
+                    margen_estimado_cents: 202400,
+                  },
+                ],
+              },
+              clientes: {
+                totales: {
+                  ordenes: 1,
+                  clientes_unicos: 1,
+                  ventas_cents: 230000,
+                  comisiones_cents: 27600,
+                  margen_estimado_cents: 202400,
+                  ticket_promedio_cents: 230000,
+                },
+                retencion: { cohortes: 1, clientes: 1, retencion_mes_1_pct: 50 },
+                cohortes: [
+                  {
+                    periodo: '2026-12',
+                    clientes: 1,
+                    meses: [
+                      { indice: 0, retencion_pct: 100 },
+                      { indice: 1, retencion_pct: 50 },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        });
+        return;
+      }
+
+      if (method === 'GET' && path === '/orders/empresa/resumen') {
+        await route.fulfill({
+          json: {
+            data: {
+              empresa_id: 'empresa-demo',
+              actualizado_en: '2026-12-29T10:00:00.000Z',
+              totales: {
+                pedidos: 1,
+                pedidos_cobrados: 1,
+                pedidos_por_confirmar: 0,
+                pedidos_cancelados: 0,
+                pedidos_devueltos: 0,
+                ventas_cobradas_cents: 230000,
+                ventas_creadas_cents: 230000,
+                ticket_promedio_cents: 230000,
+                clientes_unicos: 1,
+              },
+              por_estado: [{ estado: 'pagada', ordenes: 1, total_cents: 230000 }],
+              serie_diaria: [
+                { fecha: '2026-12-20', ordenes: 1, ventas_cents: 230000, por_confirmar: 0 },
+              ],
+            },
+          },
+        });
+        return;
+      }
+
       if (method === 'GET' && path === '/empresarios/me/liquidaciones') {
         await route.fulfill({
           json: [
