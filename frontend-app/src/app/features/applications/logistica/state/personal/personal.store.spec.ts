@@ -55,6 +55,16 @@ describe('PersonalStore', () => {
           status: 'activo',
         }),
       ),
+      update: vi.fn((id, input) =>
+        of<FieldEmployee>({
+          ...employee,
+          id,
+          name: input.name ?? employee.name,
+          cargo: input.cargo ?? employee.cargo,
+          status: input.status ?? employee.status,
+        }),
+      ),
+      remove: vi.fn(() => of<void>(undefined)),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -90,6 +100,8 @@ describe('PersonalStore', () => {
         of<FieldEmployee[]>([{ ...employee, id: 'activo-1', status: 'activo' }, employee]),
       ),
       create: vi.fn(() => of<FieldEmployee>(employee)),
+      update: vi.fn((id: string) => of<FieldEmployee>({ ...employee, id })),
+      remove: vi.fn(() => of<void>(undefined)),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -186,5 +198,44 @@ describe('PersonalStore', () => {
     expect(store.employees()).toEqual([]);
     expect(store.selectedEmployeeId()).toBeNull();
     expect(store.query()).toBe('');
+  });
+
+  it('debe actualizar y eliminar colaboradores', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(2));
+    store.updateEmployee({
+      id: 'personal-1',
+      input: { name: 'Ana María', status: 'activo' },
+    });
+    await vi.waitFor(() => expect(store.employees()[0].name).toBe('Ana María'));
+    expect(store.employees()[0].status).toBe('activo');
+    expect(store.saving()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Colaborador actualizado.');
+
+    store.deleteEmployee('personal-1');
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(1));
+    expect(store.selectedEmployeeId()).toBe('personal-2');
+    expect(notification.showSuccess).toHaveBeenCalledWith('Colaborador eliminado.');
+
+    store.selectEmployee('personal-2');
+    store.deleteEmployee('personal-2');
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(0));
+    expect(store.selectedEmployeeId()).toBeNull();
+  });
+
+  it('debe registrar errores al actualizar y eliminar', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.employees()).toHaveLength(2));
+    vi.mocked(repo.update).mockReturnValue(throwError(() => new Error('fallo update')));
+    store.updateEmployee({ id: 'personal-1', input: { status: 'inactivo' } });
+    await vi.waitFor(() => expect(store.error()).toBe('fallo update'));
+    expect(store.saving()).toBe(false);
+
+    vi.mocked(repo.remove).mockReturnValue(throwError(() => new Error('')));
+    store.deleteEmployee('personal-1');
+    await vi.waitFor(() => expect(store.error()).toBe('No se pudo eliminar el colaborador.'));
+    expect(store.saving()).toBe(false);
   });
 });

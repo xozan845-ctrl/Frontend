@@ -9,4 +9,6 @@ export interface PersonalState {
   statusFilter: string | null;
   /** Alta de colaborador en curso. */
   creating: boolean;
+  /** Actualización o baja en curso. */
+  saving: boolean;
 }

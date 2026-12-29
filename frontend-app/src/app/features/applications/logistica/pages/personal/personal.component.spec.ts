@@ -47,6 +47,7 @@ describe('PersonalComponent', () => {
   const query = signal('');
   const statusFilter = signal<string | null>(null);
   const creating = signal(false);
+  const saving = signal(false);
   const filteredEmployees = computed(() =>
     employees().filter(
       (item) =>
@@ -59,6 +60,7 @@ describe('PersonalComponent', () => {
   );
   const store = {
     creating: creating.asReadonly(),
+    saving: saving.asReadonly(),
     employees: employees.asReadonly(),
     loading: loading.asReadonly(),
     error: error.asReadonly(),
@@ -77,6 +79,8 @@ describe('PersonalComponent', () => {
     ),
     load: vi.fn(),
     createEmployee: vi.fn(),
+    updateEmployee: vi.fn(),
+    deleteEmployee: vi.fn(),
     selectEmployee: vi.fn((id: string | null) => selectedEmployeeId.set(id)),
     setQuery: vi.fn((value: string) => query.set(value)),
     setStatusFilter: vi.fn((value: string | null) => statusFilter.set(value)),
@@ -105,6 +109,7 @@ describe('PersonalComponent', () => {
     query.set('');
     statusFilter.set(null);
     creating.set(false);
+    saving.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -190,5 +195,43 @@ describe('PersonalComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="personal-error"]').textContent,
     ).toContain('No se pudo cargar el personal.');
+  });
+
+  it('debe editar y eliminar el colaborador seleccionado', async () => {
+    employees.set([employee, resting]);
+    selectedEmployeeId.set('personal-1');
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const name = host.querySelector('[data-testid="personal-edit-name"]') as HTMLInputElement;
+    expect(name.value).toBe('Ana');
+    name.value = 'Ana María';
+    name.dispatchEvent(new Event('input'));
+    const status = host.querySelector('[data-testid="personal-edit-status"]') as HTMLSelectElement;
+    status.value = 'descansando';
+    status.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="personal-edit-save"]') as HTMLButtonElement).click();
+    expect(store.updateEmployee).toHaveBeenCalledWith({
+      id: 'personal-1',
+      input: {
+        name: 'Ana María',
+        lastName: 'Pérez',
+        cargo: 'conductor',
+        status: 'descansando',
+        phone: '+505 7777 2222',
+        email: 'ana@tienda.test',
+      },
+    });
+    (host.querySelector('[data-testid="personal-delete"]') as HTMLButtonElement).click();
+    expect(store.deleteEmployee).toHaveBeenCalledWith('personal-1');
+  });
+
+  it('no debe editar ni eliminar sin selección', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.submitEdit();
+    component.deleteSelected();
+    expect(store.updateEmployee).not.toHaveBeenCalled();
+    expect(store.deleteEmployee).not.toHaveBeenCalled();
   });
 });
