@@ -524,6 +524,12 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   await expect(page.getByTestId('incidencia-detail-status-incidencia-1')).toContainText(
     'En progreso',
   );
+
+  await page.getByTestId('incidencias-new').click();
+  await page.getByTestId('incidencia-new-type').selectOption('clima');
+  await page.getByTestId('incidencia-new-description').fill('Ráfaga de viento en la ruta');
+  await page.getByTestId('incidencia-create-submit').click();
+  await expect(page.getByTestId('incidencia-detail')).toContainText('Ráfaga de viento');
 });
 
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado

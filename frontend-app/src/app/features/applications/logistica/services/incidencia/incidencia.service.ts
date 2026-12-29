@@ -10,7 +10,11 @@ import {
   adaptIncidenciasFromBackend,
 } from '../../adapters/incidencia/incidencia.adapter';
 import { FieldIncident } from '../../models/incidencia.model';
-import { IncidenciaChanges, IncidenciaRepository } from '../../repositories/incidencia.repository';
+import {
+  IncidenciaChanges,
+  IncidenciaRepository,
+  NuevaIncidencia,
+} from '../../repositories/incidencia.repository';
 
 /** Incidencias de logística de campo (`/field/incidencias`). */
 @Injectable({
@@ -29,6 +33,29 @@ export class IncidenciaService implements IncidenciaRepository {
         throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar las incidencias.'))),
       ),
     );
+  }
+
+  create(input: NuevaIncidencia): Observable<FieldIncident> {
+    if (!environment.apiUrl) return this.missingApiUrl();
+
+    return this.http
+      .post<unknown>(`${environment.apiUrl}${this.endpoint}`, {
+        tipo: input.type,
+        descripcion: input.description,
+        ...(input.personalId ? { personalId: input.personalId } : {}),
+        ...(input.vehicleId ? { vehiculoId: input.vehicleId } : {}),
+        ...(input.routeId ? { rutaId: input.routeId } : {}),
+      })
+      .pipe(
+        map((response) => {
+          const incident = adaptIncidenciaFromBackend(unwrapApiSingleResponse(response));
+          if (!incident) throw new Error('No se pudo interpretar la incidencia.');
+          return incident;
+        }),
+        catchError((error: unknown) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo reportar la incidencia.'))),
+        ),
+      );
   }
 
   update(id: string, changes: IncidenciaChanges): Observable<FieldIncident> {

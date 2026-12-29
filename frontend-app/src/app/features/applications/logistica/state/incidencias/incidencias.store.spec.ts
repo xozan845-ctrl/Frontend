@@ -37,6 +37,15 @@ describe('IncidenciasStore', () => {
   const setup = () => {
     repo = {
       list: vi.fn(() => of<FieldIncident[]>([incident, resolved])),
+      create: vi.fn(() =>
+        of<FieldIncident>({
+          ...incident,
+          id: 'incidencia-3',
+          type: 'clima',
+          description: 'Lluvia',
+          status: 'abierta',
+        }),
+      ),
       update: vi.fn(() => of<FieldIncident>({ ...incident, status: 'en_progreso' })),
     };
     TestBed.configureTestingModule({
@@ -79,6 +88,33 @@ describe('IncidenciasStore', () => {
 
     store.setStatusFilter(null);
     expect(store.filteredIncidents()).toHaveLength(2);
+  });
+
+  it('debe reportar una incidencia nueva y seleccionarla', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.incidents()).toHaveLength(2));
+
+    store.createIncident({ type: 'clima', description: 'Lluvia' });
+
+    await vi.waitFor(() => expect(store.incidents()).toHaveLength(3));
+    expect(repo.create).toHaveBeenCalledWith({ type: 'clima', description: 'Lluvia' });
+    expect(store.selectedIncidentId()).toBe('incidencia-3');
+    expect(store.creating()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Incidencia reportada.');
+  });
+
+  it('debe registrar el error al reportar una incidencia', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.incidents()).toHaveLength(2));
+    vi.mocked(repo.create).mockReturnValue(throwError(() => new Error('sin permiso')));
+
+    store.createIncident({ type: 'otro', description: 'Prueba' });
+
+    await vi.waitFor(() => expect(store.error()).toBe('sin permiso'));
+    expect(store.creating()).toBe(false);
+    expect(notification.showError).toHaveBeenCalledWith('sin permiso');
   });
 
   it('debe actualizar estado y resolución', async () => {
