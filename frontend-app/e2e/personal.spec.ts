@@ -82,7 +82,6 @@ test('R-CP-1: el empresario gestiona asignaciones del equipo, transferencia e hi
   await page.locator('#assignment-store').selectOption('tienda-demo');
   await page.locator('#assignment-position').selectOption('puesto-demo');
   await page.getByTestId('personal-assignment-business').selectOption('negocio-demo');
-  await page.getByTestId('personal-assignment-participation').fill('20');
   await page.getByTestId('personal-assignment-submit').click();
   await expect(page.getByTestId('personal-assignment-form-card')).toHaveCount(0);
   await expect(rows).toHaveCount(4);
