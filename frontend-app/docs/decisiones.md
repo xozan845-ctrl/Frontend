@@ -2662,3 +2662,23 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: Reportes muestra cifras reales sin datos hardcodeados.
   Pruebas de adapter/contrato/servicio/store/componente y E2E (`R-E-44`)
   cubren el flujo.
+
+## ADR-102: Zonas de cobertura logística con CRUD real
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la sección "Zonas" era una página "En construcción". El
+  backend incorpora `logistics.zonas` y el CRUD autenticado bajo
+  `/api/v2/logistica/zonas` (ADR-0068 del backend).
+- **Decisión**:
+  - Nuevo modelo/DTO/adapter/repositorio/servicio `Zona`, con normalización de
+    snake_case/camelCase/envelopes y payloads de creación/actualización.
+  - `ZonasStore` gestiona carga, búsqueda, filtro por estado, selección y
+    mutaciones crear/actualizar/alternar/eliminar con estados de guardado y
+    error.
+  - La ruta `/zonas` reemplaza el placeholder por una pantalla con contadores,
+    lista filtrable, formulario de alta y edición/borrado lógico de la zona
+    seleccionada.
+- **Consecuencias**: Zonas consume datos reales y permite administrar la
+  cobertura por empresa. Pruebas de adapter/contrato/servicio/store/componente
+  y E2E (`R-E-45`) cubren el flujo.

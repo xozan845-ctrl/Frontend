@@ -10,6 +10,7 @@ import { PEDIDO_REPOSITORY } from './repositories/pedido.repository';
 import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
 import { REPORTE_REPOSITORY } from './repositories/reporte.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
+import { ZONA_REPOSITORY } from './repositories/zona.repository';
 import { EnvioService } from './services/envio/envio.service';
 import { ClienteService } from './services/cliente/cliente.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
@@ -17,6 +18,7 @@ import { PedidoService } from './services/pedido/pedido.service';
 import { PersonalService } from './services/personal/personal.service';
 import { ReporteService } from './services/reporte/reporte.service';
 import { RutaService } from './services/ruta/ruta.service';
+import { ZonaService } from './services/zona/zona.service';
 import { EnviosStore } from './state/envios/envios.store';
 import { ClientesStore } from './state/clientes/clientes.store';
 import { IncidenciasStore } from './state/incidencias/incidencias.store';
@@ -26,6 +28,7 @@ import { PedidosStore } from './state/pedidos/pedidos.store';
 import { PersonalStore } from './state/personal/personal.store';
 import { ReportesStore } from './state/reportes/reportes.store';
 import { RutasStore } from './state/rutas/rutas.store';
+import { ZonasStore } from './state/zonas/zonas.store';
 
 /** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
 /** Carga perezosa de una pantalla por capacidad. */
@@ -126,12 +129,12 @@ export const LOGISTICA_ROUTES: Routes = [
         providers: [PersonalStore, { provide: PERSONAL_REPOSITORY, useClass: PersonalService }],
         loadComponent: () => import('./pages/personal/personal.component'),
       },
-      comingSoonRoute(
-        'zonas',
-        'Zonas',
-        'La cobertura de entrega y sus límites.',
-        'fa-solid fa-location-dot',
-      ),
+      {
+        path: 'zonas',
+        canActivate: [fieldGuard],
+        providers: [ZonasStore, { provide: ZONA_REPOSITORY, useClass: ZonaService }],
+        loadComponent: () => import('./pages/zonas/zonas.component'),
+      },
       {
         path: 'incidencias',
         canActivate: [fieldGuard],
