@@ -1,2 +1,3 @@
-line0
 B
+line0
+A
