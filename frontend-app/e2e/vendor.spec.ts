@@ -482,6 +482,41 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   );
 });
 
+// R-E-45: el empresario administra las zonas de cobertura logística
+// (`GET/POST/PATCH/DELETE /logistica/zonas`, ADR-102).
+test('R-E-45: el empresario administra las zonas de cobertura', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/zonas', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('zonas-page')).toBeVisible();
+  await expect(page.locator('[data-testid="zona-row"]')).toHaveCount(2);
+  await expect(page.getByTestId('zonas-total')).toContainText('2');
+  await expect(page.getByTestId('zonas-active')).toContainText('1');
+  await expect(page.getByTestId('zonas-inactive')).toContainText('1');
+
+  await page.getByTestId('zona-create-nombre').fill('Zona Sur');
+  await page.getByTestId('zona-create-codigo').fill('sur-1');
+  await page.getByTestId('zona-create-color').fill('#f59e0b');
+  await page.getByTestId('zona-create-submit').click();
+  await expect(page.locator('[data-testid="zona-row"]')).toHaveCount(3);
+  await expect(page.getByTestId('zonas-total')).toContainText('3');
+  await expect(page.getByTestId('zona-detail-title')).toContainText('Zona Sur');
+
+  await page.getByTestId('zonas-search').fill('norte');
+  await expect(page.locator('[data-testid="zona-row"]')).toHaveCount(1);
+  await page.getByTestId('zonas-search').fill('');
+
+  await page.getByTestId('zona-toggle-zona-1').click();
+  await expect(page.getByTestId('zona-status-zona-1')).toContainText('Inactiva');
+
+  await page.getByTestId('zona-select-zona-2').click();
+  await page.getByTestId('zona-edit-nombre').fill('Zona Norte Actualizada');
+  await page.getByTestId('zona-save').click();
+  await expect(page.getByTestId('zona-detail-title')).toContainText('Zona Norte Actualizada');
+
+  await page.getByTestId('zona-delete').click();
+  await expect(page.locator('[data-testid="zona-row"]')).toHaveCount(2);
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {

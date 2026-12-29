@@ -1198,6 +1198,31 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
     },
   ];
 
+  const fieldZonas = [
+    {
+      id: 'zona-1',
+      empresa_id: 'empresa-demo',
+      negocio_id: null as string | null,
+      nombre: 'Centro histórico',
+      codigo: 'centro-1',
+      color: '#2563eb' as string | null,
+      activo: true,
+      creado_en: '2026-10-21T10:00:00.000Z',
+      actualizado_en: '2026-10-22T10:00:00.000Z',
+    },
+    {
+      id: 'zona-2',
+      empresa_id: 'empresa-demo',
+      negocio_id: 'negocio-1' as string | null,
+      nombre: 'Zona Norte',
+      codigo: 'norte',
+      color: '#16a34a' as string | null,
+      activo: false,
+      creado_en: '2026-10-20T10:00:00.000Z',
+      actualizado_en: '2026-10-22T11:00:00.000Z',
+    },
+  ];
+
   /** `PATCH /field/rutas/:id` devuelve la ruta sin `paradas`. */
   const sinParadas = (ruta: (typeof fieldRutas)[number]) =>
     Object.fromEntries(Object.entries(ruta).filter(([key]) => key !== 'paradas'));
@@ -1479,6 +1504,79 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         }
         envio.estado = payload.estado;
         await route.fulfill({ json: sinMonto(envio) });
+        return;
+      }
+
+      if (method === 'GET' && path === '/logistica/zonas') {
+        await route.fulfill({ json: { data: fieldZonas, meta: {} } });
+        return;
+      }
+
+      if (method === 'POST' && path === '/logistica/zonas') {
+        const payload = request.postDataJSON() as {
+          nombre?: string;
+          codigo?: string;
+          color?: string | null;
+          negocio_id?: string | null;
+        } | null;
+        const codigo = String(payload?.codigo ?? '')
+          .trim()
+          .toLowerCase();
+        if (!payload?.nombre || !codigo) {
+          await route.fulfill({ status: 400, json: { mensaje: 'Datos inválidos.' } });
+          return;
+        }
+        if (fieldZonas.some((zona) => zona.codigo === codigo)) {
+          await route.fulfill({ status: 409, json: { mensaje: 'Código duplicado.' } });
+          return;
+        }
+        const nueva = {
+          id: `zona-${fieldZonas.length + 1}`,
+          empresa_id: 'empresa-demo',
+          negocio_id: payload.negocio_id ?? null,
+          nombre: payload.nombre,
+          codigo,
+          color: payload.color ?? null,
+          activo: true,
+          creado_en: '2026-10-23T10:00:00.000Z',
+          actualizado_en: '2026-10-23T10:00:00.000Z',
+        };
+        fieldZonas.push(nueva);
+        await route.fulfill({ status: 201, json: { data: nueva, meta: {} } });
+        return;
+      }
+
+      if (method === 'PATCH' && /^\/logistica\/zonas\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const payload = request.postDataJSON() as {
+          nombre?: string;
+          codigo?: string;
+          color?: string | null;
+          activo?: boolean;
+        } | null;
+        const zona = fieldZonas.find((candidate) => candidate.id === id);
+        if (!zona || !payload) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Zona no encontrada.' } });
+          return;
+        }
+        if (payload.nombre !== undefined) zona.nombre = payload.nombre;
+        if (payload.codigo !== undefined) zona.codigo = payload.codigo.trim().toLowerCase();
+        if (payload.color !== undefined) zona.color = payload.color || null;
+        if (payload.activo !== undefined) zona.activo = payload.activo;
+        zona.actualizado_en = '2026-10-23T10:00:00.000Z';
+        await route.fulfill({ json: { data: zona, meta: {} } });
+        return;
+      }
+
+      if (method === 'DELETE' && /^\/logistica\/zonas\/[^/]+$/.test(path)) {
+        const id = decodeURIComponent(path.split('/')[3]);
+        const index = fieldZonas.findIndex((candidate) => candidate.id === id);
+        if (index < 0) {
+          await route.fulfill({ status: 404, json: { mensaje: 'Zona no encontrada.' } });
+          return;
+        }
+        fieldZonas.splice(index, 1);
+        await route.fulfill({ json: { data: { id, eliminado: true }, meta: {} } });
         return;
       }
 
