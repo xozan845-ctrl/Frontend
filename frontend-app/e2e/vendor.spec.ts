@@ -472,6 +472,26 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   );
 });
 
+// R-E-42: el empresario gestiona pedidos en ruta (`GET/PATCH /field/pedidos`,
+// ADR-99).
+test('R-E-42: el empresario opera los pedidos en ruta', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/pedidos', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('pedidos-page')).toBeVisible();
+  await expect(page.locator('[data-testid="pedido-row"]')).toHaveCount(2);
+  await expect(page.getByTestId('pedido-detail')).toContainText('Farmacia Central');
+
+  await page.getByTestId('pedidos-status-filter').selectOption('pendiente');
+  await expect(page.locator('[data-testid="pedido-row"]')).toHaveCount(1);
+
+  await page.getByTestId('pedidos-status-filter').selectOption('');
+  await page.getByTestId('pedido-select-pedido-1').click();
+  await page.getByTestId('pedido-target-status').selectOption('entregado');
+  await page.getByTestId('pedido-reason').fill('Recibido por portería');
+  await page.getByTestId('pedido-save').click();
+  await expect(page.getByTestId('pedido-detail-status-pedido-1')).toContainText('Entregado');
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {
