@@ -15,7 +15,8 @@
         Productos
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Tus ofertas publicadas, el stock disponible y el precio de reventa.
+        Tus ofertas publicadas, el stock disponible, el precio de reventa y la participación
+        empresarial.
       </p>
     </div>
     <button
@@ -33,6 +34,122 @@
       Actualizar
     </button>
   </header>
+
+  <section
+    class="card p-5"
+    aria-labelledby="participation-explainer-title"
+    data-testid="participation-explainer"
+  >
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div class="max-w-3xl">
+        <h2
+          id="participation-explainer-title"
+          class="font-heading text-lg font-black tracking-tight uppercase"
+        >
+          ¿Cómo se reparte una venta?
+        </h2>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          El cálculo es automático en cada reventa: la plataforma cobra primero el 12 % del margen
+          de reventa y la participación empresarial se aplica sobre ese mismo margen. Si dejas el
+          campo vacío, el sistema calcula el porcentaje según la rotación de los últimos 30 días: 7
+          % con 0–7 unidades vendidas, 14 % con 8–16, 22 % con 17–30 y 35 % con más de 30 unidades.
+          Si escribes un valor entre 7 y 35, queda fijo para esa oferta.
+        </p>
+      </div>
+      <span
+        class="badge badge-success shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase"
+      >
+        <i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>
+        Automático
+      </span>
+    </div>
+
+    <div class="mt-5 grid gap-5 lg:grid-cols-2">
+      <div
+        class="overflow-hidden rounded-2xl border border-slate-100 dark:border-surface-700"
+        data-testid="participation-example"
+      >
+        <table class="w-full text-left text-sm" data-testid="participation-example-table">
+          <caption class="sr-only">
+            Ejemplo de reparto de una venta con precio base C$ 1,000.00 y reventa C$ 1,150.00
+          </caption>
+          <tbody class="divide-y divide-slate-100 dark:divide-surface-700">
+            @for (fila of repartoEjemplo; track fila.etiqueta) {
+              <tr>
+                <th
+                  scope="row"
+                  class="px-4 py-2.5 font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  {{ fila.etiqueta }}
+                  <span class="block text-[10px] font-normal text-slate-400">
+                    {{ fila.detalle }}
+                  </span>
+                </th>
+                <td
+                  class="px-4 py-2.5 text-right font-bold tabular-nums text-slate-900 dark:text-white"
+                  [class.font-black]="fila.destacada"
+                  [class.text-accent-600]="fila.destacada"
+                  [attr.data-testid]="fila.destacada ? 'participation-example-total' : null"
+                >
+                  {{ fila.monto | appCurrency }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-100 p-4 dark:border-surface-700"
+      >
+        <div>
+          <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+            Visualización del ejemplo
+          </p>
+          <div
+            class="glass-subtle mt-3 flex h-4 w-full overflow-hidden rounded-full"
+            role="img"
+            aria-label="Distribución de la venta de C$ 1,150.00 entre precio base, comisión de plataforma, participación empresarial y tienda"
+            data-testid="participation-example-bar"
+          >
+            @for (segmento of segmentosReparto; track segmento.etiqueta) {
+              <span
+                [style.width.%]="segmento.porcentaje"
+                [style.background-color]="segmento.color"
+                [attr.title]="segmento.etiqueta"
+              ></span>
+            }
+          </div>
+          <ul class="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+            @for (segmento of segmentosReparto; track segmento.etiqueta) {
+              <li class="flex items-center gap-2">
+                <span
+                  class="h-2.5 w-2.5 shrink-0 rounded-full"
+                  [style.background-color]="segmento.color"
+                  aria-hidden="true"
+                ></span>
+                <span class="text-slate-600 dark:text-slate-300">{{ segmento.etiqueta }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+        <div
+          class="glass-subtle rounded-xl p-3 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300"
+        >
+          <p>
+            <b>Ejemplo ilustrativo:</b> precio base C$ 1,000.00 y reventa C$ 1,150.00 (margen 15 %).
+            El 7 % mostrado es el <b>mínimo automático</b>: sube a 14 % (8–16 unidades), 22 %
+            (17–30) y 35 % (más de 30 unidades vendidas en 30 días), o puedes fijarlo manualmente en
+            la columna «Participación empresa (%)».
+          </p>
+          <p class="mt-2">
+            <b>Todo se calcula automáticamente al vender:</b> no necesitas hacer cuentas. Vacío en
+            la columna = porcentaje automático por rotación; con valor = se respeta ese porcentaje.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   @if (validationError(); as message) {
     <div
@@ -110,6 +227,7 @@
               <th scope="col" class="px-3 py-3 font-bold">Stock</th>
               <th scope="col" class="px-3 py-3 font-bold">Precio base</th>
               <th scope="col" class="px-3 py-3 font-bold">Precio de reventa</th>
+              <th scope="col" class="px-3 py-3 font-bold">Participación empresa (%)</th>
               <th scope="col" class="px-3 py-3 font-bold">Precio actual</th>
               <th scope="col" class="px-5 py-3 font-bold">Estado</th>
               <th scope="col" class="px-5 py-3 font-bold"><span class="sr-only">Acciones</span></th>
@@ -145,6 +263,33 @@
                   />
                   <p class="mt-1 text-[10px] text-slate-400">
                     Mínimo {{ offer.minimumSalePrice | appCurrency }}
+                  </p>
+                </td>
+                <td class="px-3 py-3">
+                  <label class="sr-only" [attr.for]="'participation-' + offer.id">
+                    Participación empresarial de {{ offer.productName }}
+                  </label>
+                  <input
+                    [id]="'participation-' + offer.id"
+                    type="number"
+                    min="7"
+                    max="35"
+                    step="1"
+                    placeholder="Auto"
+                    class="input w-24 py-1.5 text-sm"
+                    [value]="
+                      participationDrafts()[offer.id] === undefined
+                        ? (offer.participacionEmpresaPorcentaje ?? '')
+                        : (participationDrafts()[offer.id] ?? '')
+                    "
+                    data-testid="offer-participation-input"
+                    (input)="onParticipationInput(offer, $event)"
+                  />
+                  <p class="mt-1 text-[10px] text-slate-400" data-testid="offer-participation-mode">
+                    7–35 % · vacío = según rotación
+                    {{
+                      offer.participacionEmpresaPorcentaje === null ? '· Automático' : '· Manual'
+                    }}
                   </p>
                 </td>
                 <td

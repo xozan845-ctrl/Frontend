@@ -15,6 +15,7 @@ const offer: VendorOffer = {
   productName: 'Teclado Mecánico',
   basePrice: 1000,
   salePrice: 1150,
+  participacionEmpresaPorcentaje: null,
   stock: 10,
   status: 'activa',
   createdAt: '2026-10-21T00:00:00.000Z',
@@ -86,6 +87,60 @@ describe('VendorProductsComponent', () => {
     expect(store.loadPage).toHaveBeenCalledWith(1);
   });
 
+  it('debe mostrar la explicación visual del reparto automático con el ejemplo', async () => {
+    const fixture = await setup();
+
+    const explainer = fixture.nativeElement.querySelector(
+      '[data-testid="participation-explainer"]',
+    ) as HTMLElement;
+    expect(explainer).not.toBeNull();
+    expect(explainer.textContent).toContain('¿Cómo se reparte una venta?');
+    expect(explainer.textContent).toContain('cálculo es automático');
+    expect(explainer.textContent).toContain('Automático');
+
+    const table = explainer.querySelector(
+      '[data-testid="participation-example-table"]',
+    ) as HTMLElement;
+    for (const texto of [
+      'Venta',
+      'Precio base',
+      'Margen de reventa',
+      'Comisión plataforma (12 %)',
+      'Participación empresarial (7 %)',
+      'Empresario',
+      'Tienda / vendedor',
+      '1,150.00',
+      '1,000.00',
+      '150.00',
+      '18.00',
+      '10.50',
+      '1,010.50',
+      '121.50',
+    ]) {
+      expect(table.textContent).toContain(texto);
+    }
+    expect(explainer.querySelector('[data-testid="participation-example-bar"]')).not.toBeNull();
+    expect(explainer.querySelectorAll('[data-testid="participation-example-total"]')).toHaveLength(
+      2,
+    );
+  });
+
+  it('debe indicar si la participación de la oferta es automática o manual', async () => {
+    offersSignal.set([
+      offer,
+      { ...offer, id: 'of-2', productName: 'Mouse Gamer', participacionEmpresaPorcentaje: 25 },
+    ]);
+    total.set(2);
+    const fixture = await setup();
+
+    const modos = fixture.nativeElement.querySelectorAll(
+      '[data-testid="offer-participation-mode"]',
+    ) as NodeListOf<HTMLElement>;
+    expect(modos).toHaveLength(2);
+    expect(modos[0].textContent).toContain('Automático');
+    expect(modos[1].textContent).toContain('Manual');
+  });
+
   it('debe mostrar las ofertas con precios de reventa', async () => {
     offersSignal.set([offer]);
     total.set(1);
@@ -111,7 +166,43 @@ describe('VendorProductsComponent', () => {
     input.dispatchEvent(new Event('input'));
     fixture.componentInstance.savePrice(offer);
 
-    expect(store.updatePrice).toHaveBeenCalledWith({ offerId: 'of-1', salePrice: 1250 });
+    expect(store.updatePrice).toHaveBeenCalledWith({
+      offerId: 'of-1',
+      salePrice: 1250,
+      participacionEmpresaPorcentaje: null,
+    });
+  });
+
+  it('debe guardar una participación empresarial personalizada dentro del rango', async () => {
+    offersSignal.set([offer]);
+    const fixture = await setup();
+
+    const input = fixture.nativeElement.querySelector(
+      '[data-testid="offer-participation-input"]',
+    ) as HTMLInputElement;
+    input.value = '25';
+    input.dispatchEvent(new Event('input'));
+    fixture.componentInstance.savePrice(offer);
+
+    expect(store.updatePrice).toHaveBeenCalledWith({
+      offerId: 'of-1',
+      salePrice: 1150,
+      participacionEmpresaPorcentaje: 25,
+    });
+  });
+
+  it('no debe guardar una participación empresarial fuera de 7–35 %', async () => {
+    offersSignal.set([offer]);
+    const fixture = await setup();
+
+    fixture.componentInstance.participationDrafts.set({ 'of-1': 36 });
+    fixture.componentInstance.savePrice(offer);
+    fixture.detectChanges();
+
+    expect(store.updatePrice).not.toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="offer-validation-error"]').textContent,
+    ).toContain('7 y 35');
   });
 
   it('no debe guardar un precio por debajo del mínimo', async () => {

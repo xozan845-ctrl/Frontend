@@ -126,6 +126,7 @@ describe('vendor.adapter', () => {
         productName: 'Producto',
         basePrice: 0,
         salePrice: 0,
+        participacionEmpresaPorcentaje: null,
         stock: 0,
         status: 'activa',
         createdAt: '',

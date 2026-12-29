@@ -10,8 +10,13 @@ import type {
 export interface VendorOfferRepository {
   /** Ofertas del vendedor autenticado (GET /vendedores/me/ofertas). */
   listOffers(page: number, limit: number): Observable<VendorOfferPage>;
-  /** Actualiza el precio de reventa (PATCH /vendedores/productos/:id). */
-  updatePrice(offerId: string, salePrice: number): Observable<VendorOffer>;
+  /** Actualiza el precio de reventa y opcionalmente la participación empresarial
+   * (PATCH /vendedores/productos/:id). */
+  updatePrice(
+    offerId: string,
+    salePrice: number,
+    participacionEmpresaPorcentaje?: number | null,
+  ): Observable<VendorOffer>;
   /** Publica un item del catálogo como oferta (POST /vendedores/productos). */
   publishOffer(input: PublishVendorOfferInput): Observable<VendorOffer>;
 }

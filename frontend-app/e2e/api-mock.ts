@@ -154,6 +154,7 @@ interface OfertaVendedorFixture {
   producto_nombre: string;
   precio_base: number;
   precio_venta: number;
+  participacion_empresa_porcentaje: number | null;
   stock: number;
   estado: string;
   creado_en: string;
@@ -169,6 +170,7 @@ const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
     producto_nombre: 'KPBM Shampoo Keratina',
     precio_base: 180,
     precio_venta: 207,
+    participacion_empresa_porcentaje: null,
     stock: 12,
     estado: 'activa',
     creado_en: '2026-10-21T10:00:00.000Z',
@@ -181,6 +183,7 @@ const OFERTAS_VENDEDOR: readonly OfertaVendedorFixture[] = [
     producto_nombre: 'Salon Plus Mascarilla',
     precio_base: 220,
     precio_venta: 264,
+    participacion_empresa_porcentaje: null,
     stock: 5,
     estado: 'activa',
     creado_en: '2026-10-20T10:00:00.000Z',
@@ -924,7 +927,6 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       id: 'tienda-demo',
       empresa_id: 'empresa-demo',
       propietario_usuario_id: 'vendedor-demo',
-      participacion_porcentaje: 100,
       vendedor_id: 'vendedor-demo',
       nombre: 'Tienda Demo',
       descripcion: 'Storefront de demostración para pruebas E2E.',
@@ -937,7 +939,6 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       id: 'tienda-norte',
       empresa_id: 'empresa-demo',
       propietario_usuario_id: 'vendedor-2',
-      participacion_porcentaje: 40,
       vendedor_id: 'vendedor-2',
       nombre: 'Tienda Norte',
       descripcion: 'Sucursal norte.',
@@ -1245,7 +1246,6 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       id: 'tienda-demo',
       empresa_id: 'empresa-demo',
       propietario_usuario_id: 'vendedor-demo',
-      participacion_porcentaje: 100,
       vendedor_id: 'vendedor-demo',
       creado_en: '2026-10-21T20:57:47.870Z',
       ...storefrontOverrides,
@@ -4026,6 +4026,14 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         const payload = request.postDataJSON() as Record<string, unknown> | null;
         const itemId = String(payload?.['item_id'] ?? '');
         const salePrice = Number(payload?.['precio_venta'] ?? 0);
+        const participacionRaw = payload?.['participacion_empresa_porcentaje'];
+        const participacion =
+          typeof participacionRaw === 'number' &&
+          Number.isInteger(participacionRaw) &&
+          participacionRaw >= 7 &&
+          participacionRaw <= 35
+            ? participacionRaw
+            : null;
         const producto = [...catalogo, ...PRODUCTOS].find((candidate) => candidate.id === itemId);
         if (!producto) {
           await route.fulfill({ status: 404, json: { mensaje: 'Producto no encontrado.' } });
@@ -4043,6 +4051,7 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
           producto_nombre: 'nombre' in producto ? producto.nombre : 'Producto',
           precio_base: base,
           precio_venta: salePrice,
+          participacion_empresa_porcentaje: participacion,
           stock: 'stock' in producto ? producto.stock : 0,
           estado: 'activa',
           creado_en: new Date().toISOString(),
@@ -4054,12 +4063,31 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
 
       if (method === 'PATCH' && /^\/vendedores\/productos\/[^/]+$/.test(path)) {
         const id = decodeURIComponent(path.split('/')[3]);
-        const payload = request.postDataJSON() as { precio_venta?: string } | null;
+        const payload = request.postDataJSON() as {
+          precio_venta?: string;
+          participacion_empresa_porcentaje?: number | null;
+        } | null;
         const oferta = ofertas.find((candidate) => candidate.id === id);
         const salePrice = Number(payload?.precio_venta);
         if (!oferta || !Number.isFinite(salePrice)) {
           await route.fulfill({ status: 404, json: { mensaje: 'Oferta no encontrada.' } });
           return;
+        }
+        if ('participacion_empresa_porcentaje' in (payload ?? {})) {
+          const raw = payload?.participacion_empresa_porcentaje;
+          if (raw === null) {
+            oferta.participacion_empresa_porcentaje = null;
+          } else if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 7 && raw <= 35) {
+            oferta.participacion_empresa_porcentaje = raw;
+          } else {
+            await route.fulfill({
+              status: 400,
+              json: {
+                mensaje: 'La participación empresarial debe estar entre 7 y 35 %.',
+              },
+            });
+            return;
+          }
         }
         oferta.precio_venta = salePrice;
         await route.fulfill({ json: oferta });

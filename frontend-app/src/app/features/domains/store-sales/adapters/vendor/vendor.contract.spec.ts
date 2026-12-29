@@ -132,6 +132,7 @@ describe('vendor.contract', () => {
           productName: 'Teclado Mecánico',
           basePrice: 1000,
           salePrice: 1150,
+          participacionEmpresaPorcentaje: 15,
           stock: 10,
           status: 'activa',
           createdAt: '2026-10-21T00:00:00.000Z',
@@ -144,6 +145,7 @@ describe('vendor.contract', () => {
           productName: 'Mouse Gamer',
           basePrice: 50,
           salePrice: 60,
+          participacionEmpresaPorcentaje: null,
           stock: 5,
           status: 'agotada',
           createdAt: '2026-10-20T00:00:00.000Z',
@@ -161,6 +163,7 @@ describe('vendor.contract', () => {
       id: 'of-1',
       productName: 'Teclado Mecánico',
       salePrice: 1250,
+      participacionEmpresaPorcentaje: 20,
     });
   });
 });

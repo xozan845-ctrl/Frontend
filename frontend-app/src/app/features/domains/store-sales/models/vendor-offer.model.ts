@@ -9,6 +9,8 @@ export interface VendorOffer {
   basePrice: number;
   /** Precio de reventa de la tienda en córdobas. */
   salePrice: number;
+  /** Override manual de participación empresarial (7–35 %); `null` = automático. */
+  participacionEmpresaPorcentaje: number | null;
   stock: number;
   status: string;
   /** ISO 8601 UTC; cadena vacía si el backend no la envía. */
@@ -24,10 +26,12 @@ export interface VendorOfferPage {
   pages: number;
 }
 
-/** Cambio de precio de reventa (`PATCH /vendedores/productos/:id`). */
+/** Cambio de precio de reventa y/o participación empresarial (`PATCH /vendedores/productos/:id`). */
 export interface UpdateOfferPriceData {
   offerId: string;
   salePrice: number;
+  /** `null` limpia el override y vuelve al cálculo automático por rotación. */
+  participacionEmpresaPorcentaje?: number | null;
 }
 
 /** Alta de oferta del vendedor (`POST /vendedores/productos`). */

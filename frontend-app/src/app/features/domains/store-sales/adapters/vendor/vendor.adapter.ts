@@ -55,6 +55,14 @@ function toAmount(value: unknown): number {
   return Math.round(n * 100) / 100;
 }
 
+/** Porcentaje entero opcional; ausente o inválido → `null` (automático). */
+function toOptionalPercent(value: unknown): number | null {
+  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n)) return null;
+  const entero = Math.round(n);
+  return entero >= 7 && entero <= 35 ? entero : null;
+}
+
 /** Texto no vacío o el fallback dado. */
 function toText(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.trim() ? value : fallback;
@@ -185,6 +193,9 @@ export function adaptVendorOfferFromBackend(raw: unknown): VendorOffer | null {
     productName: toText(oferta.producto_nombre ?? oferta.productoNombre, 'Producto'),
     basePrice: toAmount(oferta.precio_base ?? oferta.precioBase),
     salePrice: toAmount(oferta.precio_venta ?? oferta.precioVenta),
+    participacionEmpresaPorcentaje: toOptionalPercent(
+      oferta.participacion_empresa_porcentaje ?? oferta.participacionEmpresaPorcentaje,
+    ),
     stock: toCount(oferta.stock),
     status: toText(oferta.estado, 'activa'),
     createdAt: toText(oferta.creado_en ?? oferta.creadoEn, ''),
