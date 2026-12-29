@@ -3,6 +3,7 @@ import { logisticsGuard } from './guards/logistics/logistics.guard';
 import { LOGISTICS_COMPANY_REPOSITORY } from './repositories/logistics-company.repository';
 import { LogisticsCompanyService } from './services/logistics-company/logistics-company.service';
 import { fieldGuard } from '../auth/public-api';
+import { CONFIGURACION_REPOSITORY } from './repositories/configuracion.repository';
 import { ENVIO_REPOSITORY } from './repositories/envio.repository';
 import { CLIENTE_REPOSITORY } from './repositories/cliente.repository';
 import { INCIDENCIA_REPOSITORY } from './repositories/incidencia.repository';
@@ -11,6 +12,7 @@ import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
 import { REPORTE_REPOSITORY } from './repositories/reporte.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
 import { ZONA_REPOSITORY } from './repositories/zona.repository';
+import { ConfiguracionService } from './services/configuracion/configuracion.service';
 import { EnvioService } from './services/envio/envio.service';
 import { ClienteService } from './services/cliente/cliente.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
@@ -19,6 +21,7 @@ import { PersonalService } from './services/personal/personal.service';
 import { ReporteService } from './services/reporte/reporte.service';
 import { RutaService } from './services/ruta/ruta.service';
 import { ZonaService } from './services/zona/zona.service';
+import { ConfiguracionStore } from './state/configuracion/configuracion.store';
 import { EnviosStore } from './state/envios/envios.store';
 import { ClientesStore } from './state/clientes/clientes.store';
 import { IncidenciasStore } from './state/incidencias/incidencias.store';
@@ -30,7 +33,6 @@ import { ReportesStore } from './state/reportes/reportes.store';
 import { RutasStore } from './state/rutas/rutas.store';
 import { ZonasStore } from './state/zonas/zonas.store';
 
-/** Secciones del módulo sin fase: página real "En construcción" (`R-UX-1`, `R-UX-6`). */
 /** Carga perezosa de una pantalla por capacidad. */
 /** Carga perezosa de la prueba de entrega. */
 const podRoute = (path: string, moduleId: string): Route => ({
@@ -47,17 +49,6 @@ const capabilityRoute = (path: string, configId: string, moduleId: string): Rout
     import('../capability-resource/capability-resource.routes').then((module) =>
       module.capabilityResourceRoutes(configId, moduleId),
     ),
-});
-
-const comingSoonRoute = (
-  path: string,
-  title: string,
-  description: string,
-  icon: string,
-): Route => ({
-  path,
-  loadComponent: () => import('../../../shared/ui/coming-soon/coming-soon.component'),
-  data: { title, description, icon, context: 'Logística' },
 });
 
 /**
@@ -150,12 +141,15 @@ export const LOGISTICA_ROUTES: Routes = [
         providers: [ReportesStore, { provide: REPORTE_REPOSITORY, useClass: ReporteService }],
         loadComponent: () => import('./pages/reportes/reportes.component'),
       },
-      comingSoonRoute(
-        'configuracion',
-        'Configuración',
-        'Los ajustes del módulo de logística.',
-        'fa-solid fa-gear',
-      ),
+      {
+        path: 'configuracion',
+        canActivate: [fieldGuard],
+        providers: [
+          ConfiguracionStore,
+          { provide: CONFIGURACION_REPOSITORY, useClass: ConfiguracionService },
+        ],
+        loadComponent: () => import('./pages/configuracion/configuracion.component'),
+      },
     ],
   },
 ];
