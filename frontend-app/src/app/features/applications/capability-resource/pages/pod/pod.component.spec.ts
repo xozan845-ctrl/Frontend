@@ -4,6 +4,7 @@ import PodComponent from './pod.component';
 import { PodStore } from '../../state/pod/pod.store';
 import { CAPABILITY_RESOURCE_REPOSITORY } from '../../repositories/capability-resource.repository';
 import { STORAGE_REPOSITORY } from '@features/applications/storage/public-api';
+import { AuthStore } from '@domains/session/public-api';
 
 describe('PodComponent', () => {
   const setup = async () => {
@@ -14,12 +15,21 @@ describe('PodComponent', () => {
         {
           provide: CAPABILITY_RESOURCE_REPOSITORY,
           useValue: {
-            list: () => of([]),
+            list: () =>
+              of([
+                {
+                  id: 'e-1',
+                  guia: 'BGH-1',
+                  order_id: 'o-1',
+                  estado: 'en_preparacion',
+                },
+              ]),
             options: () => of([]),
             create: () => of({}),
             action: () => of({}),
           },
         },
+        { provide: AuthStore, useValue: { user: () => ({ role: 'empresario' }) } },
         {
           provide: STORAGE_REPOSITORY,
           useValue: {
@@ -37,10 +47,14 @@ describe('PodComponent', () => {
 
   beforeEach(() => TestBed.resetTestingModule());
 
-  it('pinta el formulario de prueba de entrega', async () => {
+  it('pinta el formulario con el selector de envíos pendientes', async () => {
     const fixture = await setup();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    const host = fixture.nativeElement as HTMLElement;
+    const text = host.textContent ?? '';
     expect(text).toContain('Prueba de entrega');
     expect(text).toContain('Receptor');
+    const select = host.querySelector('[data-testid="pod-shipment-select"]') as HTMLSelectElement;
+    expect(select).not.toBeNull();
+    expect(select.textContent).toContain('BGH-1');
   });
 });

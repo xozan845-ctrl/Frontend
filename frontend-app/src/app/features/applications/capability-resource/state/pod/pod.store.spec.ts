@@ -3,6 +3,7 @@ import { of, throwError } from 'rxjs';
 import { PodStore } from './pod.store';
 import { CAPABILITY_RESOURCE_REPOSITORY } from '../../repositories/capability-resource.repository';
 import { STORAGE_REPOSITORY } from '@features/applications/storage/public-api';
+import { AuthStore } from '@domains/session/public-api';
 
 describe('PodStore', () => {
   let repository: {
@@ -17,7 +18,7 @@ describe('PodStore', () => {
     confirm: ReturnType<typeof vi.fn>;
   };
 
-  const setup = () => {
+  const setup = (role = 'empresario') => {
     repository = {
       list: vi.fn(() => of([])),
       options: vi.fn(() => of([])),
@@ -36,6 +37,7 @@ describe('PodStore', () => {
         PodStore,
         { provide: CAPABILITY_RESOURCE_REPOSITORY, useValue: repository },
         { provide: STORAGE_REPOSITORY, useValue: storage },
+        { provide: AuthStore, useValue: { user: () => ({ role }) } },
       ],
     });
     return TestBed.inject(PodStore);
@@ -66,6 +68,32 @@ describe('PodStore', () => {
 
     await expect(store.submit('e-1', 'Ana', '', null, null)).resolves.toBe(false);
     expect(store.error()).toContain('evidencia');
+  });
+
+  it('carga los envíos de la empresa y excluye los ya entregados o con POD', async () => {
+    const store = setup('empresario');
+    repository.list.mockReturnValue(
+      of([
+        { id: 'e-1', guia: 'G-1', order_id: 'o-1', estado: 'en_preparacion' },
+        { id: 'e-2', guia: 'G-2', order_id: 'o-2', estado: 'entregada' },
+        { id: 'e-3', guia: 'G-3', order_id: 'o-3', estado: 'enviada', pod_receptor: 'Ana' },
+        { id: 'e-4', guia: 'G-4', order_id: 'o-4', estado: 'enviada' },
+      ]),
+    );
+
+    store.loadShipments();
+
+    await vi.waitFor(() => expect(store.shipments()).toHaveLength(4));
+    expect(repository.list).toHaveBeenCalledWith('/empresarios/me/envios');
+    expect(store.selectableShipments().map((shipment) => shipment.id)).toEqual(['e-1', 'e-4']);
+    expect(store.selectedShipmentId()).toBe('e-1');
+  });
+
+  it('usa el listado admin para el rol administrador', async () => {
+    const store = setup('platform_admin');
+    store.loadShipments();
+    await vi.waitFor(() => expect(repository.list).toHaveBeenCalledWith('/admin/envios'));
+    expect(store.error()).toBeNull();
   });
 
   it('expone el error del backend', async () => {

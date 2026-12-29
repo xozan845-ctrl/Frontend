@@ -9,14 +9,15 @@ import { PodStore } from '../../state/pod/pod.store';
 })
 export default class PodComponent {
   readonly store = inject(PodStore);
-  readonly shipmentId = signal('');
   readonly receptor = signal('');
   readonly notas = signal('');
   readonly photo = signal<File | null>(null);
   readonly signature = signal<File | null>(null);
 
+  private readonly loadShipments = this.store.loadShipments();
+
   onShipment(event: Event): void {
-    this.shipmentId.set((event.target as HTMLInputElement).value);
+    this.store.selectShipment((event.target as HTMLSelectElement).value || null);
   }
 
   onReceptor(event: Event): void {
@@ -35,13 +36,23 @@ export default class PodComponent {
     this.signature.set((event.target as HTMLInputElement).files?.[0] ?? null);
   }
 
+  reloadShipments(): void {
+    this.store.loadShipments();
+  }
+
   async submit(): Promise<void> {
-    await this.store.submit(
-      this.shipmentId(),
+    const saved = await this.store.submit(
+      this.store.selectedShipmentId() ?? '',
       this.receptor(),
       this.notas(),
       this.photo(),
       this.signature(),
     );
+    if (saved) {
+      this.receptor.set('');
+      this.notas.set('');
+      this.photo.set(null);
+      this.signature.set(null);
+    }
   }
 }
