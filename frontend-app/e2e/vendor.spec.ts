@@ -472,6 +472,18 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   );
 });
 
+// R-E-43: el empresario consulta el mapa de clientes de campo
+// (`GET /field/clientes`, ADR-100).
+test('R-E-43: el empresario consulta el mapa de clientes', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/mapa-clientes', 'empresario-logistica@tienda.test');
+  await expect(page.getByTestId('mapa-clientes-page')).toBeVisible();
+  await expect(page.locator('[data-testid="cliente-row"]')).toHaveCount(2);
+  await expect(page.getByTestId('clientes-total')).toContainText('2');
+  await expect(page.getByTestId('clientes-geo')).toContainText('1');
+  await page.getByTestId('clientes-search').fill('bodega');
+  await expect(page.locator('[data-testid="cliente-row"]')).toHaveCount(1);
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {
