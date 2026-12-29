@@ -1586,6 +1586,38 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'POST' && path === '/field/incidencias') {
+        const payload = request.postDataJSON() as {
+          tipo?: string;
+          descripcion?: string;
+          personalId?: string;
+          vehiculoId?: string;
+          rutaId?: string;
+        } | null;
+        if (!payload?.tipo || !payload?.descripcion) {
+          await route.fulfill({ status: 400, json: { mensaje: 'Datos incompletos.' } });
+          return;
+        }
+        const nueva = {
+          id: `incidencia-${Date.now()}`,
+          tenant_id: 'empresa-demo',
+          tipo: payload.tipo,
+          estado: 'abierta',
+          descripcion: payload.descripcion,
+          personal_id: payload.personalId ?? null,
+          vehiculo_id: payload.vehiculoId ?? null,
+          ruta_id: payload.rutaId ?? null,
+          resolucion: null,
+          synced: true,
+          deleted_at: null,
+          created_at: '2026-12-29T12:00:00.000Z',
+          updated_at: '2026-12-29T12:00:00.000Z',
+        } as (typeof fieldIncidencias)[number];
+        fieldIncidencias.unshift(nueva);
+        await route.fulfill({ json: nueva });
+        return;
+      }
+
       if (method === 'PATCH' && /^\/field\/incidencias\/[^/]+$/.test(path)) {
         const id = decodeURIComponent(path.split('/')[3]);
         const payload = request.postDataJSON() as {

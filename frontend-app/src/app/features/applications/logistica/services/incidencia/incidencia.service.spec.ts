@@ -45,6 +45,36 @@ describe('IncidenciaService', () => {
     expect(result).toHaveLength(2);
   });
 
+  it('debe reportar una incidencia nueva', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+    let result: unknown;
+
+    service
+      .create({ type: 'clima', description: 'Lluvia fuerte', routeId: 'ruta-1' })
+      .subscribe((incident) => (result = incident));
+
+    const request = httpMock.expectOne('https://api.test/field/incidencias');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      tipo: 'clima',
+      descripcion: 'Lluvia fuerte',
+      rutaId: 'ruta-1',
+    });
+    request.flush(
+      envelope({
+        ...INCIDENCIAS_FIXTURE[0],
+        id: 'incidencia-3',
+        tipo: 'clima',
+        estado: 'abierta',
+        descripcion: 'Lluvia fuerte',
+        ruta_id: 'ruta-1',
+      }),
+    );
+
+    expect(result).toMatchObject({ id: 'incidencia-3', type: 'clima', status: 'abierta' });
+  });
+
   it('debe actualizar estado y resolución', () => {
     environment.apiUrl = 'https://api.test';
     build();

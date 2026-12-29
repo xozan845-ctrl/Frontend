@@ -17,20 +17,31 @@
         Problemas de entrega reportados por el equipo y su resolución.
       </p>
     </div>
-    <button
-      type="button"
-      class="btn btn-secondary self-start sm:self-auto"
-      [disabled]="incidencias.loading()"
-      data-testid="incidencias-refresh"
-      (click)="incidencias.load()"
-    >
-      <i
-        class="fa-solid fa-rotate text-xs"
-        [class.animate-spin]="incidencias.loading()"
-        aria-hidden="true"
-      ></i>
-      Actualizar
-    </button>
+    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-testid="incidencias-new"
+        (click)="toggleForm()"
+      >
+        <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+        Nueva incidencia
+      </button>
+      <button
+        type="button"
+        class="btn btn-secondary self-start sm:self-auto"
+        [disabled]="incidencias.loading()"
+        data-testid="incidencias-refresh"
+        (click)="incidencias.load()"
+      >
+        <i
+          class="fa-solid fa-rotate text-xs"
+          [class.animate-spin]="incidencias.loading()"
+          aria-hidden="true"
+        ></i>
+        Actualizar
+      </button>
+    </div>
   </header>
 
   @if (incidencias.error(); as message) {
@@ -48,6 +59,50 @@
         Reintentar
       </button>
     </div>
+  }
+
+  @if (showForm()) {
+    <form
+      class="card flex flex-col gap-4 p-5"
+      [formGroup]="incidentForm"
+      (ngSubmit)="submitIncident()"
+      novalidate
+      data-testid="incidencia-new-form"
+    >
+      <h2 class="font-heading text-lg font-black tracking-tight uppercase">Nueva incidencia</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-bold">
+          Tipo
+          <select class="input" formControlName="type" data-testid="incidencia-new-type">
+            @for (type of incidentTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-bold sm:col-span-2">
+          Descripción
+          <textarea
+            class="input min-h-20 py-2"
+            formControlName="description"
+            data-testid="incidencia-new-description"
+            placeholder="Describe lo ocurrido…"
+          ></textarea>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="toggleForm()">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="incidentForm.invalid || incidencias.creating()"
+          data-testid="incidencia-create-submit"
+        >
+          {{ incidencias.creating() ? 'Reportando…' : 'Reportar' }}
+        </button>
+      </div>
+    </form>
   }
 
   <section class="grid gap-4 sm:grid-cols-3" aria-label="Resumen de incidencias">
