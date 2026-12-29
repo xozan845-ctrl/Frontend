@@ -12,21 +12,26 @@ import {
   adaptIncorporationFromBackend,
   adaptInvitationFromBackend,
   adaptInvitationListFromBackend,
+  adaptPermissionListFromBackend,
   adaptPositionFromBackend,
   adaptPositionListFromBackend,
   adaptRoleFromBackend,
   adaptRoleListFromBackend,
 } from '../../adapters/personal/personal.adapter';
+import { PERSONAL_PERMISSIONS } from '../../constants/personal-permissions.constants';
 import type {
   AcceptIncorporationData,
   CompanyAssignment,
   CompanyInvitation,
   CompanyPosition,
   CompanyRole,
+  CreateCompanyAssignmentData,
   CreateCompanyInvitationData,
   CreateCompanyPositionData,
   CreateCompanyRoleData,
   IncorporationInvitation,
+  PersonalPermission,
+  TransferCompanyAssignmentData,
   UpdateCompanyAssignmentData,
   UpdateCompanyInvitationData,
   UpdateCompanyPositionData,
@@ -54,6 +59,21 @@ export class CompanyPersonalService {
       () =>
         new Error('apiUrl no configurado. Define environment.apiUrl para usar el backend real.'),
     );
+  }
+
+  listPermissions(companyId: string): Observable<PersonalPermission[]> {
+    if (this.isMock()) {
+      return of([...PERSONAL_PERMISSIONS]).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .get<unknown>(`${this.companiesUrl}/${encodeURIComponent(companyId)}/permisos`)
+      .pipe(
+        map(adaptPermissionListFromBackend),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los permisos.'))),
+        ),
+      );
   }
 
   listRoles(companyId: string): Observable<CompanyRole[]> {
@@ -214,6 +234,7 @@ export class CompanyPersonalService {
         tipo: data.type ?? 'operativo',
         ...(data.storeId ? { tienda_id: data.storeId } : {}),
         ...(data.businessId ? { negocio_id: data.businessId } : {}),
+        ...(data.metadata ? { metadata: data.metadata } : {}),
       })
       .pipe(
         map((response) => {
@@ -249,6 +270,8 @@ export class CompanyPersonalService {
     if (data.name !== undefined) body['nombre'] = data.name;
     if (data.type !== undefined) body['tipo'] = data.type;
     if (data.storeId !== undefined) body['tienda_id'] = data.storeId;
+    if (data.businessId !== undefined) body['negocio_id'] = data.businessId;
+    if (data.metadata !== undefined) body['metadata'] = data.metadata;
     if (data.active !== undefined) body['activo'] = data.active;
     return this.http
       .patch<unknown>(
@@ -295,6 +318,83 @@ export class CompanyPersonalService {
           throwError(
             () => new Error(toUserMessage(error, 'No se pudieron cargar las asignaciones.')),
           ),
+        ),
+      );
+  }
+
+  createAssignment(
+    companyId: string,
+    data: CreateCompanyAssignmentData,
+  ): Observable<CompanyAssignment> {
+    if (this.isMock()) {
+      return of({
+        id: `asignacion-${Date.now()}`,
+        userId: data.userId,
+        userName: 'Persona Demo',
+        userEmail: 'persona@demo.test',
+        roleId: data.roleId,
+        roleCode: 'cajero',
+        roleName: 'Cajero',
+        storeId: data.storeId ?? null,
+        storeName: null,
+        positionId: data.positionId ?? null,
+        positionName: null,
+        businessId: data.businessId ?? null,
+        status: 'activa',
+        participationPercentage: data.participationPercentage ?? null,
+        startAt: null,
+        endAt: null,
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/asignaciones-personal`,
+        {
+          usuario_id: data.userId,
+          rol_empresa_id: data.roleId,
+          ...(data.storeId ? { tienda_id: data.storeId } : {}),
+          ...(data.positionId ? { puesto_id: data.positionId } : {}),
+          ...(data.businessId ? { negocio_id: data.businessId } : {}),
+          ...(data.participationPercentage !== undefined && data.participationPercentage !== null
+            ? { participacion_porcentaje: data.participationPercentage }
+            : {}),
+        },
+      )
+      .pipe(
+        map((response) => {
+          const assignment = adaptAssignmentFromBackend(response);
+          if (!assignment) throw new Error('No se pudo interpretar la asignación creada.');
+          return assignment;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo crear la asignación.'))),
+        ),
+      );
+  }
+
+  transferAssignment(
+    companyId: string,
+    userId: string,
+    data: TransferCompanyAssignmentData,
+  ): Observable<boolean> {
+    if (this.isMock()) return of(true).pipe(delay(100));
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/personal/${encodeURIComponent(userId)}/transferir`,
+        {
+          origen_id: data.originBusinessId,
+          destino_id: data.destinationBusinessId,
+          rol_empresa_id: data.roleId,
+          ...(data.storeId ? { tienda_id: data.storeId } : {}),
+          ...(data.positionId ? { puesto_id: data.positionId } : {}),
+        },
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo transferir la asignación.'))),
         ),
       );
   }
@@ -517,6 +617,48 @@ export class CompanyPersonalService {
       );
   }
 
+  resendInvitation(companyId: string, invitationId: string): Observable<CompanyInvitation> {
+    if (this.isMock()) {
+      return of({
+        id: invitationId,
+        email: 'nuevo@empresa.test',
+        name: 'Nuevo',
+        type: 'invitacion',
+        roleId: 'rol-demo',
+        roleName: 'Rol demo',
+        storeId: null,
+        positionId: null,
+        businessId: null,
+        channel: 'email' as const,
+        emailDelivered: true,
+        status: 'pendiente',
+        participationPercentage: null,
+        expiresAt: null,
+        createdAt: null,
+        url: `${environment.frontendUrl}/incorporacion/mock-token`,
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/personal/${encodeURIComponent(invitationId)}/reenviar`,
+        {},
+      )
+      .pipe(
+        map((response) => {
+          const invitation = adaptInvitationFromBackend(response);
+          if (!invitation) throw new Error('No se pudo interpretar la invitación reenviada.');
+          const url = invitation.url
+            ? normalizeInvitationUrl(invitation.url, environment.frontendUrl)
+            : undefined;
+          return url ? { ...invitation, url } : invitation;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'No se pudo reenviar la invitación.'))),
+        ),
+      );
+  }
+
   getIncorporation(token: string): Observable<IncorporationInvitation> {
     if (this.isMock()) {
       return of({
@@ -569,6 +711,35 @@ export class CompanyPersonalService {
         map((response) => adaptAuthResponseFromBackend(response)),
         catchError((error) =>
           throwError(() => new Error(toUserMessage(error, 'No se pudo aceptar la incorporación.'))),
+        ),
+      );
+  }
+
+  acceptExistingIncorporation(token: string): Observable<AuthResponse> {
+    if (this.isMock()) {
+      return of({
+        user: {
+          id: 'staff-demo',
+          email: 'persona@demo.test',
+          name: 'Persona Demo',
+          role: 'operativo',
+          tenantId: 'empresa-demo',
+          negocioId: 'negocio-demo',
+        },
+        token: 'mock-staff-token',
+        refreshToken: 'mock-staff-refresh',
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(`${this.incorporationsUrl}/${encodeURIComponent(token)}/aceptar-existente`, {})
+      .pipe(
+        map((response) => adaptAuthResponseFromBackend(response)),
+        catchError((error) =>
+          throwError(
+            () =>
+              new Error(toUserMessage(error, 'No se pudo aceptar la incorporación con tu cuenta.')),
+          ),
         ),
       );
   }

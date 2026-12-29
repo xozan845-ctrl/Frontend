@@ -137,6 +137,24 @@ export const PERSONAL_PERMISSIONS: readonly PersonalPermission[] = [
     label: 'Gestionar capacidades',
     description: 'Activar o desactivar capacidades.',
   },
+  {
+    code: 'facturacion.comprobantes.leer',
+    module: 'Facturación',
+    label: 'Leer comprobantes',
+    description: 'Consultar comprobantes de la tienda asignada.',
+  },
+  {
+    code: 'facturacion.comprobantes.emitir',
+    module: 'Facturación',
+    label: 'Emitir comprobantes',
+    description: 'Emitir facturas para ventas de la tienda asignada.',
+  },
+  {
+    code: 'auditoria.leer',
+    module: 'Auditoría',
+    label: 'Leer auditoría',
+    description: 'Consultar cambios de negocio, roles, personal y capacidades.',
+  },
 ];
 
 /** Módulos únicos en el orden del catálogo, para agrupar los checkboxes. */

@@ -32,7 +32,9 @@ export interface CompanyPosition {
   name: string;
   type: string;
   storeId: string | null;
+  storeName?: string | null;
   businessId: string | null;
+  metadata?: Record<string, unknown> | null;
   active: boolean;
 }
 
@@ -42,6 +44,7 @@ export interface CreateCompanyPositionData {
   type?: string;
   storeId?: string | null;
   businessId?: string | null;
+  metadata?: Record<string, unknown> | null;
 }
 
 export interface UpdateCompanyPositionData {
@@ -49,6 +52,8 @@ export interface UpdateCompanyPositionData {
   name?: string;
   type?: string;
   storeId?: string | null;
+  businessId?: string | null;
+  metadata?: Record<string, unknown> | null;
   active?: boolean;
 }
 
@@ -80,6 +85,32 @@ export interface UpdateCompanyAssignmentData {
   status?: 'activa' | 'suspendida' | 'finalizada';
 }
 
+/** Alta de una asignación para un miembro activo de la empresa. */
+export interface CreateCompanyAssignmentData {
+  userId: string;
+  roleId: string;
+  storeId?: string | null;
+  positionId?: string | null;
+  businessId?: string | null;
+  participationPercentage?: number | null;
+}
+
+/** Traslado de una asignación a otro negocio de la misma empresa. */
+export interface TransferCompanyAssignmentData {
+  originBusinessId: string;
+  destinationBusinessId: string;
+  roleId: string;
+  storeId?: string | null;
+  positionId?: string | null;
+}
+
+/** Opción de miembro activo para asignarle otro rol o alcance. */
+export interface CompanyMemberOption {
+  userId: string;
+  name: string;
+  email: string;
+}
+
 /** Canal de entrega elegido al crear una invitación de personal. */
 export type InvitationChannel = 'email' | 'whatsapp';
 
@@ -95,11 +126,24 @@ export interface CompanyInvitation {
   storeId: string | null;
   positionId: string | null;
   businessId: string | null;
+  channel?: InvitationChannel;
+  emailDelivered?: boolean;
   status: string;
   participationPercentage: number | null;
   expiresAt: string | null;
   createdAt: string | null;
   url?: string;
+}
+
+/** Fila enriquecida para la tabla de invitaciones (etiquetas y alcance). */
+export interface CompanyInvitationRow {
+  invitation: CompanyInvitation;
+  typeLabel: string;
+  statusLabel: string;
+  channelLabel: string;
+  storeName: string;
+  positionName: string;
+  businessLabel: string;
 }
 
 export interface CreateCompanyInvitationData {

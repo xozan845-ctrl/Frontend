@@ -333,10 +333,25 @@
               >
                 {{ accepting() ? 'Aceptando…' : 'Crear mi cuenta y entrar' }}
               </button>
+              @if (authenticated()) {
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="accepting()"
+                  data-testid="incorporation-accept-existing"
+                  (click)="acceptExisting()"
+                >
+                  <i class="fa-solid fa-user-check text-xs" aria-hidden="true"></i>
+                  {{ accepting() ? 'Aceptando…' : 'Aceptar con mi cuenta actual' }}
+                </button>
+              }
               <p class="text-center text-[11px] text-slate-400">
                 ¿Ya tienes una cuenta?
-                <a routerLink="/login" class="font-bold text-accent-600 hover:underline"
-                  >Inicia sesión</a
+                <a
+                  [routerLink]="loginLink()"
+                  class="font-bold text-accent-600 hover:underline"
+                  data-testid="incorporation-login-link"
+                  >Inicia sesión para aceptar</a
                 >
               </p>
             </form>

@@ -4,14 +4,18 @@ import { Observable, forkJoin, map, of } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { AuthStore, isCompanyOwnerRole } from '@domains/session/public-api';
+import { PERSONAL_PERMISSIONS } from '../../constants/personal-permissions.constants';
 import type {
   CompanyAssignment,
   CompanyInvitation,
+  CompanyMemberOption,
   CompanyPosition,
   CompanyRole,
+  CreateCompanyAssignmentData,
   CreateCompanyInvitationData,
   CreateCompanyPositionData,
   CreateCompanyRoleData,
+  TransferCompanyAssignmentData,
   UpdateCompanyAssignmentData,
   UpdateCompanyInvitationData,
   UpdateCompanyPositionData,
@@ -21,6 +25,7 @@ import { CompanyPersonalService } from '../../services/company-personal/company-
 import type { CompanyPersonalState } from './company-personal.state';
 
 const initialState: CompanyPersonalState = {
+  permissions: [],
   roles: [],
   positions: [],
   assignments: [],
@@ -53,6 +58,23 @@ export const CompanyPersonalStore = signalStore(
       activeAssignments: computed(() =>
         store.assignments().filter((assignment) => assignment.status !== 'finalizada'),
       ),
+      historyAssignments: computed(() =>
+        store.assignments().filter((assignment) => assignment.status === 'finalizada'),
+      ),
+      memberOptions: computed<CompanyMemberOption[]>(() => {
+        const members = new Map<string, CompanyMemberOption>();
+        for (const assignment of store.assignments()) {
+          if (assignment.status === 'finalizada' || !assignment.userId) continue;
+          if (!members.has(assignment.userId)) {
+            members.set(assignment.userId, {
+              userId: assignment.userId,
+              name: assignment.userName || assignment.userEmail || assignment.userId,
+              email: assignment.userEmail,
+            });
+          }
+        }
+        return [...members.values()];
+      }),
     };
   }),
   withMethods(
@@ -63,14 +85,22 @@ export const CompanyPersonalStore = signalStore(
     ) => {
       const load = (companyId: string): Observable<void> => {
         patchState(store, { loading: true, error: null });
+        const permissions$ =
+          typeof service.listPermissions === 'function'
+            ? service
+                .listPermissions(companyId)
+                .pipe(catchError(() => of([...PERSONAL_PERMISSIONS])))
+            : of([...PERSONAL_PERMISSIONS]);
         return forkJoin([
+          permissions$,
           service.listRoles(companyId),
           service.listPositions(companyId),
           service.listAssignments(companyId),
           service.listInvitations(companyId),
         ]).pipe(
-          tap(([roles, positions, assignments, invitations]) =>
+          tap(([permissions, roles, positions, assignments, invitations]) =>
             patchState(store, {
+              permissions,
               roles,
               positions,
               assignments,
@@ -269,6 +299,85 @@ export const CompanyPersonalStore = signalStore(
           );
         },
 
+        createAssignment(
+          companyId: string,
+          data: CreateCompanyAssignmentData,
+        ): Observable<CompanyAssignment | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.createAssignment(companyId, data).pipe(
+            switchMap((assignment) =>
+              reloadAssignments(companyId).pipe(
+                tap((assignments) => patchState(store, { assignments })),
+                map(() => assignment),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Asignación creada.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo crear la asignación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
+        transferAssignment(
+          companyId: string,
+          userId: string,
+          data: TransferCompanyAssignmentData,
+        ): Observable<boolean> {
+          patchState(store, { saving: true, saveError: null });
+          return service.transferAssignment(companyId, userId, data).pipe(
+            switchMap(() =>
+              reloadAssignments(companyId).pipe(
+                tap((assignments) => patchState(store, { assignments })),
+                map(() => true),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess('Asignación transferida.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo transferir la asignación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
+            }),
+          );
+        },
+
+        setAssignmentStatus(
+          companyId: string,
+          assignmentId: string,
+          status: 'activa' | 'suspendida',
+        ): Observable<CompanyAssignment | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.updateAssignment(companyId, assignmentId, { status }).pipe(
+            switchMap((assignment) =>
+              reloadAssignments(companyId).pipe(
+                tap((assignments) => patchState(store, { assignments })),
+                map(() => assignment),
+              ),
+            ),
+            tap(() => {
+              patchState(store, { saving: false, saveError: null });
+              notifications.showSuccess(
+                status === 'suspendida' ? 'Asignación suspendida.' : 'Asignación reactivada.',
+              );
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo actualizar la asignación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
         updateAssignment(
           companyId: string,
           assignmentId: string,
@@ -392,6 +501,35 @@ export const CompanyPersonalStore = signalStore(
               patchState(store, { saving: false, saveError: message });
               notifications.showError(message);
               return of(false);
+            }),
+          );
+        },
+
+        resendInvitation(
+          companyId: string,
+          invitationId: string,
+        ): Observable<CompanyInvitation | null> {
+          patchState(store, { saving: true, saveError: null, lastInvitation: null });
+          return service.resendInvitation(companyId, invitationId).pipe(
+            switchMap((invitation) =>
+              reloadInvitations(companyId).pipe(
+                tap((invitations) => patchState(store, { invitations })),
+                map(() => invitation),
+              ),
+            ),
+            tap((invitation) => {
+              patchState(store, {
+                saving: false,
+                saveError: null,
+                lastInvitation: invitation,
+              });
+              notifications.showSuccess('Invitación reenviada. Comparte el enlace nuevo.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo reenviar la invitación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
             }),
           );
         },

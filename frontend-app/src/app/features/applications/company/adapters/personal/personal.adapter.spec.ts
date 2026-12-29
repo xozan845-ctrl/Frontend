@@ -2,6 +2,7 @@ import {
   adaptAssignmentFromBackend,
   adaptIncorporationFromBackend,
   adaptInvitationFromBackend,
+  adaptPermissionListFromBackend,
   adaptPositionFromBackend,
   adaptRoleFromBackend,
 } from './personal.adapter';
@@ -87,6 +88,46 @@ describe('personal.adapter', () => {
     ).toBeNull();
   });
 
+  it('debe normalizar canal, estado de correo, metadata y catálogo de permisos', () => {
+    expect(
+      adaptInvitationFromBackend({
+        ...PERSONAL_INVITATIONS_FIXTURE.data[0],
+        canal: 'whatsapp',
+        correo_enviado: false,
+      }),
+    ).toMatchObject({ channel: 'whatsapp', emailDelivered: false });
+    expect(adaptInvitationFromBackend({ ...PERSONAL_INVITATIONS_FIXTURE.data[0] })).toMatchObject({
+      channel: 'email',
+    });
+    expect(
+      adaptPositionFromBackend({
+        ...PERSONAL_POSITIONS_FIXTURE.data[0],
+        tienda_nombre: 'Centro',
+        metadata: { zona: 'mostrador' },
+      }),
+    ).toMatchObject({ storeName: 'Centro', metadata: { zona: 'mostrador' } });
+    expect(
+      adaptPermissionListFromBackend({
+        data: [
+          {
+            codigo: 'auditoria.leer',
+            modulo: 'identity',
+            nombre: 'Leer auditoría',
+            descripcion: 'Consultar cambios.',
+          },
+          { modulo: 'sin-codigo' },
+        ],
+      }),
+    ).toEqual([
+      {
+        code: 'auditoria.leer',
+        module: 'identity',
+        label: 'Leer auditoría',
+        description: 'Consultar cambios.',
+      },
+    ]);
+  });
+
   it('debe devolver null sin id y tolerar respuestas vacías', () => {
     expect(adaptRoleFromBackend({ nombre: 'Sin id' })).toBeNull();
     expect(adaptPositionFromBackend(null)).toBeNull();
@@ -94,5 +135,6 @@ describe('personal.adapter', () => {
     expect(adaptInvitationFromBackend(null)).toBeNull();
     expect(adaptIncorporationFromBackend(null)).toBeNull();
     expect(adaptIncorporationFromBackend({})).toBeNull();
+    expect(adaptPermissionListFromBackend(null)).toEqual([]);
   });
 });

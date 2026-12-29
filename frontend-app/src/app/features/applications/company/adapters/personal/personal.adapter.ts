@@ -5,7 +5,19 @@ import type {
   CompanyPosition,
   CompanyRole,
   IncorporationInvitation,
+  InvitationChannel,
+  PersonalPermission,
 } from '../../models/personal.model';
+
+function plainObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function channel(record: Record<string, unknown>): InvitationChannel {
+  return text(record, ['canal', 'channel']) === 'whatsapp' ? 'whatsapp' : 'email';
+}
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   const unwrapped = unwrapApiSingleResponse<Record<string, unknown>>(value);
@@ -77,7 +89,9 @@ export function adaptPositionFromBackend(raw: unknown): CompanyPosition | null {
     name: text(record, ['nombre', 'name']),
     type: text(record, ['tipo', 'type'], 'operativo'),
     storeId: text(record, ['tienda_id', 'tiendaId']) || null,
+    storeName: text(record, ['tienda_nombre', 'tiendaNombre']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,
+    metadata: plainObject(record['metadata']),
     active: record['activo'] !== false,
   };
 }
@@ -127,6 +141,7 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
   if (!record) return null;
   const id = text(record, ['id']);
   if (!id) return null;
+  const delivered = record['correo_enviado'] ?? record['correoEnviado'];
   return {
     id,
     email: text(record, ['correo', 'email']),
@@ -138,6 +153,8 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
     storeId: text(record, ['tienda_id', 'tiendaId']) || null,
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,
+    channel: channel(record),
+    ...(typeof delivered === 'boolean' ? { emailDelivered: delivered } : {}),
     status: text(record, ['estado', 'status'], 'pendiente'),
     participationPercentage: percentage(record, [
       'participacion_porcentaje',
@@ -171,4 +188,23 @@ export function adaptIncorporationFromBackend(raw: unknown): IncorporationInvita
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
     expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
   };
+}
+
+export function adaptPermissionFromBackend(raw: unknown): PersonalPermission | null {
+  const record = asRecord(raw);
+  if (!record) return null;
+  const code = text(record, ['codigo', 'code']);
+  if (!code) return null;
+  return {
+    code,
+    module: text(record, ['modulo', 'module'], 'General'),
+    label: text(record, ['nombre', 'name', 'label'], code),
+    description: text(record, ['descripcion', 'description']),
+  };
+}
+
+export function adaptPermissionListFromBackend(raw: unknown): PersonalPermission[] {
+  return list(raw)
+    .map(adaptPermissionFromBackend)
+    .filter((item): item is PersonalPermission => item !== null);
 }

@@ -3,9 +3,11 @@ import type {
   CompanyInvitation,
   CompanyPosition,
   CompanyRole,
+  PersonalPermission,
 } from '../../models/personal.model';
 
 export interface CompanyPersonalState {
+  permissions: PersonalPermission[];
   roles: CompanyRole[];
   positions: CompanyPosition[];
   assignments: CompanyAssignment[];
