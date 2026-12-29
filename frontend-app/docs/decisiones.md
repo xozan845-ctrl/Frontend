@@ -2391,3 +2391,22 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   panel y el storefront refleja los cambios sin tocar código. Las fixtures de
   contrato, mocks E2E y pruebas de adapter/store/componentes cubren los campos
   nuevos.
+
+## ADR-95: Selector de envíos pendientes en la prueba de entrega (POD)
+
+- **Fecha**: 2026-12-29
+- **Estado**: Aceptado.
+- **Contexto**: la pantalla de POD obligaba a escribir el UUID del envío a
+  mano, sin listar los envíos pendientes ni advertir los que ya tienen
+  evidencia; el endpoint de logística ya devuelve `pod_receptor`,
+  `pod_capturado_en` y el estado del envío.
+- **Decisión**:
+  - `PodStore` carga el listado de envíos (`/admin/envios` para admin,
+    `/empresarios/me/envios` para empresa) con el puerto genérico de recursos,
+    normaliza guía/estado/POD y ofrece solo envíos sin evidencia y no finales.
+  - El componente reemplaza el input de UUID por un selector, muestra la guía y
+    el estado seleccionados, recarga los envíos tras registrar el POD y limpia
+    el formulario.
+- **Consecuencias**: el operador elige el envío real y evita intentos sobre
+  envíos ya entregados/cancelados o con POD registrado. Pruebas de store y
+  componente cubren la carga, el filtrado y el envío del formulario.
