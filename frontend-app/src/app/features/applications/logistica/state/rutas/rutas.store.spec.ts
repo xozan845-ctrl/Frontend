@@ -48,6 +48,18 @@ describe('RutasStore', () => {
       addStop: vi.fn(() => of<Parada>({ ...stop, id: 'parada-2', name: 'Cliente Nuevo' })),
       updateStatus: vi.fn(() => of<Ruta>({ ...route, status: 'en_curso', stops: [] })),
       updateStop: vi.fn(() => of<Parada>({ ...stop, completed: true })),
+      updateRoute: vi.fn((_, input) =>
+        of<Ruta>({ ...route, name: input.name, description: input.description, stops: [] }),
+      ),
+      deleteRoute: vi.fn(() => of<void>(undefined)),
+      assignRoute: vi.fn((_, input) =>
+        of<Ruta>({
+          ...route,
+          assignedPersonalIds: input.personalIds,
+          assignedVehicleId: input.vehicleId,
+          stops: [],
+        }),
+      ),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -209,5 +221,52 @@ describe('RutasStore', () => {
     store.reset();
     expect(store.routes()).toEqual([]);
     expect(store.selectedRouteId()).toBeNull();
+  });
+
+  it('debe editar, asignar y eliminar rutas conservando paradas', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(1));
+
+    store.updateRoute({ routeId: 'ruta-1', input: { name: 'Ruta Nueva', description: 'Desc' } });
+    await vi.waitFor(() => expect(store.selectedRoute()?.name).toBe('Ruta Nueva'));
+    expect(store.selectedRoute()?.stops).toHaveLength(1);
+    expect(store.savingRouteId()).toBeNull();
+    expect(notification.showSuccess).toHaveBeenCalledWith('Ruta actualizada.');
+
+    store.assignRoute({
+      routeId: 'ruta-1',
+      input: { personalIds: ['personal-1', 'personal-2'], vehicleId: 'vehiculo-2' },
+    });
+    await vi.waitFor(() =>
+      expect(store.selectedRoute()?.assignedPersonalIds).toEqual(['personal-1', 'personal-2']),
+    );
+    expect(store.selectedRoute()?.stops).toHaveLength(1);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Ruta asignada.');
+
+    store.deleteRoute('ruta-1');
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(0));
+    expect(store.selectedRouteId()).toBeNull();
+    expect(notification.showSuccess).toHaveBeenCalledWith('Ruta eliminada.');
+  });
+
+  it('debe registrar errores de editar, asignar y eliminar', async () => {
+    const store = setup();
+    store.load();
+    await vi.waitFor(() => expect(store.routes()).toHaveLength(1));
+
+    vi.mocked(repo.updateRoute).mockReturnValue(throwError(() => new Error('fallo edit')));
+    store.updateRoute({ routeId: 'ruta-1', input: { name: 'X', description: '' } });
+    await vi.waitFor(() => expect(store.error()).toBe('fallo edit'));
+    expect(store.savingRouteId()).toBeNull();
+
+    vi.mocked(repo.assignRoute).mockReturnValue(throwError(() => new Error('')));
+    store.assignRoute({ routeId: 'ruta-1', input: { personalIds: [], vehicleId: null } });
+    await vi.waitFor(() => expect(store.error()).toBe('No se pudo asignar la ruta.'));
+
+    vi.mocked(repo.deleteRoute).mockReturnValue(throwError(() => new Error('')));
+    store.deleteRoute('ruta-1');
+    await vi.waitFor(() => expect(store.error()).toBe('No se pudo eliminar la ruta.'));
+    expect(store.routes()).toHaveLength(1);
   });
 });

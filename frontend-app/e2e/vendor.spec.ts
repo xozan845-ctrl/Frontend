@@ -450,6 +450,36 @@ test('R-E-33: el empresario opera las rutas de campo', async ({ page }) => {
   await expect(page.getByTestId('ruta-detail')).toContainText('Cliente Nuevo');
 });
 
+// R-E-48: el empresario edita, asigna y elimina una ruta de campo
+// (`PATCH/DELETE/POST asignar /field/rutas`, ADR-105).
+test('R-E-48: el empresario edita, asigna y elimina una ruta', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/rutas', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('rutas-page')).toBeVisible();
+  await expect(page.getByTestId('ruta-detail')).toBeVisible();
+
+  await page.getByTestId('ruta-edit-name').fill('Ruta Centro Renovada');
+  await page.getByTestId('ruta-edit-save').click();
+  await expect(page.getByTestId('ruta-detail')).toContainText('Ruta Centro Renovada');
+
+  await page.getByTestId('ruta-assign-personal').fill('personal-1, personal-2');
+  await page.getByTestId('ruta-assign-vehicle').fill('vehiculo-2');
+  await page.getByTestId('ruta-assign-save').click();
+  await expect(page.getByTestId('ruta-detail')).toContainText('2 persona(s)');
+  await expect(page.getByTestId('ruta-detail')).toContainText('vehículo asignado');
+
+  await page.getByTestId('parada-new-toggle').click();
+  await page.getByTestId('parada-new-name').fill('Punto Logístico');
+  await page.getByTestId('parada-new-envio').fill('00000000-0000-4000-8000-000000000001');
+  await page.getByTestId('parada-new-receptor').fill('Ana Pérez');
+  await page.getByTestId('parada-new-pod-notas').fill('Recibido en bodega');
+  await page.getByTestId('parada-add-submit').click();
+  await expect(page.locator('[data-testid="parada-row"]')).toHaveCount(3);
+
+  await page.getByTestId('ruta-delete').click();
+  await expect(page.getByTestId('rutas-empty')).toBeVisible();
+});
+
 // R-E-34: el empresario consulta el personal de campo, su disponibilidad y su
 // ubicación reportada (`GET /field/personal`, ADR-40).
 test('R-E-34: el empresario consulta el personal de reparto', async ({ page }) => {

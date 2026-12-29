@@ -41,6 +41,15 @@ export function adaptParadaFromBackend(raw: unknown, routeId = ''): Parada | nul
     references: toText(stop.referencias),
     schedule: toText(stop.horario_atencion ?? stop.horarioAtencion),
     notes: toText(stop.notas),
+    ...(toText(stop.envio_id ?? stop.envioId)
+      ? { envioId: toText(stop.envio_id ?? stop.envioId) }
+      : {}),
+    ...(toText(stop.pod_receptor ?? stop.podReceptor)
+      ? { podReceptor: toText(stop.pod_receptor ?? stop.podReceptor) }
+      : {}),
+    ...(toText(stop.pod_notas ?? stop.podNotas)
+      ? { podNotas: toText(stop.pod_notas ?? stop.podNotas) }
+      : {}),
     createdAt: toText(stop.creado_en ?? stop.creadoEn),
     updatedAt: toText(stop.actualizado_en ?? stop.actualizadoEn),
   };

@@ -76,6 +76,9 @@ describe('RutasComponent', () => {
     createRoute: vi.fn(),
     addStop: vi.fn(),
     updateStatus: vi.fn(),
+    updateRoute: vi.fn(),
+    deleteRoute: vi.fn(),
+    assignRoute: vi.fn(),
     toggleStop: vi.fn(),
   };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
@@ -237,5 +240,88 @@ describe('RutasComponent', () => {
     expect(
       fixture.nativeElement.querySelector('[data-testid="rutas-error"]').textContent,
     ).toContain('No se pudieron cargar las rutas.');
+  });
+
+  it('debe editar, asignar y eliminar la ruta seleccionada', async () => {
+    routes.set([route]);
+    selectedRouteId.set('ruta-1');
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const editName = host.querySelector('[data-testid="ruta-edit-name"]') as HTMLInputElement;
+    expect(editName.value).toBe('Ruta Centro');
+    editName.value = 'Ruta Renovada';
+    editName.dispatchEvent(new Event('input'));
+    const editDesc = host.querySelector(
+      '[data-testid="ruta-edit-description"]',
+    ) as HTMLInputElement;
+    editDesc.value = 'Nueva descripción';
+    editDesc.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="ruta-edit-save"]') as HTMLButtonElement).click();
+    expect(store.updateRoute).toHaveBeenCalledWith({
+      routeId: 'ruta-1',
+      input: { name: 'Ruta Renovada', description: 'Nueva descripción' },
+    });
+
+    const personal = host.querySelector('[data-testid="ruta-assign-personal"]') as HTMLInputElement;
+    personal.value = 'personal-1, personal-2';
+    personal.dispatchEvent(new Event('input'));
+    const vehicle = host.querySelector('[data-testid="ruta-assign-vehicle"]') as HTMLInputElement;
+    vehicle.value = 'vehiculo-2';
+    vehicle.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="ruta-assign-save"]') as HTMLButtonElement).click();
+    expect(store.assignRoute).toHaveBeenCalledWith({
+      routeId: 'ruta-1',
+      input: { personalIds: ['personal-1', 'personal-2'], vehicleId: 'vehiculo-2' },
+    });
+
+    (host.querySelector('[data-testid="ruta-delete"]') as HTMLButtonElement).click();
+    expect(store.deleteRoute).toHaveBeenCalledWith('ruta-1');
+  });
+
+  it('debe enviar vínculo de envío y POD al crear una parada', async () => {
+    routes.set([route]);
+    selectedRouteId.set('ruta-1');
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    (host.querySelector('[data-testid="parada-new-toggle"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const name = host.querySelector('[data-testid="parada-new-name"]') as HTMLInputElement;
+    name.value = 'Punto Logístico';
+    name.dispatchEvent(new Event('input'));
+    const envio = host.querySelector('[data-testid="parada-new-envio"]') as HTMLInputElement;
+    envio.value = 'e-1';
+    envio.dispatchEvent(new Event('input'));
+    const receptor = host.querySelector('[data-testid="parada-new-receptor"]') as HTMLInputElement;
+    receptor.value = 'Ana';
+    receptor.dispatchEvent(new Event('input'));
+    const notas = host.querySelector('[data-testid="parada-new-pod-notas"]') as HTMLInputElement;
+    notas.value = 'Recibido';
+    notas.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('[data-testid="parada-add-submit"]') as HTMLButtonElement).click();
+    expect(store.addStop).toHaveBeenCalledWith({
+      routeId: 'ruta-1',
+      input: {
+        name: 'Punto Logístico',
+        order: 2,
+        type: 'cliente',
+        envioId: 'e-1',
+        podReceptor: 'Ana',
+        podNotas: 'Recibido',
+      },
+    });
+  });
+
+  it('no debe mutar ruta sin selección', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.submitRouteEdit();
+    component.submitAssignment();
+    component.deleteSelectedRoute();
+    expect(store.updateRoute).not.toHaveBeenCalled();
+    expect(store.assignRoute).not.toHaveBeenCalled();
+    expect(store.deleteRoute).not.toHaveBeenCalled();
   });
 });
