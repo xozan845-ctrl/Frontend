@@ -1,0 +1,239 @@
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="configuracion-page">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <nav
+        aria-label="Ruta de navegación"
+        class="mb-2 flex items-center gap-3 text-[10px] font-bold tracking-widest text-slate-400 uppercase"
+      >
+        <span>Logística</span>
+        <span aria-current="page" class="text-accent-600 dark:text-accent-400">Configuración</span>
+      </nav>
+      <h1
+        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+      >
+        Configuración
+      </h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        Ajustes operativos de la empresa: contacto, hora de corte y reglas de entrega.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary self-start sm:self-auto"
+      [disabled]="store.loading()"
+      data-testid="configuracion-refresh"
+      (click)="store.load()"
+    >
+      <i
+        class="fa-solid fa-rotate text-xs"
+        [class.animate-spin]="store.loading()"
+        aria-hidden="true"
+      ></i>
+      Actualizar
+    </button>
+  </header>
+
+  @if (store.error(); as message) {
+    <div
+      class="alert alert-danger flex flex-col gap-2 p-4"
+      role="alert"
+      data-testid="configuracion-error"
+    >
+      <p class="text-sm font-bold">{{ message }}</p>
+      <button type="button" class="btn btn-secondary btn-sm self-start" (click)="store.load()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (store.actionError(); as message) {
+    <div
+      class="alert alert-danger flex flex-col gap-2 p-4"
+      role="alert"
+      data-testid="configuracion-action-error"
+    >
+      <p class="text-sm font-bold">{{ message }}</p>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm self-start"
+        (click)="store.clearActionError()"
+      >
+        Cerrar
+      </button>
+    </div>
+  }
+
+  @if (store.loading() && !store.configuracion()) {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status" aria-live="polite">
+      <span class="sr-only">Cargando configuración…</span>
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+      <app-skeleton-loader height="110px" customClass="rounded-xl" />
+    </div>
+  } @else {
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de configuración">
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Estado</p>
+        <p class="mt-1 font-heading text-xl font-black" data-testid="configuracion-status">
+          {{ store.isConfigured() ? 'Configurada' : 'Sin configurar' }}
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Operación</p>
+        <p
+          class="mt-1 truncate font-heading text-xl font-black"
+          data-testid="configuracion-nombre-resumen"
+        >
+          {{ store.operationName() }}
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Contacto</p>
+        <p class="mt-1 truncate text-xs font-bold" data-testid="configuracion-contacto">
+          {{ store.contactSummary() }}
+        </p>
+        <p class="mt-1 text-[10px] text-slate-400" data-testid="configuracion-hora-corte">
+          Corte: {{ store.cutoffLabel() }}
+        </p>
+      </div>
+      <div class="card p-5">
+        <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Reglas activas</p>
+        <p
+          class="mt-1 font-heading text-xl font-black tabular-nums"
+          data-testid="configuracion-reglas"
+        >
+          {{ store.enabledOptionsCount() }} / 2
+        </p>
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-5 p-5" aria-labelledby="configuracion-form-title">
+      <div>
+        <h2
+          id="configuracion-form-title"
+          class="font-heading text-lg font-black tracking-tight uppercase"
+        >
+          Datos de la operación
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          La hora de corte usa formato de 24 horas (HH:MM). Los campos opcionales pueden quedar
+          vacíos.
+        </p>
+      </div>
+
+      <form
+        class="flex flex-col gap-4"
+        [formGroup]="form"
+        data-testid="configuracion-form"
+        (ngSubmit)="onSave()"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="configuracion-nombre" class="mb-1 block text-xs font-bold">
+              Nombre de la operación
+            </label>
+            <input
+              id="configuracion-nombre"
+              type="text"
+              class="input"
+              formControlName="nombreOperacion"
+              placeholder="Operación logística"
+              data-testid="configuracion-nombre"
+            />
+            @if (form.controls.nombreOperacion.touched && form.controls.nombreOperacion.invalid) {
+              <p class="mt-1 text-[10px] font-bold text-red-600 dark:text-red-400">
+                Ingresa un nombre de 2 a 120 caracteres.
+              </p>
+            }
+          </div>
+          <div>
+            <label for="configuracion-hora-corte" class="mb-1 block text-xs font-bold">
+              Hora de corte
+            </label>
+            <input
+              id="configuracion-hora-corte"
+              type="text"
+              class="input font-mono"
+              formControlName="horaCorte"
+              placeholder="17:00"
+              data-testid="configuracion-hora-corte-input"
+            />
+            @if (form.controls.horaCorte.touched && form.controls.horaCorte.invalid) {
+              <p class="mt-1 text-[10px] font-bold text-red-600 dark:text-red-400">
+                Usa el formato HH:MM (por ejemplo 17:00).
+              </p>
+            }
+          </div>
+          <div>
+            <label for="configuracion-telefono" class="mb-1 block text-xs font-bold">
+              Teléfono de contacto
+            </label>
+            <input
+              id="configuracion-telefono"
+              type="text"
+              class="input"
+              formControlName="telefonoContacto"
+              placeholder="+505 8888 0000"
+              data-testid="configuracion-telefono"
+            />
+            @if (form.controls.telefonoContacto.touched && form.controls.telefonoContacto.invalid) {
+              <p class="mt-1 text-[10px] font-bold text-red-600 dark:text-red-400">
+                Máximo 32 caracteres.
+              </p>
+            }
+          </div>
+          <div>
+            <label for="configuracion-correo" class="mb-1 block text-xs font-bold">
+              Correo de contacto
+            </label>
+            <input
+              id="configuracion-correo"
+              type="email"
+              class="input"
+              formControlName="correoContacto"
+              placeholder="ops@empresa.test"
+              data-testid="configuracion-correo"
+            />
+            @if (form.controls.correoContacto.touched && form.controls.correoContacto.invalid) {
+              <p class="mt-1 text-[10px] font-bold text-red-600 dark:text-red-400">
+                Ingresa un correo válido (máximo 160 caracteres).
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex items-center gap-2 text-xs font-bold">
+            <input
+              type="checkbox"
+              class="checkbox"
+              formControlName="permitirContraentrega"
+              data-testid="configuracion-contraentrega"
+            />
+            Permitir contraentrega
+          </label>
+          <label class="flex items-center gap-2 text-xs font-bold">
+            <input
+              type="checkbox"
+              class="checkbox"
+              formControlName="notificarIncidencias"
+              data-testid="configuracion-notificar"
+            />
+            Notificar incidencias
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary self-start"
+          [disabled]="store.saving()"
+          data-testid="configuracion-save"
+        >
+          <i class="fa-solid fa-floppy-disk text-xs" aria-hidden="true"></i>
+          Guardar configuración
+        </button>
+      </form>
+    </section>
+  }
+</div>

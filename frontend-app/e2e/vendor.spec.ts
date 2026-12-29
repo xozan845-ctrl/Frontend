@@ -482,6 +482,27 @@ test('R-E-35: el empresario gestiona una incidencia de campo', async ({ page }) 
   );
 });
 
+// R-E-46: el empresario ajusta la configuración operativa de logística
+// (`GET/PATCH /logistica/configuracion`, ADR-103).
+test('R-E-46: el empresario ajusta la configuración de logística', async ({ page }) => {
+  await login(page, '/app/empresa/logistica/configuracion', 'empresario-logistica@tienda.test');
+
+  await expect(page.getByTestId('configuracion-page')).toBeVisible();
+  await expect(page.getByTestId('configuracion-status')).toContainText('Configurada');
+  await expect(page.getByTestId('configuracion-nombre-resumen')).toContainText('Operación Centro');
+  await expect(page.getByTestId('configuracion-hora-corte')).toContainText('17:00');
+
+  await page.getByTestId('configuracion-nombre').fill('Operación Norte');
+  await page.getByTestId('configuracion-hora-corte-input').fill('18:30');
+  await page.getByTestId('configuracion-contraentrega').check();
+  await page.getByTestId('configuracion-save').click();
+
+  await expect(page.getByTestId('configuracion-nombre-resumen')).toContainText('Operación Norte');
+  await expect(page.getByTestId('configuracion-hora-corte')).toContainText('18:30');
+  await expect(page.getByTestId('configuracion-reglas')).toContainText('2 / 2');
+  await expect(page.getByTestId('configuracion-nombre')).toHaveValue('Operación Norte');
+});
+
 // R-E-36: el vendedor consulta su almacenamiento, sube un archivo prefirmado
 // y elimina un objeto (ADR-42).
 test('R-E-36: el vendedor sube y elimina archivos', async ({ page }) => {
