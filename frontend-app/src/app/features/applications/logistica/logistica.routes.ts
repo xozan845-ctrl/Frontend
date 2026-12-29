@@ -4,16 +4,19 @@ import { LOGISTICS_COMPANY_REPOSITORY } from './repositories/logistics-company.r
 import { LogisticsCompanyService } from './services/logistics-company/logistics-company.service';
 import { fieldGuard } from '../auth/public-api';
 import { ENVIO_REPOSITORY } from './repositories/envio.repository';
+import { CLIENTE_REPOSITORY } from './repositories/cliente.repository';
 import { INCIDENCIA_REPOSITORY } from './repositories/incidencia.repository';
 import { PEDIDO_REPOSITORY } from './repositories/pedido.repository';
 import { PERSONAL_REPOSITORY } from './repositories/personal.repository';
 import { RUTA_REPOSITORY } from './repositories/ruta.repository';
 import { EnvioService } from './services/envio/envio.service';
+import { ClienteService } from './services/cliente/cliente.service';
 import { IncidenciaService } from './services/incidencia/incidencia.service';
 import { PedidoService } from './services/pedido/pedido.service';
 import { PersonalService } from './services/personal/personal.service';
 import { RutaService } from './services/ruta/ruta.service';
 import { EnviosStore } from './state/envios/envios.store';
+import { ClientesStore } from './state/clientes/clientes.store';
 import { IncidenciasStore } from './state/incidencias/incidencias.store';
 import { LogisticaDashboardStore } from './state/logistica-dashboard/logistica-dashboard.store';
 import { LogisticsCompanyStore } from './state/logistics-company/logistics-company.store';
@@ -94,12 +97,12 @@ export const LOGISTICA_ROUTES: Routes = [
         providers: [EnviosStore, { provide: ENVIO_REPOSITORY, useClass: EnvioService }],
         loadComponent: () => import('./pages/envios/envios.component'),
       },
-      comingSoonRoute(
-        'mapa-clientes',
-        'Mapa de clientes',
-        'La geolocalización de tus clientes y sus rutas asignadas.',
-        'fa-solid fa-map',
-      ),
+      {
+        path: 'mapa-clientes',
+        canActivate: [fieldGuard],
+        providers: [ClientesStore, { provide: CLIENTE_REPOSITORY, useClass: ClienteService }],
+        loadComponent: () => import('./pages/mapa-clientes/mapa-clientes.component'),
+      },
       capabilityRoute('vehiculos', 'flota-vehiculos', 'logistics.vehicles'),
       podRoute('prueba-entrega', 'logistics.pod'),
       {
