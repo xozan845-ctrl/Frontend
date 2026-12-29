@@ -23,6 +23,10 @@ y metadatos.
   La regla se aplica a `dialog`, `[popover]`, los roles `dialog`, `alertdialog`,
   `menu`, `listbox`, `tooltip` y los paneles `.glass-drawer`. Para otras ventanas,
   aplica `.glass-floating` al panel. La capa exterior puede ser translúcida.
+- Controles nativos: `:root`/`.dark` fijan `color-scheme` y las opciones de
+  `<select>`/`<optgroup>` usan `--glass-bg-floating` y `--glass-text` para
+  conservar contraste AA en ambos temas. Prohibido redefinir colores de
+  `option` desde el CSS de un componente.
 - Utilidades `.glass`, `.glass-strong`, `.glass-subtle`, `.glass-hover`,
   `.glass-card`, `.glass-bar`, `.glass-footer` y `.glass-dashed`.
 - Primitivos `.card`, `.btn`, `.input`, `.badge`, `.alert` e `.icon-btn`.

@@ -41,14 +41,9 @@ async function expectReadableOptions(page: Page, labels: string[], dark: boolean
     });
     expect(options.length).toBeGreaterThan(1);
     for (const option of options) {
-      if (dark) {
-        expect(option.scheme).toBe('dark');
-        expect(option.alpha).toBe(255);
-        expect(option.contrast).toBeGreaterThanOrEqual(4.5);
-      } else {
-        expect(option.scheme).not.toBe('dark');
-        expect(option.alpha).toBe(0);
-      }
+      expect(option.scheme).toBe(dark ? 'dark' : 'light');
+      expect(option.alpha).toBe(255);
+      expect(option.contrast).toBeGreaterThanOrEqual(4.5);
     }
   }
 }
@@ -93,6 +88,21 @@ for (const theme of ['dark', 'light']) {
         ['Modalidad logística', 'Tipo de empresa', 'Moneda'],
         theme === 'dark',
       );
+    });
+
+    test('contraste en gestión de negocios', async ({ page }) => {
+      await page.goto('/login?returnUrl=%2Fapp%2Fempresa%2Fnegocios', {
+        waitUntil: 'domcontentloaded',
+      });
+      await page.locator('#email').fill('empresario@tienda.test');
+      await page.locator('#password').fill('secreto1');
+      await page.getByRole('button', { name: 'Ingresar' }).click();
+      await expect(page.getByTestId('company-businesses-page')).toBeVisible();
+
+      await page.getByTestId('company-business-create').click();
+      await expect(page.getByTestId('company-business-modal')).toBeVisible();
+      await page.getByTestId('company-business-vertical').selectOption('retail');
+      await expectReadableOptions(page, ['Vertical', 'Pack'], theme === 'dark');
     });
   });
 }

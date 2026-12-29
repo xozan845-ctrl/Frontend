@@ -114,7 +114,6 @@ import {
     FocusTrapDirective,
   ],
   templateUrl: './company-products.component.html',
-  styleUrl: './company-products.component.css',
 })
 export default class CompanyProductsComponent {
   readonly products = inject(CompanyProductsStore);

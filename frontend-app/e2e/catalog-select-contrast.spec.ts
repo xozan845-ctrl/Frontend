@@ -37,12 +37,8 @@ async function expectReadableOptions(select: Locator, dark: boolean) {
   });
   for (const style of styles) {
     expect(style.dark).toBe(dark);
-    if (dark) {
-      expect(style.alpha).toBe(255);
-      expect(style.contrast).toBeGreaterThanOrEqual(4.5);
-    } else {
-      expect(style.alpha).toBe(0);
-    }
+    expect(style.alpha).toBe(255);
+    expect(style.contrast).toBeGreaterThanOrEqual(4.5);
   }
 }
 

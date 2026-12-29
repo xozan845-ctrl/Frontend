@@ -1,9 +1,0 @@
-:host-context(.dark) input[list],
-:host-context(.dark) select {
-  color-scheme: dark;
-}
-
-:host-context(.dark) select option {
-  background-color: var(--color-slate-950);
-  color: var(--color-slate-100);
-}

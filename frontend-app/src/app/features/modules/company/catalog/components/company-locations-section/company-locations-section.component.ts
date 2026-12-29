@@ -13,7 +13,6 @@ import type {
   standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './company-locations-section.component.html',
-  styleUrl: './company-locations-section.component.css',
 })
 export default class CompanyLocationsSectionComponent {
   readonly locations = input<readonly CompanyLocation[]>([]);
