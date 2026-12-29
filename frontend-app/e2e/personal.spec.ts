@@ -10,7 +10,7 @@ const login = async (page: Page, returnUrl: string, email = 'empresario@tienda.t
   await page.locator('#email').fill(email);
   await page.locator('#password').fill('secreto1');
   await page.getByRole('button', { name: 'Ingresar' }).click();
-  await page.waitForURL(new RegExp(returnUrl.replace(/\//g, '\\/')), { timeout: 30_000 });
+  await page.waitForURL((url) => url.pathname === returnUrl, { timeout: 30_000 });
 };
 
 // R-E-9: cero errores o warnings de consola durante el flujo.
