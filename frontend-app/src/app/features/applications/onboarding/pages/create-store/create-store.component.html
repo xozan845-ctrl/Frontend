@@ -1,5 +1,15 @@
-<div class="min-h-[80vh] app-page-bg px-4 pb-24 transition-colors duration-300 md:pb-8">
-  <div class="mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:grid-cols-2 md:gap-10">
+<div
+  class="app-page-bg relative isolate min-h-[80vh] overflow-clip px-4 pb-24 transition-colors duration-300 md:pb-8"
+>
+  <app-media-background
+    [config]="accessBackground"
+    testId="create-store-background"
+    class="quantum-backdrop"
+    aria-hidden="true"
+  />
+  <div
+    class="relative z-10 mx-auto mt-4 grid w-full max-w-[82rem] gap-6 md:mt-8 md:grid-cols-2 md:gap-10"
+  >
     <div class="company-progress min-w-0 md:p-8 lg:p-12">
       <div class="mb-4 flex items-baseline justify-between gap-2 md:mb-8">
         <h1 class="font-heading text-lg font-bold md:text-4xl xl:text-5xl">Crea tu empresa</h1>

@@ -15,7 +15,7 @@
         aria-hidden="true"
         (error)="onVideoError()"
       >
-        <source [src]="config()?.url ?? ''" [type]="videoMimeType()" />
+        <source [src]="config()?.url ?? ''" [type]="videoMimeType()" (error)="onVideoError()" />
       </video>
     }
 

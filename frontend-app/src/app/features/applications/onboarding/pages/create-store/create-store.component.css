@@ -53,3 +53,13 @@ h2 {
     top: 2rem;
   }
 }
+
+.quantum-backdrop {
+  scale: 1.05;
+  filter: blur(8px);
+  opacity: 0.15;
+}
+
+:host-context(.dark) .quantum-backdrop {
+  opacity: 0.4;
+}
