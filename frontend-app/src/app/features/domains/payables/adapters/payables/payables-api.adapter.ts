@@ -1,3 +1,4 @@
+import { unwrapApiListResponse } from '@core/models/api-response.dto';
 import type {
   CreatePayablePayload,
   PayableRecord,
@@ -57,8 +58,7 @@ export function adaptPayableFromBackend(raw: unknown): PayableRecord | null {
 
 /** Normaliza una lista de cuentas por pagar. */
 export function adaptPayablesFromBackend(response: unknown): PayableRecord[] {
-  if (!Array.isArray(response)) return [];
-  return response
+  return unwrapApiListResponse<unknown>(response)
     .map((raw) => adaptPayableFromBackend(raw))
     .filter((payable): payable is PayableRecord => payable !== null);
 }
