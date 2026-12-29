@@ -44,13 +44,21 @@ export class VendorOfferService implements VendorOfferRepository {
       );
   }
 
-  updatePrice(offerId: string, salePrice: number): Observable<VendorOffer> {
+  updatePrice(
+    offerId: string,
+    salePrice: number,
+    participacionEmpresaPorcentaje?: number | null,
+  ): Observable<VendorOffer> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
+    const body: Record<string, unknown> = { precio_venta: salePrice.toFixed(2) };
+    if (participacionEmpresaPorcentaje !== undefined) {
+      body['participacion_empresa_porcentaje'] = participacionEmpresaPorcentaje;
+    }
     return this.http
       .patch<unknown>(
         `${environment.apiUrl}${this.vendorEndpoint}/productos/${encodeURIComponent(offerId)}`,
-        { precio_venta: salePrice.toFixed(2) },
+        body,
       )
       .pipe(
         map((response) => adaptVendorOfferFromBackend(response)),

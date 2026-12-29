@@ -16,6 +16,7 @@ const offer: VendorOffer = {
   productName: 'Teclado Mecánico',
   basePrice: 1000,
   salePrice: 1150,
+  participacionEmpresaPorcentaje: null,
   stock: 10,
   status: 'activa',
   createdAt: '2026-10-21T00:00:00.000Z',
@@ -96,10 +97,10 @@ describe('VendorOffersStore', () => {
     store.loadPage(1);
     await vi.waitFor(() => expect(store.offers()).toEqual([offer]));
 
-    store.updatePrice({ offerId: 'of-1', salePrice: 1250 });
+    store.updatePrice({ offerId: 'of-1', salePrice: 1250, participacionEmpresaPorcentaje: 15 });
 
     await vi.waitFor(() => expect(store.offers()[0]?.salePrice).toBe(1250));
-    expect(repo.updatePrice).toHaveBeenCalledWith('of-1', 1250);
+    expect(repo.updatePrice).toHaveBeenCalledWith('of-1', 1250, 15);
     expect(store.offers()[0]?.salePrice).toBe(1250);
     expect(store.savingId()).toBeNull();
     expect(notification.showSuccess).toHaveBeenCalledWith('Precio de reventa actualizado.');

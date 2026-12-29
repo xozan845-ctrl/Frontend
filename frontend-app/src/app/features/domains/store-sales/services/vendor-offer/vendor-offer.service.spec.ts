@@ -62,18 +62,41 @@ describe('VendorOfferService', () => {
     build();
     let result: unknown;
 
-    service.updatePrice('of-1', 1250).subscribe((offer) => (result = offer));
+    service.updatePrice('of-1', 1250, 15).subscribe((offer) => (result = offer));
 
     const request = httpMock.expectOne('https://api.test/vendedores/productos/of-1');
     expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({ precio_venta: '1250.00' });
+    expect(request.request.body).toEqual({
+      precio_venta: '1250.00',
+      participacion_empresa_porcentaje: 15,
+    });
     request.flush({
       id: 'of-1',
       producto_nombre: 'Teclado',
       precio_venta: '1250.00',
+      participacion_empresa_porcentaje: 15,
     });
 
-    expect(result).toMatchObject({ id: 'of-1', basePrice: 0, salePrice: 1250 });
+    expect(result).toMatchObject({
+      id: 'of-1',
+      basePrice: 0,
+      salePrice: 1250,
+      participacionEmpresaPorcentaje: 15,
+    });
+  });
+
+  it('debe permitir limpiar la participación empresarial para volver a automático', () => {
+    environment.apiUrl = 'https://api.test';
+    build();
+
+    service.updatePrice('of-1', 1250, null).subscribe();
+
+    const request = httpMock.expectOne('https://api.test/vendedores/productos/of-1');
+    expect(request.request.body).toEqual({
+      precio_venta: '1250.00',
+      participacion_empresa_porcentaje: null,
+    });
+    request.flush({ id: 'of-1', precio_venta: '1250.00' });
   });
 
   it('debe publicar una oferta desde el catálogo', () => {

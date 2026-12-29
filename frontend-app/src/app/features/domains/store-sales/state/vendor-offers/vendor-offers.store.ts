@@ -91,8 +91,8 @@ export const VendorOffersStore = signalStore(
         updatePrice: rxMethod<UpdateOfferPriceData>(
           pipe(
             tap(({ offerId }) => patchState(store, { savingId: offerId, error: null })),
-            switchMap(({ offerId, salePrice }) =>
-              offerRepo.updatePrice(offerId, salePrice).pipe(
+            switchMap(({ offerId, salePrice, participacionEmpresaPorcentaje }) =>
+              offerRepo.updatePrice(offerId, salePrice, participacionEmpresaPorcentaje).pipe(
                 tap((updated) => {
                   patchState(store, {
                     offers: untracked(() => store.offers()).map((offer) =>

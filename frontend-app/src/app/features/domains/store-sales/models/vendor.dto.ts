@@ -66,6 +66,8 @@ export interface BackendOfertaVendedorDTO {
   precioBase?: number | string | null;
   precio_venta?: number | string | null;
   precioVenta?: number | string | null;
+  participacion_empresa_porcentaje?: number | string | null;
+  participacionEmpresaPorcentaje?: number | string | null;
   stock?: number | string | null;
   estado?: string | null;
   creado_en?: string | null;

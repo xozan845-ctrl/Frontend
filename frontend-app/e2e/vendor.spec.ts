@@ -154,14 +154,25 @@ test('R-E-23: el vendedor ajusta el precio de reventa', async ({ page }) => {
   await expect(page.locator('[data-testid="offer-row"]')).toHaveCount(2);
   await expect(page.getByTestId('offers-page-indicator')).toContainText('Página 1 de 1');
 
+  await expect(page.getByTestId('participation-explainer')).toBeVisible();
+  await expect(page.getByTestId('participation-explainer')).toContainText(
+    '¿Cómo se reparte una venta?',
+  );
+  await expect(page.getByTestId('participation-example-table')).toContainText('1,010.50');
+  await expect(page.getByTestId('participation-example-table')).toContainText('121.50');
+
   const firstRow = page.locator('[data-testid="offer-row"]').first();
   await expect(firstRow).toContainText('KPBM Shampoo Keratina');
   await expect(firstRow.getByTestId('offer-sale-price')).toContainText('207.00');
+  await expect(firstRow.getByTestId('offer-participation-mode')).toContainText('Automático');
 
   await firstRow.getByTestId('offer-sale-price-input').fill('225.00');
+  await firstRow.getByTestId('offer-participation-input').fill('14');
   await page.getByTestId('save-offer-of-1').click();
 
   await expect(firstRow.getByTestId('offer-sale-price')).toContainText('225.00');
+  await expect(firstRow.getByTestId('offer-participation-mode')).toContainText('Manual');
+  await expect(firstRow.getByTestId('offer-participation-input')).toHaveValue('14');
 });
 
 // R-E-24: el vendedor consulta la ficha de su tienda (`GET /vendedores/me/tienda`,
@@ -172,7 +183,6 @@ test('R-E-24: el vendedor consulta la ficha de su tienda', async ({ page }) => {
   await expect(page.getByTestId('vendor-store-page')).toBeVisible();
   await expect(page.getByTestId('store-name')).toContainText('Tienda Demo');
   await expect(page.getByTestId('store-description')).toContainText('Storefront de demostración');
-  await expect(page.getByTestId('store-participation')).toContainText('100');
 
   await expect(page.getByTestId('store-public-link')).toHaveAttribute(
     'href',
