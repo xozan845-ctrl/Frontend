@@ -28,22 +28,34 @@ describe('ClientService', () => {
     environment.apiUrl = originalApiUrl;
   });
 
-  it('debe buscar clientes con el término (GET /vendedores/clientes?q=)', () => {
+  it('debe buscar clientes en /comercio/clientes y filtrar por el término', () => {
     build();
     let clients: unknown;
 
     service.searchClients('carla').subscribe((result) => (clients = result));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/clientes?q=carla');
+    const request = httpMock.expectOne('https://api.test/comercio/clientes');
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.get('q')).toBe('carla');
-    request.flush({ items: [{ id: 7, nombre: 'Carla López' }] });
+    request.flush({
+      data: [
+        { id: '7', name: 'Carla López', phone: '+505 8765', email: 'carla@test.com' },
+        { id: '8', name: 'Miguel Ruiz', phone: '', email: '' },
+      ],
+    });
 
-    expect(clients).toEqual([{ id: '7', code: '', name: 'Carla López', phone: '', email: '' }]);
+    expect(clients).toEqual([
+      {
+        id: '7',
+        code: '',
+        name: 'Carla López',
+        phone: '+505 8765',
+        email: 'carla@test.com',
+      },
+    ]);
     httpMock.verify();
   });
 
-  it('debe crear un cliente (POST /vendedores/clientes)', () => {
+  it('debe crear un cliente (POST /comercio/clientes)', () => {
     build();
     let client: PosClient | undefined;
 
@@ -51,17 +63,24 @@ describe('ClientService', () => {
       .createClient({ name: 'Nuevo Cliente', phone: '+505 1111 2222', email: 'nuevo@correo.com' })
       .subscribe((result) => (client = result));
 
-    const request = httpMock.expectOne('https://api.test/vendedores/clientes');
+    const request = httpMock.expectOne('https://api.test/comercio/clientes');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      nombre: 'Nuevo Cliente',
-      telefono: '+505 1111 2222',
+      name: 'Nuevo Cliente',
+      phone: '+505 1111 2222',
       email: 'nuevo@correo.com',
     });
-    request.flush({ data: { id: 'vc-9', codigo: 'CL-00009', nombre: 'Nuevo Cliente' } });
+    request.flush({
+      data: {
+        id: 'vc-9',
+        name: 'Nuevo Cliente',
+        phone: '+505 1111 2222',
+        email: 'nuevo@correo.com',
+      },
+    });
 
-    expect(client?.code).toBe('CL-00009');
-    expect(client?.email).toBe('');
+    expect(client?.name).toBe('Nuevo Cliente');
+    expect(client?.email).toBe('nuevo@correo.com');
     httpMock.verify();
   });
 
@@ -72,7 +91,7 @@ describe('ClientService', () => {
     service
       .createClient({ name: 'X', phone: '', email: '' })
       .subscribe({ error: (err: Error) => (error = err) });
-    httpMock.expectOne('https://api.test/vendedores/clientes').flush({ sin: 'id' });
+    httpMock.expectOne('https://api.test/comercio/clientes').flush({ sin: 'id' });
 
     expect(error?.message).toBe('No se pudo interpretar el cliente creado.');
   });
@@ -83,7 +102,7 @@ describe('ClientService', () => {
 
     service.searchClients('').subscribe({ error: (err: Error) => (error = err) });
     httpMock
-      .expectOne('https://api.test/vendedores/clientes?q=')
+      .expectOne('https://api.test/comercio/clientes')
       .flush({}, { status: 500, statusText: 'Server Error' });
 
     expect(error?.message).toBe('No se pudieron cargar los clientes.');
