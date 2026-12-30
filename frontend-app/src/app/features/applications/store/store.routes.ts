@@ -1,6 +1,6 @@
 import { Route, Routes } from '@angular/router';
 import { STORAGE_ROUTES } from '../storage/public-api';
-import { moduleGuard } from '../auth/public-api';
+import { AuthStore, moduleGuard } from '../auth/public-api';
 import { commercialScopeRoutes } from '../workspace/constants/commercial.routes';
 import {
   CLIENT_REPOSITORY,
@@ -202,6 +202,7 @@ export const STORE_ROUTES: Routes = [
         providers: [
           VendorOffersStore,
           { provide: VENDOR_OFFER_REPOSITORY, useClass: VendorOfferService },
+          { provide: CATALOG_PRODUCT_REPOSITORY, useClass: CatalogProductService },
         ],
       },
       {

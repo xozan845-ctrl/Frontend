@@ -34,8 +34,18 @@ describe('createVendorOrdersSource', () => {
     source.updateStatus?.('PED-1', 'completado').subscribe();
 
     expect(repository.listOrders).toHaveBeenCalledTimes(1);
+    expect(repository.listOrders).toHaveBeenCalledWith(undefined);
     expect(repository.getOrder).toHaveBeenCalledWith('PED-1');
     expect(repository.updateStatus).toHaveBeenCalledWith('PED-1', 'completado');
     expect(orders).toEqual([ORDER]);
+  });
+
+  it('debe listar los pedidos de la tienda asignada cuando se indica storeId', () => {
+    const repository = createRepository();
+    const source = createVendorOrdersSource(repository, 'tienda-1');
+
+    source.list().subscribe();
+
+    expect(repository.listOrders).toHaveBeenCalledWith('tienda-1');
   });
 });

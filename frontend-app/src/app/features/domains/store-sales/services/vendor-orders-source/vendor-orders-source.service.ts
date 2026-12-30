@@ -5,9 +5,10 @@ import type { VendorOrderRepository } from '../../repositories/vendor-order.repo
 /** Adapta el puerto de pedidos del vendedor al store compartido (ADR-62). */
 export function createVendorOrdersSource(
   repository: VendorOrderRepository,
+  storeId?: string,
 ): OrdersDataSource<VendorOrder, OrderStatus> {
   return {
-    list: () => repository.listOrders(),
+    list: () => repository.listOrders(storeId),
     detail: (id) => repository.getOrder(id),
     updateStatus: (id, status) => repository.updateStatus(id, status),
   };

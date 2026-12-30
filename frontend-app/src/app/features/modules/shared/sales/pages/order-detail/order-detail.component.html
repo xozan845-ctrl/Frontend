@@ -204,7 +204,11 @@
             Acciones
           </h2>
 
-          @if (nextStatuses().length === 0) {
+          @if (!canUpdateStatus()) {
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-testid="detail-read-only">
+              Tu rol puede consultar este pedido, pero no cambiar su estado.
+            </p>
+          } @else if (nextStatuses().length === 0) {
             <p class="text-sm text-slate-500 dark:text-slate-400" data-testid="detail-final-state">
               Este pedido no admite más cambios de estado.
             </p>

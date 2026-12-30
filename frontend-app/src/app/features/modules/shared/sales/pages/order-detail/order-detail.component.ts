@@ -4,6 +4,7 @@ import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 import { AppDatePipe } from '@shared/pipes/app-date.pipe';
 import { LineTotalPipe } from '@shared/pipes/line-total.pipe';
 import { injectSeoPage } from '@core/services/seo/seo.service';
+import { AuthStore } from '@domains/session/public-api';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { ConfirmModalComponent } from '../../components/confirm-modal/confirm-modal.component';
 import { OrderStatusBadgeComponent } from '@shared/orders/components/order-status-badge/order-status-badge.component';
@@ -40,6 +41,7 @@ export default class OrderDetailComponent {
   /** Parámetro de ruta (`pedidos/:id`) enlazado con `withComponentInputBinding`. */
   readonly id = input.required<string>();
   readonly orders = inject(VendorOrdersStore);
+  private readonly auth = inject(AuthStore);
   private readonly seoService = injectSeoPage(
     'Detalle del pedido — Panel del vendedor',
     'Revisa las líneas, totales y estado de un pedido y actualiza su avance.',
@@ -69,6 +71,24 @@ export default class OrderDetailComponent {
     return order ? ORDER_STATUS_TRANSITIONS[order.status] : [];
   });
 
+  /**
+   * El avance de estado lo autoriza logística/negocio; el personal delegado
+   * solo puede cambiar estados si su rol o permiso lo permite (el backend
+   * sigue validando la acción).
+   */
+  protected readonly canUpdateStatus = computed(() => {
+    const user = this.auth.user();
+    if (!user) return false;
+    if (
+      ['super_admin', 'platform_admin', 'empresario', 'vendedor', 'logistica'].includes(
+        user.role ?? '',
+      )
+    ) {
+      return true;
+    }
+    return !!user.permissions?.includes('logistica.ordenes.actualizar');
+  });
+
   // El SEO toma el id en cuanto el pedido llega.
   private readonly syncOrderSeo = effect(() => {
     const order = this.orders.selectedOrder();
@@ -92,6 +112,7 @@ export default class OrderDetailComponent {
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.orders.clearSelectedOrder());
 
   protected requestStatusChange(status: OrderStatus): void {
+    if (!this.canUpdateStatus()) return;
     this.pendingStatus.set(status);
   }
 
