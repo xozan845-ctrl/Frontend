@@ -133,7 +133,7 @@ test('Superficies de la guía: hero del storefront con fondo multimedia', async 
   await stabilizePage(page);
 
   await expect(hero).toHaveClass(/storefront-hero--media/);
-  await expect(page.locator('[data-testid="storefront-background-image"]')).toBeVisible();
+  await expect(page.locator('[data-testid="storefront-hero-background-image"]')).toBeVisible();
   await shot(page, hero, 'surfaces-storefront-hero-media.png');
 });
 
