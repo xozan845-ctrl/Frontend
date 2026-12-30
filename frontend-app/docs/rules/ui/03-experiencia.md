@@ -33,6 +33,27 @@ y metadatos.
 - Fondos ambientales `app-page-bg`/`app-shell-bg` y fallback
   `@supports not (backdrop-filter: ...)`.
 
+### Refresco visual editorial (guía de colecciones)
+
+- **Paleta y tipografía** (`R-UX-5`): tokens `ink` (`#101114`), `paper`,
+  `canvas` (`#f3f5f7`), `line` (`#dfe3e8`), `muted` (`#56606f`) y `soft`,
+  escalas `slate`/`surface`/`accent` con azul eléctrico `#0055ff`, y familias
+  Outfit (títulos), Plus Jakarta Sans (cuerpo), Anton (display de campaña) y
+  Playfair Display (editorial). Los valores se declaran en `tailwind.config.js`.
+- **Formas y primitivos**: radios 6/10/12/16/18 px y sombras contenidas; `.btn`
+  es píldora y se añaden `.btn-dark` y `.badge-accent` como variantes en
+  `src/styles.css`. El fallback sin `backdrop-filter` y los `--glass-*` siguen
+  siendo la única fuente de verdad (`R-UX-7`).
+- **Storefront**: el hero usa el fondo multimedia real de la tienda
+  (`app-media-background`) con velo editorial y ficha del producto destacado;
+  la plantilla `boutique` aplica Playfair Display y el modo oscuro respeta la
+  preferencia global (`R-UX-3`). `store-settings` ofrece los preajustes `Cota` y
+  `Casa Lino` de la guía.
+- **Regresión visual**: `e2e/surfaces.visual.spec.ts` cubre login claro/oscuro,
+  hero con multimedia, catálogo, planes, analítica de empresa y ajustes de
+  tienda; `glass.visual.spec.ts` y `glass-ai.visual.spec.ts` mantienen las
+  capturas del sistema Glass.
+
 La suite `visual-guards` (`scripts/rules/ui/visual.test.mjs`) verifica:
 
 1. Tokens, utilidades y primitivos.
