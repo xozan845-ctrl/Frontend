@@ -3,7 +3,8 @@
     <p class="text-[10px] font-extrabold tracking-[0.2em] text-accent-600 uppercase">Tienda</p>
     <h1 class="font-heading text-2xl font-extrabold tracking-tight">Inventario y ofertas</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
-      Publica productos del catálogo y define el precio de reventa de tu tienda.
+      Las ofertas se generan automáticamente al publicar productos en el negocio. Ajusta el precio
+      de reventa de tu tienda cuando lo necesites.
     </p>
   </header>
 
@@ -82,9 +83,12 @@
                   type="button"
                   class="btn btn-secondary btn-sm"
                   [attr.data-testid]="'store-inventory-save-' + offer.id"
+                  [attr.aria-label]="'Actualizar precio de reventa de ' + offer.productName"
+                  title="Actualizar precio de reventa"
                   (click)="savePrice(offer.id, offer.basePrice, offer.salePrice)"
                 >
-                  Guardar
+                  <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                  Actualizar precio
                 </button>
               </td>
             </tr>

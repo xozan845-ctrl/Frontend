@@ -1,4 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { minimumResalePrice } from '@core/models/resale-pricing';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
@@ -15,7 +17,7 @@ import type { RepartoEjemploFila, SegmentoReparto } from './products.types';
 @Component({
   selector: 'app-vendor-products',
   standalone: true,
-  imports: [AppCurrencyPipe, SkeletonLoaderComponent],
+  imports: [AppCurrencyPipe, ReactiveFormsModule, RouterLink, SkeletonLoaderComponent],
   templateUrl: './products.component.html',
 })
 export default class VendorProductsComponent {
@@ -24,10 +26,16 @@ export default class VendorProductsComponent {
     'Productos — Panel del vendedor',
     'Consulta tus ofertas publicadas, su stock, el precio de reventa y la participación empresarial.',
   );
+  private readonly fb = inject(FormBuilder);
 
   readonly priceDrafts = signal<Partial<Record<string, number>>>({});
   readonly participationDrafts = signal<Partial<Record<string, number | null>>>({});
   readonly validationError = signal<string | null>(null);
+  readonly showPublishForm = signal(false);
+  readonly publishForm = this.fb.nonNullable.group({
+    itemId: ['', Validators.required],
+    salePrice: [0, [Validators.required, Validators.min(0)]],
+  });
 
   readonly repartoEjemplo: readonly RepartoEjemploFila[] = [
     {
@@ -77,6 +85,48 @@ export default class VendorProductsComponent {
   ];
 
   private readonly loadOffers = this.offers.loadPage(1);
+  private readonly loadProducts = this.offers.loadProducts();
+
+  openPublishForm(): void {
+    this.validationError.set(null);
+    this.showPublishForm.set(true);
+  }
+
+  closePublishForm(): void {
+    if (this.offers.publishing()) return;
+    this.showPublishForm.set(false);
+  }
+
+  publishMinimumPrice(): number {
+    const product = this.offers
+      .publishableProducts()
+      .find((item) => item.id === this.publishForm.controls.itemId.value);
+    return product ? minimumResalePrice(product.basePrice) : 0;
+  }
+
+  selectPublishProduct(): void {
+    const product = this.offers
+      .publishableProducts()
+      .find((item) => item.id === this.publishForm.controls.itemId.value);
+    const salePrice = this.publishForm.controls.salePrice;
+    const minimum = product ? minimumResalePrice(product.basePrice) : 0;
+    salePrice.setValidators([Validators.required, Validators.min(minimum)]);
+    salePrice.setValue(minimum);
+    salePrice.updateValueAndValidity({ emitEvent: false });
+  }
+
+  async publishOffer(): Promise<void> {
+    if (this.publishForm.invalid || this.offers.publishing()) {
+      this.publishForm.markAllAsTouched();
+      return;
+    }
+    this.validationError.set(null);
+    const value = this.publishForm.getRawValue();
+    const ok = await this.offers.publish(value.itemId, Number(value.salePrice));
+    if (!ok) return;
+    this.publishForm.reset({ itemId: '', salePrice: 0 });
+    this.showPublishForm.set(false);
+  }
 
   priceOf(offer: VendorOffer): number {
     return this.priceDrafts()[offer.id] ?? offer.salePrice;

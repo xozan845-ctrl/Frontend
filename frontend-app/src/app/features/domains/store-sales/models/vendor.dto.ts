@@ -57,6 +57,8 @@ export interface BackendOfertaVendedorDTO {
   id?: string | number | null;
   tienda_id?: string | number | null;
   tiendaId?: string | number | null;
+  item_id?: string | number | null;
+  itemId?: string | number | null;
   producto_id?: string | number | null;
   productoId?: string | number | null;
   sku?: string | null;
