@@ -1,9 +1,23 @@
-@if (points().length === 0) {
+@if (points().length === 0 && projected().length === 0) {
   <p class="text-sm text-slate-500 dark:text-slate-400" data-testid="home-line-chart-empty">
     {{ emptyLabel() }}
   </p>
 } @else {
   <div class="flex flex-col gap-2" data-testid="home-line-chart">
+    <div class="chart-legend" data-testid="home-line-chart-legend">
+      @if (points().length > 0) {
+        <span class="legend-item">
+          <i class="legend-line" aria-hidden="true"></i>
+          Real
+        </span>
+      }
+      @if (projected().length > 0) {
+        <span class="legend-item">
+          <i class="legend-line legend-line-projected" aria-hidden="true"></i>
+          Proyección 7 días
+        </span>
+      }
+    </div>
     <svg
       viewBox="0 0 100 40"
       preserveAspectRatio="none"
@@ -11,6 +25,19 @@
       role="img"
       [attr.aria-label]="ariaLabel()"
     >
+      <line class="chart-grid" x1="0" y1="4" x2="100" y2="4" vector-effect="non-scaling-stroke" />
+      <line class="chart-grid" x1="0" y1="20" x2="100" y2="20" vector-effect="non-scaling-stroke" />
+      <line class="chart-axis" x1="0" y1="36" x2="100" y2="36" vector-effect="non-scaling-stroke" />
+      @if (geometry().hasProjection && geometry().splitX !== null) {
+        <line
+          class="chart-divider"
+          [attr.x1]="geometry().splitX"
+          y1="0"
+          [attr.x2]="geometry().splitX"
+          y2="40"
+          vector-effect="non-scaling-stroke"
+        />
+      }
       <polygon [attr.points]="geometry().area" class="chart-area"></polygon>
       <polyline
         [attr.points]="geometry().line"
@@ -19,8 +46,26 @@
         stroke-width="1.5"
         vector-effect="non-scaling-stroke"
       ></polyline>
-      @for (point of geometry().coordinates; track $index) {
+      @for (point of geometry().actualCoordinates; track $index) {
         <circle [attr.cx]="point.x" [attr.cy]="point.y" r="1.1" class="chart-dot"></circle>
+      }
+      @if (geometry().hasProjection) {
+        <polyline
+          [attr.points]="geometry().projectedLine"
+          fill="none"
+          class="chart-line-projected"
+          stroke-width="1.5"
+          stroke-dasharray="2 2"
+          vector-effect="non-scaling-stroke"
+        ></polyline>
+        @for (point of geometry().projectedCoordinates; track $index) {
+          <circle
+            [attr.cx]="point.x"
+            [attr.cy]="point.y"
+            r="1.1"
+            class="chart-dot-projected"
+          ></circle>
+        }
       }
     </svg>
     <div

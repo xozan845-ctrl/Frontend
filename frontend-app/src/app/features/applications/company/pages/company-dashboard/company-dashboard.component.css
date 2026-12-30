@@ -7,3 +7,16 @@
   aspect-ratio: 1;
   border-radius: 50%;
 }
+
+.gauge-skeleton {
+  inline-size: 9rem;
+  block-size: 9rem;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+@media (min-width: 64rem) {
+  .home-history-card {
+    grid-column: span 2;
+  }
+}

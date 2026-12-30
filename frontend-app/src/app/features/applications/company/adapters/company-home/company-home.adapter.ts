@@ -4,10 +4,12 @@ import { computeExpensesSummary } from '@domains/expenses/public-api';
 import type {
   HomeAlert,
   HomeChartPoint,
+  HomeCollectionGauge,
   HomeCommercialBusiness,
   HomeCommercialData,
   HomeCommercialTotals,
   HomeCohort,
+  HomeDonutData,
   HomeEvolutionPoint,
   HomeFinanceCategory,
   HomeFinanceData,
@@ -456,14 +458,153 @@ export function buildHomeKpis(input: {
   ];
 }
 
-export function buildSalesChart(daily: readonly HomeOrdersDay[]): readonly HomeChartPoint[] {
-  return [...daily]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((day) => ({
-      label: day.date.slice(5),
-      value: day.sales,
-      hint: `${day.orders} pedidos`,
+function parseDateKey(key: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function dateKeysBetween(desde: string, hasta: string): string[] {
+  const start = parseDateKey(desde);
+  const end = parseDateKey(hasta);
+  if (!start || !end || start > end) return [];
+  const keys: string[] = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  while (cursor <= end && keys.length < 370) {
+    keys.push(
+      `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`,
+    );
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return keys;
+}
+
+/**
+ * Serie diaria del periodo. Si se indica `period`, rellena con ceros los días sin ventas
+ * para que la línea siempre tenga puntos y se vea la tendencia real del periodo.
+ */
+export function buildSalesChart(
+  daily: readonly HomeOrdersDay[],
+  period?: HomePeriod,
+  now: Date = new Date(),
+): readonly HomeChartPoint[] {
+  if (!period) {
+    return [...daily]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((day) => ({
+        label: day.date.slice(5),
+        value: day.sales,
+        hint: `${day.orders} pedidos`,
+      }));
+  }
+  const range = homePeriodRange(period, now);
+  const byDate = new Map(daily.map((day) => [day.date, day]));
+  return dateKeysBetween(range.desde, range.hasta).map((key) => {
+    const day = byDate.get(key);
+    return {
+      label: key.slice(5),
+      value: day?.sales ?? 0,
+      hint: `${day?.orders ?? 0} pedidos`,
+    };
+  });
+}
+
+/**
+ * Proyección simple de las ventas de los próximos días usando regresión lineal
+ * sobre la serie real del periodo. Devuelve [] si no hay ventas que proyectar.
+ */
+export function buildSalesForecast(
+  daily: readonly HomeOrdersDay[],
+  period: HomePeriod,
+  now: Date = new Date(),
+  horizon = 7,
+): readonly HomeChartPoint[] {
+  const actual = buildSalesChart(daily, period, now);
+  const count = actual.length;
+  if (count === 0 || horizon <= 0 || actual.every((point) => point.value === 0)) return [];
+  const meanX = (count - 1) / 2;
+  const meanY = actual.reduce((sum, point) => sum + point.value, 0) / count;
+  let numerator = 0;
+  let denominator = 0;
+  actual.forEach((point, index) => {
+    numerator += (index - meanX) * (point.value - meanY);
+    denominator += (index - meanX) ** 2;
+  });
+  const slope = denominator === 0 ? 0 : numerator / denominator;
+  const intercept = meanY - slope * meanX;
+  const range = homePeriodRange(period, now);
+  const lastDate = parseDateKey(range.hasta);
+  if (!lastDate) return [];
+  return Array.from({ length: horizon }, (_, index) => {
+    const date = new Date(
+      lastDate.getFullYear(),
+      lastDate.getMonth(),
+      lastDate.getDate() + index + 1,
+    );
+    const projected = Math.max(0, intercept + slope * (count - 1 + index + 1));
+    return {
+      label: `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+      value: Math.round(projected * 100) / 100,
+      hint: 'Proyección',
+    };
+  });
+}
+
+/** Evolución histórica por periodo (meses) para entender el comportamiento pasado. */
+export function buildEvolutionChart(
+  evolution: readonly HomeEvolutionPoint[],
+): readonly HomeChartPoint[] {
+  return [...evolution]
+    .sort((a, b) => a.period.localeCompare(b.period))
+    .slice(-12)
+    .map((point) => ({
+      label: point.period,
+      value: point.sales,
+      hint: `${point.orders} pedidos`,
     }));
+}
+
+/** Participación de ventas por negocio (máximo 5 + Otros) para gráfico de dona. */
+export function buildBusinessDonut(businesses: readonly HomeCommercialBusiness[]): HomeDonutData {
+  const sorted = [...businesses]
+    .filter((business) => business.sales > 0)
+    .sort((a, b) => b.sales - a.sales);
+  const total = sorted.reduce((sum, business) => sum + business.sales, 0);
+  if (total <= 0) return { segments: [], total: 0 };
+  const top = sorted.slice(0, 5);
+  const rest = sorted.slice(5);
+  const values = top.map((business) => ({ label: business.name, value: business.sales }));
+  if (rest.length > 0) {
+    values.push({
+      label: 'Otros',
+      value: rest.reduce((sum, business) => sum + business.sales, 0),
+    });
+  }
+  return {
+    total: roundMoney(total),
+    segments: values.map((item) => ({
+      ...item,
+      share: Math.round((item.value / total) * 1000) / 10,
+    })),
+  };
+}
+
+/** Medidor de cobro del periodo: porcentaje cobrado sobre lo creado/pedidos. */
+export function buildCollectionGauge(orders: HomeOrdersData | null): HomeCollectionGauge {
+  if (!orders) return { percent: 0, detail: 'Sin pedidos en el periodo' };
+  const { collectedSales, createdSales, paidOrders, orders: totalOrders } = orders.totals;
+  const ratio =
+    createdSales > 0
+      ? collectedSales / createdSales
+      : totalOrders > 0
+        ? paidOrders / totalOrders
+        : 0;
+  const percent = Math.min(100, Math.max(0, Math.round(ratio * 100)));
+  return {
+    percent,
+    detail: `${paidOrders} de ${totalOrders} pedidos cobrados`,
+  };
 }
 
 export function buildBusinessBars(

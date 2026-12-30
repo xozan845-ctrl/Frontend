@@ -1,0 +1,57 @@
+<div class="donut-chart" data-testid="home-donut-chart">
+  @if (arcs().length === 0) {
+    <div class="donut-wrap" role="img" [attr.aria-label]="emptyLabel()">
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+      </svg>
+      <div class="donut-center">
+        <span>{{ emptyLabel() }}</span>
+      </div>
+    </div>
+  } @else {
+    <div class="donut-layout">
+      <div class="donut-wrap" role="img" [attr.aria-label]="ariaLabel()">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <circle class="donut-track" cx="21" cy="21" r="15.9155"></circle>
+          @for (arc of arcs(); track $index) {
+            <circle
+              class="donut-segment"
+              [style.stroke]="arc.color"
+              cx="21"
+              cy="21"
+              r="15.9155"
+              [attr.stroke-dasharray]="arc.dasharray"
+              [attr.stroke-dashoffset]="arc.dashoffset"
+            ></circle>
+          }
+        </svg>
+        <div class="donut-center">
+          <span>Total</span>
+          <strong>
+            @if (money()) {
+              {{ total() | appCurrency }}
+            } @else {
+              {{ total() }}
+            }
+          </strong>
+        </div>
+      </div>
+      <ul class="donut-legend">
+        @for (arc of arcs(); track $index) {
+          <li class="legend-row">
+            <span class="legend-dot" [style.background]="arc.color" aria-hidden="true"></span>
+            <span class="legend-label">{{ arc.label }}</span>
+            <span class="legend-value">
+              @if (money()) {
+                {{ arc.value | appCurrency }}
+              } @else {
+                {{ arc.value }}
+              }
+            </span>
+            <span class="legend-share">{{ arc.displayShare }}%</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

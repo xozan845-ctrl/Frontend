@@ -159,6 +159,13 @@ describe('CompanyDashboardComponent', () => {
     kpis: kpiSignal.asReadonly(),
     alerts: alertSignal.asReadonly(),
     salesChart: signal([{ label: '12-01', value: 400 }]).asReadonly(),
+    salesForecast: signal([{ label: '12-02', value: 450 }]).asReadonly(),
+    evolutionChart: signal([{ label: '2026-12', value: 1000 }]).asReadonly(),
+    businessDonut: signal({
+      segments: [{ label: 'Negocio principal', value: 1000, share: 100 }],
+      total: 1000,
+    }).asReadonly(),
+    collectionGauge: signal({ percent: 75, detail: '3 de 4 pedidos cobrados' }).asReadonly(),
     businessBars: signal([{ label: 'Negocio principal', value: 1000 }]).asReadonly(),
     expenseBars: signal([]).asReadonly(),
     statusBars: signal([{ label: 'pagada', value: 3 }]).asReadonly(),
@@ -247,7 +254,13 @@ describe('CompanyDashboardComponent', () => {
     expect(host.textContent).toContain('Negocio principal');
     expect(host.querySelector('[data-testid="home-kpi-sales"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="home-sales-section"] svg')).not.toBeNull();
-    expect(host.querySelector('[data-testid="home-businesses-section"]')).not.toBeNull();
+    expect(
+      host.querySelector('[data-testid="home-sales-section"] polyline.chart-line-projected'),
+    ).not.toBeNull();
+    expect(host.querySelector('[data-testid="home-businesses-section"] svg')).not.toBeNull();
+    expect(host.querySelector('[data-testid="home-history-section"] svg')).not.toBeNull();
+    expect(host.querySelector('[data-testid="home-collection-section"] svg')).not.toBeNull();
+    expect(host.textContent).toContain('ayer, hoy y mañana');
     expect(host.querySelector('[data-testid="home-alert-orders-pending"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="home-finance-section"]')).not.toBeNull();
   });
@@ -276,6 +289,7 @@ describe('CompanyDashboardComponent', () => {
       'Sin conexión',
     );
     expect(host.querySelector('[data-testid="home-businesses-section"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="home-collection-section"]')).not.toBeNull();
     host.querySelector<HTMLButtonElement>('[data-testid="home-sales-error"] button')?.click();
     expect(store.refresh).toHaveBeenCalled();
   });

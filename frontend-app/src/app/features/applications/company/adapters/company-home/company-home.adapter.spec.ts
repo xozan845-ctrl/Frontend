@@ -5,12 +5,16 @@ import {
   adaptHomeOrdersFromBackend,
   adaptHomeTeamFromBackend,
   buildBusinessBars,
+  buildBusinessDonut,
+  buildCollectionGauge,
+  buildEvolutionChart,
   buildExpenseBars,
   buildHomeAlerts,
   buildHomeFinanceData,
   buildHomeKpis,
   buildRetentionBars,
   buildSalesChart,
+  buildSalesForecast,
   buildStatusBars,
   homePeriodRange,
 } from './company-home.adapter';
@@ -322,6 +326,95 @@ describe('company-home.adapter', () => {
     ).toEqual({ label: '2026-11', value: 50, hint: '2 clientes' });
   });
 
+  it('debe rellenar días sin ventas y proyectar los próximos siete días', () => {
+    const daily = [
+      { date: '2026-12-28', orders: 1, sales: 100, pending: 0 },
+      { date: '2026-12-29', orders: 2, sales: 200, pending: 0 },
+    ];
+    const chart = buildSalesChart(daily, '7d', NOW);
+    expect(chart).toHaveLength(7);
+    expect(chart[0]).toEqual({ label: '12-23', value: 0, hint: '0 pedidos' });
+    expect(chart[5]).toEqual({ label: '12-28', value: 100, hint: '1 pedidos' });
+    expect(chart[6]).toEqual({ label: '12-29', value: 200, hint: '2 pedidos' });
+
+    const forecast = buildSalesForecast(daily, '7d', NOW);
+    expect(forecast).toHaveLength(7);
+    expect(forecast[0].label).toBe('12-30');
+    expect(forecast[0].hint).toBe('Proyección');
+    expect(forecast.every((point) => point.value >= 0)).toBe(true);
+    expect(buildSalesForecast([], '7d', NOW)).toEqual([]);
+    expect(
+      buildSalesForecast([{ date: '2026-12-29', orders: 0, sales: 0, pending: 0 }], 'today', NOW),
+    ).toEqual([]);
+    const flatForecast = buildSalesForecast(
+      [{ date: '2026-12-29', orders: 1, sales: 100, pending: 0 }],
+      'today',
+      NOW,
+    );
+    expect(flatForecast).toHaveLength(7);
+    expect(flatForecast.every((point) => point.value === 100)).toBe(true);
+  });
+
+  it('debe construir evolución histórica, dona de negocios y medidor de cobro', () => {
+    expect(
+      buildEvolutionChart([
+        { period: '2026-11', orders: 1, sales: 50 },
+        { period: '2026-12', orders: 2, sales: 100 },
+      ]),
+    ).toEqual([
+      { label: '2026-11', value: 50, hint: '1 pedidos' },
+      { label: '2026-12', value: 100, hint: '2 pedidos' },
+    ]);
+
+    const businesses = Array.from({ length: 7 }, (_, index) => ({
+      id: `n-${index}`,
+      name: `Negocio ${index + 1}`,
+      orders: 1,
+      uniqueClients: 1,
+      sales: (7 - index) * 100,
+      margin: 10,
+    }));
+    const donut = buildBusinessDonut([
+      ...businesses,
+      { ...businesses[0], id: 'zero', name: 'Sin ventas', sales: 0 },
+    ]);
+    expect(donut.total).toBe(2800);
+    expect(donut.segments).toHaveLength(6);
+    expect(donut.segments[5]).toMatchObject({ label: 'Otros', value: 300 });
+    expect(buildBusinessDonut([])).toEqual({ segments: [], total: 0 });
+    const smallDonut = buildBusinessDonut(businesses.slice(0, 2));
+    expect(smallDonut.segments).toHaveLength(2);
+    expect(smallDonut.segments.some((segment) => segment.label === 'Otros')).toBe(false);
+
+    const orders = adaptHomeOrdersFromBackend({
+      data: {
+        totales: {
+          pedidos: 4,
+          pedidos_cobrados: 2,
+          ventas_creadas_cents: 100000,
+          ventas_cobradas_cents: 50000,
+        },
+      },
+    });
+    expect(buildCollectionGauge(orders)).toEqual({
+      percent: 50,
+      detail: '2 de 4 pedidos cobrados',
+    });
+    expect(buildCollectionGauge(null)).toEqual({
+      percent: 0,
+      detail: 'Sin pedidos en el periodo',
+    });
+    const noCreated = adaptHomeOrdersFromBackend({
+      data: { totales: { pedidos: 2, pedidos_cobrados: 1 } },
+    });
+    expect(buildCollectionGauge(noCreated).percent).toBe(50);
+    const noOrders = adaptHomeOrdersFromBackend({ data: { totales: {} } });
+    expect(buildCollectionGauge(noOrders)).toEqual({
+      percent: 0,
+      detail: '0 de 0 pedidos cobrados',
+    });
+  });
+
   it('debe tolerar respuestas nulas o con campos faltantes', () => {
     const commercial = adaptHomeCommercialFromBackend({
       comercial: {
@@ -331,14 +424,15 @@ describe('company-home.adapter', () => {
       },
       clientes: {
         retencion: 'x',
-        cohortes: [{ periodo: '2026-12', meses: [null, { indice: 1 }] }],
+        cohortes: [{ periodo: '2026-12', meses: [null, { indice: 1 }] }, { periodo: '2026-11' }],
       },
     });
     expect(commercial.totals.orders).toBe(0);
     expect(commercial.businesses[0].name).toBe('Negocio');
     expect(commercial.evolution[0].sales).toBe(1);
-    expect(commercial.retention.cohorts).toBe(1);
+    expect(commercial.retention.cohorts).toBe(2);
     expect(commercial.cohorts[0].months[0]).toEqual({ index: 1, retentionPct: 0 });
+    expect(commercial.cohorts[1].months).toEqual([]);
 
     const emptyCommercial = adaptHomeCommercialFromBackend(null);
     expect(emptyCommercial.businesses).toEqual([]);
@@ -470,6 +564,21 @@ describe('company-home.adapter', () => {
     expect(emptyKpis.every((kpi) => kpi.value === 0 || kpi.value === '0% retención mes 1')).toBe(
       true,
     );
+    const negativeKpis = buildHomeKpis({
+      commercial: null,
+      orders: null,
+      finance: { ...finance, cashAvailable: -5 },
+    });
+    expect(negativeKpis.find((kpi) => kpi.testId === 'home-kpi-cash')?.tone).toBe('red');
+    expect(
+      buildHomeAlerts({
+        orders: null,
+        finance: { ...finance, cashAvailable: 10, payablesOverdueCount: 0 },
+        inventory: null,
+        logistics: null,
+        team: null,
+      }),
+    ).toEqual([]);
     expect(buildSalesChart([])).toEqual([]);
     expect(buildBusinessBars([])).toEqual([]);
     expect(buildExpenseBars([])).toEqual([]);

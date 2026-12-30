@@ -80,6 +80,8 @@ describe('CompanyHomeStore', () => {
   };
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 29, 15, 30));
     vi.clearAllMocks();
     repo.getCommercial.mockImplementation(() => of(commercial));
     repo.getOrders.mockImplementation((): Observable<HomeOrdersData> => of(orders));
@@ -88,6 +90,10 @@ describe('CompanyHomeStore', () => {
     repo.getLogistics.mockImplementation(() => of(logistics));
     repo.getTeam.mockImplementation(() => of(team));
     TestBed.resetTestingModule();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('debe cargar todas las secciones y derivar KPIs y alertas', () => {
@@ -99,8 +105,18 @@ describe('CompanyHomeStore', () => {
     expect(store.inventory().status).toBe('ready');
     expect(store.logistics().status).toBe('ready');
     expect(store.team().status).toBe('ready');
+    expect(store.commercialData()).toEqual(commercial);
+    expect(store.ordersData()).toEqual(orders);
+    expect(store.financeData()).toEqual(finance);
+    expect(store.inventoryData()).toEqual(inventory);
+    expect(store.logisticsData()).toEqual(logistics);
+    expect(store.teamData()).toEqual(team);
     expect(store.kpis().find((kpi) => kpi.testId === 'home-kpi-sales')?.value).toBe(100);
-    expect(store.salesChart()).toHaveLength(1);
+    expect(store.salesChart()).toHaveLength(29);
+    expect(store.salesForecast()).toHaveLength(7);
+    expect(store.evolutionChart()).toHaveLength(1);
+    expect(store.businessDonut()).toEqual({ segments: [], total: 0 });
+    expect(store.collectionGauge().percent).toBe(100);
     expect(store.hasAnyData()).toBe(true);
   });
 
@@ -133,6 +149,13 @@ describe('CompanyHomeStore', () => {
     expect(store.hasAnyData()).toBe(false);
     expect(store.periodLabel()).toBe('Mes');
     expect(store.salesChart()).toEqual([]);
+    expect(store.salesForecast()).toEqual([]);
+    expect(store.evolutionChart()).toEqual([]);
+    expect(store.businessDonut()).toEqual({ segments: [], total: 0 });
+    expect(store.collectionGauge()).toEqual({
+      percent: 0,
+      detail: 'Sin pedidos en el periodo',
+    });
     expect(store.businessBars()).toEqual([]);
     expect(store.expenseBars()).toEqual([]);
     expect(store.statusBars()).toEqual([]);

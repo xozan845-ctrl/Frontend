@@ -33,6 +33,12 @@ test('R-AR-12: workspace de empresa en /app/empresa', async ({ page }) => {
   await expect(welcome.getByRole('heading', { name: /^Hola,/i })).toBeVisible();
   await expect(page.getByTestId('home-kpi-sales')).toContainText('C$');
   await expect(page.getByTestId('home-sales-section').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('home-businesses-section').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('home-history-section').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('home-collection-section').locator('svg')).toBeVisible();
+  await expect(
+    page.getByTestId('home-sales-section').getByTestId('home-line-chart-legend'),
+  ).toContainText('Proyección');
   await expect(page.getByTestId('home-alert-inventory-out')).toBeVisible();
 
   await page.getByTestId('company-nav-configuracion').click();

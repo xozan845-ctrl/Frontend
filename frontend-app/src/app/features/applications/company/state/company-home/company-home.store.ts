@@ -5,11 +5,15 @@ import { Observable, forkJoin, of, pipe } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import {
   buildBusinessBars,
+  buildBusinessDonut,
+  buildCollectionGauge,
+  buildEvolutionChart,
   buildExpenseBars,
   buildHomeAlerts,
   buildHomeKpis,
   buildRetentionBars,
   buildSalesChart,
+  buildSalesForecast,
   buildStatusBars,
 } from '../../adapters/company-home/company-home.adapter';
 import { HOME_PERIOD_OPTIONS } from '../../constants/company-home.constants';
@@ -84,7 +88,15 @@ export const CompanyHomeStore = signalStore(
         finance: store.finance().data,
       }),
     ),
-    salesChart: computed(() => buildSalesChart(store.orders().data?.daily ?? [])),
+    salesChart: computed(() =>
+      store.orders().data ? buildSalesChart(store.orders().data!.daily, store.period()) : [],
+    ),
+    salesForecast: computed(() =>
+      store.orders().data ? buildSalesForecast(store.orders().data!.daily, store.period()) : [],
+    ),
+    evolutionChart: computed(() => buildEvolutionChart(store.commercial().data?.evolution ?? [])),
+    businessDonut: computed(() => buildBusinessDonut(store.commercial().data?.businesses ?? [])),
+    collectionGauge: computed(() => buildCollectionGauge(store.orders().data)),
     businessBars: computed(() => buildBusinessBars(store.commercial().data?.businesses ?? [])),
     expenseBars: computed(() => buildExpenseBars(store.finance().data?.expensesByCategory ?? [])),
     retentionBars: computed(() => buildRetentionBars(store.commercial().data?.cohorts ?? [])),

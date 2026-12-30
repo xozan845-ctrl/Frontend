@@ -2260,6 +2260,8 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       }
 
       if (method === 'GET' && path === '/orders/empresa/resumen') {
+        const ahora = new Date();
+        const fechaHoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
         await route.fulfill({
           json: {
             data: {
@@ -2278,7 +2280,7 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
               },
               por_estado: [{ estado: 'pagada', ordenes: 1, total_cents: 230000 }],
               serie_diaria: [
-                { fecha: '2026-12-20', ordenes: 1, ventas_cents: 230000, por_confirmar: 0 },
+                { fecha: fechaHoy, ordenes: 1, ventas_cents: 230000, por_confirmar: 0 },
               ],
             },
           },

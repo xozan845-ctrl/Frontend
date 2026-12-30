@@ -131,8 +131,12 @@ JWT. `hasPermission` traduce las acciones del backend (`catalogo.leer`,
 backend sigue validando la acción fina. El sidebar agrupa los módulos por
 alcance **Empresa** y **Negocio**. En `/app/empresa/inicio`, `company-dashboard`
 muestra el resumen global de la empresa (ADR-96): KPIs comerciales/financieros,
-serie de ventas, distribución por negocio/estado/gastos, retención, inventario,
-logística, equipo, alertas y accesos rápidos. Consume
+gráficos para entender ayer, hoy y mañana —serie temporal de ventas con
+proyección estimada a 7 días, evolución histórica por periodo, dona de
+participación por negocio, medidor de cobro del periodo y barras de
+gastos/estados/retención—, inventario, logística, equipo, alertas y accesos
+rápidos. Las series rellenan con ceros los días sin ventas para no ocultar el
+gráfico cuando el periodo es corto o no hay movimientos. Consume
 `/analytics/empresa/inicio`, `/orders/empresa/resumen?formato=inicio` y los
 repositorios de finanzas/inventario/envíos/liquidaciones con degradación
 parcial; `CompanyHomeStore` y `COMPANY_HOME_REPOSITORY` se proveen en la ruta

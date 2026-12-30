@@ -213,8 +213,12 @@
       <article class="card flex flex-col gap-4 p-5" data-testid="home-sales-section">
         <header class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="font-heading text-lg font-extrabold tracking-tight">Ventas del periodo</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">{{ store.periodLabel() }}</p>
+            <h2 class="font-heading text-lg font-extrabold tracking-tight">
+              Ventas: ayer, hoy y mañana
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              {{ store.periodLabel() }} · serie real y proyección estimada
+            </p>
           </div>
           @if (store.ordersData(); as orders) {
             <div class="text-right">
@@ -241,12 +245,23 @@
         } @else if (store.orders().status === 'loading' && !store.ordersData()) {
           <div class="glass-subtle h-36 animate-pulse rounded-2xl" aria-hidden="true"></div>
         } @else {
-          <app-company-home-line-chart [points]="store.salesChart()" />
+          <app-company-home-line-chart
+            [points]="store.salesChart()"
+            [projected]="store.salesForecast()"
+          />
+          <p class="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+            Mañana: la línea punteada estima los próximos 7 días con la tendencia reciente.
+          </p>
         }
       </article>
 
       <article class="card flex flex-col gap-4 p-5" data-testid="home-businesses-section">
-        <h2 class="font-heading text-lg font-extrabold tracking-tight">Por negocio</h2>
+        <header>
+          <h2 class="font-heading text-lg font-extrabold tracking-tight">
+            Participación por negocio
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Composición de ventas entregadas</p>
+        </header>
         @if (store.commercial().status === 'error' && !store.commercialData()) {
           <div
             class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
@@ -261,10 +276,61 @@
         } @else if (store.commercial().status === 'loading' && !store.commercialData()) {
           <div class="glass-subtle h-36 animate-pulse rounded-2xl" aria-hidden="true"></div>
         } @else {
-          <app-company-home-bar-chart
-            [items]="store.businessBars()"
-            title="Ventas por negocio"
-            emptyLabel="Sin ventas entregadas por negocio"
+          <app-company-home-donut-chart
+            [segments]="store.businessDonut().segments"
+            emptyLabel="Sin ventas por negocio"
+          />
+        }
+      </article>
+    </section>
+
+    <section class="grid gap-5 lg:grid-cols-3">
+      <article
+        class="card home-history-card flex flex-col gap-4 p-5"
+        data-testid="home-history-section"
+      >
+        <header>
+          <h2 class="font-heading text-lg font-extrabold tracking-tight">Evolución histórica</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Ayer · ventas de los últimos periodos
+          </p>
+        </header>
+        @if (store.commercial().status === 'error' && !store.commercialData()) {
+          <div
+            class="alert alert-warning rounded-2xl px-4 py-3 text-sm font-bold"
+            role="alert"
+            data-testid="home-history-error"
+          >
+            {{ store.commercial().error }}
+            <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="refresh()">
+              Reintentar
+            </button>
+          </div>
+        } @else if (store.commercial().status === 'loading' && !store.commercialData()) {
+          <div class="glass-subtle h-36 animate-pulse rounded-2xl" aria-hidden="true"></div>
+        } @else {
+          <app-company-home-line-chart
+            [points]="store.evolutionChart()"
+            emptyLabel="Sin historial de ventas por periodo"
+          />
+        }
+      </article>
+
+      <article class="card flex flex-col gap-4 p-5" data-testid="home-collection-section">
+        <header>
+          <h2 class="font-heading text-lg font-extrabold tracking-tight">Hoy: cobro del periodo</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Porcentaje cobrado sobre lo vendido
+          </p>
+        </header>
+        @if (store.orders().status === 'error' && !store.ordersData()) {
+          <p class="text-sm text-slate-500 dark:text-slate-400">No disponible.</p>
+        } @else if (store.orders().status === 'loading' && !store.ordersData()) {
+          <div class="glass-subtle gauge-skeleton animate-pulse" aria-hidden="true"></div>
+        } @else {
+          <app-company-home-gauge
+            [percent]="store.collectionGauge().percent"
+            [detail]="store.collectionGauge().detail"
           />
         }
       </article>
