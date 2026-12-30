@@ -791,6 +791,18 @@ select optgroup {
   color: #fff;
 }
 
+.badge-dark {
+  background: #101114;
+  border-color: #101114;
+  color: #fff;
+}
+
+.product-badge-new {
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
 .icon-btn {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border-subtle);
@@ -947,15 +959,74 @@ html[data-storefront-mode] .storefront-shell :where(h1, h2, h3, h4, h5, h6, .fon
   border-radius: var(--tienda-radio-bordes, 12px);
 }
 
-/* Hero editorial de la guía: panel tinta con titular display y CTA invertida. */
+.storefront-shell {
+  overflow-x: clip;
+}
+
+/* Superficies suaves derivadas del tema de la tienda (Cota / Casa Lino). */
+html[data-storefront-mode]:not(.dark) .storefront-shell .glass-subtle {
+  background: color-mix(in srgb, var(--tienda-color-primario) 6%, var(--tienda-color-fondo));
+  border-color: color-mix(in srgb, var(--tienda-color-texto) 10%, transparent);
+  box-shadow: none;
+}
+
+html[data-storefront-mode] .storefront-shell .product-card-media {
+  border-radius: var(--tienda-radio-bordes, 12px);
+}
+
+html[data-storefront-mode]:not(.dark) .storefront-shell .product-card-media {
+  background: color-mix(in srgb, var(--tienda-color-primario) 6%, var(--tienda-color-fondo));
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-storefront-mode]:not(.dark) .storefront-shell app-product-card h3,
+html[data-storefront-mode]:not(.dark) .storefront-shell app-product-card .font-heading {
+  color: var(--tienda-color-texto);
+}
+
+html[data-storefront-mode]:not(.dark) .storefront-shell app-product-card .product-card-muted {
+  color: color-mix(in srgb, var(--tienda-color-texto) 60%, var(--tienda-color-fondo));
+}
+
+html[data-storefront-mode]:not(.dark) header.glass-bar {
+  background: var(--tienda-color-fondo);
+  border-bottom-color: color-mix(in srgb, var(--tienda-color-texto) 12%, transparent);
+  box-shadow: none;
+}
+
+html[data-storefront-mode]:not(.dark) footer.glass-footer {
+  background: var(--tienda-color-fondo);
+  border-top-color: color-mix(in srgb, var(--tienda-color-texto) 12%, transparent);
+}
+
+html[data-storefront-mode] .footer-container {
+  max-width: 90rem;
+}
+
+@media (min-width: 1024px) {
+  html[data-storefront-mode] .footer-container {
+    padding-inline: 4rem;
+  }
+}
+
+/* Hero editorial de la guía: campaña a sangre con titular display y CTA invertida. */
 html[data-storefront-mode] .storefront-shell .storefront-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--tienda-color-primario) 80%, transparent);
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
-  padding-block: clamp(3rem, 7vw, 5.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100vw;
+  max-width: 100vw;
+  min-height: clamp(460px, 38vw, 544px);
+  margin-inline: calc(50% - 50vw);
+  margin-bottom: clamp(2.75rem, 4vw, 4rem);
+  border: 0;
+  border-radius: 0;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  padding-inline: 1rem;
   background:
     radial-gradient(
       70% 120% at 100% 0%,
@@ -970,18 +1041,62 @@ html[data-storefront-mode] .storefront-shell .storefront-hero {
   color: #fff;
 }
 
+@media (min-width: 640px) {
+  html[data-storefront-mode] .storefront-shell .storefront-hero {
+    padding-inline: max(1.5rem, calc((100vw - 90rem) / 2 + 1.5rem));
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-storefront-mode] .storefront-shell .storefront-hero {
+    padding-inline: max(4rem, calc((100vw - 90rem) / 2 + 4rem));
+  }
+}
+
 /* Hero sobre el fondo multimedia real de la tienda (lo pinta el shell detrás). */
-.storefront-shell .storefront-hero--media {
+html[data-storefront-mode] .storefront-shell .storefront-hero--media {
   background:
     linear-gradient(
       90deg,
-      rgba(10, 10, 10, 0.86) 0%,
-      rgba(10, 10, 10, 0.6) 55%,
-      rgba(10, 10, 10, 0.32) 100%
+      rgba(10, 10, 10, 0.82) 0%,
+      rgba(10, 10, 10, 0.55) 55%,
+      rgba(10, 10, 10, 0.28) 100%
     ),
-    linear-gradient(180deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.55));
-  border-color: rgba(255, 255, 255, 0.22);
+    linear-gradient(180deg, rgba(10, 10, 10, 0.12), rgba(10, 10, 10, 0.4));
   color: #fff;
+}
+
+.storefront-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storefront-hero__media--desktop {
+  display: none;
+}
+
+.storefront-hero__media--mobile {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .storefront-hero__media--desktop {
+    display: block;
+  }
+
+  .storefront-hero__media--mobile {
+    display: none;
+  }
+}
+
+.storefront-hero-kicker-line {
+  display: inline-block;
+  width: 2.25rem;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .storefront-hero-feature {
@@ -1000,10 +1115,74 @@ html[data-storefront-mode] .storefront-shell .storefront-hero {
   border-color: rgba(255, 255, 255, 0.45);
 }
 
+.storefront-hero-pin {
+  position: absolute;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  color: #101114;
+  transition: transform 0.2s ease;
+}
+
+.storefront-hero-pin::before,
+.storefront-hero-pin::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+}
+
+.storefront-hero-pin::before {
+  inset: 0;
+  background: rgba(255, 255, 255, 0.34);
+  animation: storefrontPinPulse 3.7s ease-out infinite;
+}
+
+.storefront-hero-pin::after {
+  inset: 7px;
+  background: #fff;
+}
+
+.storefront-hero-pin i {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+}
+
+.storefront-hero-pin:hover {
+  transform: scale(1.08);
+}
+
+.storefront-hero-pin--primary {
+  top: 30%;
+  right: 28%;
+}
+
+.storefront-hero-pin--secondary {
+  top: 58%;
+  right: 10%;
+}
+
+@keyframes storefrontPinPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.8);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
 .storefront-shell .storefront-hero .storefront-hero-title {
   font-family: 'Anton', var(--tienda-fuente);
+  font-size: clamp(3.5rem, 8vw, 7.25rem);
+  font-weight: 400;
   letter-spacing: 0.005em;
-  line-height: 0.94;
+  line-height: 0.92;
   text-transform: uppercase;
 }
 
@@ -1019,41 +1198,41 @@ html[data-storefront-mode] .storefront-shell .storefront-hero {
   color: #101114;
 }
 
-.storefront-shell .storefront-hero .btn-secondary {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.62);
-  color: #fff;
-  box-shadow: none;
+.storefront-shell .storefront-hero .btn-primary svg {
+  transition: transform 0.2s ease;
 }
 
-.storefront-shell .storefront-hero .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #fff;
+.storefront-shell .storefront-hero .btn-primary:hover svg {
+  transform: translate(2px, 2px);
 }
 
 .storefront-shell[data-plantilla='minimal'] .storefront-hero {
   align-items: flex-start;
   text-align: left;
-  padding-block: 3rem;
 }
 
 .storefront-shell[data-plantilla='boutique'] .storefront-hero {
-  align-items: center;
-  margin-inline: auto;
-  max-width: 56rem;
-  padding-block: 5rem;
-  text-align: center;
+  align-items: flex-start;
+  margin-inline: calc(50% - 50vw);
+  max-width: 100vw;
+  text-align: left;
 }
 
 .storefront-shell[data-plantilla='boutique'] .storefront-hero .storefront-hero-title {
   font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(3rem, 6.4vw, 5.75rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
-  line-height: 1.02;
+  line-height: 1.04;
   text-transform: none;
 }
 
 .storefront-shell[data-plantilla='boutique'] .storefront-hero__actions {
-  justify-content: center;
+  justify-content: flex-start;
+}
+
+.storefront-shell[data-plantilla='boutique'] .btn {
+  border-radius: var(--tienda-radio-bordes, var(--glass-radius-pill));
 }
 
 .storefront-shell[data-plantilla='boutique'] .storefront-section :where(h2) {

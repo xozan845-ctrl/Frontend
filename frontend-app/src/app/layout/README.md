@@ -35,10 +35,12 @@ IA e invitaciones excluyen el chrome público desde `App`; sus cabeceras interna
 no dependen de este componente.
 
 - En `/tienda/:storeId` el header y el footer usan la identidad de la tienda
-  activa (`ProductStore`): nombre, logo, navegación Inicio/Tienda, redes y
-  políticas, sin contacto ni newsletter de la plataforma. El toggle de tema se
-  oculta porque manda el tema de la tienda. El soporte flotante de plataforma se
-  omite en storefront desde `App`.
+  activa (`ProductStore`): wordmark/logo, navegación editorial
+  (Tienda/Catálogo/Favoritos), buscador con autocompletado en escritorio y
+  búsqueda desplegable en móvil, redes y políticas, sin contacto ni newsletter
+  de la plataforma. El toggle de tema se mantiene cuando el tema efectivo es el
+  global (`defecto`) y se oculta si la tienda define un override propio. El
+  soporte flotante de plataforma se omite en storefront desde `App`.
 - Sin reglas de negocio ni acceso a red.
 - No inyectar stores de feature si la información puede llegar por inputs
   (`R-AR-2`); cuando el chrome necesita estado global, usa la API pública.

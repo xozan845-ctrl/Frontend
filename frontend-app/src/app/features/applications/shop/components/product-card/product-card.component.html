@@ -1,7 +1,7 @@
-<div class="group flex h-full flex-col">
+<div class="product-card group flex h-full flex-col">
   <!-- Image Wrapper -->
   <div
-    class="glass-subtle relative mb-4 aspect-square overflow-hidden rounded-lg transition-shadow duration-300 group-hover:shadow-md"
+    class="product-card-media glass-subtle relative mb-4 aspect-square overflow-hidden rounded-lg transition-shadow duration-300 group-hover:shadow-md"
   >
     <a
       [routerLink]="['/tienda', storeId(), 'producto', product().id]"
@@ -38,10 +38,16 @@
       </div>
     </a>
 
-    <!-- Discount Badge -->
+    <!-- Discount / New Badge -->
     @if (discountPercent()) {
       <span class="badge badge-accent absolute top-3 left-3 z-10 shadow-sm pointer-events-none">
         -{{ discountPercent() }}% OFF
+      </span>
+    } @else if (isNew()) {
+      <span
+        class="product-badge-new badge badge-dark absolute top-3 left-3 z-10 shadow-sm pointer-events-none"
+      >
+        Nuevo
       </span>
     }
 
@@ -81,7 +87,7 @@
   <div class="flex grow flex-col px-0.5">
     <span
       data-testid="product-category"
-      class="text-xs font-medium text-slate-500 dark:text-slate-400"
+      class="product-card-muted text-xs font-medium text-slate-500 dark:text-slate-400"
     >
       {{ product().category }}
     </span>
@@ -104,7 +110,7 @@
     </div>
 
     <p
-      class="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400"
+      class="product-card-muted mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400"
     >
       {{ product().description }}
     </p>
@@ -116,7 +122,7 @@
           {{ product().price | appCurrency }}
         </span>
         @if (product().originalPrice && product().originalPrice! > product().price) {
-          <span class="text-xs font-medium text-slate-400 line-through">
+          <span class="product-card-muted text-xs font-medium text-slate-400 line-through">
             {{ product().originalPrice | appCurrency }}
           </span>
         }
