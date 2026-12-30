@@ -1,0 +1,23 @@
+<div class="gauge" data-testid="home-gauge" role="img" [attr.aria-label]="ariaLabel()">
+  <div class="gauge-ring">
+    <svg viewBox="0 0 42 42" aria-hidden="true">
+      <circle class="gauge-track" cx="21" cy="21" r="15.9155"></circle>
+      <circle
+        class="gauge-value"
+        [class.gauge-low]="tone() === 'low'"
+        [class.gauge-mid]="tone() === 'mid'"
+        cx="21"
+        cy="21"
+        r="15.9155"
+        [attr.stroke-dasharray]="value() + ' ' + (100 - value())"
+      ></circle>
+    </svg>
+    <div class="gauge-center">
+      <strong>{{ value() }}%</strong>
+      <span>Cobrado</span>
+    </div>
+  </div>
+  @if (detail()) {
+    <p class="gauge-detail">{{ detail() }}</p>
+  }
+</div>

@@ -11,6 +11,8 @@ import { CompanyHomeStore } from '../../state/company-home/company-home.store';
 import { HOME_PERIOD_OPTIONS } from '../../constants/company-home.constants';
 import type { HomePeriod } from '../../models/company-home.model';
 import CompanyHomeBarChartComponent from '../../components/company-home-bar-chart/company-home-bar-chart.component';
+import CompanyHomeDonutChartComponent from '../../components/company-home-donut-chart/company-home-donut-chart.component';
+import CompanyHomeGaugeComponent from '../../components/company-home-gauge/company-home-gauge.component';
 import CompanyHomeKpiCardComponent from '../../components/company-home-kpi-card/company-home-kpi-card.component';
 import CompanyHomeLineChartComponent from '../../components/company-home-line-chart/company-home-line-chart.component';
 
@@ -25,6 +27,8 @@ import CompanyHomeLineChartComponent from '../../components/company-home-line-ch
     CompanyHomeKpiCardComponent,
     CompanyHomeLineChartComponent,
     CompanyHomeBarChartComponent,
+    CompanyHomeDonutChartComponent,
+    CompanyHomeGaugeComponent,
   ],
   templateUrl: './company-dashboard.component.html',
   styleUrl: './company-dashboard.component.css',

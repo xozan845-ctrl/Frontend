@@ -165,6 +165,34 @@ export interface HomeChartPoint {
   hint?: string;
 }
 
+export interface HomeDonutSegment {
+  label: string;
+  value: number;
+  share: number;
+}
+
+export interface HomeDonutArc extends HomeDonutSegment {
+  color: string;
+  dasharray: string;
+  dashoffset: string;
+  displayShare: number;
+}
+
+export interface HomeChartCoordinate {
+  x: number;
+  y: number;
+}
+
+export interface HomeDonutData {
+  segments: readonly HomeDonutSegment[];
+  total: number;
+}
+
+export interface HomeCollectionGauge {
+  percent: number;
+  detail: string;
+}
+
 export interface HomeFinanceSources {
   movements: readonly import('@domains/finance/public-api').CashMovement[];
   accounts: readonly import('@domains/banks/public-api').BankAccount[];
