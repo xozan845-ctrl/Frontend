@@ -4639,6 +4639,11 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
         return;
       }
 
+      if (method === 'GET' && /^\/orders\/tienda\/[^/]+$/.test(path)) {
+        await route.fulfill({ json: { data: pedidos } });
+        return;
+      }
+
       if (method === 'GET' && path === '/orders/vendedor/mis-ventas') {
         await route.fulfill({ json: { data: pedidos } });
         return;
