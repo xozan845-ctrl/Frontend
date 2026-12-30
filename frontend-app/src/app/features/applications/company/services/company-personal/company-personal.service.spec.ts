@@ -579,6 +579,9 @@ describe('CompanyPersonalService', () => {
     expect(await firstValueFrom(service.revokeStoreInvitation('e-1', storeInvitation.id))).toBe(
       true,
     );
+    expect(await firstValueFrom(service.revokeStoreInvitation('e-1', 'sin-enlace'))).toBe(true);
+    const defaultBusinessInvitation = await firstValueFrom(service.createStoreInvitation('e-1'));
+    expect(defaultBusinessInvitation.businessId).toBe('negocio-demo');
     expect((await firstValueFrom(service.getPublicStoreInvitation('token'))).valid).toBe(true);
     expect(
       (
@@ -639,6 +642,40 @@ describe('CompanyPersonalService', () => {
     expect(revokeReq.request.method).toBe('POST');
     revokeReq.flush({ ok: true });
     expect(revoked).toBe(true);
+  });
+
+  it('debe seleccionar el enlace activo o el primero y omitir negocio opcional', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let current: unknown = 'pendiente';
+    service.getStoreInvitation('e-1').subscribe((invitation) => (current = invitation));
+    httpMock.expectOne('https://api.test/empresas/e-1/invitaciones/tienda').flush({ data: [] });
+    expect(current).toBeNull();
+
+    let fallback: unknown;
+    service.getStoreInvitation('e-1').subscribe((invitation) => (fallback = invitation));
+    httpMock.expectOne('https://api.test/empresas/e-1/invitaciones/tienda').flush({
+      data: [
+        { ...STORE_INVITATION_FIXTURE.data[0], id: 'enlace-vencido', estado: 'revocada' },
+        { ...STORE_INVITATION_FIXTURE.data[0], id: 'enlace-activo', estado: 'activa' },
+      ],
+    });
+    expect(fallback).toMatchObject({ id: 'enlace-activo' });
+
+    let fallbackOnly: unknown;
+    service.getStoreInvitation('e-1').subscribe((invitation) => (fallbackOnly = invitation));
+    httpMock.expectOne('https://api.test/empresas/e-1/invitaciones/tienda').flush({
+      data: [{ ...STORE_INVITATION_FIXTURE.data[0], id: 'enlace-unico', estado: 'revocada' }],
+    });
+    expect(fallbackOnly).toMatchObject({ id: 'enlace-unico', status: 'revocada' });
+
+    let created: unknown;
+    service.createStoreInvitation('e-1').subscribe((invitation) => (created = invitation));
+    const createReq = httpMock.expectOne('https://api.test/empresas/e-1/invitaciones/tienda');
+    expect(createReq.request.body).toEqual({});
+    createReq.flush({ data: STORE_INVITATION_FIXTURE.data[0] });
+    expect(created).toMatchObject({ id: 'enlace-1' });
   });
 
   it('debe consultar y aceptar el enlace público para crear tienda', () => {
@@ -1093,6 +1130,17 @@ describe('CompanyPersonalService', () => {
       () => service.getIncorporation('token'),
       () => service.acceptIncorporation('token', { name: 'Nuevo', password: 'secreto123' }),
       () => service.acceptExistingIncorporation('token'),
+      () => service.getStoreInvitation('e-1', 'n-1'),
+      () => service.createStoreInvitation('e-1', 'n-1'),
+      () => service.revokeStoreInvitation('e-1', 'enlace-1'),
+      () => service.getPublicStoreInvitation('token-tienda'),
+      () =>
+        service.acceptStoreInvitation('token-tienda', {
+          email: 'vendedor@empresa.test',
+          name: 'Vendedor',
+          password: 'ClaveSegura2026!',
+        }),
+      () => service.acceptExistingStoreInvitation('token-tienda'),
     ];
     for (const call of calls) {
       await expect(firstValueFrom(call())).rejects.toThrow('apiUrl no configurado');
@@ -1139,6 +1187,16 @@ describe('CompanyPersonalService', () => {
     const incorporation = firstValueFrom(service.getIncorporation('token'));
     httpMock.expectOne('https://api.test/incorporaciones/token').flush({});
     await expect(incorporation).rejects.toThrow('No se pudo interpretar la invitación.');
+
+    const createdStoreInvitation = firstValueFrom(service.createStoreInvitation('e-1', 'n-1'));
+    httpMock.expectOne(`${base}/invitaciones/tienda`).flush({});
+    await expect(createdStoreInvitation).rejects.toThrow(
+      'No se pudo interpretar el enlace para crear tienda.',
+    );
+
+    const publicStoreInvitation = firstValueFrom(service.getPublicStoreInvitation('token'));
+    httpMock.expectOne('https://api.test/incorporaciones/tienda/token').flush({ valida: false });
+    await expect(publicStoreInvitation).rejects.toThrow('El enlace no es válido.');
   });
 
   it('debe traducir los errores de cada operación', async () => {
@@ -1273,6 +1331,41 @@ describe('CompanyPersonalService', () => {
         () => service.acceptExistingIncorporation('token'),
         'https://api.test/incorporaciones/token/aceptar-existente',
         'No se pudo aceptar la incorporación con tu cuenta.',
+      ],
+      [
+        () => service.getStoreInvitation('e-1'),
+        `${base}/invitaciones/tienda`,
+        'No se pudo cargar el enlace para crear tienda.',
+      ],
+      [
+        () => service.createStoreInvitation('e-1'),
+        `${base}/invitaciones/tienda`,
+        'No se pudo generar el enlace para crear tienda.',
+      ],
+      [
+        () => service.revokeStoreInvitation('e-1', 'enlace-1'),
+        `${base}/invitaciones/tienda/enlace-1/revocar`,
+        'No se pudo revocar el enlace para crear tienda.',
+      ],
+      [
+        () => service.getPublicStoreInvitation('token-tienda'),
+        'https://api.test/incorporaciones/tienda/token-tienda',
+        'El enlace no es válido o expiró.',
+      ],
+      [
+        () =>
+          service.acceptStoreInvitation('token-tienda', {
+            email: 'vendedor@empresa.test',
+            name: 'Vendedor',
+            password: 'ClaveSegura2026!',
+          }),
+        'https://api.test/incorporaciones/tienda/token-tienda/aceptar',
+        'No se pudo crear tu cuenta con este enlace.',
+      ],
+      [
+        () => service.acceptExistingStoreInvitation('token-tienda'),
+        'https://api.test/incorporaciones/tienda/token-tienda/aceptar-existente',
+        'No se pudo aceptar el enlace con tu cuenta.',
       ],
     ];
 

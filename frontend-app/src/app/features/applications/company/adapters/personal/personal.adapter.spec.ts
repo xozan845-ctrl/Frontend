@@ -136,11 +136,109 @@ describe('personal.adapter', () => {
 
   it('debe devolver null sin id y tolerar respuestas vacías', () => {
     expect(adaptRoleFromBackend({ nombre: 'Sin id' })).toBeNull();
+    expect(adaptRoleFromBackend(null)).toBeNull();
     expect(adaptPositionFromBackend(null)).toBeNull();
     expect(adaptAssignmentFromBackend({})).toBeNull();
+    expect(adaptAssignmentFromBackend(null)).toBeNull();
     expect(adaptInvitationFromBackend(null)).toBeNull();
     expect(adaptIncorporationFromBackend(null)).toBeNull();
     expect(adaptIncorporationFromBackend({})).toBeNull();
+    expect(adaptStoreInvitationFromBackend(null)).toBeNull();
+    expect(adaptPublicStoreInvitationFromBackend(null)).toBeNull();
     expect(adaptPermissionListFromBackend(null)).toEqual([]);
+  });
+
+  it('debe cubrir campos opcionales ausentes en entidades y enlaces', () => {
+    expect(
+      adaptRoleFromBackend({
+        id: 'rol-2',
+        nombre: 'Vendedor',
+        permissions: ['ventas.leer', 'ventas.crear'],
+        activo: false,
+      }),
+    ).toEqual({
+      id: 'rol-2',
+      code: '',
+      name: 'Vendedor',
+      description: '',
+      permissions: ['ventas.leer', 'ventas.crear'],
+      businessId: null,
+      active: false,
+    });
+    expect(adaptRoleFromBackend({ id: 'rol-3', permisos: { acciones: 'no-lista' } })).toEqual({
+      id: 'rol-3',
+      code: '',
+      name: '',
+      description: '',
+      permissions: [],
+      businessId: null,
+      active: true,
+    });
+    expect(adaptPositionFromBackend({ id: 'puesto-2', nombre: 'Mostrador' })).toMatchObject({
+      id: 'puesto-2',
+      type: 'operativo',
+      storeId: null,
+      storeName: null,
+      businessId: null,
+      metadata: null,
+      active: true,
+    });
+    expect(adaptAssignmentFromBackend({ id: 'asignacion-2' })).toMatchObject({
+      id: 'asignacion-2',
+      storeId: null,
+      storeName: null,
+      positionId: null,
+      positionName: null,
+      businessId: null,
+      status: 'activa',
+      startAt: null,
+      endAt: null,
+    });
+    expect(adaptInvitationFromBackend({ id: 'inv-2' })).toEqual({
+      id: 'inv-2',
+      email: '',
+      name: '',
+      type: 'invitacion',
+      roleId: '',
+      roleName: '',
+      storeId: null,
+      positionId: null,
+      businessId: null,
+      channel: 'email',
+      status: 'pendiente',
+      expiresAt: null,
+      createdAt: null,
+    });
+    expect(adaptIncorporationFromBackend({ valida: true })).toEqual({
+      valid: true,
+      email: '',
+      name: '',
+      type: 'invitacion',
+      companyName: '',
+      roleName: '',
+      storeId: null,
+      positionId: null,
+      expiresAt: null,
+    });
+    expect(
+      adaptStoreInvitationFromBackend({
+        id: 'enlace-2',
+        url: '/crear-tienda/token-2',
+      }),
+    ).toEqual({
+      id: 'enlace-2',
+      businessId: null,
+      status: 'activa',
+      expiresAt: null,
+      createdAt: null,
+      url: '/crear-tienda/token-2',
+    });
+    expect(adaptStoreInvitationFromBackend({ id: 'sin-url' })).toBeNull();
+    expect(adaptPublicStoreInvitationFromBackend({ valida: true })).toEqual({
+      valid: true,
+      companyName: '',
+      businessName: '',
+      expiresAt: null,
+    });
   });
 });
