@@ -237,7 +237,7 @@ describe('Header', () => {
     expect(host.textContent).toContain('Catálogo');
     expect(host.textContent).toContain('Favoritos');
     expect(host.textContent).not.toContain('Planes');
-    expect(host.textContent).not.toContain('IA');
+    expect(host.textContent).toContain('IA');
     expect(host.querySelector('input[placeholder^="Buscar productos"]')).not.toBeNull();
     expect(host.querySelector('[aria-label="Cambiar tema"]')).not.toBeNull();
   });
