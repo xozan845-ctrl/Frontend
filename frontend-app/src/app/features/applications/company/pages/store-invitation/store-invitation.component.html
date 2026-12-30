@@ -1,0 +1,343 @@
+<div class="relative min-h-screen overflow-hidden app-page-bg">
+  <div
+    class="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-6 sm:px-6 lg:px-8"
+  >
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-sm text-white shadow-lg shadow-accent-600/25"
+        >
+          <i class="fa-solid fa-store" aria-hidden="true"></i>
+        </span>
+        <span class="font-heading text-sm font-extrabold tracking-[0.18em] uppercase">
+          Crear mi tienda
+        </span>
+      </div>
+      @if (invitation()) {
+        <span
+          class="badge badge-success inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-extrabold tracking-widest uppercase"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
+          Enlace verificado
+        </span>
+      }
+    </header>
+
+    <main class="flex flex-1 items-center py-8 lg:py-12" data-testid="store-invitation-page">
+      @if (loading()) {
+        <div class="card mx-auto w-full max-w-xl p-8" role="status" aria-live="polite">
+          <span class="sr-only">Validando enlace…</span>
+          <app-skeleton-loader height="20px" width="40%" />
+          <app-skeleton-loader height="48px" width="80%" customClass="mt-4" />
+          <app-skeleton-loader height="16px" width="100%" customClass="mt-4" />
+        </div>
+      } @else if (error() && !invitation()) {
+        <div
+          class="card mx-auto w-full max-w-lg p-8 text-center"
+          role="alert"
+          data-testid="store-invitation-error"
+        >
+          <i
+            class="fa-solid fa-circle-exclamation mb-3 text-3xl text-red-500"
+            aria-hidden="true"
+          ></i>
+          <h1 class="font-heading text-xl font-extrabold">No pudimos abrir el enlace</h1>
+          <p class="mt-2 text-sm font-bold text-slate-600 dark:text-slate-300">{{ error() }}</p>
+          <p class="mt-2 text-xs text-slate-400">
+            Pide a la empresa un enlace nuevo o inicia sesión si ya tienes cuenta.
+          </p>
+          <a routerLink="/login" class="btn btn-secondary mt-5">Ir a iniciar sesión</a>
+        </div>
+      } @else if (invitation(); as data) {
+        @if (createdStore(); as store) {
+          <div
+            class="card mx-auto w-full max-w-lg p-8 text-center"
+            data-testid="store-invitation-created"
+          >
+            <i
+              class="fa-solid fa-circle-check mb-3 text-4xl text-accent-500"
+              aria-hidden="true"
+            ></i>
+            <h2 class="font-heading text-2xl font-extrabold">Tu tienda está lista</h2>
+            <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+              Creamos <b>{{ store.name }}</b> dentro de
+              <b>{{ data.businessName || data.companyName }}</b>.
+            </p>
+            @if (sessionRefreshed()) {
+              <button
+                type="button"
+                class="btn btn-primary mt-6"
+                data-testid="store-invitation-go-workspace"
+                (click)="goToWorkspace()"
+              >
+                Ir a mi tienda
+              </button>
+            } @else {
+              <p class="mt-3 text-xs text-amber-600">
+                La tienda se creó, pero no pudimos renovar tu sesión. Inicia sesión de nuevo para
+                entrar.
+              </p>
+              <a
+                class="btn btn-primary mt-5"
+                [routerLink]="['/login']"
+                [queryParams]="{ returnUrl: '/app/tienda/inicio' }"
+              >
+                Iniciar sesión
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="grid w-full gap-8 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-12">
+            <section class="flex flex-col gap-5" data-testid="store-invitation-details">
+              <div>
+                <p
+                  class="flex items-center gap-2 text-[10px] font-extrabold tracking-[0.25em] text-accent-600 uppercase dark:text-accent-400"
+                >
+                  <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+                  Invitación para abrir tienda
+                </p>
+                <div class="mt-4 flex items-center gap-3">
+                  <span
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-600 font-heading text-lg font-extrabold text-white shadow-lg shadow-accent-600/25"
+                  >
+                    {{ companyInitial() }}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
+                      Empresa
+                    </p>
+                    <p class="font-heading text-lg font-extrabold tracking-tight uppercase">
+                      {{ data.companyName }}
+                    </p>
+                  </div>
+                </div>
+                <h1 class="mt-5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  Crea tu tienda en
+                  <span class="block text-accent-600 dark:text-accent-400">{{
+                    data.businessName || data.companyName
+                  }}</span>
+                </h1>
+                <p class="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  Con este enlace creas tu cuenta de vendedor y registras tu propia tienda asociada
+                  al negocio. No necesitas que el empresario cree la tienda por ti.
+                </p>
+              </div>
+              <dl class="grid grid-cols-2 gap-3">
+                <div class="glass-subtle p-4">
+                  <dt class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
+                    Negocio
+                  </dt>
+                  <dd class="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
+                    {{ data.businessName || 'Negocio principal' }}
+                  </dd>
+                </div>
+                <div class="glass-subtle p-4">
+                  <dt class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
+                    Vigencia
+                  </dt>
+                  <dd class="mt-1 text-sm font-extrabold text-slate-900 dark:text-white">
+                    {{ expiresInLabel() }}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            @if (accepted()) {
+              @if (hasStore()) {
+                <section class="card p-6" data-testid="store-invitation-already-store">
+                  <h2 class="font-heading text-xl font-extrabold">Ya tienes una tienda</h2>
+                  <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                    Tu cuenta ya está asociada a una tienda. Entra a tu panel para administrarla.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-primary mt-5"
+                    data-testid="store-invitation-go-workspace"
+                    (click)="goToWorkspace()"
+                  >
+                    Ir a mi tienda
+                  </button>
+                </section>
+              } @else {
+                <section class="card p-6" data-testid="store-invitation-store-card">
+                  <h2 class="font-heading text-xl font-extrabold">Datos de tu tienda</h2>
+                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Se creará dentro de <b>{{ data.businessName || data.companyName }}</b>.
+                  </p>
+                  @if (storeError(); as message) {
+                    <div class="alert alert-danger mt-4 p-3 text-sm" role="alert">
+                      {{ message }}
+                    </div>
+                  }
+                  <form
+                    [formGroup]="storeForm"
+                    (ngSubmit)="submitStore()"
+                    class="mt-5 grid gap-4"
+                    novalidate
+                    data-testid="store-invitation-store-form"
+                  >
+                    <div class="flex flex-col gap-1">
+                      <label for="store-invitation-name" class="text-xs font-bold">Nombre</label>
+                      <input
+                        id="store-invitation-name"
+                        class="input"
+                        formControlName="name"
+                        placeholder="Mi tienda"
+                        data-testid="store-invitation-store-name"
+                      />
+                      @if (invalid('store', 'name')) {
+                        <p class="text-xs font-bold text-red-600">
+                          Escribe un nombre de 2 a 100 caracteres.
+                        </p>
+                      }
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label for="store-invitation-description" class="text-xs font-bold">
+                        Descripción
+                      </label>
+                      <textarea
+                        id="store-invitation-description"
+                        class="input min-h-24"
+                        formControlName="description"
+                        placeholder="Punto de venta principal"
+                        data-testid="store-invitation-store-description"
+                      ></textarea>
+                      @if (invalid('store', 'description')) {
+                        <p class="text-xs font-bold text-red-600">
+                          La descripción no puede superar 500 caracteres.
+                        </p>
+                      }
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      [disabled]="savingStore()"
+                      data-testid="store-invitation-store-submit"
+                    >
+                      {{ savingStore() ? 'Creando tienda…' : 'Crear mi tienda' }}
+                    </button>
+                  </form>
+                </section>
+              }
+            } @else if (authenticated()) {
+              <section class="card p-6" data-testid="store-invitation-existing-card">
+                <h2 class="font-heading text-xl font-extrabold">Continuar con mi cuenta</h2>
+                <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                  Ya tienes una sesión abierta. Continúa para crear tu tienda con esta cuenta.
+                </p>
+                @if (error(); as message) {
+                  <div class="alert alert-danger mt-4 p-3 text-sm" role="alert">
+                    {{ message }}
+                  </div>
+                }
+                <button
+                  type="button"
+                  class="btn btn-primary mt-5"
+                  [disabled]="accepting()"
+                  data-testid="store-invitation-continue"
+                  (click)="continueWithAccount()"
+                >
+                  {{ accepting() ? 'Validando…' : 'Continuar con mi cuenta' }}
+                </button>
+              </section>
+            } @else {
+              <section class="card p-6" data-testid="store-invitation-account-card">
+                <h2 class="font-heading text-xl font-extrabold">Crea tu cuenta</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Después de crear tu cuenta podrás registrar tu tienda.
+                </p>
+                @if (error(); as message) {
+                  <div class="alert alert-danger mt-4 p-3 text-sm" role="alert">
+                    {{ message }}
+                  </div>
+                }
+                <form
+                  [formGroup]="accountForm"
+                  (ngSubmit)="submitAccount()"
+                  class="mt-5 grid gap-4"
+                  novalidate
+                  data-testid="store-invitation-account-form"
+                >
+                  <div class="flex flex-col gap-1">
+                    <label for="store-invitation-account-name" class="text-xs font-bold">
+                      Nombre completo
+                    </label>
+                    <input
+                      id="store-invitation-account-name"
+                      class="input"
+                      formControlName="name"
+                      autocomplete="name"
+                      placeholder="Nombre y apellido"
+                      data-testid="store-invitation-account-name"
+                    />
+                    @if (invalid('account', 'name')) {
+                      <p class="text-xs font-bold text-red-600">
+                        Escribe un nombre de 2 a 120 caracteres.
+                      </p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="store-invitation-account-email" class="text-xs font-bold">
+                      Correo electrónico
+                    </label>
+                    <input
+                      id="store-invitation-account-email"
+                      class="input"
+                      type="email"
+                      formControlName="email"
+                      autocomplete="email"
+                      placeholder="persona@correo.com"
+                      data-testid="store-invitation-account-email"
+                    />
+                    @if (invalid('account', 'email')) {
+                      <p class="text-xs font-bold text-red-600">Correo inválido.</p>
+                    }
+                  </div>
+                  <div class="flex flex-col gap-1">
+                    <label for="store-invitation-account-password" class="text-xs font-bold">
+                      Contraseña
+                    </label>
+                    <input
+                      id="store-invitation-account-password"
+                      class="input"
+                      type="password"
+                      formControlName="password"
+                      autocomplete="new-password"
+                      placeholder="Mínimo 12 caracteres"
+                      data-testid="store-invitation-account-password"
+                    />
+                    @if (invalid('account', 'password')) {
+                      <p class="text-xs font-bold text-red-600">Usa entre 12 y 128 caracteres.</p>
+                    } @else {
+                      <p class="text-[11px] text-slate-400">
+                        Incluye mayúscula, minúscula, número y símbolo.
+                      </p>
+                    }
+                  </div>
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    [disabled]="accepting()"
+                    data-testid="store-invitation-account-submit"
+                  >
+                    {{ accepting() ? 'Creando cuenta…' : 'Crear cuenta y continuar' }}
+                  </button>
+                  <p class="text-center text-[11px] text-slate-400">
+                    ¿Ya tienes una cuenta?
+                    <a
+                      [routerLink]="['/login']"
+                      [queryParams]="{ returnUrl: loginReturnUrl() }"
+                      class="font-bold text-accent-600 hover:underline"
+                      data-testid="store-invitation-login-link"
+                      >Inicia sesión para continuar</a
+                    >
+                  </p>
+                </form>
+              </section>
+            }
+          </div>
+        }
+      }
+    </main>
+  </div>
+</div>

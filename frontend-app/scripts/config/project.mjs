@@ -121,9 +121,8 @@ export const FEATURE_ALLOWED_ROOT_FILES = new Set([
   'public-api.ts',
   'public-ui.ts',
   'README.md',
-  'company-vendors.routes.ts',
   'company-stores.routes.ts',
-  'seller-invitation.routes.ts',
+  'store-invitation.routes.ts',
 ]);
 
 /** Grupos físicos permitidos directamente bajo `src/app/features/` (R-AR-17). */

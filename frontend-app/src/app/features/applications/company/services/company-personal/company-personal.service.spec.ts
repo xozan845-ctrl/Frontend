@@ -10,6 +10,8 @@ import {
   PERSONAL_INVITATIONS_FIXTURE,
   PERSONAL_POSITIONS_FIXTURE,
   PERSONAL_ROLES_FIXTURE,
+  PUBLIC_STORE_INVITATION_FIXTURE,
+  STORE_INVITATION_FIXTURE,
 } from '../../adapters/fixtures/personal.fixture';
 
 const base = 'https://api.test/empresas/e-1';
@@ -308,6 +310,7 @@ describe('CompanyPersonalService', () => {
         positionId: 'puesto-1',
         businessId: 'n-1',
         channel: 'whatsapp',
+        whatsappPhone: '+505 8888-0000',
       })
       .subscribe((invitation) => (created = invitation));
     const createReq = httpMock.expectOne(`${base}/invitaciones/personal`);
@@ -317,6 +320,7 @@ describe('CompanyPersonalService', () => {
       nombre: 'Nuevo',
       tipo: 'contratacion',
       canal: 'whatsapp',
+      whatsapp_phone: '+505 8888-0000',
       rol_empresa_id: 'rol-1',
       tienda_id: 'tienda-1',
       puesto_id: 'puesto-1',
@@ -563,6 +567,143 @@ describe('CompanyPersonalService', () => {
     expect((await firstValueFrom(service.acceptExistingIncorporation('token'))).user.role).toBe(
       'operativo',
     );
+
+    expect(await firstValueFrom(service.getStoreInvitation('e-1', 'negocio-demo'))).toBeNull();
+    const storeInvitation = await firstValueFrom(
+      service.createStoreInvitation('e-1', 'negocio-demo'),
+    );
+    expect(storeInvitation.url).toContain('/crear-tienda/');
+    expect((await firstValueFrom(service.getStoreInvitation('e-1', 'negocio-demo')))?.id).toBe(
+      storeInvitation.id,
+    );
+    expect(await firstValueFrom(service.revokeStoreInvitation('e-1', storeInvitation.id))).toBe(
+      true,
+    );
+    expect((await firstValueFrom(service.getPublicStoreInvitation('token'))).valid).toBe(true);
+    expect(
+      (
+        await firstValueFrom(
+          service.acceptStoreInvitation('token', {
+            email: 'vendedor@demo.test',
+            name: 'Vendedor',
+            password: 'ClaveSegura2026!',
+          }),
+        )
+      ).user.role,
+    ).toBe('vendedor');
+    expect((await firstValueFrom(service.acceptExistingStoreInvitation('token'))).user.role).toBe(
+      'vendedor',
+    );
+  });
+
+  it('debe listar, crear y revocar el enlace para crear tienda', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let current: unknown;
+
+    service
+      .getStoreInvitation('e-1', 'negocio-1')
+      .subscribe((invitation) => (current = invitation));
+    const listReq = httpMock.expectOne(
+      'https://api.test/empresas/e-1/invitaciones/tienda?negocio_id=negocio-1',
+    );
+    expect(listReq.request.method).toBe('GET');
+    listReq.flush(STORE_INVITATION_FIXTURE);
+    expect(current).toMatchObject({ id: 'enlace-1', businessId: 'negocio-1' });
+
+    let created: unknown;
+    service
+      .createStoreInvitation('e-1', 'negocio-1')
+      .subscribe((invitation) => (created = invitation));
+    const createReq = httpMock.expectOne('https://api.test/empresas/e-1/invitaciones/tienda');
+    expect(createReq.request.method).toBe('POST');
+    expect(createReq.request.body).toEqual({ negocio_id: 'negocio-1' });
+    createReq.flush({
+      data: {
+        ...STORE_INVITATION_FIXTURE.data[0],
+        id: 'enlace-2',
+        url_invitacion: 'http://localhost:5173/crear-tienda/token-2',
+      },
+    });
+    expect(created).toMatchObject({
+      id: 'enlace-2',
+      url: `${environment.frontendUrl}/crear-tienda/token-2`,
+    });
+
+    let revoked = false;
+    service.revokeStoreInvitation('e-1', 'enlace-2').subscribe((ok) => (revoked = ok));
+    const revokeReq = httpMock.expectOne(
+      'https://api.test/empresas/e-1/invitaciones/tienda/enlace-2/revocar',
+    );
+    expect(revokeReq.request.method).toBe('POST');
+    revokeReq.flush({ ok: true });
+    expect(revoked).toBe(true);
+  });
+
+  it('debe consultar y aceptar el enlace público para crear tienda', () => {
+    environment.apiUrl = 'https://api.test';
+    environment.apiConfig.dataSource = 'api';
+    build();
+    let publicInvitation: unknown;
+    let createdSession: unknown;
+    let existingSession: unknown;
+
+    service
+      .getPublicStoreInvitation('token-tienda')
+      .subscribe((invitation) => (publicInvitation = invitation));
+    const publicReq = httpMock.expectOne('https://api.test/incorporaciones/tienda/token-tienda');
+    expect(publicReq.request.method).toBe('GET');
+    publicReq.flush(PUBLIC_STORE_INVITATION_FIXTURE);
+    expect(publicInvitation).toMatchObject({
+      valid: true,
+      companyName: 'Empresa Demo',
+      businessName: 'Negocio Principal',
+    });
+
+    service
+      .acceptStoreInvitation('token-tienda', {
+        email: 'vendedor@empresa.test',
+        name: 'Vendedor',
+        password: 'ClaveSegura2026!',
+      })
+      .subscribe((session) => (createdSession = session));
+    const acceptReq = httpMock.expectOne(
+      'https://api.test/incorporaciones/tienda/token-tienda/aceptar',
+    );
+    expect(acceptReq.request.method).toBe('POST');
+    expect(acceptReq.request.body).toEqual({
+      correo: 'vendedor@empresa.test',
+      nombre: 'Vendedor',
+      contrasena: 'ClaveSegura2026!',
+    });
+    acceptReq.flush({
+      access_token: 'token-vendedor',
+      usuario: {
+        id: 'u-vendedor',
+        nombre: 'Vendedor',
+        correo: 'vendedor@empresa.test',
+        rol: 'vendedor',
+        tenant_id: 'e-1',
+        negocio_id: 'n-1',
+      },
+    });
+    expect(createdSession).toMatchObject({
+      user: { role: 'vendedor', tenantId: 'e-1', negocioId: 'n-1' },
+    });
+
+    service
+      .acceptExistingStoreInvitation('token-tienda')
+      .subscribe((session) => (existingSession = session));
+    const existingReq = httpMock.expectOne(
+      'https://api.test/incorporaciones/tienda/token-tienda/aceptar-existente',
+    );
+    expect(existingReq.request.method).toBe('POST');
+    existingReq.flush({
+      access_token: 'token-vendedor',
+      usuario: { id: 'u-vendedor', correo: 'vendedor@empresa.test', rol: 'vendedor' },
+    });
+    expect(existingSession).toMatchObject({ user: { role: 'vendedor' } });
   });
 
   it('debe conservar estado mutable en mock para roles, puestos y equipo', async () => {

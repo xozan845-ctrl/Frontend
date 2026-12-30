@@ -2,6 +2,8 @@
 export interface CompanyStore {
   id: string;
   companyId: string;
+  /** Negocio al que pertenece la tienda (`negocio_id`), si el contrato lo expone. */
+  businessId?: string | null;
   ownerUserId: string;
   sellerId: string;
   name: string;

@@ -87,9 +87,12 @@ export function adaptCompanyStoreFromBackend(raw: unknown): CompanyStore | null 
   const logoObjectId = toText(store.logo_objeto_id ?? store.logoObjectId);
   const logoUrl = toText(store.logo_url ?? store.logoUrl ?? store.imagen_url ?? store.imagenUrl);
 
+  const businessId = readText(store.negocio_id, store.negocioId);
+
   return {
     id: String(store.id),
     companyId: toText(store.empresa_id ?? store.empresaId),
+    ...(businessId ? { businessId } : {}),
     ownerUserId: toText(store.propietario_usuario_id ?? store.propietarioUsuarioId),
     sellerId: toText(store.vendedor_id ?? store.vendedorId),
     name: toText(store.nombre) || 'Tienda',

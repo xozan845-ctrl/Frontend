@@ -1,4 +1,4 @@
-import { Route, Routes } from '@angular/router';
+import { PartialMatchRouteSnapshot, Route, Routes } from '@angular/router';
 import { moduleGuard } from '../auth/public-api';
 import { commercialScopeRoutes } from '../workspace/constants/commercial.routes';
 import { companyGuard } from './guards/company/company.guard';
@@ -74,16 +74,26 @@ const companySoonRoute = (
 /** Rutas del workspace del propietario (`R-AR-12`, `R-SE-6`). */
 export const COMPANY_INVITATION_ROUTES: Routes = [
   {
+    // Enlaces legados de vendedor: redirige al flujo vigente de incorporación
+    // en lugar de llamar a endpoints retirados.
     path: 'registro/vendedor',
-    loadChildren: () =>
-      import('./seller-invitation.routes').then((module) => module.SELLER_INVITATION_ROUTES),
+    redirectTo: (route: PartialMatchRouteSnapshot) => {
+      const token = route.queryParamMap.get('token')?.trim();
+      return token ? `/incorporacion/${encodeURIComponent(token)}` : '/login';
+    },
   },
   {
-    // Enlace corto para compartir: `/i/<token>`. La ruta anterior se mantiene
-    // para no romper invitaciones ya enviadas.
     path: 'i/:token',
+    redirectTo: (route: PartialMatchRouteSnapshot) => {
+      const token = route.paramMap.get('token')?.trim();
+      return token ? `/incorporacion/${encodeURIComponent(token)}` : '/login';
+    },
+  },
+  {
+    // Enlace compartible para que otra persona cree su tienda en el negocio.
+    path: 'crear-tienda/:token',
     loadChildren: () =>
-      import('./seller-invitation.routes').then((module) => module.SELLER_INVITATION_ROUTES),
+      import('./store-invitation.routes').then((module) => module.STORE_INVITATION_ROUTES),
   },
 ];
 

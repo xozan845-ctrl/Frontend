@@ -14,6 +14,7 @@ import type {
   CompanyInvitation,
   CompanyPosition,
   CompanyRole,
+  StoreInvitation,
 } from '../../models/personal.model';
 
 const role: CompanyRole = {
@@ -69,12 +70,23 @@ const invitation: CompanyInvitation = {
   createdAt: null,
 };
 
+const storeInvitation: StoreInvitation = {
+  id: 'enlace-1',
+  businessId: 'negocio-1',
+  status: 'activa',
+  expiresAt: '2027-01-06T10:00:00.000Z',
+  createdAt: '2026-12-30T10:00:00.000Z',
+  url: 'https://app.test/crear-tienda/token-1',
+  uses: 0,
+};
+
 describe('CompanyPersonalComponent', () => {
   const roles = signal<CompanyRole[]>([role]);
   const positions = signal<CompanyPosition[]>([position]);
   const assignments = signal<CompanyAssignment[]>([assignment]);
   const invitations = signal<CompanyInvitation[]>([invitation]);
   const lastInvitation = signal<CompanyInvitation | null>(null);
+  const storeInvitationSignal = signal<StoreInvitation | null>(null);
   const loading = signal(false);
   const saving = signal(false);
   const error = signal<string | null>(null);
@@ -98,6 +110,7 @@ describe('CompanyPersonalComponent', () => {
     currentUserId: currentUserId.asReadonly(),
     invitations: invitations.asReadonly(),
     lastInvitation: lastInvitation.asReadonly(),
+    storeInvitation: storeInvitationSignal.asReadonly(),
     loading: loading.asReadonly(),
     saving: saving.asReadonly(),
     error: error.asReadonly(),
@@ -121,11 +134,17 @@ describe('CompanyPersonalComponent', () => {
     resendInvitation: vi.fn(() => of({ ...invitation, url: 'https://app.test/incorporacion/new' })),
     deleteInvitation: vi.fn(() => of(true)),
     revokeInvitation: vi.fn(() => of(true)),
+    loadStoreInvitation: vi.fn(() => of(null)),
+    createStoreInvitation: vi.fn(() => of(storeInvitation)),
+    revokeStoreInvitation: vi.fn(() => of(true)),
     clearSaveError: vi.fn(),
     clearLastInvitation: vi.fn(),
   };
+  const portalStores = signal<{ id: string; name: string; businessId?: string | null }[]>([
+    { id: 'tienda-1', name: 'Centro' },
+  ]);
   const portal = {
-    stores: signal([{ id: 'tienda-1', name: 'Centro' }]).asReadonly(),
+    stores: portalStores.asReadonly(),
     loadStores: vi.fn(),
   };
   const businessContext = {
@@ -179,6 +198,8 @@ describe('CompanyPersonalComponent', () => {
     currentUserId.set('owner-1');
     invitations.set([invitation]);
     lastInvitation.set(null);
+    storeInvitationSignal.set(null);
+    portalStores.set([{ id: 'tienda-1', name: 'Centro' }]);
     loading.set(false);
     saving.set(false);
     error.set(null);
@@ -267,6 +288,31 @@ describe('CompanyPersonalComponent', () => {
     });
   });
 
+  it('debe exigir tienda al invitar con un rol que gestiona ofertas', async () => {
+    roles.set([{ ...role, permissions: ['catalogo.leer', 'tiendas.ofertas.gestionar'] }]);
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.setTab('invitaciones');
+    fixture.detectChanges();
+    component.openInvitation();
+    fixture.detectChanges();
+
+    expect(component.invitationForm.controls.storeId.value).toBe('tienda-1');
+
+    component.invitationForm.patchValue({
+      email: 'cajero@empresa.test',
+      storeId: '',
+    });
+    component.submitInvitation();
+    fixture.detectChanges();
+
+    expect(store.createInvitation).not.toHaveBeenCalled();
+    expect(notifications.showError).toHaveBeenCalledWith('Selecciona una tienda para este rol.');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="personal-invitation-store-required"]'),
+    ).not.toBeNull();
+  });
+
   it('debe crear una invitación para WhatsApp y generar el enlace personalizado', async () => {
     const fixture = await setup();
     const withUrl: CompanyInvitation = {
@@ -303,6 +349,7 @@ describe('CompanyPersonalComponent', () => {
       positionId: null,
       businessId: 'negocio-1',
       channel: 'whatsapp',
+      whatsappPhone: '+505 8888-0000',
     });
 
     const host = fixture.nativeElement as HTMLElement;
@@ -346,6 +393,150 @@ describe('CompanyPersonalComponent', () => {
     fixture.componentInstance.submitInvitation();
 
     expect(store.createInvitation).not.toHaveBeenCalled();
+  });
+
+  it('debe generar, compartir y revocar el enlace para crear tienda', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.setTab('invitaciones');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="personal-store-invitation-create"]')
+      ?.click();
+    expect(store.createStoreInvitation).toHaveBeenCalledWith('e-1', 'negocio-1');
+    expect(store.loadStoreInvitation).toHaveBeenCalledWith('e-1', 'negocio-1');
+
+    storeInvitationSignal.set(storeInvitation);
+    fixture.detectChanges();
+    expect(
+      host.querySelector<HTMLInputElement>('[data-testid="personal-store-invitation-url"]')?.value,
+    ).toBe(storeInvitation.url);
+    const share = host.querySelector<HTMLAnchorElement>(
+      '[data-testid="personal-store-invitation-share-whatsapp"]',
+    );
+    expect(share?.getAttribute('href')).toContain('https://wa.me/?text=');
+    expect(decodeURIComponent(share?.getAttribute('href')?.split('text=')[1] ?? '')).toContain(
+      storeInvitation.url,
+    );
+
+    host
+      .querySelector<HTMLButtonElement>('[data-testid="personal-store-invitation-revoke"]')
+      ?.click();
+    expect(store.revokeStoreInvitation).toHaveBeenCalledWith('e-1');
+  });
+
+  it('debe filtrar roles, tiendas y puestos por el negocio seleccionado', async () => {
+    const northRole: CompanyRole = {
+      ...role,
+      id: 'rol-norte',
+      code: 'vendedor_norte',
+      name: 'Vendedor Norte',
+      businessId: 'negocio-2',
+    };
+    const southPosition: CompanyPosition = {
+      ...position,
+      businessId: 'negocio-1',
+    };
+    const northPosition: CompanyPosition = {
+      ...position,
+      id: 'puesto-norte',
+      code: 'caja_norte',
+      name: 'Caja Norte',
+      businessId: 'negocio-2',
+    };
+    roles.set([role, northRole]);
+    positions.set([southPosition, northPosition]);
+    portalStores.set([
+      { id: 'tienda-1', name: 'Centro', businessId: 'negocio-1' },
+      { id: 'tienda-norte', name: 'Tienda Norte', businessId: 'negocio-2' },
+    ]);
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.setTab('invitaciones');
+    component.openInvitation();
+    component.invitationForm.controls.businessId.setValue('negocio-2');
+    fixture.detectChanges();
+
+    const roleOptions = [
+      ...(fixture.nativeElement.querySelectorAll(
+        '#invitation-role option',
+      ) as NodeListOf<HTMLOptionElement>),
+    ].map((option) => option.textContent?.trim() ?? '');
+    expect(roleOptions.some((text) => text.includes('Vendedor Norte'))).toBe(true);
+    expect(roleOptions.some((text) => text.includes('Cajero'))).toBe(true);
+
+    const storeOptions = [
+      ...(fixture.nativeElement.querySelectorAll(
+        '#invitation-store option',
+      ) as NodeListOf<HTMLOptionElement>),
+    ].map((option) => option.textContent?.trim() ?? '');
+    expect(storeOptions.some((text) => text.includes('Tienda Norte'))).toBe(true);
+    expect(storeOptions.some((text) => text.includes('Centro'))).toBe(false);
+
+    const positionOptions = [
+      ...(fixture.nativeElement.querySelectorAll(
+        '#invitation-position option',
+      ) as NodeListOf<HTMLOptionElement>),
+    ].map((option) => option.textContent?.trim() ?? '');
+    expect(positionOptions.some((text) => text.includes('Caja Norte'))).toBe(true);
+    expect(positionOptions.some((text) => text.includes('Caja 1'))).toBe(false);
+  });
+
+  it('debe preseleccionar rol y tienda solo del negocio activo al abrir una invitación', async () => {
+    const northRole: CompanyRole = {
+      ...role,
+      id: 'rol-norte',
+      code: 'vendedor_norte',
+      name: 'Vendedor Norte',
+      businessId: 'negocio-2',
+      permissions: ['tiendas.ofertas.gestionar'],
+    };
+    const localRole: CompanyRole = {
+      ...role,
+      id: 'rol-local',
+      code: 'vendedor_local',
+      name: 'Vendedor Local',
+      businessId: 'negocio-1',
+      permissions: ['tiendas.ofertas.gestionar'],
+    };
+    roles.set([northRole, localRole]);
+    portalStores.set([
+      { id: 'tienda-norte', name: 'Tienda Norte', businessId: 'negocio-2' },
+      { id: 'tienda-1', name: 'Centro', businessId: 'negocio-1' },
+    ]);
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    component.openInvitation();
+
+    expect(component.invitationForm.controls.roleId.value).toBe('rol-local');
+    expect(component.invitationForm.controls.storeId.value).toBe('tienda-1');
+    expect(component.isRoleProtected({ ...role, code: 'vendedor' })).toBe(true);
+  });
+
+  it('debe conservar el teléfono al reenviar una invitación por WhatsApp', async () => {
+    const whatsappInvitation: CompanyInvitation = {
+      ...invitation,
+      channel: 'whatsapp',
+      whatsappPhone: '50588881234',
+      url: 'https://app.test/incorporacion/token-1',
+    };
+    lastInvitation.set(whatsappInvitation);
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    store.resendInvitation.mockReturnValueOnce(
+      of({
+        ...whatsappInvitation,
+        url: 'https://app.test/incorporacion/new',
+        whatsappPhone: '50588881234',
+      }),
+    );
+    component.resendInvitation(invitation);
+    fixture.detectChanges();
+
+    expect(component.lastInvitationPhone()).toBe('50588881234');
+    expect(component.whatsappShareUrl()).toContain('https://wa.me/50588881234?text=');
   });
 
   it('debe revocar una invitación con confirmación', async () => {

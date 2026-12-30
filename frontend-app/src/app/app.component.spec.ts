@@ -27,11 +27,10 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter([
-          { path: 'i/:token', component: StubPageComponent },
           { path: 'incorporacion/:token', component: StubPageComponent },
-          { path: 'registro/vendedor', component: StubPageComponent },
           { path: 'crear-empresa', component: StubPageComponent },
           { path: 'crear-tienda', redirectTo: 'crear-empresa', pathMatch: 'full' },
+          { path: 'crear-tienda/:token', component: StubPageComponent },
           { path: 'login', component: StubPageComponent },
           { path: 'register', component: StubPageComponent },
           { path: 'login-extra', component: StubPageComponent },
@@ -88,10 +87,10 @@ describe('App', () => {
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('oculta el chrome del storefront en las invitaciones', async () => {
+  it('oculta el chrome del storefront en los enlaces para crear tienda', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/i/token-demo');
+    await router.navigateByUrl('/crear-tienda/token-demo');
     await fixture.whenStable();
     fixture.detectChanges();
 

@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
+  FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
   Validators,
@@ -16,7 +17,7 @@ import {
   generateLowerCode,
 } from '@core/services/code-generation/code-generation.functions';
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
-import { CompanyPortalStore } from '@domains/company-sales/public-api';
+import { CompanyPortalStore, type CompanyStore } from '@domains/company-sales/public-api';
 import { AuthStore } from '../../../auth/public-api';
 import { PERSONAL_PERMISSIONS } from '../../constants/personal-permissions.constants';
 import type {
@@ -130,6 +131,7 @@ export default class CompanyPersonalComponent {
   readonly memberOptions = this.store.memberOptions;
   readonly invitations = this.store.invitations;
   readonly lastInvitation = this.store.lastInvitation;
+  readonly storeInvitation = this.store.storeInvitation;
   readonly loading = this.store.loading;
   readonly saving = this.store.saving;
   readonly error = this.store.error;
@@ -145,6 +147,7 @@ export default class CompanyPersonalComponent {
   readonly editingAssignment = signal<CompanyAssignment | null>(null);
   readonly transferringAssignment = signal<CompanyAssignment | null>(null);
   readonly editingInvitation = signal<CompanyInvitation | null>(null);
+  readonly storeRequiredError = signal(false);
   readonly showHistory = signal(false);
   readonly teamQuery = signal('');
   readonly invitationQuery = signal('');
@@ -157,6 +160,71 @@ export default class CompanyPersonalComponent {
   readonly pendingDeletePositionId = signal<string | null>(null);
   readonly pendingRemoveAssignmentId = signal<string | null>(null);
   readonly pendingDeleteInvitationId = signal<string | null>(null);
+
+  rolesForBusiness(businessId: string | null | undefined): CompanyRole[] {
+    const scope = businessId || this.activeBusinessId();
+    return this.roles().filter((role) => !role.businessId || !scope || role.businessId === scope);
+  }
+
+  positionsForBusiness(businessId: string | null | undefined): CompanyPosition[] {
+    const scope = businessId || this.activeBusinessId();
+    return this.positions().filter(
+      (position) => !position.businessId || !scope || position.businessId === scope,
+    );
+  }
+
+  storesForBusiness(businessId: string | null | undefined): CompanyStore[] {
+    const scope = businessId || this.activeBusinessId();
+    return this.stores().filter(
+      (store) => !store.businessId || !scope || store.businessId === scope,
+    );
+  }
+
+  private clearFieldIfOutOfScope(
+    form: FormGroup,
+    field: string,
+    options: readonly { id: string }[],
+  ): void {
+    const control = form.get(field);
+    if (control && !options.some((option) => option.id === control.value)) {
+      control.setValue('');
+    }
+  }
+
+  onInvitationBusinessChange(): void {
+    this.storeRequiredError.set(false);
+    const scope = this.invitationForm.controls.businessId.value;
+    this.clearFieldIfOutOfScope(this.invitationForm, 'roleId', this.rolesForBusiness(scope));
+    this.clearFieldIfOutOfScope(this.invitationForm, 'storeId', this.storesForBusiness(scope));
+    this.clearFieldIfOutOfScope(
+      this.invitationForm,
+      'positionId',
+      this.positionsForBusiness(scope),
+    );
+  }
+
+  onAssignmentBusinessChange(): void {
+    const scope = this.assignmentForm.controls.businessId.value;
+    this.clearFieldIfOutOfScope(this.assignmentForm, 'roleId', this.rolesForBusiness(scope));
+    this.clearFieldIfOutOfScope(this.assignmentForm, 'storeId', this.storesForBusiness(scope));
+    this.clearFieldIfOutOfScope(
+      this.assignmentForm,
+      'positionId',
+      this.positionsForBusiness(scope),
+    );
+  }
+
+  onTransferBusinessChange(): void {
+    const scope = this.transferForm.controls.businessId.value;
+    this.clearFieldIfOutOfScope(this.transferForm, 'roleId', this.rolesForBusiness(scope));
+    this.clearFieldIfOutOfScope(this.transferForm, 'storeId', this.storesForBusiness(scope));
+    this.clearFieldIfOutOfScope(this.transferForm, 'positionId', this.positionsForBusiness(scope));
+  }
+
+  onPositionBusinessChange(): void {
+    const scope = this.positionForm.controls.businessId.value;
+    this.clearFieldIfOutOfScope(this.positionForm, 'storeId', this.storesForBusiness(scope));
+  }
 
   readonly invitationStatusOptions = [
     { value: 'todas', label: 'Todas' },
@@ -354,6 +422,31 @@ export default class CompanyPersonalComponent {
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   });
 
+  readonly storeInvitationShareMessage = computed(() => {
+    const invitation = this.storeInvitation();
+    if (!invitation?.url) return '';
+    const business =
+      this.businessOptions().find((option) => option.id === invitation.businessId)?.label ??
+      'nuestro negocio';
+    const lines = [
+      'Hola.',
+      '',
+      `Te compartimos un enlace para crear tu tienda en ${business}.`,
+      '',
+      'Abre este enlace, crea tu cuenta y registra tu tienda:',
+      invitation.url,
+    ];
+    if (invitation.expiresAt) {
+      lines.push('', `Vence el ${this.formatExpiry(invitation.expiresAt)}.`);
+    }
+    return lines.join('\n');
+  });
+
+  readonly storeInvitationWhatsappUrl = computed(() => {
+    const message = this.storeInvitationShareMessage();
+    return message ? `https://wa.me/?text=${encodeURIComponent(message)}` : '';
+  });
+
   readonly emailShareUrl = computed(() => {
     const invitation = this.lastInvitation();
     const message = this.shareMessage();
@@ -365,12 +458,25 @@ export default class CompanyPersonalComponent {
   });
 
   private loadedCompanyId = '';
+  private loadedStoreInvitationKey = '';
   private readonly load = effect(() => {
     const companyId = this.companyId();
     if (!companyId || this.loadedCompanyId === companyId) return;
     this.loadedCompanyId = companyId;
     this.store.load(companyId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     this.portal.loadStores();
+  });
+
+  private readonly loadStoreInvitation = effect(() => {
+    const companyId = this.companyId();
+    const businessId = this.activeBusinessId();
+    const key = `${companyId}:${businessId ?? ''}`;
+    if (!companyId || this.loadedStoreInvitationKey === key) return;
+    this.loadedStoreInvitationKey = key;
+    this.store
+      .loadStoreInvitation(companyId, businessId || null)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   });
 
   setTab(tab: PersonalTab): void {
@@ -384,7 +490,7 @@ export default class CompanyPersonalComponent {
   }
 
   isRoleProtected(role: CompanyRole): boolean {
-    return role.code === 'empresario';
+    return role.code === 'empresario' || role.code === 'vendedor';
   }
 
   isAssignmentProtected(assignment: CompanyAssignment): boolean {
@@ -613,13 +719,14 @@ export default class CompanyPersonalComponent {
       (member) => member.userId !== this.currentUserId(),
     );
     const firstMember = candidates[0] ?? this.memberOptions()[0];
-    const firstRole = this.roles().find((role) => role.active);
+    const businessId = this.activeBusinessId() || '';
+    const firstRole = this.rolesForBusiness(businessId).find((role) => role.active);
     this.assignmentForm.reset({
       userId: firstMember?.userId ?? '',
       roleId: firstRole?.id ?? '',
       storeId: '',
       positionId: '',
-      businessId: this.activeBusinessId() || '',
+      businessId,
     });
     this.store.clearSaveError();
   }
@@ -721,6 +828,7 @@ export default class CompanyPersonalComponent {
       storeId: assignment.storeId ?? '',
       positionId: assignment.positionId ?? '',
     });
+    this.onTransferBusinessChange();
     this.store.clearSaveError();
   }
 
@@ -773,20 +881,47 @@ export default class CompanyPersonalComponent {
       });
   }
 
+  /** Los roles que gestionan ofertas necesitan una tienda asignada. */
+  roleRequiresStore(roleId: string): boolean {
+    const role = this.roles().find((item) => item.id === roleId);
+    return !!role?.permissions?.includes('tiendas.ofertas.gestionar');
+  }
+
+  private defaultStoreForRole(roleId: string, businessId?: string | null): string {
+    if (!this.roleRequiresStore(roleId)) return '';
+    const stores = this.storesForBusiness(businessId);
+    return stores.length === 1 ? stores[0].id : '';
+  }
+
+  onInvitationRoleChange(): void {
+    this.storeRequiredError.set(false);
+    const roleId = this.invitationForm.controls.roleId.value;
+    if (!this.invitationForm.controls.storeId.value) {
+      const storeId = this.defaultStoreForRole(
+        roleId,
+        this.invitationForm.controls.businessId.value,
+      );
+      if (storeId) this.invitationForm.controls.storeId.setValue(storeId);
+    }
+  }
+
   openInvitation(): void {
     this.editingInvitation.set(null);
+    this.storeRequiredError.set(false);
     this.invitationForm.controls.businessId.enable();
-    const firstActiveRole = this.roles().find((role) => role.active);
+    const businessId = this.activeBusinessId() || '';
+    const firstActiveRole = this.rolesForBusiness(businessId).find((role) => role.active);
+    const roleId = firstActiveRole?.id ?? '';
     this.invitationForm.reset({
       channel: 'email',
       email: '',
       whatsappPhone: '',
       name: '',
       type: 'invitacion',
-      roleId: firstActiveRole?.id ?? '',
-      storeId: '',
+      roleId,
+      storeId: this.defaultStoreForRole(roleId, businessId),
       positionId: '',
-      businessId: this.activeBusinessId() || '',
+      businessId,
     });
     this.invitationChannel.set('email');
     this.syncWhatsappPhoneValidator();
@@ -800,6 +935,7 @@ export default class CompanyPersonalComponent {
   editInvitation(invitation: CompanyInvitation): void {
     if (invitation.status !== 'pendiente') return;
     this.editingInvitation.set(invitation);
+    this.storeRequiredError.set(false);
     this.invitationForm.controls.businessId.enable();
     this.invitationForm.reset({
       channel: 'email',
@@ -828,6 +964,7 @@ export default class CompanyPersonalComponent {
 
   closeInvitation(): void {
     if (this.saving()) return;
+    this.storeRequiredError.set(false);
     this.creatingInvitation.set(false);
     this.editingInvitation.set(null);
     this.store.clearSaveError();
@@ -856,6 +993,12 @@ export default class CompanyPersonalComponent {
       this.invitationForm.markAllAsTouched();
       return;
     }
+    if (this.roleRequiresStore(roleId) && !storeId) {
+      this.storeRequiredError.set(true);
+      this.notifications.showError('Selecciona una tienda para este rol.');
+      return;
+    }
+    this.storeRequiredError.set(false);
     const normalizedName = name.trim();
     const normalizedType: 'invitacion' | 'contratacion' =
       type === 'contratacion' ? 'contratacion' : 'invitacion';
@@ -886,6 +1029,7 @@ export default class CompanyPersonalComponent {
         positionId: positionId || null,
         businessId: businessId || null,
         channel,
+        ...(channel === 'whatsapp' ? { whatsappPhone: whatsappPhone.trim() } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((invitation) => {
@@ -905,7 +1049,7 @@ export default class CompanyPersonalComponent {
       .subscribe((resent) => {
         if (!resent) return;
         this.lastInvitationChannel.set(resent.channel ?? 'email');
-        this.lastInvitationPhone.set('');
+        this.lastInvitationPhone.set(resent.whatsappPhone ?? '');
       });
   }
 
@@ -945,6 +1089,24 @@ export default class CompanyPersonalComponent {
       .subscribe((deleted) => {
         if (deleted) this.pendingDeleteInvitationId.set(null);
       });
+  }
+
+  createStoreInvitation(): void {
+    const companyId = this.companyId();
+    if (!companyId || this.saving()) return;
+    this.store
+      .createStoreInvitation(companyId, this.activeBusinessId() || null)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+
+  revokeStoreInvitation(): void {
+    const companyId = this.companyId();
+    if (!companyId || this.saving()) return;
+    this.store
+      .revokeStoreInvitation(companyId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   async copyInvitationUrl(url: string): Promise<void> {

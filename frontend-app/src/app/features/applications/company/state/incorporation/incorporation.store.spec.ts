@@ -76,6 +76,22 @@ describe('IncorporationStore', () => {
     expect(store.error()).toBe('expirada');
   });
 
+  it('debe limpiar la invitación previa al recargar un token inválido o con error', async () => {
+    const store = setup();
+    await firstValueFrom(store.load('token-1'));
+    expect(store.invitation()).toEqual(invitation);
+
+    await firstValueFrom(store.load(''));
+    expect(store.invitation()).toBeNull();
+
+    await firstValueFrom(store.load('token-1'));
+    expect(store.invitation()).toEqual(invitation);
+    service.getIncorporation.mockReturnValueOnce(throwError(() => new Error('expirada')));
+    await firstValueFrom(store.load('token-2'));
+    expect(store.invitation()).toBeNull();
+    expect(store.error()).toBe('expirada');
+  });
+
   it('debe aceptar la incorporación y guardar la sesión', async () => {
     const store = setup();
 

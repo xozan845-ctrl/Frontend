@@ -85,13 +85,21 @@ describe('IncorporationComponent', () => {
       host.querySelector('[data-testid="incorporation-company-avatar"]')?.textContent,
     ).toContain('E');
 
-    fixture.componentInstance.form.patchValue({ name: 'Nuevo', password: 'secreto123' });
+    fixture.componentInstance.form.patchValue({ name: 'Nuevo', password: 'ClaveSegura2026!' });
     fixture.componentInstance.submit();
 
     expect(store.accept).toHaveBeenCalledWith('token-1', {
       name: 'Nuevo',
-      password: 'secreto123',
+      password: 'ClaveSegura2026!',
     });
+  });
+
+  it('debe rechazar una contraseña de menos de 12 caracteres', async () => {
+    const fixture = await setup();
+    fixture.componentInstance.form.patchValue({ name: 'Nuevo', password: 'Corta123!' });
+    fixture.componentInstance.submit();
+
+    expect(store.accept).not.toHaveBeenCalled();
   });
 
   it('debe ofrecer aceptar con la cuenta cuando la sesión ya está activa', async () => {

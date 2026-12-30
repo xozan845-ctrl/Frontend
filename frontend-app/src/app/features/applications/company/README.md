@@ -172,13 +172,11 @@ reservados a administradores en backend (ADR-0067); la UI de Contabilidad debe
 tratar su ausencia como no disponible.
 
 La empresa es el tenant fiscal; la operación vive en `identity.negocios`
-(ADR-0021). La UI de negocios y personal está en migración por fases: esta
-sección conserva el flujo legacy de invitaciones de vendedor, que asigna una
-tienda. El modelo nuevo de personal usa roles,
-puestos, asignaciones e invitaciones por negocio/tienda y se gestionará en el
-módulo Personal. Crear la empresa cambia el `tenant_id`/rol del usuario en el
-backend, así que el store **renueva la sesión** después del alta para que el JWT
-lleve el tenant (ADR-27). El empresario genera invitaciones desde
-`/app/empresa/vendedores`; el backend devuelve una URL corta de un solo uso
-(`/i/<token>`) y el invitado completa su cuenta en una landing de bienvenida.
-El enlace histórico `/registro/vendedor?token=...` sigue funcionando.
+(ADR-0021). El personal se gestiona desde `/app/empresa/personal` (roles,
+puestos, asignaciones e invitaciones por negocio/tienda); `/app/empresa/vendedores`
+redirige a Personal. El enlace compartible para crear tienda se genera desde la
+pestaña **Invitaciones**, abre `/crear-tienda/:token` y crea la cuenta y la tienda
+dentro del negocio del enlace (ADR-111). Los enlaces legacy `/i/:token` y
+`/registro/vendedor` redirigen al flujo vigente `/incorporacion/:token`. Crear la
+empresa cambia el `tenant_id`/rol del usuario en el backend, así que el store
+**renueva la sesión** después del alta para que el JWT lleve el tenant (ADR-27).

@@ -2781,3 +2781,34 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   (`e2e/surfaces.visual.spec.ts`: login claro/oscuro, hero con multimedia,
   catálogo, planes, analítica y ajustes de tienda) y se completa la limpieza de
   toasts, bordes de acento y matices residuales del backoffice.
+
+## ADR-111: Enlace compartible para crear tienda desde Personal
+
+- **Fecha**: 2026-12-30
+- **Estado**: Aceptado (implementado)
+- **Contexto**: el empresario creaba las tiendas en `/app/empresa/tiendas` y
+  luego invitaba personal con una tienda existente. Se necesita un enlace que
+  pueda compartir para que otras personas creen su propia tienda asociada al
+  negocio activo.
+- **Decisión**:
+  - La pestaña **Invitaciones** de `/app/empresa/personal` muestra una tarjeta
+    con el enlace vigente del negocio activo, copiar/compartir por WhatsApp,
+    generar uno nuevo (revoca el anterior) y revocarlo.
+  - El enlace abre la ruta pública `/crear-tienda/:token`. La persona crea su
+    cuenta (correo, nombre y contraseña de 12+ caracteres) o continúa con su
+    sesión; después registra el nombre/descripción de su tienda con
+    `POST /vendedores/tienda`. Al crearse la tienda se renueva la sesión para
+    entrar al panel `/app/tienda/inicio`.
+  - La ruta `/crear-tienda/**` de Firebase se sirve con `invitacion.html` para
+    que el enlace tenga vista previa al compartirse, y la app oculta el chrome
+    público en `crear-tienda` como en las demás superficies de invitación.
+  - También se conecta el botón «Aceptar con mi cuenta actual» de
+    `/incorporacion/:token` al endpoint real y el reenvío de invitaciones al
+    endpoint de renovación del backend.
+  - Se retira la página y el servicio legacy de invitaciones de vendedor
+    (`/i/:token`, `/registro/vendedor`); esas rutas redirigen a
+    `/incorporacion/:token` y el gateway deja de declarar la política de
+    `/empresas/:id/invitaciones/vendedores`.
+- **Consecuencias**: el empresario ya no necesita crear la tienda antes de
+  invitar; el backend conserva la autoridad de cupos, slugs y asociación al
+  negocio. Los enlaces son revocables y vencen en 7 días.

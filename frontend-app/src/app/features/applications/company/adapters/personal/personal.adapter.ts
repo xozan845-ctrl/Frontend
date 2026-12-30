@@ -7,6 +7,8 @@ import type {
   IncorporationInvitation,
   InvitationChannel,
   PersonalPermission,
+  PublicStoreInvitation,
+  StoreInvitation,
 } from '../../models/personal.model';
 
 function plainObject(value: unknown): Record<string, unknown> | null {
@@ -128,6 +130,7 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
   const id = text(record, ['id']);
   if (!id) return null;
   const delivered = record['correo_enviado'] ?? record['correoEnviado'];
+  const whatsappPhone = text(record, ['whatsapp_phone', 'whatsappPhone']);
   return {
     id,
     email: text(record, ['correo', 'email']),
@@ -140,6 +143,7 @@ export function adaptInvitationFromBackend(raw: unknown): CompanyInvitation | nu
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
     businessId: text(record, ['negocio_id', 'negocioId']) || null,
     channel: channel(record),
+    ...(whatsappPhone ? { whatsappPhone } : {}),
     ...(typeof delivered === 'boolean' ? { emailDelivered: delivered } : {}),
     status: text(record, ['estado', 'status'], 'pendiente'),
     expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
@@ -168,6 +172,40 @@ export function adaptIncorporationFromBackend(raw: unknown): IncorporationInvita
     roleName: text(record, ['rol_nombre', 'rolNombre']),
     storeId: text(record, ['tienda_id', 'tiendaId']) || null,
     positionId: text(record, ['puesto_id', 'puestoId']) || null,
+    expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
+  };
+}
+
+export function adaptStoreInvitationFromBackend(raw: unknown): StoreInvitation | null {
+  const record = asRecord(raw);
+  if (!record) return null;
+  const id = text(record, ['id']);
+  const url = text(record, ['url_invitacion', 'urlInvitacion', 'url']);
+  if (!id || !url) return null;
+  return {
+    id,
+    businessId: text(record, ['negocio_id', 'negocioId']) || null,
+    status: text(record, ['estado', 'status'], 'activa'),
+    expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
+    createdAt: text(record, ['creada_en', 'creadaEn']) || null,
+    url,
+    ...(typeof record['usos'] === 'number' ? { uses: record['usos'] } : {}),
+  };
+}
+
+export function adaptStoreInvitationListFromBackend(raw: unknown): StoreInvitation[] {
+  return list(raw)
+    .map(adaptStoreInvitationFromBackend)
+    .filter((item): item is StoreInvitation => item !== null);
+}
+
+export function adaptPublicStoreInvitationFromBackend(raw: unknown): PublicStoreInvitation | null {
+  const record = asRecord(raw);
+  if (!record || record['valida'] !== true) return null;
+  return {
+    valid: true,
+    companyName: text(record, ['empresa_nombre', 'empresaNombre']),
+    businessName: text(record, ['negocio_nombre', 'negocioNombre']),
     expiresAt: text(record, ['expira_en', 'expiraEn']) || null,
   };
 }

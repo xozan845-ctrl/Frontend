@@ -4,7 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from '../../../../../../environments/environment';
 import { toUserMessage } from '@core/models/api-error';
-import { normalizeInvitationUrl } from '../company-invitation/company-invitation.service';
+import { normalizeInvitationUrl } from './invitation-url.functions';
 import { adaptAuthResponseFromBackend, type AuthResponse } from '@domains/session/public-api';
 import {
   adaptAssignmentFromBackend,
@@ -15,12 +15,16 @@ import {
   adaptPermissionListFromBackend,
   adaptPositionFromBackend,
   adaptPositionListFromBackend,
+  adaptPublicStoreInvitationFromBackend,
   adaptRoleFromBackend,
   adaptRoleListFromBackend,
+  adaptStoreInvitationFromBackend,
+  adaptStoreInvitationListFromBackend,
 } from '../../adapters/personal/personal.adapter';
 import { PERSONAL_PERMISSIONS } from '../../constants/personal-permissions.constants';
 import type {
   AcceptIncorporationData,
+  AcceptStoreInvitationData,
   CompanyAssignment,
   CompanyInvitation,
   CompanyPosition,
@@ -31,6 +35,8 @@ import type {
   CreateCompanyRoleData,
   IncorporationInvitation,
   PersonalPermission,
+  PublicStoreInvitation,
+  StoreInvitation,
   TransferCompanyAssignmentData,
   UpdateCompanyAssignmentData,
   UpdateCompanyInvitationData,
@@ -50,6 +56,7 @@ export class CompanyPersonalService {
   private readonly companiesUrl = `${environment.apiUrl}${this.companiesEndpoint}`;
   private readonly incorporationsUrl = `${environment.apiUrl}/incorporaciones`;
   private mockSequence = 0;
+  private mockStoreInvitation: StoreInvitation | null = null;
 
   /** Fixtures sólo para desarrollo/E2E (`dataSource: 'mock'`), con estado mutable. */
   private readonly mockRoles: CompanyRole[] = [
@@ -793,6 +800,9 @@ export class CompanyPersonalService {
         positionId: data.positionId ?? null,
         businessId: data.businessId ?? null,
         channel,
+        ...(channel === 'whatsapp' && data.whatsappPhone
+          ? { whatsappPhone: data.whatsappPhone.trim() }
+          : {}),
         ...(channel === 'email' ? { emailDelivered: true } : {}),
         status: 'pendiente',
         expiresAt: new Date(Date.now() + 3 * 86_400_000).toISOString(),
@@ -811,6 +821,9 @@ export class CompanyPersonalService {
           ...(data.name ? { nombre: data.name } : {}),
           tipo: data.type,
           canal: data.channel ?? 'email',
+          ...(data.channel === 'whatsapp' && data.whatsappPhone?.trim()
+            ? { whatsapp_phone: data.whatsappPhone.trim() }
+            : {}),
           rol_empresa_id: data.roleId,
           ...(data.storeId ? { tienda_id: data.storeId } : {}),
           ...(data.positionId ? { puesto_id: data.positionId } : {}),
@@ -1062,6 +1075,184 @@ export class CompanyPersonalService {
           throwError(
             () =>
               new Error(toUserMessage(error, 'No se pudo aceptar la incorporación con tu cuenta.')),
+          ),
+        ),
+      );
+  }
+
+  getStoreInvitation(
+    companyId: string,
+    businessId?: string | null,
+  ): Observable<StoreInvitation | null> {
+    if (this.isMock()) {
+      return of(this.mockStoreInvitation ? { ...this.mockStoreInvitation } : null).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    const query = businessId ? `?negocio_id=${encodeURIComponent(businessId)}` : '';
+    return this.http
+      .get<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/tienda${query}`,
+      )
+      .pipe(
+        map((response) => {
+          const items = adaptStoreInvitationListFromBackend(response);
+          const active = items.find((item) => item.status === 'activa') ?? items[0] ?? null;
+          if (!active) return null;
+          return { ...active, url: normalizeInvitationUrl(active.url, environment.frontendUrl) };
+        }),
+        catchError((error) =>
+          throwError(
+            () => new Error(toUserMessage(error, 'No se pudo cargar el enlace para crear tienda.')),
+          ),
+        ),
+      );
+  }
+
+  createStoreInvitation(
+    companyId: string,
+    businessId?: string | null,
+  ): Observable<StoreInvitation> {
+    if (this.isMock()) {
+      const id = this.mockNext('invitacion-tienda');
+      const invitation: StoreInvitation = {
+        id,
+        businessId: businessId ?? 'negocio-demo',
+        status: 'activa',
+        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        createdAt: new Date().toISOString(),
+        url: `${environment.frontendUrl}/crear-tienda/token-${id}`,
+        uses: 0,
+      };
+      this.mockStoreInvitation = invitation;
+      return of({ ...invitation }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(`${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/tienda`, {
+        ...(businessId ? { negocio_id: businessId } : {}),
+      })
+      .pipe(
+        map((response) => {
+          const invitation = adaptStoreInvitationFromBackend(response);
+          if (!invitation) throw new Error('No se pudo interpretar el enlace para crear tienda.');
+          return {
+            ...invitation,
+            url: normalizeInvitationUrl(invitation.url, environment.frontendUrl),
+          };
+        }),
+        catchError((error) =>
+          throwError(
+            () =>
+              new Error(toUserMessage(error, 'No se pudo generar el enlace para crear tienda.')),
+          ),
+        ),
+      );
+  }
+
+  revokeStoreInvitation(companyId: string, invitationId: string): Observable<boolean> {
+    if (this.isMock()) {
+      if (this.mockStoreInvitation?.id === invitationId) this.mockStoreInvitation = null;
+      return of(true).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(
+        `${this.companiesUrl}/${encodeURIComponent(companyId)}/invitaciones/tienda/${encodeURIComponent(invitationId)}/revocar`,
+        {},
+      )
+      .pipe(
+        map(() => true),
+        catchError((error) =>
+          throwError(
+            () =>
+              new Error(toUserMessage(error, 'No se pudo revocar el enlace para crear tienda.')),
+          ),
+        ),
+      );
+  }
+
+  getPublicStoreInvitation(token: string): Observable<PublicStoreInvitation> {
+    if (this.isMock()) {
+      return of({
+        valid: true,
+        companyName: 'Empresa Demo',
+        businessName: 'Negocio Principal',
+        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .get<unknown>(`${this.incorporationsUrl}/tienda/${encodeURIComponent(token)}`)
+      .pipe(
+        map((response) => {
+          const invitation = adaptPublicStoreInvitationFromBackend(response);
+          if (!invitation) throw new Error('El enlace no es válido.');
+          return invitation;
+        }),
+        catchError((error) =>
+          throwError(() => new Error(toUserMessage(error, 'El enlace no es válido o expiró.'))),
+        ),
+      );
+  }
+
+  acceptStoreInvitation(token: string, data: AcceptStoreInvitationData): Observable<AuthResponse> {
+    if (this.isMock()) {
+      return of({
+        user: {
+          id: 'vendedor-demo',
+          email: data.email,
+          name: data.name,
+          role: 'vendedor',
+          tenantId: 'empresa-demo',
+          negocioId: 'negocio-demo',
+        },
+        token: 'mock-vendor-token',
+        refreshToken: 'mock-vendor-refresh',
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(`${this.incorporationsUrl}/tienda/${encodeURIComponent(token)}/aceptar`, {
+        correo: data.email,
+        nombre: data.name,
+        contrasena: data.password,
+      })
+      .pipe(
+        map((response) => adaptAuthResponseFromBackend(response)),
+        catchError((error) =>
+          throwError(
+            () => new Error(toUserMessage(error, 'No se pudo crear tu cuenta con este enlace.')),
+          ),
+        ),
+      );
+  }
+
+  acceptExistingStoreInvitation(token: string): Observable<AuthResponse> {
+    if (this.isMock()) {
+      return of({
+        user: {
+          id: 'vendedor-demo',
+          email: 'vendedor@demo.test',
+          name: 'Vendedor Demo',
+          role: 'vendedor',
+          tenantId: 'empresa-demo',
+          negocioId: 'negocio-demo',
+        },
+        token: 'mock-vendor-token',
+        refreshToken: 'mock-vendor-refresh',
+      }).pipe(delay(100));
+    }
+    if (!environment.apiUrl) return this.missingApiUrl();
+    return this.http
+      .post<unknown>(
+        `${this.incorporationsUrl}/tienda/${encodeURIComponent(token)}/aceptar-existente`,
+        {},
+      )
+      .pipe(
+        map((response) => adaptAuthResponseFromBackend(response)),
+        catchError((error) =>
+          throwError(
+            () => new Error(toUserMessage(error, 'No se pudo aceptar el enlace con tu cuenta.')),
           ),
         ),
       );

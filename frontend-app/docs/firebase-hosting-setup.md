@@ -40,9 +40,9 @@ gratuito.
   - **Fallback SPA** (`rewrites: ** → /index.html`): refrescar `/tienda/<id>/shop`,
     `/carrito`, etc. devuelve 200 en lugar de 404 (equivalente al `try_files` de
     `nginx.conf`). Las rutas de invitación se sirven desde copias del shell con
-    metadatos Open Graph propios: `/i/**` y `/registro/vendedor` usan
-    `invitacion.html`, y `/incorporacion/**` usa `incorporacion.html`; ambas se
-    generan en el `postbuild`.
+    metadatos Open Graph propios: `/crear-tienda/**` usa `invitacion.html` y
+    `/incorporacion/**` usa `incorporacion.html`; ambas se generan en el
+    `postbuild`.
   - **Caché**: `index.html`, `ngsw-worker.js`, `ngsw.json`, `manifest.webmanifest`
     y `config.json` sin cache; assets con hash (`outputHashing: all`) con cache
     larga (`max-age=31536000, immutable`).
@@ -90,8 +90,8 @@ compartida mostraba el host y la URL cruda, sin imagen.
 
 - `scripts/commands/generate-invitation-html.mjs` corre como `postbuild`: copia el
   `index.html` compilado, le cambia el título y los metadatos OG/Twitter y escribe
-  `invitacion.html` (vendedores) e `incorporacion.html` (personal).
-- `firebase.json` sirve `invitacion.html` en `/i/**` y `/registro/vendedor`, y
+  `invitacion.html` (crear tienda) e `incorporacion.html` (personal).
+- `firebase.json` sirve `invitacion.html` en `/crear-tienda/**` y
   `incorporacion.html` en `/incorporacion/**`; el resto sigue usando `index.html`.
 - `public/og-invitacion.png` y `public/og-incorporacion.png` (1200 × 630) se
   generan con `npm run og-image` desde `docs/assets/og-invitacion.html` y

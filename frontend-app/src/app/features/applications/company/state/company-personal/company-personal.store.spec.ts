@@ -11,6 +11,7 @@ import type {
   CompanyPosition,
   CompanyRole,
   PersonalPermission,
+  StoreInvitation,
 } from '../../models/personal.model';
 
 const role: CompanyRole = {
@@ -67,6 +68,16 @@ const invitation: CompanyInvitation = {
   url: 'https://app.test/incorporacion/token',
 };
 
+const storeInvitation: StoreInvitation = {
+  id: 'enlace-1',
+  businessId: 'n-1',
+  status: 'activa',
+  expiresAt: '2027-01-06T10:00:00.000Z',
+  createdAt: '2026-12-30T10:00:00.000Z',
+  url: 'https://app.test/crear-tienda/token',
+  uses: 0,
+};
+
 describe('CompanyPersonalStore', () => {
   const permission: PersonalPermission = {
     code: 'personal.leer',
@@ -95,6 +106,9 @@ describe('CompanyPersonalStore', () => {
     resendInvitation: vi.fn(() => of({ ...invitation, url: 'https://app.test/incorporacion/new' })),
     deleteInvitation: vi.fn(() => of(true)),
     revokeInvitation: vi.fn(() => of(true)),
+    getStoreInvitation: vi.fn(() => of(storeInvitation)),
+    createStoreInvitation: vi.fn(() => of(storeInvitation)),
+    revokeStoreInvitation: vi.fn(() => of(true)),
   };
   const notifications = { showSuccess: vi.fn(), showError: vi.fn() };
   const authUser = signal({
@@ -477,6 +491,43 @@ describe('CompanyPersonalStore', () => {
     expect(store.saveError()).toBe('No se pudo actualizar el rol.');
   });
 
+  it('debe cargar, crear y revocar el enlace para crear tienda', async () => {
+    const store = setup();
+
+    const loaded = await firstValueFrom(store.loadStoreInvitation('e-1', 'n-1'));
+    expect(loaded).toEqual(storeInvitation);
+    expect(service.getStoreInvitation).toHaveBeenCalledWith('e-1', 'n-1');
+    expect(store.storeInvitation()).toEqual(storeInvitation);
+
+    const created = await firstValueFrom(store.createStoreInvitation('e-1', 'n-1'));
+    expect(created).toEqual(storeInvitation);
+    expect(service.createStoreInvitation).toHaveBeenCalledWith('e-1', 'n-1');
+    expect(notifications.showSuccess).toHaveBeenCalled();
+
+    const revoked = await firstValueFrom(store.revokeStoreInvitation('e-1'));
+    expect(revoked).toBe(true);
+    expect(service.revokeStoreInvitation).toHaveBeenCalledWith('e-1', 'enlace-1');
+    expect(store.storeInvitation()).toBeNull();
+  });
+
+  it('debe registrar errores del enlace para crear tienda', async () => {
+    const store = setup();
+
+    service.getStoreInvitation.mockReturnValueOnce(throwError(() => new Error('sin permiso')));
+    expect(await firstValueFrom(store.loadStoreInvitation('e-1', 'n-1'))).toBeNull();
+    expect(store.storeInvitation()).toBeNull();
+
+    service.createStoreInvitation.mockReturnValueOnce(throwError(() => new Error('no generó')));
+    expect(await firstValueFrom(store.createStoreInvitation('e-1', 'n-1'))).toBeNull();
+    expect(store.saveError()).toBe('no generó');
+
+    service.createStoreInvitation.mockReturnValueOnce(of(storeInvitation));
+    await firstValueFrom(store.createStoreInvitation('e-1', 'n-1'));
+    service.revokeStoreInvitation.mockReturnValueOnce(throwError(() => new Error('no revocó')));
+    expect(await firstValueFrom(store.revokeStoreInvitation('e-1'))).toBe(false);
+    expect(store.saveError()).toBe('no revocó');
+  });
+
   it('debe limpiar el estado', () => {
     const store = setup();
     store.reset();
@@ -486,6 +537,7 @@ describe('CompanyPersonalStore', () => {
     expect(store.assignments()).toEqual([]);
     expect(store.invitations()).toEqual([]);
     expect(store.lastInvitation()).toBeNull();
+    expect(store.storeInvitation()).toBeNull();
     expect(store.saveError()).toBeNull();
   });
 });

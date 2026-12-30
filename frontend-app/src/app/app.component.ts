@@ -52,9 +52,7 @@ export class App {
         .root.children['primary']?.segments.map((segment) => segment.path)
         .join('/') ?? '';
     const match =
-      /^(app|ia|i|incorporacion|registro\/vendedor)(?:\/|$)|^(crear-empresa|login|register)$/.exec(
-        path,
-      );
+      /^(app|ia|incorporacion|crear-tienda)(?:\/|$)|^(crear-empresa|login|register)$/.exec(path);
     this.isBackoffice.set(!!match?.[1]);
     this.isStorefront.set(/^tienda(?:\/|$)/.test(path));
     this.showHeaderAndFooter.set(!match);

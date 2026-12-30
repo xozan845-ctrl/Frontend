@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Genera `dist/frontend-app/browser/invitacion.html` (vendedores) y
+ * Genera `dist/frontend-app/browser/invitacion.html` (crear tienda) y
  * `incorporacion.html` (personal) a partir del `index.html` compilado.
  *
  * WhatsApp (y otros crawlers) no ejecutan JavaScript: leen el HTML que sirve
  * Firebase Hosting. Como la SPA reescribe todas las rutas a `index.html`, una
  * invitación compartida mostraba el hardware genérico del sitio y la URL cruda.
  * Estos archivos conservan el mismo shell de Angular pero con metadatos Open
- * Graph propios de cada invitación; `firebase.json` los sirve en `/i/**`,
- * `/registro/vendedor` y `/incorporacion/**`.
+ * Graph propios de cada invitación; `firebase.json` los sirve en
+ * `/crear-tienda/**` y `/incorporacion/**`.
  *
  * Uso: `npm run build` (se ejecuta como `postbuild`).
  */
@@ -68,8 +68,9 @@ function buildInvitationShell(indexHtml, origin, config) {
 }
 
 /**
- * Sustituye el título y los metadatos sociales del shell compilado para una
- * invitación de vendedor. Exportada para probarla sin tocar el sistema de archivos.
+ * Sustituye el título y los metadatos sociales del shell compilado para el
+ * enlace público de creación de tienda. Exportada para probarla sin tocar el
+ * sistema de archivos.
  */
 export function buildInvitationHtml(indexHtml, origin = PUBLIC_ORIGIN) {
   return buildInvitationShell(indexHtml, origin, {
