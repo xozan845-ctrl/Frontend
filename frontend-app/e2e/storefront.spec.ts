@@ -306,7 +306,7 @@ test('R-E-41: el tema de la tienda aplica variables CSS y plantilla', async ({ p
     mode: document.documentElement.dataset['storefrontMode'],
   }));
 
-  expect(theme.accent).toBe('#10B981');
+  expect(theme.accent).toBe('#0055FF');
   expect(theme.plantilla).toBe('clasica');
   expect(theme.mode).toBe('claro');
 });

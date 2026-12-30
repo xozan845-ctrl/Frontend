@@ -360,7 +360,7 @@ function crearPedido(payload: PedidoCreadoPayload | null, pedidos: PedidoFixture
   };
 }
 
-function storefrontDe(storeId: string): unknown {
+export function storefrontDe(storeId: string): unknown {
   return {
     tienda: {
       id: storeId,
@@ -393,11 +393,11 @@ function storefrontDe(storeId: string): unknown {
       background_movil_activo: false,
       plantilla: 'clasica',
       tema: {
-        color_primario: '#1F2937',
-        color_secundario: '#F59E0B',
-        color_acento: '#10B981',
+        color_primario: '#101114',
+        color_secundario: '#56606F',
+        color_acento: '#0055FF',
         color_fondo: '#FFFFFF',
-        color_texto: '#111827',
+        color_texto: '#101114',
         fuente: 'system',
         radio_bordes: 12,
         modo: 'claro',
