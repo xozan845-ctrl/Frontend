@@ -44,11 +44,14 @@ y metadatos.
   es píldora y se añaden `.btn-dark` y `.badge-accent` como variantes en
   `src/styles.css`. El fallback sin `backdrop-filter` y los `--glass-*` siguen
   siendo la única fuente de verdad (`R-UX-7`).
-- **Storefront**: el hero usa el fondo multimedia real de la tienda
-  (`app-media-background`) con velo editorial y ficha del producto destacado;
-  la plantilla `boutique` aplica Playfair Display y el modo oscuro respeta la
-  preferencia global (`R-UX-3`). `store-settings` ofrece los preajustes `Cota` y
-  `Casa Lino` de la guía.
+- **Storefront**: header editorial de tienda con
+  Tienda/Catálogo/Favoritos, buscador en escritorio y búsqueda desplegable en
+  móvil; hero a sangre con el fondo multimedia real de la tienda dentro del hero
+  (`app-media-background`), titular Anton, puntos de compra y ficha flotante del
+  producto destacado; tarjetas con badge `Nuevo`; la plantilla `boutique`
+  (Casa Lino) aplica Playfair Display, fondo cálido y radios pequeños, y el modo
+  oscuro respeta la preferencia global (`R-UX-3`). `store-settings` ofrece los
+  preajustes `Cota` y `Casa Lino` de la guía.
 - **Regresión visual**: `e2e/surfaces.visual.spec.ts` cubre login claro/oscuro,
   hero con multimedia, catálogo, planes, analítica de empresa y ajustes de
   tienda; `glass.visual.spec.ts` y `glass-ai.visual.spec.ts` mantienen las
