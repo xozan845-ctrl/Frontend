@@ -176,8 +176,38 @@ for (const viewport of [
       );
     };
 
+    const layoutMetrics = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      return page.evaluate(() => {
+        const box = (testId: string) => {
+          const element = document.querySelector(`[data-testid="${testId}"]`);
+          if (!element) throw new Error(`Falta el elemento ${testId}`);
+          const rect = element.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom, width: rect.width };
+        };
+        const rail = box('create-store-rail');
+        const card = box('create-store-card');
+        return {
+          railWidth: rail.width,
+          cardWidth: card.width,
+          blockCenterY: (Math.min(rail.top, card.top) + Math.max(rail.bottom, card.bottom)) / 2,
+          horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+    };
+
     // Paso 1 · cuenta de empresario
     await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
+    let step1CardWidth = 0;
+    if (viewport.width === 1440) {
+      const step1Metrics = await layoutMetrics();
+      step1CardWidth = step1Metrics.cardWidth;
+      expect(step1Metrics.horizontalOverflow).toBe(false);
+      expect(step1Metrics.railWidth).toBeGreaterThanOrEqual(390);
+      expect(step1Metrics.cardWidth).toBeGreaterThanOrEqual(640);
+      expect(step1Metrics.cardWidth).toBeLessThanOrEqual(700);
+      expect(Math.abs(step1Metrics.blockCenterY - 450)).toBeLessThanOrEqual(8);
+    }
     await page.locator('#name').fill('Vendedor Demo');
     await page.locator('#email').fill('vendedor@tienda.test');
     await page.locator('#password').fill('secreto123');
@@ -188,6 +218,14 @@ for (const viewport of [
       page.getByRole('heading', { name: 'Configura tu empresa, negocio y tienda' }),
     ).toBeVisible();
     await checkProgress(2);
+    if (viewport.width === 1440) {
+      const step2Metrics = await layoutMetrics();
+      expect(step2Metrics.horizontalOverflow).toBe(false);
+      expect(step2Metrics.railWidth).toBeGreaterThanOrEqual(390);
+      expect(step2Metrics.cardWidth).toBeGreaterThan(step1CardWidth);
+      expect(step2Metrics.cardWidth).toBeGreaterThanOrEqual(740);
+      expect(step2Metrics.cardWidth).toBeLessThanOrEqual(800);
+    }
     await page.locator('#company-name').fill('Mi Empresa');
     await page.locator('#business-name').fill('Mi Empresa Retail');
     await page.locator('#company-vertical').selectOption('retail');
@@ -201,6 +239,13 @@ for (const viewport of [
       page.getByRole('heading', { name: 'Publica tus primeros productos' }),
     ).toBeVisible();
     await checkProgress(3);
+    if (viewport.width === 1440) {
+      const step3Metrics = await layoutMetrics();
+      expect(step3Metrics.horizontalOverflow).toBe(false);
+      expect(step3Metrics.cardWidth).toBeGreaterThanOrEqual(640);
+      expect(step3Metrics.cardWidth).toBeLessThanOrEqual(700);
+      expect(Math.abs(step3Metrics.blockCenterY - 450)).toBeLessThanOrEqual(8);
+    }
     await expect(page.getByTestId('publish-products')).toBeDisabled();
     await page.getByTestId('add-new-product').click();
     await expect(page.getByTestId('new-product-modal')).toBeVisible();

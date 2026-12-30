@@ -9,8 +9,8 @@
   />
   <div class="quantum-scrim" aria-hidden="true"></div>
 
-  <div class="quantum-shell">
-    <div class="company-progress glass-strong quantum-rail min-w-0">
+  <div class="quantum-shell" [class.quantum-shell--wide]="step() === 2">
+    <div class="company-progress glass-strong quantum-rail min-w-0" data-testid="create-store-rail">
       <div class="mb-3 flex items-baseline justify-between gap-2 md:mb-4">
         <h1 class="quantum-rail-title font-heading">Crea tu empresa</h1>
         <p class="text-sm font-semibold text-slate-600 md:hidden dark:text-slate-300">
@@ -35,8 +35,9 @@
     </div>
     <div
       class="glass-strong quantum-card mx-auto w-full min-w-0"
-      [class.max-w-lg]="step() === 1"
-      [class.max-w-xl]="step() !== 1"
+      [class.max-w-2xl]="step() !== 2"
+      [class.max-w-3xl]="step() === 2"
+      data-testid="create-store-card"
     >
       <p class="quantum-step-kicker">
         <i class="fa-solid fa-list-check" aria-hidden="true"></i>
