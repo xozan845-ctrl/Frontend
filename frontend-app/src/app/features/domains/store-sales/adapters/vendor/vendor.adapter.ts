@@ -97,15 +97,16 @@ export function adaptOrdersFromBackend(response: unknown): VendorOrder[] {
  * `null` si no hay id; código, teléfono y correo caen a cadena vacía.
  */
 export function adaptClientFromBackend(raw: unknown): PosClient | null {
-  const cliente = unwrapApiSingleResponse<BackendClienteDTO>(raw);
+  const cliente = unwrapApiSingleResponse<BackendClienteDTO & Record<string, unknown>>(raw);
   if (!cliente || typeof cliente !== 'object') return null;
   if (!hasId(cliente.id)) return null;
 
+  const record = cliente as Record<string, unknown>;
   return {
     id: String(cliente.id),
-    code: toText(cliente.codigo, ''),
-    name: toText(cliente.nombre, 'Cliente'),
-    phone: toText(cliente.telefono, ''),
+    code: toText(cliente.codigo ?? record['code'], ''),
+    name: toText(cliente.nombre ?? record['name'], 'Cliente'),
+    phone: toText(cliente.telefono ?? record['phone'], ''),
     email: toText(cliente.email ?? cliente.correo, ''),
   };
 }

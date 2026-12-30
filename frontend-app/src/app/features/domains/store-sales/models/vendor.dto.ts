@@ -33,8 +33,11 @@ export interface BackendPedidoDTO {
 export interface BackendClienteDTO {
   id?: string | number | null;
   codigo?: string | null;
+  code?: string | null;
   nombre?: string | null;
+  name?: string | null;
   telefono?: string | null;
+  phone?: string | null;
   email?: string | null;
   correo?: string | null;
 }

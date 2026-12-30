@@ -2601,7 +2601,16 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       }
 
       if (method === 'GET' && path === '/comercio/clientes') {
-        await route.fulfill({ json: clients });
+        const carteraVendedor = CLIENTES.map((cliente) => ({
+          id: cliente.id,
+          name: cliente.nombre,
+          phone: cliente.telefono,
+          email: cliente.email,
+          company: '',
+          source: 'manual',
+          createdAt: '2026-10-21T10:00:00.000Z',
+        }));
+        await route.fulfill({ json: [...clients, ...carteraVendedor] });
         return;
       }
 

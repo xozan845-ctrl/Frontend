@@ -12,38 +12,44 @@ import { PosClient, CreateClientPayload } from '../../models/vendor-order.model'
 import { ClientRepository } from '../../repositories/client.repository';
 
 /**
- * Cartera de clientes del vendedor (`GET/POST /vendedores/clientes`, contrato
- * asumido ADR-20). Respuestas normalizadas con el adapter tolerante (`R-C-3`).
+ * Cartera de clientes del vendedor sobre el contrato real de comercio
+ * (`GET/POST /comercio/clientes`, alcance de tienda para el personal con
+ * `ordenes.leer`). Respuestas normalizadas con el adapter tolerante (`R-C-3`).
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ClientService implements ClientRepository {
   private readonly http = inject(HttpClient);
-  private readonly vendorEndpoint = environment.apiConfig.endpoints.vendor;
+  private readonly clientsEndpoint = `${environment.apiUrl}${environment.apiConfig.endpoints.commerceClients}`;
 
   searchClients(query: string): Observable<PosClient[]> {
     if (!environment.apiUrl) return this.missingApiUrl();
+    const needle = this.normalize(query);
 
-    return this.http
-      .get<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/clientes`, {
-        params: { q: query },
-      })
-      .pipe(
-        map((response) => adaptClientsFromBackend(response)),
-        catchError((error: unknown) =>
-          throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los clientes.'))),
+    return this.http.get<unknown>(this.clientsEndpoint).pipe(
+      map((response) =>
+        adaptClientsFromBackend(response).filter(
+          (client) =>
+            !needle ||
+            [client.name, client.code, client.phone, client.email].some((field) =>
+              this.normalize(field).includes(needle),
+            ),
         ),
-      );
+      ),
+      catchError((error: unknown) =>
+        throwError(() => new Error(toUserMessage(error, 'No se pudieron cargar los clientes.'))),
+      ),
+    );
   }
 
   createClient(payload: CreateClientPayload): Observable<PosClient> {
     if (!environment.apiUrl) return this.missingApiUrl();
 
     return this.http
-      .post<unknown>(`${environment.apiUrl}${this.vendorEndpoint}/clientes`, {
-        nombre: payload.name,
-        telefono: payload.phone,
+      .post<unknown>(this.clientsEndpoint, {
+        name: payload.name,
+        phone: payload.phone,
         email: payload.email,
       })
       .pipe(
@@ -56,6 +62,14 @@ export class ClientService implements ClientRepository {
           throwError(() => new Error(toUserMessage(error, 'No se pudo crear el cliente.'))),
         ),
       );
+  }
+
+  private normalize(value: string): string {
+    return value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .trim();
   }
 
   private missingApiUrl<T>(): Observable<T> {

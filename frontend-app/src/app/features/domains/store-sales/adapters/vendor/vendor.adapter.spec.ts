@@ -92,6 +92,23 @@ describe('vendor.adapter', () => {
         email: 'a@b.com',
       });
     });
+
+    it('debe mapear el contrato de comercio (name/phone/email)', () => {
+      expect(
+        adaptClientFromBackend({
+          id: 'cl-9',
+          name: 'Carla López',
+          phone: '+505 8765',
+          email: 'carla@test.com',
+        }),
+      ).toEqual({
+        id: 'cl-9',
+        code: '',
+        name: 'Carla López',
+        phone: '+505 8765',
+        email: 'carla@test.com',
+      });
+    });
   });
 
   describe('adaptVendorProductFromBackend', () => {
