@@ -2781,3 +2781,11 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   (`e2e/surfaces.visual.spec.ts`: login claro/oscuro, hero con multimedia,
   catálogo, planes, analítica y ajustes de tienda) y se completa la limpieza de
   toasts, bordes de acento y matices residuales del backoffice.
+- **Ampliación (fase 4, fidelidad de la guía)**: el storefront reproduce la
+  esencia de `Colecciones.html`: header de tienda con wordmark, navegación
+  editorial y buscador; hero a sangre con el fondo multimedia dentro del propio
+  hero (no como fondo de toda la página), titular Anton o Playfair, hotspots y
+  ficha de producto; catálogo con título `Catálogo`, tabs y controles en línea;
+  badges `Nuevo`; preajuste Casa Lino con superficies, bordes, botones y footer
+  derivados del tema de la tienda. La portada ya no vierte la imagen de fondo
+  sobre las secciones de contenido, evitando pérdida de contraste.
