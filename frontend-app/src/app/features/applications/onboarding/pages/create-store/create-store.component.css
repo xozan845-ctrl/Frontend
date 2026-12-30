@@ -38,11 +38,15 @@
   z-index: 10;
   display: grid;
   width: 100%;
-  max-width: 88rem;
+  max-width: 74rem;
   margin-inline: auto;
   align-items: start;
   gap: 1.25rem;
   padding: 1.25rem 1rem 6rem;
+}
+
+.quantum-shell--wide {
+  max-width: 80rem;
 }
 
 .quantum-rail {
@@ -188,9 +192,10 @@ h2 {
 @media (width >= 64rem) {
   .quantum-shell {
     min-height: 100svh;
-    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    align-content: safe center;
     align-items: start;
-    gap: 3rem;
+    gap: 2.75rem;
     padding: 2.5rem 2rem;
   }
 
@@ -198,11 +203,11 @@ h2 {
     position: sticky;
     top: 2rem;
     align-self: start;
-    padding: 2rem;
+    padding: 2.25rem;
   }
 
   .quantum-card {
-    padding: 2.25rem;
+    padding: 2.5rem;
   }
 
   .quantum-rail-title {
