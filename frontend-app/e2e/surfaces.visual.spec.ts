@@ -40,7 +40,13 @@ const test = base.extend<{ apiMock: void }>({
 const stabilizeNetwork = async (page: Page) => {
   await page.route('**/*', (route) => {
     const url = route.request().url();
-    if (url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com')) {
+    let hostname = '';
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      return route.continue();
+    }
+    if (hostname === 'fonts.googleapis.com' || hostname === 'fonts.gstatic.com') {
       return route.abort();
     }
     return route.continue();
