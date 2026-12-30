@@ -652,7 +652,7 @@ body {
 }
 
 .btn-primary {
-  background: var(--tienda-color-acento, var(--glass-accent));
+  background: var(--tienda-color-acento, #0055ff);
   border: 1px solid transparent;
   color: #fff;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--tienda-color-acento, #0055ff) 22%, transparent);

@@ -69,17 +69,17 @@
   top: 50%;
   left: 50%;
   z-index: -1;
-  width: 112%;
+  width: 92%;
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / 88%),
-    rgb(147 197 253 / 30%) 44%,
-    rgb(147 197 253 / 0%) 74%
+    rgb(0 85 255 / 30%),
+    rgb(96 165 250 / 14%) 46%,
+    rgb(96 165 250 / 0%) 74%
   );
-  filter: blur(14px);
+  filter: blur(28px);
   transform: translate(-50%, -50%);
 }
 
@@ -87,7 +87,7 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 1.25rem 2rem rgb(0 0 0 / 35%));
+  filter: drop-shadow(0 0.75rem 1.5rem rgb(0 0 0 / 25%));
 }
 
 .quantum-brand-title,
@@ -99,9 +99,11 @@
 .quantum-card {
   position: relative;
   overflow: hidden;
-  border-radius: 1.25rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 1.125rem;
   padding: 1.5rem;
-  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 40%);
+  background: var(--glass-bg-floating);
+  box-shadow: var(--glass-shadow-lg);
 }
 
 .quantum-card::before {
@@ -109,7 +111,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, #0055ff, #60a5fa);
+  background: var(--glass-accent);
 }
 
 .quantum-card-kicker {
@@ -138,7 +140,7 @@
 .quantum-card-title {
   margin-bottom: 0.5rem;
   font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
@@ -163,13 +165,9 @@
   gap: 0.9rem;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgb(148 163 184 / 30%);
+  border-top: 1px solid var(--glass-border);
   font-size: 0.875rem;
   text-align: center;
-}
-
-:host-context(.dark) .quantum-card-footer {
-  border-color: rgb(255 255 255 / 12%);
 }
 
 .quantum-seller {
@@ -180,7 +178,6 @@
 
 .quantum-seller-cta {
   min-height: 2.75rem;
-  border-radius: 0.9rem;
 }
 
 @media (min-width: 40rem) {
@@ -205,15 +202,15 @@
 
   .quantum-brand-logo {
     width: 100%;
-    max-width: 31rem;
+    max-width: 23rem;
   }
 
   .quantum-brand-title {
     display: block;
     margin-top: 0.25rem;
     color: #fff;
-    font-size: clamp(1.9rem, 3vw, 2.6rem);
-    font-weight: 700;
+    font-size: clamp(2rem, 3.2vw, 2.9rem);
+    font-weight: 800;
     line-height: 1.12;
     letter-spacing: -0.02em;
     text-wrap: balance;
