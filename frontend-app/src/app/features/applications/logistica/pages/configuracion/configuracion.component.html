@@ -9,7 +9,7 @@
         <span aria-current="page" class="text-accent-600 dark:text-accent-400">Configuración</span>
       </nav>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Configuración
       </h1>
@@ -75,14 +75,14 @@
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de configuración">
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Estado</p>
-        <p class="mt-1 font-heading text-xl font-black" data-testid="configuracion-status">
+        <p class="mt-1 font-heading text-xl font-extrabold" data-testid="configuracion-status">
           {{ store.isConfigured() ? 'Configurada' : 'Sin configurar' }}
         </p>
       </div>
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Operación</p>
         <p
-          class="mt-1 truncate font-heading text-xl font-black"
+          class="mt-1 truncate font-heading text-xl font-extrabold"
           data-testid="configuracion-nombre-resumen"
         >
           {{ store.operationName() }}
@@ -100,7 +100,7 @@
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Reglas activas</p>
         <p
-          class="mt-1 font-heading text-xl font-black tabular-nums"
+          class="mt-1 font-heading text-xl font-extrabold tabular-nums"
           data-testid="configuracion-reglas"
         >
           {{ store.enabledOptionsCount() }} / 2
@@ -112,7 +112,7 @@
       <div>
         <h2
           id="configuracion-form-title"
-          class="font-heading text-lg font-black tracking-tight uppercase"
+          class="font-heading text-lg font-extrabold tracking-tight"
         >
           Datos de la operación
         </h2>

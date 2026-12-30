@@ -1,9 +1,7 @@
-<div
-  class="glass-card flex flex-col h-full group rounded-3xl p-4 sm:p-5 shadow-md hover:shadow-xl transition-all duration-300"
->
+<div class="group flex h-full flex-col">
   <!-- Image Wrapper -->
   <div
-    class="glass-subtle relative aspect-square mb-6 overflow-hidden rounded-2xl shadow-sm transition-all duration-500 group-hover:shadow-xl group-hover:-translate-y-2"
+    class="glass-subtle relative mb-4 aspect-square overflow-hidden rounded-lg transition-shadow duration-300 group-hover:shadow-md"
   >
     <a
       [routerLink]="['/tienda', storeId(), 'producto', product().id]"
@@ -16,7 +14,7 @@
           fill
           priority
           [alt]="product().name"
-          class="object-cover transition-transform duration-500 group-hover:scale-105 mix-blend-multiply dark:mix-blend-normal p-4"
+          class="object-cover p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.055] dark:mix-blend-normal"
           (error)="$any($event.target).classList.add('img-error')"
         />
       } @else {
@@ -25,7 +23,7 @@
           [ngSrc]="product().imageUrl"
           fill
           [alt]="product().name"
-          class="object-cover transition-transform duration-500 group-hover:scale-105 mix-blend-multiply dark:mix-blend-normal p-4"
+          class="object-cover p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.055] dark:mix-blend-normal"
           (error)="$any($event.target).classList.add('img-error')"
         />
       }
@@ -34,49 +32,40 @@
         style="display: none"
       >
         <i
-          class="fa-solid fa-image text-slate-400 dark:text-surface-600 text-2xl"
+          class="fa-solid fa-image text-2xl text-slate-400 dark:text-surface-500"
           aria-hidden="true"
         ></i>
       </div>
-      <div
-        class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-      ></div>
     </a>
-
-    <!-- Category Badge -->
-    <span
-      data-testid="product-category"
-      class="badge absolute top-4 left-4 pointer-events-none group-hover:translate-y-[-2px] transition-transform"
-    >
-      {{ product().category }}
-    </span>
 
     <!-- Discount Badge -->
     @if (discountPercent()) {
-      <span
-        class="absolute bottom-4 left-4 bg-red-600 text-white text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-md z-10 flex items-center gap-1"
-      >
-        <i class="fa-solid fa-tag text-[8px]" aria-hidden="true"></i> -{{ discountPercent() }}% OFF
+      <span class="badge badge-accent absolute top-3 left-3 z-10 shadow-sm pointer-events-none">
+        -{{ discountPercent() }}% OFF
       </span>
     }
 
-    <!-- Action Buttons (visible on hover desktop, always on mobile) -->
-    <div
-      class="absolute top-3 right-3 flex flex-col gap-2 transition-all duration-300 opacity-100 md:translate-x-2 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100"
-    >
+    <!-- Action Buttons -->
+    <div class="absolute top-3 right-3 z-10 flex gap-2">
+      <!-- Quick View -->
+      <button
+        type="button"
+        (click)="quickView.emit(product())"
+        class="icon-btn h-10 w-10 shadow-sm transition-all hover:scale-105 hover:text-accent-600 focus-visible:scale-105 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 dark:hover:text-accent-400"
+        aria-label="Vista rápida"
+        data-testid="product-quickview"
+      >
+        <i class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
+      </button>
+
       <!-- Wishlist -->
       <button
+        type="button"
         (click)="onToggleWishlist()"
-        class="w-10 h-10 rounded-full shadow-md flex items-center justify-center transition-all hover:scale-110 focus-visible:scale-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 backdrop-blur-sm border"
+        class="icon-btn h-10 w-10 shadow-sm transition-transform hover:scale-105 focus-visible:scale-105"
+        [class.is-active]="isInWishlist()"
         data-testid="product-wishlist"
-        [class.bg-red-500]="isInWishlist()"
-        [class.border-red-500]="isInWishlist()"
-        [class.text-white]="isInWishlist()"
-        [class.bg-white]="!isInWishlist()"
-        [class.dark:bg-surface-800]="!isInWishlist()"
-        [class.border-slate-200]="!isInWishlist()"
-        [class.dark:border-surface-600]="!isInWishlist()"
-        [class.text-slate-500]="!isInWishlist()"
+        [attr.aria-pressed]="isInWishlist()"
         [attr.aria-label]="isInWishlist() ? 'Quitar de favoritos' : 'Añadir a favoritos'"
       >
         <i
@@ -85,47 +74,27 @@
           class="fa-heart text-sm"
         ></i>
       </button>
-
-      <!-- Quick View -->
-      <button
-        (click)="quickView.emit(product())"
-        class="icon-btn w-10 h-10 shadow-md hover:scale-110 focus-visible:scale-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 hover:text-accent-600 dark:hover:text-accent-400 hover:border-accent-600 dark:hover:border-accent-500 transition-all"
-        aria-label="Vista rápida"
-        data-testid="product-quickview"
-      >
-        <i class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
-      </button>
     </div>
   </div>
 
   <!-- Content -->
-  <div class="flex flex-col grow px-2">
-    <!-- Name + Price -->
-    <div class="flex justify-between items-start gap-4 mb-2">
-      <a
-        [routerLink]="['/tienda', storeId(), 'producto', product().id]"
-        class="block flex-1 min-w-0"
-      >
-        <h3
-          class="text-base font-bold text-slate-800 dark:text-white leading-tight group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors line-clamp-2"
-        >
-          {{ product().name }}
-        </h3>
-      </a>
-      <div class="shrink-0 text-right">
-        <span class="text-lg font-black text-slate-900 dark:text-white tracking-tighter">
-          {{ product().price | appCurrency }}
-        </span>
-        @if (product().originalPrice && product().originalPrice! > product().price) {
-          <span class="block text-xs text-slate-400 line-through font-medium">
-            {{ product().originalPrice | appCurrency }}
-          </span>
-        }
-      </div>
-    </div>
+  <div class="flex grow flex-col px-0.5">
+    <span
+      data-testid="product-category"
+      class="text-xs font-medium text-slate-500 dark:text-slate-400"
+    >
+      {{ product().category }}
+    </span>
 
-    <!-- Star Rating mini -->
-    <div class="mb-3">
+    <a [routerLink]="['/tienda', storeId(), 'producto', product().id]" class="mt-1 block">
+      <h3
+        class="line-clamp-2 font-heading text-base font-semibold leading-snug text-slate-900 transition-colors group-hover:text-accent-600 md:text-[19px] dark:text-white dark:group-hover:text-accent-400"
+      >
+        {{ product().name }}
+      </h3>
+    </a>
+
+    <div class="mt-1.5">
       <app-star-rating
         [value]="avgRating()"
         size="sm"
@@ -135,55 +104,43 @@
     </div>
 
     <p
-      class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 mb-5 grow font-medium leading-relaxed"
+      class="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400"
     >
       {{ product().description }}
     </p>
 
-    <!-- CTA Button -->
-    <div class="mt-auto">
+    <!-- Price + CTA -->
+    <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+      <div class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span class="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+          {{ product().price | appCurrency }}
+        </span>
+        @if (product().originalPrice && product().originalPrice! > product().price) {
+          <span class="text-xs font-medium text-slate-400 line-through">
+            {{ product().originalPrice | appCurrency }}
+          </span>
+        }
+      </div>
+
       @if (product().stock > 0) {
         <button
           #addBtn
           (click)="onAddToCart(addBtn)"
           [disabled]="isAdding()"
           data-testid="product-add"
-          class="w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center border focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
-          [class.border-slate-200]="!isAdding()"
-          [class.dark:border-surface-600]="!isAdding()"
-          [class.text-slate-700]="!isAdding()"
-          [class.dark:text-slate-300]="!isAdding()"
-          [class.bg-white]="!isAdding()"
-          [class.dark:bg-surface-800]="!isAdding()"
-          [class.hover:bg-accent-600]="!isAdding()"
-          [class.hover:border-accent-600]="!isAdding()"
-          [class.hover:text-white]="!isAdding()"
-          [class.dark:hover:bg-accent-500]="!isAdding()"
-          [class.dark:hover:border-accent-500]="!isAdding()"
-          [class.dark:hover:text-white]="!isAdding()"
-          [class.shadow-sm]="!isAdding()"
-          [class.hover:shadow-md]="!isAdding()"
-          [class.hover:-translate-y-0.5]="!isAdding()"
-          [class.bg-accent-600]="isAdding()"
-          [class.dark:bg-accent-500]="isAdding()"
-          [class.text-white]="isAdding()"
-          [class.border-accent-600]="isAdding()"
-          [class.dark:border-accent-500]="isAdding()"
+          aria-label="Añadir al Carrito"
+          class="btn btn-dark h-10 w-10 shrink-0 p-0 disabled:cursor-not-allowed disabled:opacity-70"
         >
           @if (!isAdding()) {
-            Añadir al Carrito
+            <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
+            <span class="sr-only">Añadir al Carrito</span>
           } @else {
-            <span class="flex items-center gap-2"
-              >Añadido <i class="fa-solid fa-check" aria-hidden="true"></i
-            ></span>
+            <i class="fa-solid fa-check text-sm" aria-hidden="true"></i>
+            <span class="sr-only">Añadido al Carrito</span>
           }
         </button>
       } @else {
-        <div
-          class="glass-subtle w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest text-center text-slate-400 dark:text-surface-500 cursor-not-allowed"
-        >
-          Agotado
-        </div>
+        <span class="badge badge-neutral">Agotado</span>
       }
     </div>
   </div>

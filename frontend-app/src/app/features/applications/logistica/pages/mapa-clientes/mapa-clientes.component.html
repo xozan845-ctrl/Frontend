@@ -11,7 +11,7 @@
         >
       </nav>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Mapa de clientes
       </h1>
@@ -51,13 +51,13 @@
   <section class="grid gap-4 sm:grid-cols-2" aria-label="Resumen de clientes">
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Clientes</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="clientes-total">
+      <p class="mt-1 font-heading text-xl font-extrabold tabular-nums" data-testid="clientes-total">
         {{ store.totalClientes() }}
       </p>
     </div>
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Con ubicación</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="clientes-geo">
+      <p class="mt-1 font-heading text-xl font-extrabold tabular-nums" data-testid="clientes-geo">
         {{ store.geolocatedCount() }}
       </p>
     </div>
@@ -87,10 +87,7 @@
       <section class="card flex flex-col gap-4 p-5" aria-labelledby="clientes-list-title">
         <header class="flex flex-col gap-3">
           <div>
-            <h2
-              id="clientes-list-title"
-              class="font-heading text-lg font-black tracking-tight uppercase"
-            >
+            <h2 id="clientes-list-title" class="font-heading text-lg font-extrabold tracking-tight">
               Clientes
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -132,7 +129,7 @@
                       {{ cliente.name }}
                     </p>
                     <span
-                      class="badge badge-neutral rounded-full px-2 py-0.5 text-[10px] font-black uppercase"
+                      class="badge badge-neutral rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase"
                     >
                       {{ typeLabel(cliente.type) }}
                     </span>

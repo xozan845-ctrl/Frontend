@@ -1,4 +1,4 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 min-h-[70vh]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 min-h-[70vh]">
   @if (productStore.loading()) {
     <div class="flex justify-center py-32"><app-spinner /></div>
   } @else if (productStore.error()) {
@@ -12,8 +12,9 @@
     />
   } @else if (productStore.selectedProduct(); as product) {
     <!-- Breadcrumb -->
-    <div
-      class="glass-subtle flex items-center gap-3 mb-16 text-[10px] font-bold uppercase tracking-widest text-slate-400 px-4 py-2 inline-flex rounded-full shadow-sm"
+    <nav
+      aria-label="Ruta de navegación"
+      class="mb-8 flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400"
     >
       <a
         [routerLink]="['/tienda', storeId(), 'shop']"
@@ -26,13 +27,13 @@
       <span class="text-accent-600 dark:text-accent-400 truncate max-w-[200px]">{{
         product.name
       }}</span>
-    </div>
+    </nav>
 
-    <div class="flex flex-col lg:flex-row gap-16 lg:gap-24 items-start">
+    <div class="flex flex-col lg:flex-row gap-10 lg:gap-16 items-start">
       <!-- Image Section with Lightbox -->
       <div class="w-full lg:w-1/2 sticky top-24">
         <div
-          class="glass-subtle aspect-[4/5] relative w-full flex items-center justify-center overflow-hidden rounded-[3rem] shadow-xl group cursor-zoom-in"
+          class="glass-subtle aspect-square relative w-full flex items-center justify-center overflow-hidden rounded-2xl group cursor-zoom-in"
           (click)="lightbox.open()"
           (keydown.enter)="lightbox.open()"
           role="button"
@@ -45,11 +46,11 @@
             fill
             priority
             [alt]="product.name"
-            class="object-cover mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 group-hover:scale-110 p-8"
+            class="object-cover mix-blend-multiply dark:mix-blend-normal transition-transform duration-700 group-hover:scale-105 p-6"
             (error)="$any($event.target).classList.add('img-error')"
           />
           <div
-            class="glass-subtle img-fallback absolute inset-0 flex items-center justify-center rounded-[3rem]"
+            class="glass-subtle img-fallback absolute inset-0 flex items-center justify-center rounded-2xl"
             style="display: none"
           >
             <i
@@ -62,9 +63,7 @@
           </div>
           <!-- Discount Badge -->
           @if (discountPercent()) {
-            <span
-              class="absolute top-8 right-8 bg-red-600 text-white text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5"
-            >
+            <span class="badge badge-accent absolute top-6 right-6 shadow-sm">
               <i class="fa-solid fa-tag text-[10px]" aria-hidden="true"></i> -{{
                 discountPercent()
               }}%
@@ -118,7 +117,7 @@
         </div>
 
         <h1
-          class="text-5xl md:text-6xl font-black uppercase tracking-tighter text-slate-900 dark:text-white mb-6 leading-[0.95] font-heading"
+          class="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-5 leading-[1.02] font-heading"
         >
           {{ product.name }}
         </h1>
@@ -128,14 +127,14 @@
         >
           <div class="flex items-baseline gap-3">
             <span
-              class="text-4xl md:text-5xl font-black tracking-tighter text-slate-900 dark:text-white"
+              class="font-heading text-3xl md:text-5xl font-semibold tracking-tight text-slate-900 dark:text-white"
               >{{ product.price | appCurrency }}</span
             >
             @if (product.originalPrice && product.originalPrice > product.price) {
               <span class="text-xl text-slate-400 line-through font-bold">{{
                 product.originalPrice | appCurrency
               }}</span>
-              <span class="badge badge-danger text-sm font-black px-2 py-0.5 rounded-md"
+              <span class="badge badge-danger text-sm font-extrabold px-2 py-0.5 rounded-md"
                 >-{{ discountPercent() }}%</span
               >
             }
@@ -238,26 +237,24 @@
         <div class="flex gap-4 mb-20">
           @if (product.stock > 0) {
             <!-- Quantity Selector -->
-            <div
-              class="flex items-center gap-0 border-2 border-slate-200 dark:border-surface-600 rounded-2xl overflow-hidden"
-            >
+            <div class="glass-subtle flex items-center gap-0 rounded-full overflow-hidden">
               <button
                 (click)="updateQuantity(-1)"
                 [disabled]="quantity() <= 1"
-                class="w-12 h-14 flex items-center justify-center text-slate-500 hover:text-accent-600 hover:bg-slate-50 dark:hover:bg-surface-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                class="w-11 h-12 flex items-center justify-center text-slate-500 hover:text-accent-600 dark:hover:text-accent-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 aria-label="Reducir cantidad"
                 data-testid="detail-decrease"
               >
                 <i class="fa-solid fa-minus text-xs" aria-hidden="true"></i>
               </button>
               <span
-                class="w-12 h-14 flex items-center justify-center text-sm font-black text-slate-900 dark:text-white border-x-2 border-slate-200 dark:border-surface-600"
+                class="w-11 h-12 flex items-center justify-center font-heading text-sm font-semibold text-slate-900 dark:text-white border-x border-slate-200 dark:border-surface-600"
                 >{{ quantity() }}</span
               >
               <button
                 (click)="updateQuantity(1)"
                 [disabled]="quantity() >= 99"
-                class="w-12 h-14 flex items-center justify-center text-slate-500 hover:text-accent-600 hover:bg-slate-50 dark:hover:bg-surface-800 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                class="w-11 h-12 flex items-center justify-center text-slate-500 hover:text-accent-600 dark:hover:text-accent-400 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 aria-label="Aumentar cantidad"
                 data-testid="detail-increase"
               >
@@ -268,7 +265,7 @@
               #addBtn
               (click)="addToCart(addBtn)"
               data-testid="detail-add"
-              class="btn btn-primary btn-lg flex-1 gap-2"
+              class="btn btn-primary btn-lg h-12 flex-1 gap-2"
             >
               Añadir al Carrito <i class="fa-solid fa-cart-plus text-sm" aria-hidden="true"></i>
             </button>
@@ -281,16 +278,12 @@
           }
           <!-- Wishlist button -->
           <button
+            type="button"
             (click)="toggleWishlist()"
             data-testid="detail-wishlist"
-            class="w-14 h-14 flex items-center justify-center rounded-2xl border-2 transition-all hover:scale-105"
-            [class.border-red-400]="isInWishlist()"
-            [class.bg-red-50]="isInWishlist()"
-            [class.dark:bg-red-900/20]="isInWishlist()"
-            [class.text-red-500]="isInWishlist()"
-            [class.border-slate-200]="!isInWishlist()"
-            [class.dark:border-surface-600]="!isInWishlist()"
-            [class.text-slate-400]="!isInWishlist()"
+            class="icon-btn h-12 w-12 shrink-0 transition-transform hover:scale-105"
+            [class.is-active]="isInWishlist()"
+            [attr.aria-pressed]="isInWishlist()"
             [attr.aria-label]="isInWishlist() ? 'Quitar de favoritos' : 'Añadir a favoritos'"
           >
             <i
@@ -303,7 +296,7 @@
           <button
             (click)="shareProduct()"
             data-testid="detail-share"
-            class="w-14 h-14 flex items-center justify-center rounded-2xl border-2 border-slate-200 dark:border-surface-600 text-slate-400 hover:text-accent-600 hover:border-accent-600 dark:hover:text-accent-400 dark:hover:border-accent-500 transition-all hover:scale-105"
+            class="icon-btn h-12 w-12 shrink-0 transition-transform hover:scale-105 hover:text-accent-600 dark:hover:text-accent-400"
             aria-label="Compartir producto"
           >
             <i class="fa-solid fa-share-nodes text-xl" aria-hidden="true"></i>
@@ -320,7 +313,7 @@
             @for (feature of features(); track feature.title) {
               <div class="flex flex-col gap-3 group">
                 <div
-                  class="glass-subtle w-12 h-12 rounded-xl flex items-center justify-center text-accent-600 dark:text-accent-400 transition-colors group-hover:bg-accent-600 group-hover:text-white shadow-sm"
+                  class="glass-subtle w-11 h-11 rounded-lg flex items-center justify-center text-accent-600 dark:text-accent-400 transition-colors"
                 >
                   <i [class]="feature.icon + ' text-lg'"></i>
                 </div>
@@ -341,13 +334,13 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-16">
         <div>
           <h2
-            class="text-3xl font-black uppercase tracking-tighter text-slate-900 dark:text-white mb-2"
+            class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2"
           >
             Reseñas del Producto
           </h2>
           <div class="flex items-center gap-4">
             <app-star-rating [value]="avgRating()" size="lg" />
-            <span class="text-2xl font-black text-slate-900 dark:text-white">{{
+            <span class="text-2xl font-extrabold text-slate-900 dark:text-white">{{
               avgRating() | number: '1.1-1'
             }}</span>
             <span class="text-sm text-slate-500 font-medium"
@@ -356,10 +349,7 @@
           </div>
         </div>
         @if (canReview()) {
-          <button
-            (click)="showReviewForm.set(!showReviewForm())"
-            class="inline-flex items-center gap-2 border-2 border-accent-600 dark:border-accent-500 text-accent-600 dark:text-accent-400 hover:bg-accent-600 dark:hover:bg-accent-600 hover:text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-xl transition-all"
-          >
+          <button (click)="showReviewForm.set(!showReviewForm())" class="btn btn-outline">
             <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
             {{ showReviewForm() ? 'Cancelar' : 'Escribir Reseña' }}
           </button>
@@ -372,13 +362,8 @@
 
       <!-- Review Form -->
       @if (showReviewForm()) {
-        <div
-          class="glass-subtle rounded-3xl p-8 mb-12 shadow-sm"
-          style="animation: fadeIn 0.3s ease both"
-        >
-          <h3
-            class="text-lg font-black uppercase tracking-widest text-slate-900 dark:text-white mb-6"
-          >
+        <div class="card p-6 md:p-8 mb-12" style="animation: fadeIn 0.3s ease both">
+          <h3 class="text-lg font-extrabold tracking-widest text-slate-900 dark:text-white mb-6">
             Tu Reseña
           </h3>
           <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="space-y-6">
@@ -408,7 +393,7 @@
                 id="review-comment"
                 formControlName="comment"
                 rows="4"
-                class="glass-subtle w-full rounded-xl py-3.5 px-4 text-slate-900 dark:text-white focus:border-accent-600 dark:focus:border-accent-500 focus:ring-4 focus:ring-accent-600/10 outline-hidden transition-all resize-none"
+                class="input resize-none"
                 placeholder="¿Qué te pareció el producto?"
               ></textarea>
               @if (reviewForm.get('comment')?.invalid && reviewSubmitted()) {
@@ -437,17 +422,17 @@
       } @else {
         <div class="grid md:grid-cols-2 gap-6">
           @for (review of productReviews(); track review.id) {
-            <div class="card rounded-2xl p-6 hover:shadow-md transition-shadow">
+            <div class="card p-6">
               <div class="flex items-start justify-between mb-4">
                 <div class="flex items-center gap-3">
                   <div
-                    class="w-10 h-10 rounded-full bg-accent-100 dark:bg-accent-900/40 text-accent-600 dark:text-accent-400 flex items-center justify-center font-black text-sm"
+                    class="w-10 h-10 rounded-full bg-accent-100 dark:bg-accent-900/40 text-accent-600 dark:text-accent-400 flex items-center justify-center font-extrabold text-sm"
                   >
                     {{ review.authorName.charAt(0).toUpperCase() }}
                   </div>
                   <div>
                     <p
-                      class="flex flex-wrap items-center gap-2 text-sm font-black text-slate-900 dark:text-white"
+                      class="flex flex-wrap items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white"
                     >
                       {{ review.authorName }}
                       @if (review.verifiedPurchase) {
@@ -464,7 +449,7 @@
                 <app-star-rating [value]="review.rating" size="sm" />
               </div>
               @if (review.title) {
-                <p class="mb-1 text-sm font-black text-slate-900 dark:text-white">
+                <p class="mb-1 text-sm font-extrabold text-slate-900 dark:text-white">
                   {{ review.title }}
                 </p>
               }

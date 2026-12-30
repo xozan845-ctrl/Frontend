@@ -8,11 +8,11 @@ import type {
 } from '../models/store.model';
 
 export const DEFAULT_STORE_THEME: StoreTheme = {
-  colorPrimario: '#1F2937',
-  colorSecundario: '#F59E0B',
-  colorAcento: '#10B981',
+  colorPrimario: '#101114',
+  colorSecundario: '#56606F',
+  colorAcento: '#0055FF',
   colorFondo: '#FFFFFF',
-  colorTexto: '#111827',
+  colorTexto: '#101114',
   fuente: 'system',
   radioBordes: 12,
   modo: 'claro',
@@ -110,7 +110,7 @@ export const STORE_SOCIAL_ICONS: Record<string, string> = {
 };
 
 export const STORE_FONT_FAMILIES: Record<StoreThemeFont, string> = {
-  system: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  system: '"Plus Jakarta Sans", Outfit, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   inter: 'Inter, system-ui, sans-serif',
   poppins: 'Poppins, system-ui, sans-serif',
   montserrat: 'Montserrat, system-ui, sans-serif',

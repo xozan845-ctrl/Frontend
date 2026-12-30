@@ -1,8 +1,8 @@
 <div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="company-taxes-page">
   <header class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
-      <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Impuestos</h1>
+      <p class="text-[10px] font-extrabold tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
+      <h1 class="font-heading text-2xl font-extrabold tracking-tight">Impuestos</h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
         Jurisdicciones, tasas y declaraciones fiscales de tu empresa.
       </p>
@@ -38,7 +38,7 @@
     ) {
       <button
         type="button"
-        class="rounded-xl border px-4 py-2 text-xs font-bold"
+        class="btn rounded-xl border px-4 py-2 text-xs font-bold"
         [class.border-accent-600]="tab() === item.value"
         [class.bg-accent-600]="tab() === item.value"
         [class.text-white]="tab() === item.value"
@@ -172,26 +172,26 @@
       <section class="flex flex-col gap-4" data-testid="tax-declarations">
         <div class="grid gap-3 sm:grid-cols-3">
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               IVA por pagar
             </p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-vat">
+            <p class="mt-1 font-heading text-xl font-extrabold" data-testid="tax-kpi-vat">
               {{ store.totalVatPayable() | appCurrency }}
             </p>
           </article>
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               IR por pagar
             </p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-ir">
+            <p class="mt-1 font-heading text-xl font-extrabold" data-testid="tax-kpi-ir">
               {{ store.totalIncomeTaxPayable() | appCurrency }}
             </p>
           </article>
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               Pendientes
             </p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="tax-kpi-pending">
+            <p class="mt-1 font-heading text-xl font-extrabold" data-testid="tax-kpi-pending">
               {{ store.pendingDeclarations() }}
             </p>
           </article>
@@ -266,11 +266,11 @@
       data-testid="tax-edit-dialog"
     >
       <form
-        class="card glass-floating w-full max-w-lg rounded-3xl p-5"
+        class="card glass-floating w-full max-w-lg rounded-2xl p-5"
         [formGroup]="form"
         (ngSubmit)="saveEdit()"
       >
-        <h2 class="font-heading text-lg font-black uppercase">Editar {{ current.code }}</h2>
+        <h2 class="font-heading text-lg font-extrabold">Editar {{ current.code }}</h2>
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
           <label class="flex flex-col gap-1 text-xs font-bold text-slate-500">
             Nombre

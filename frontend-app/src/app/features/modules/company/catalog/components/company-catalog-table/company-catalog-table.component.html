@@ -17,7 +17,7 @@
       >
         📦
       </div>
-      <p class="font-heading text-lg font-black text-slate-800 dark:text-white">
+      <p class="font-heading text-lg font-extrabold text-slate-800 dark:text-white">
         {{ emptyTitle() }}
       </p>
       <p class="max-w-md text-sm text-slate-500 dark:text-slate-400">
@@ -25,7 +25,7 @@
       </p>
       <button
         type="button"
-        class="mt-1 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-hidden"
+        class="btn mt-1 rounded-xl bg-accent-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-accent-700 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:outline-hidden"
         data-testid="catalog-table-new"
         (click)="create.emit()"
       >
@@ -36,7 +36,7 @@
     <table class="w-full min-w-[820px] text-left text-[11px]">
       <thead>
         <tr
-          class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+          class="border-b border-slate-100 text-[10px] font-extrabold tracking-widest text-slate-400 uppercase dark:border-surface-700"
         >
           <th scope="col" class="px-2.5 py-3 font-bold">Nombre / SKU</th>
           <th scope="col" class="px-1.5 py-3 font-bold">Categoría</th>
@@ -111,7 +111,7 @@
             </td>
             <td class="px-1.5 py-3">
               <span
-                class="badge rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase"
+                class="badge rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase"
                 [class]="row.status === 'activo' ? 'badge-success' : 'badge-neutral'"
               >
                 {{ row.status }}

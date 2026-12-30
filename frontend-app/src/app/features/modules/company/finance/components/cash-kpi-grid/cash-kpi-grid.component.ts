@@ -70,7 +70,7 @@ export class CashKpiGridComponent {
         value: kpis.otherExpense,
         hint: kpis.otherExpense > 0 ? 'movimientos manuales' : 'Sin otros egresos',
         icon: 'fa-solid fa-arrow-down',
-        iconClass: 'glass-subtle text-violet-600 dark:text-violet-400',
+        iconClass: 'glass-subtle text-accent-600 dark:text-accent-400',
         money: true,
       },
     ];

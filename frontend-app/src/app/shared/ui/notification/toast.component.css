@@ -29,22 +29,23 @@
   border: 1px solid transparent;
 }
 
+.toast {
+  background: var(--glass-bg-floating);
+  color: var(--glass-text);
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--glass-shadow-md);
+}
+
 .toast-success {
-  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-  color: #065f46;
-  border-color: #a7f3d0;
+  border-left: 3px solid var(--glass-accent-emerald);
 }
 
 .toast-error {
-  background: linear-gradient(135deg, #fef2f2, #fee2e2);
-  color: #991b1b;
-  border-color: #fecaca;
+  border-left: 3px solid #dc2626;
 }
 
 .toast-info {
-  background: linear-gradient(135deg, #eff6ff, #dbeafe);
-  color: #1e40af;
-  border-color: #bfdbfe;
+  border-left: 3px solid var(--glass-accent-blue);
 }
 
 .toast-icon {

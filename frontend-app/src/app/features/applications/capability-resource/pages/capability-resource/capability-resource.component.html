@@ -2,10 +2,10 @@
   <section class="flex flex-col gap-6">
     <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="text-[10px] font-black tracking-[0.25em] text-slate-500 uppercase">
+        <p class="text-[10px] font-extrabold tracking-[0.25em] text-slate-500 uppercase">
           Capacidad · {{ config.feature }}
         </p>
-        <h1 class="font-heading text-2xl font-black tracking-tighter uppercase">
+        <h1 class="font-heading text-2xl font-extrabold tracking-tight">
           {{ config.title }}
         </h1>
         <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
@@ -37,7 +37,7 @@
     @if (pendingAction(); as pending) {
       <div class="card p-6">
         <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="font-heading text-sm font-black uppercase tracking-widest">
+          <h2 class="font-heading text-sm font-extrabold tracking-widest">
             {{ pending.action.label }}
           </h2>
           <button type="button" class="btn btn-secondary btn-sm" (click)="pendingAction.set(null)">
@@ -55,7 +55,7 @@
     @if (editingRow(); as row) {
       <div class="card p-6">
         <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="font-heading text-sm font-black uppercase tracking-widest">Editar registro</h2>
+          <h2 class="font-heading text-sm font-extrabold tracking-widest">Editar registro</h2>
           <button type="button" class="btn btn-secondary btn-sm" (click)="editingRow.set(null)">
             Cancelar
           </button>
@@ -81,7 +81,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead
-              class="glass-subtle text-[10px] font-black tracking-widest text-slate-500 uppercase"
+              class="glass-subtle text-[10px] font-extrabold tracking-widest text-slate-500 uppercase"
             >
               <tr>
                 @for (column of config.columns; track column.key) {
@@ -138,7 +138,7 @@
   </section>
 } @else {
   <div class="card p-8">
-    <h1 class="font-heading text-xl font-black uppercase">Pantalla no configurada</h1>
+    <h1 class="font-heading text-xl font-extrabold">Pantalla no configurada</h1>
     <p class="mt-2 text-sm text-slate-500">
       El identificador de capacidad no existe en el registro declarativo.
     </p>

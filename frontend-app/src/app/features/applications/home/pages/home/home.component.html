@@ -1,8 +1,8 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
   @if (productStore.loading()) {
     <section class="flex flex-col gap-6" aria-busy="true" data-testid="storefront-home-loading">
-      <app-skeleton-loader height="220px" customClass="rounded-3xl" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <app-skeleton-loader height="220px" customClass="rounded-2xl" />
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10">
         @for (i of [1, 2, 3, 4]; track i) {
           <div class="flex flex-col gap-4">
             <app-skeleton-loader height="300px" customClass="rounded-2xl" />
@@ -26,38 +26,47 @@
       @switch (section) {
         @case ('hero') {
           <section
-            class="storefront-hero storefront-section mb-16 flex flex-col gap-6 py-8 md:py-12"
+            class="storefront-hero storefront-section mb-12 flex flex-col gap-6 md:mb-16"
+            [class.storefront-hero--media]="heroHasMedia()"
             data-testid="storefront-section-hero"
           >
-            @if (logoUrl(); as logo) {
-              <img
-                [src]="logo"
-                [alt]="'Logo de ' + (store()?.name || 'la tienda')"
-                width="64"
-                height="64"
-                class="h-16 w-16 rounded-2xl object-cover"
-              />
-            }
+            <div class="flex items-center gap-4">
+              @if (logoUrl(); as logo) {
+                <img
+                  [src]="logo"
+                  [alt]="'Logo de ' + (store()?.name || 'la tienda')"
+                  width="56"
+                  height="56"
+                  class="h-14 w-14 rounded-lg object-cover ring-1 ring-white/25"
+                />
+              }
+              <span
+                class="inline-flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.22em] text-white/85"
+              >
+                <span class="h-px w-8 bg-white/70" aria-hidden="true"></span>
+                Colección destacada
+              </span>
+            </div>
             <div class="flex flex-col gap-4">
               <h1
-                class="font-heading text-4xl md:text-6xl font-black uppercase tracking-tighter"
+                class="storefront-hero-title font-display text-5xl md:text-7xl font-normal tracking-tight text-white"
                 data-testid="storefront-hero-title"
               >
                 {{ heroView().title }}
               </h1>
               @if (heroView().subtitle) {
-                <p class="max-w-2xl text-base md:text-lg text-slate-600 dark:text-slate-300">
+                <p class="max-w-2xl text-base md:text-lg text-white/80">
                   {{ heroView().subtitle }}
                 </p>
               }
             </div>
-            <div class="storefront-hero__actions flex flex-wrap items-center gap-3">
+            <div class="storefront-hero__actions flex flex-wrap items-center gap-3 pt-1">
               @if (heroView().external) {
                 <a
                   [href]="heroView().ctaUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-primary btn-lg storefront-radius"
+                  class="btn btn-primary btn-lg"
                   data-testid="storefront-hero-cta"
                 >
                   {{ heroView().ctaText }}
@@ -65,31 +74,64 @@
               } @else {
                 <a
                   [routerLink]="heroView().ctaUrl"
-                  class="btn btn-primary btn-lg storefront-radius"
+                  class="btn btn-primary btn-lg"
                   data-testid="storefront-hero-cta"
                 >
                   {{ heroView().ctaText }}
                 </a>
               }
-              <a
-                [routerLink]="['/tienda', storeId(), 'shop']"
-                class="btn btn-secondary btn-lg storefront-radius"
-              >
+              <a [routerLink]="['/tienda', storeId(), 'shop']" class="btn btn-secondary btn-lg">
                 Ver catálogo
               </a>
             </div>
+            @if (heroFeatured(); as featured) {
+              <a
+                [routerLink]="['/tienda', storeId(), 'producto', featured.product.id]"
+                class="storefront-hero-feature absolute right-8 bottom-8 hidden items-center gap-3 pr-4 md:flex"
+                data-testid="storefront-hero-feature"
+              >
+                <span
+                  class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/10"
+                >
+                  <img
+                    [src]="featured.product.imageUrl"
+                    [alt]="featured.product.name"
+                    width="64"
+                    height="64"
+                    class="h-full w-full object-cover p-1.5 mix-blend-multiply dark:mix-blend-normal"
+                  />
+                </span>
+                <span class="flex min-w-0 flex-col text-left">
+                  <span class="font-heading truncate text-sm font-semibold text-white">
+                    {{ featured.product.name }}
+                  </span>
+                  <span class="font-heading text-sm font-semibold text-white/85">
+                    {{ featured.product.price | appCurrency }}
+                  </span>
+                </span>
+                <i
+                  class="fa-solid fa-arrow-up-right-from-square ml-2 text-xs text-white/80"
+                  aria-hidden="true"
+                ></i>
+              </a>
+            }
           </section>
         }
 
         @case ('destacados') {
-          <section class="storefront-section mb-16" data-testid="storefront-section-destacados">
+          <section
+            class="storefront-section mb-12 md:mb-16"
+            data-testid="storefront-section-destacados"
+          >
             <div
               class="mb-8 flex items-end justify-between gap-4 border-b border-slate-200 pb-4 dark:border-surface-700"
             >
-              <h2 class="font-heading text-2xl font-black uppercase tracking-tight">Destacados</h2>
+              <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight">
+                Destacados
+              </h2>
               <a
                 [routerLink]="['/tienda', storeId(), 'shop']"
-                class="text-xs font-bold uppercase tracking-widest text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
+                class="text-sm font-semibold text-slate-600 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400"
               >
                 Ver toda la tienda
               </a>
@@ -97,7 +139,7 @@
             @if (featuredCards().length > 0) {
               @defer (on viewport) {
                 <div
-                  class="storefront-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+                  class="storefront-product-grid grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"
                 >
                   @for (card of featuredCards(); track card.product.id; let i = $index) {
                     <app-product-card
@@ -114,7 +156,7 @@
                   }
                 </div>
               } @placeholder {
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10">
                   @for (i of [1, 2, 3, 4]; track i) {
                     <app-skeleton-loader height="300px" customClass="rounded-2xl" />
                   }
@@ -130,8 +172,11 @@
 
         @case ('categorias') {
           @if (visibleCategories().length > 0) {
-            <section class="storefront-section mb-16" data-testid="storefront-section-categorias">
-              <h2 class="font-heading text-2xl font-black uppercase tracking-tight mb-6">
+            <section
+              class="storefront-section mb-12 md:mb-16"
+              data-testid="storefront-section-categorias"
+            >
+              <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight mb-6">
                 Categorías
               </h2>
               <div class="flex flex-wrap gap-3">
@@ -139,7 +184,7 @@
                   <a
                     [routerLink]="['/tienda', storeId(), 'shop']"
                     [queryParams]="{ cat: category }"
-                    class="glass-subtle rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+                    class="glass-subtle rounded-full px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
                     [attr.data-testid]="'storefront-category-' + category"
                   >
                     {{ category }}
@@ -152,20 +197,25 @@
 
         @case ('ofertas') {
           @if (offerCards().length > 0) {
-            <section class="storefront-section mb-16" data-testid="storefront-section-ofertas">
+            <section
+              class="storefront-section mb-12 md:mb-16"
+              data-testid="storefront-section-ofertas"
+            >
               <div
                 class="mb-8 flex items-end justify-between gap-4 border-b border-slate-200 pb-4 dark:border-surface-700"
               >
-                <h2 class="font-heading text-2xl font-black uppercase tracking-tight">Ofertas</h2>
+                <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight">
+                  Ofertas
+                </h2>
                 <a
                   [routerLink]="['/tienda', storeId(), 'shop']"
-                  class="text-xs font-bold uppercase tracking-widest text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
+                  class="text-sm font-semibold text-slate-600 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400"
                 >
                   Explorar productos
                 </a>
               </div>
               <div
-                class="storefront-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+                class="storefront-product-grid grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"
               >
                 @for (card of offerCards(); track card.product.id) {
                   <app-product-card
@@ -186,11 +236,11 @@
         @case ('sobre_nosotros') {
           @if (about(); as text) {
             <section
-              class="storefront-section mb-16"
+              class="storefront-section mb-12 md:mb-16"
               data-testid="storefront-section-sobre-nosotros"
             >
               <div class="glass-subtle storefront-radius p-6 md:p-8">
-                <h2 class="font-heading text-2xl font-black uppercase tracking-tight mb-4">
+                <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight mb-4">
                   Sobre nosotros
                 </h2>
                 <p
@@ -205,8 +255,11 @@
 
         @case ('politicas') {
           @if (policyBlocks().length > 0) {
-            <section class="storefront-section mb-16" data-testid="storefront-section-politicas">
-              <h2 class="font-heading text-2xl font-black uppercase tracking-tight mb-6">
+            <section
+              class="storefront-section mb-12 md:mb-16"
+              data-testid="storefront-section-politicas"
+            >
+              <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight mb-6">
                 Políticas
               </h2>
               <div class="grid gap-4 md:grid-cols-3">
@@ -215,7 +268,7 @@
                     class="glass-subtle storefront-radius p-5"
                     [attr.data-testid]="'storefront-policy-' + policy.key"
                   >
-                    <h3 class="text-sm font-black uppercase tracking-widest mb-2">
+                    <h3 class="text-sm font-extrabold tracking-widest mb-2">
                       {{ policy.title }}
                     </h3>
                     <p class="whitespace-pre-line text-sm text-slate-600 dark:text-slate-300">
@@ -230,8 +283,11 @@
 
         @case ('contacto') {
           @if (contactVisible()) {
-            <section class="storefront-section mb-16" data-testid="storefront-section-contacto">
-              <h2 class="font-heading text-2xl font-black uppercase tracking-tight mb-4">
+            <section
+              class="storefront-section mb-12 md:mb-16"
+              data-testid="storefront-section-contacto"
+            >
+              <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight mb-4">
                 Contacto
               </h2>
               @if (contactDescription()) {
@@ -318,8 +374,13 @@
 
         @case ('redes') {
           @if (socialLinks().length > 0) {
-            <section class="storefront-section mb-16" data-testid="storefront-section-redes">
-              <h2 class="font-heading text-2xl font-black uppercase tracking-tight mb-4">Redes</h2>
+            <section
+              class="storefront-section mb-12 md:mb-16"
+              data-testid="storefront-section-redes"
+            >
+              <h2 class="font-heading text-2xl md:text-3xl font-extrabold tracking-tight mb-4">
+                Redes
+              </h2>
               <div class="flex flex-wrap gap-3">
                 @for (social of socialLinks(); track social.red) {
                   <a

@@ -20,7 +20,7 @@
         </span>
         <div>
           <h1
-            class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+            class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
           >
             {{ greeting }}
           </h1>
@@ -80,7 +80,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Ventas del día</p>
         <p
-          class="mt-1 font-heading text-lg font-black tabular-nums"
+          class="mt-1 font-heading text-lg font-extrabold tabular-nums"
           data-testid="company-sales-kpi-today"
         >
           {{ sales.kpis().todaySales | appCurrency }}
@@ -99,7 +99,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Ventas del mes</p>
         <p
-          class="mt-1 font-heading text-lg font-black tabular-nums"
+          class="mt-1 font-heading text-lg font-extrabold tabular-nums"
           data-testid="company-sales-kpi-month"
         >
           {{ sales.kpis().monthSales | appCurrency }}
@@ -120,7 +120,7 @@
           Cantidad de ventas
         </p>
         <p
-          class="mt-1 font-heading text-lg font-black tabular-nums"
+          class="mt-1 font-heading text-lg font-extrabold tabular-nums"
           data-testid="company-sales-kpi-count"
         >
           {{ sales.kpis().monthCount }}
@@ -141,7 +141,7 @@
           Ticket promedio
         </p>
         <p
-          class="mt-1 font-heading text-lg font-black tabular-nums"
+          class="mt-1 font-heading text-lg font-extrabold tabular-nums"
           data-testid="company-sales-kpi-average"
         >
           {{ sales.kpis().averageTicket | appCurrency }}
@@ -162,7 +162,7 @@
           Ganancia estimada
         </p>
         <p
-          class="mt-1 font-heading text-lg font-black tabular-nums"
+          class="mt-1 font-heading text-lg font-extrabold tabular-nums"
           data-testid="company-sales-kpi-profit"
         >
           {{ sales.kpis().estimatedProfit | appCurrency }}
@@ -184,7 +184,7 @@
         <div>
           <h2
             id="company-recurring-title"
-            class="font-heading text-lg font-black tracking-tight uppercase"
+            class="font-heading text-lg font-extrabold tracking-tight"
           >
             Clientes con pago recurrente
           </h2>
@@ -269,7 +269,7 @@
         </p>
         <a
           routerLink="/app/empresa/clientes"
-          class="text-xs font-black tracking-widest text-accent-600 uppercase hover:underline dark:text-accent-400"
+          class="text-xs font-extrabold tracking-widest text-accent-600 uppercase hover:underline dark:text-accent-400"
         >
           Ir a Clientes
         </a>
@@ -289,7 +289,7 @@
         <div>
           <h2
             id="company-sales-history-title"
-            class="font-heading text-lg font-black tracking-tight uppercase"
+            class="font-heading text-lg font-extrabold tracking-tight"
           >
             Historial de ventas
           </h2>
@@ -418,7 +418,7 @@
       >
         <i class="fa-solid fa-cart-shopping text-3xl text-slate-300" aria-hidden="true"></i>
         <div>
-          <p class="font-heading text-base font-black tracking-tight uppercase">
+          <p class="font-heading text-base font-extrabold tracking-tight uppercase">
             Sin ventas en este período
           </p>
           <p class="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">

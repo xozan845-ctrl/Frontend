@@ -2,7 +2,7 @@
   <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Inicio
       </h1>
@@ -37,7 +37,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Vendido hoy</p>
         <p
-          class="font-heading text-xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white"
+          class="font-heading text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
         >
           {{ orders.todayKpis().soldToday | appCurrency }}
         </p>
@@ -54,7 +54,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Pedidos hoy</p>
         <p
-          class="font-heading text-xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white"
+          class="font-heading text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
         >
           {{ orders.todayKpis().ordersToday }}
         </p>
@@ -71,7 +71,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Pendientes</p>
         <p
-          class="font-heading text-xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white"
+          class="font-heading text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
         >
           {{ orders.todayKpis().pending }}
         </p>
@@ -88,7 +88,7 @@
       <div class="min-w-0">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">En proceso</p>
         <p
-          class="font-heading text-xl font-black tracking-tight tabular-nums text-slate-900 dark:text-white"
+          class="font-heading text-xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
         >
           {{ orders.todayKpis().inProgress }}
         </p>
@@ -97,10 +97,7 @@
   </section>
 
   <section class="card flex flex-col gap-4 p-5" aria-labelledby="dashboard-actions-title">
-    <h2
-      id="dashboard-actions-title"
-      class="font-heading text-lg font-black tracking-tight uppercase"
-    >
+    <h2 id="dashboard-actions-title" class="font-heading text-lg font-extrabold tracking-tight">
       Accesos rápidos
     </h2>
     <div class="flex flex-wrap gap-3">

@@ -157,18 +157,18 @@ export default class ClientsPageComponent {
   readonly statusLabels = STATUS_LABELS;
 
   statusClass(status: ClientStatus): string {
-    return `badge inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase ${STATUS_CLASSES[status]}`;
+    return `badge inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase ${STATUS_CLASSES[status]}`;
   }
 
   tabClass(tab: ClientsTab): string {
     const base =
-      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return `${base} ${this.clients.tab() === tab ? TAB_CLASSES.active : TAB_CLASSES.idle}`;
   }
 
   chipClass(chip: ClientChip): string {
     const base =
-      'rounded-lg border px-3 py-1.5 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'rounded-lg border px-3 py-1.5 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return `${base} ${this.clients.chip() === chip ? CHIP_CLASSES.active : CHIP_CLASSES.idle}`;
   }
 

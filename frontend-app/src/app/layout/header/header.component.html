@@ -5,7 +5,7 @@
       <div class="shrink-0 flex items-center">
         <a
           [routerLink]="homeLink()"
-          class="text-xl font-black text-black dark:text-white tracking-tighter uppercase flex items-center gap-3 font-heading group"
+          class="font-heading text-xl font-extrabold tracking-[0.06em] text-slate-900 dark:text-white uppercase flex items-center gap-3 group"
         >
           @if (brandLogo()) {
             <img
@@ -17,7 +17,7 @@
             />
           } @else {
             <div
-              class="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 group-hover:rotate-12 group-hover:scale-110 transition-all duration-300"
+              class="w-8 h-8 rounded-md bg-slate-900 dark:bg-slate-100 flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 transition-colors duration-300"
             >
               <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
             </div>
@@ -32,48 +32,48 @@
           @if (isStorefront()) {
             <a
               [routerLink]="homeLink()"
-              routerLinkActive="text-accent-600 dark:text-accent-400"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
               [routerLinkActiveOptions]="{ exact: true }"
-              class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+              class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Inicio
               <span
-                class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+                class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
               ></span>
             </a>
           }
           <a
             [routerLink]="shopLink()"
-            routerLinkActive="text-accent-600 dark:text-accent-400"
-            class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             Tienda
             <span
-              class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
             ></span>
           </a>
 
           @if (!isStorefront()) {
             <a
               routerLink="/plans"
-              routerLinkActive="text-accent-600 dark:text-accent-400"
-              class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+              class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Planes
               <span
-                class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+                class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
               ></span>
             </a>
           }
 
           <a
             routerLink="/ia"
-            routerLinkActive="text-accent-600 dark:text-accent-400"
-            class="relative group text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             IA
             <span
-              class="after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-0.5 after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
             ></span>
           </a>
         </nav>
@@ -82,7 +82,7 @@
         @if (!isStorefront()) {
           <button
             (click)="toggleTheme()"
-            class="text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
             aria-label="Cambiar tema"
           >
             <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
@@ -92,14 +92,14 @@
         <!-- Wishlist -->
         <a
           [routerLink]="wishlistLink()"
-          routerLinkActive="text-accent-600 dark:text-accent-400"
-          class="relative text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors flex items-center gap-2 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-800 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+          class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
           aria-label="Lista de deseos"
         >
           <i class="fa-solid fa-heart text-lg group-hover:scale-110 transition-transform"></i>
           @if (wishlistStore.totalItems() > 0) {
             <span
-              class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full shadow-md animate-pulse"
+              class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
             >
               {{ wishlistStore.totalItems() }}
             </span>
@@ -109,16 +109,16 @@
         <!-- Cart -->
         <button
           (click)="cartUiStore.toggleSidebar()"
-          class="relative text-slate-500 dark:text-slate-400 hover:text-accent-600 dark:hover:text-accent-400 transition-colors flex items-center gap-2 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-800 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+          class="relative flex h-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
           aria-label="Carrito"
         >
           <i
             class="fa-solid fa-bag-shopping text-lg group-hover:scale-110 transition-transform"
           ></i>
-          <span class="text-sm font-bold uppercase tracking-widest">Carrito</span>
+          <span class="text-sm font-semibold">Carrito</span>
           @if (cartStore.totalItems() > 0) {
             <span
-              class="absolute -top-1 -right-1 bg-accent-600 dark:bg-accent-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full shadow-md animate-pulse"
+              class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white dark:bg-slate-100 dark:text-slate-900"
             >
               {{ cartStore.totalItems() }}
             </span>
@@ -131,8 +131,8 @@
             @if (isCompanyOwner()) {
               <a
                 [routerLink]="companyWorkspaceLink"
-                routerLinkActive="text-accent-600 dark:text-accent-400"
-                class="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+                routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+                class="text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
                 data-testid="header-company-link"
               >
                 Panel empresa
@@ -144,7 +144,7 @@
               aria-label="Mi cuenta"
             >
               <div
-                class="glass-subtle w-8 h-8 text-accent-600 dark:text-accent-400 flex items-center justify-center font-black text-sm rounded-full"
+                class="glass-subtle w-8 h-8 text-accent-600 dark:text-accent-400 flex items-center justify-center font-extrabold text-sm rounded-full"
               >
                 {{ authStore.user()?.name?.charAt(0) | uppercase }}
               </div>
@@ -162,16 +162,11 @@
           } @else {
             <a
               routerLink="/login"
-              class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+              class="text-sm font-semibold text-slate-700 transition-colors hover:text-accent-600 dark:text-slate-200 dark:hover:text-accent-400"
             >
               Ingresar
             </a>
-            <a
-              routerLink="/register"
-              class="text-sm font-bold uppercase tracking-widest bg-black dark:bg-white text-white dark:text-black px-5 py-2 rounded-xl hover:bg-accent-600 dark:hover:bg-accent-500 hover:text-white dark:hover:text-white transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
-            >
-              Registro
-            </a>
+            <a routerLink="/register" class="btn btn-dark btn-sm"> Registro </a>
           }
         </div>
       </div>
@@ -195,7 +190,7 @@
           <i class="fa-solid fa-heart text-xl"></i>
           @if (wishlistStore.totalItems() > 0) {
             <span
-              class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black w-4 h-4 flex items-center justify-center rounded-full"
+              class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
             >
               {{ wishlistStore.totalItems() }}
             </span>
@@ -209,7 +204,7 @@
           <i class="fa-solid fa-bag-shopping text-xl"></i>
           @if (cartStore.totalItems() > 0) {
             <span
-              class="absolute top-0 right-0 bg-accent-600 text-white text-[10px] font-black w-4 h-4 flex items-center justify-center rounded-full"
+              class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
             >
               {{ cartStore.totalItems() }}
             </span>
@@ -254,7 +249,7 @@
         @if (isStorefront()) {
           <a
             [routerLink]="homeLink()"
-            routerLinkActive="text-accent-600 dark:text-accent-400"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
             [routerLinkActiveOptions]="{ exact: true }"
             (click)="isMobileMenuOpen.set(false)"
             class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
@@ -264,7 +259,7 @@
         }
         <a
           [routerLink]="shopLink()"
-          routerLinkActive="text-accent-600 dark:text-accent-400"
+          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
           (click)="isMobileMenuOpen.set(false)"
           class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
         >
@@ -273,7 +268,7 @@
         @if (!isStorefront()) {
           <a
             routerLink="/plans"
-            routerLinkActive="text-accent-600 dark:text-accent-400"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
             (click)="isMobileMenuOpen.set(false)"
             class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
           >
@@ -282,7 +277,7 @@
         }
         <a
           routerLink="/ia"
-          routerLinkActive="text-accent-600 dark:text-accent-400"
+          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
           (click)="isMobileMenuOpen.set(false)"
           class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
         >
@@ -293,7 +288,7 @@
         @if (authStore.isAuthenticated()) {
           <div class="glass-subtle flex items-center gap-3 mb-4 p-4 rounded-2xl">
             <div
-              class="w-10 h-10 bg-accent-600 text-white flex items-center justify-center font-black text-lg rounded-full"
+              class="w-10 h-10 bg-accent-600 text-white flex items-center justify-center font-extrabold text-lg rounded-full"
             >
               {{ authStore.user()?.name?.charAt(0) | uppercase }}
             </div>
@@ -301,7 +296,7 @@
               <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500"
                 >Sesión Activa</span
               >
-              <span class="font-black text-black dark:text-white uppercase tracking-tight">{{
+              <span class="font-extrabold text-black dark:text-white uppercase tracking-tight">{{
                 authStore.user()?.name
               }}</span>
             </div>

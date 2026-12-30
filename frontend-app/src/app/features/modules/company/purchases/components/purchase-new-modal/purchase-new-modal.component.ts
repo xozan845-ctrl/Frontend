@@ -272,7 +272,7 @@ export class PurchaseNewModalComponent {
 
   stepClass(value: number): string {
     const base =
-      'flex items-center gap-2 rounded-xl px-2 py-1.5 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'flex items-center gap-2 rounded-xl px-2 py-1.5 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     if (value === this.step()) return `${base} bg-accent-600 text-white`;
     if (value < this.step()) return `${base} text-accent-600 dark:text-accent-400`;
     return `${base} text-slate-400`;
@@ -280,7 +280,7 @@ export class PurchaseNewModalComponent {
 
   stepCircleClass(value: number): string {
     const base =
-      'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black';
+      'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold';
     if (value === this.step()) return `${base} bg-white/20 text-white`;
     if (value < this.step()) return `${base} glass-subtle text-accent-700 dark:text-accent-300`;
     return `${base} glass-subtle text-slate-400`;

@@ -9,7 +9,7 @@
       (click)="close()"
     ></div>
     <div
-      class="card relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl shadow-2xl"
+      class="card relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-2xl"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-products-title"
@@ -22,7 +22,7 @@
         <div>
           <h2
             id="import-products-title"
-            class="font-heading text-xl font-black text-slate-900 dark:text-white"
+            class="font-heading text-xl font-extrabold text-slate-900 dark:text-white"
           >
             Importar productos
           </h2>
@@ -65,9 +65,9 @@
         }
 
         <label
-          class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-6 text-center hover:border-emerald-400 dark:border-surface-600"
+          class="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 p-6 text-center hover:border-accent-600 dark:border-surface-600"
         >
-          <i class="fa-solid fa-file-csv text-2xl text-emerald-500" aria-hidden="true"></i>
+          <i class="fa-solid fa-file-csv text-2xl text-accent-500" aria-hidden="true"></i>
           <span class="text-sm font-bold text-slate-700 dark:text-slate-200">
             {{ fileName() || 'Selecciona un archivo CSV' }}
           </span>
@@ -102,7 +102,7 @@
           <div class="glass-subtle mt-4 overflow-x-auto rounded-xl">
             <table class="w-full min-w-[640px] text-left text-xs" data-testid="import-preview">
               <thead
-                class="glass-bar text-[10px] font-black tracking-widest text-slate-400 uppercase"
+                class="glass-bar text-[10px] font-extrabold tracking-widest text-slate-400 uppercase"
               >
                 <tr>
                   <th class="px-3 py-2">SKU</th>

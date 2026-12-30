@@ -13,7 +13,7 @@
       (input)="onInput($event)"
       (focus)="onFocus()"
       (keydown)="onKeydown($event)"
-      class="glass-subtle w-full text-slate-900 dark:text-white text-sm rounded-2xl pl-11 pr-12 py-3.5 focus:outline-hidden focus:border-accent-600 dark:focus:border-accent-500 focus:ring-4 focus:ring-accent-600/10 dark:focus:ring-accent-500/10 transition-all font-medium placeholder:text-slate-400 dark:placeholder:text-surface-500 shadow-sm"
+      class="glass-subtle w-full text-slate-900 dark:text-white text-sm font-medium rounded-full pl-11 pr-12 py-3.5 shadow-sm transition-all placeholder:text-slate-400 focus:border-accent-600 focus:outline-hidden focus:ring-4 focus:ring-accent-600/10 dark:placeholder:text-surface-500 dark:focus:border-accent-500 dark:focus:ring-accent-500/10"
       placeholder="Buscar productos, categorías..."
       autocomplete="off"
       role="combobox"
@@ -42,14 +42,14 @@
     <div
       id="search-dropdown"
       role="listbox"
-      class="glass-card absolute top-full left-0 right-0 mt-2 rounded-2xl shadow-2xl z-50 overflow-hidden max-h-96 overflow-y-auto"
+      class="glass-card absolute top-full left-0 right-0 z-50 mt-2 max-h-96 overflow-hidden overflow-y-auto rounded-xl shadow-xl"
       style="animation: dropdownIn 0.15s ease both"
     >
       @if (matchedCategories().length > 0) {
         <!-- Categories Section -->
         <div class="px-4 pt-4 pb-2">
           <p
-            class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-2"
+            class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-2"
           >
             <i class="fa-solid fa-tag" aria-hidden="true"></i> Categorías
           </p>
@@ -74,7 +74,7 @@
         <!-- Products Section -->
         <div class="px-4 pb-4">
           <p
-            class="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2"
+            class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2"
           >
             <i class="fa-solid fa-box" aria-hidden="true"></i> Productos
           </p>
@@ -131,7 +131,7 @@
                     {{ item.product.category }}
                   </p>
                 </div>
-                <span class="text-sm font-black text-slate-900 dark:text-white shrink-0">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white shrink-0">
                   {{ item.product.price | appCurrency }}
                 </span>
               </a>

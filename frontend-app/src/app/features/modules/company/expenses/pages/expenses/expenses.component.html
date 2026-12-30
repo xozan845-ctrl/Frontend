@@ -1,7 +1,7 @@
 <section class="flex flex-col gap-6">
   <header class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
     <div>
-      <h1 class="font-heading text-3xl font-black tracking-tight uppercase">
+      <h1 class="font-heading text-3xl font-extrabold tracking-tight">
         <span class="text-accent-600">$</span> {{ store.greeting() }}
       </h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -39,7 +39,7 @@
       </span>
       <div>
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Gastos del día</p>
-        <p class="text-xl font-black tabular-nums">{{ store.summary().day | appCurrency }}</p>
+        <p class="text-xl font-extrabold tabular-nums">{{ store.summary().day | appCurrency }}</p>
       </div>
     </article>
     <article class="card flex items-center gap-4 p-4" data-testid="expense-kpi-month">
@@ -50,18 +50,18 @@
       </span>
       <div>
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Gastos del mes</p>
-        <p class="text-xl font-black tabular-nums">{{ store.summary().month | appCurrency }}</p>
+        <p class="text-xl font-extrabold tabular-nums">{{ store.summary().month | appCurrency }}</p>
       </div>
     </article>
     <article class="card flex items-center gap-4 p-4" data-testid="expense-kpi-year">
       <span
-        class="glass-subtle flex h-11 w-11 items-center justify-center rounded-xl text-violet-600 dark:text-violet-400"
+        class="glass-subtle flex h-11 w-11 items-center justify-center rounded-xl text-accent-600 dark:text-accent-400"
       >
         <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
       </span>
       <div>
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Gastos del año</p>
-        <p class="text-xl font-black tabular-nums">{{ store.summary().year | appCurrency }}</p>
+        <p class="text-xl font-extrabold tabular-nums">{{ store.summary().year | appCurrency }}</p>
       </div>
     </article>
     <article class="card flex items-center gap-4 p-4" data-testid="expense-kpi-pending">
@@ -74,7 +74,9 @@
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           Gastos pendientes
         </p>
-        <p class="text-xl font-black tabular-nums">{{ store.summary().pending | appCurrency }}</p>
+        <p class="text-xl font-extrabold tabular-nums">
+          {{ store.summary().pending | appCurrency }}
+        </p>
       </div>
     </article>
     <article class="card flex items-center gap-4 p-4" data-testid="expense-kpi-recurring">
@@ -87,7 +89,7 @@
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           Recurrentes activos
         </p>
-        <p class="text-xl font-black tabular-nums">{{ store.summary().recurringActive }}</p>
+        <p class="text-xl font-extrabold tabular-nums">{{ store.summary().recurringActive }}</p>
       </div>
     </article>
     <article class="card flex items-center gap-4 p-4" data-testid="expense-kpi-salaries">
@@ -100,7 +102,7 @@
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           Salarios pendientes
         </p>
-        <p class="text-xl font-black tabular-nums">
+        <p class="text-xl font-extrabold tabular-nums">
           {{ store.summary().salariesPending | appCurrency }}
         </p>
       </div>
@@ -134,7 +136,7 @@
 
   <div class="card flex flex-col gap-4 p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="font-heading text-lg font-black tracking-tight uppercase">
+      <h2 class="font-heading text-lg font-extrabold tracking-tight">
         <i class="fa-solid fa-dollar-sign mr-2 text-accent-600" aria-hidden="true"></i>
         Gastos registrados
       </h2>
@@ -148,7 +150,7 @@
       @for (option of quickFilters; track option.value) {
         <button
           type="button"
-          class="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-bold transition-colors"
+          class="btn rounded-full border border-slate-200 px-3 py-1.5 text-xs font-bold transition-colors"
           [class.border-accent-600]="
             store.type() === option.type && store.statusFilter() === option.status
           "

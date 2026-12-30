@@ -9,10 +9,10 @@ import type { HomeChartPoint } from '../../models/company-home.model';
   templateUrl: './company-home-line-chart.component.html',
   styles: `
     .chart-area {
-      fill: color-mix(in srgb, var(--tienda-color-acento, #3b82f6) 10%, transparent);
+      fill: color-mix(in srgb, var(--tienda-color-acento, #0055ff) 10%, transparent);
     }
     .chart-line {
-      stroke: var(--tienda-color-acento, #3b82f6);
+      stroke: var(--tienda-color-acento, #0055ff);
     }
     .chart-dot {
       fill: var(--tienda-color-acento, #0055ff);

@@ -3,7 +3,7 @@
     <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" aria-hidden="true"></div>
 
     <div
-      class="card relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl shadow-2xl motion-safe:animate-scale-in"
+      class="card relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-2xl motion-safe:animate-scale-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="purchase-customize-title"
@@ -18,7 +18,7 @@
         <div>
           <h2
             id="purchase-customize-title"
-            class="font-heading text-xl font-black tracking-tight uppercase"
+            class="font-heading text-xl font-extrabold tracking-tight"
           >
             Personalizar Documentos
           </h2>
@@ -41,7 +41,7 @@
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
           <div class="flex flex-col gap-4">
             <div>
-              <p class="font-heading text-sm font-black tracking-tight uppercase">Logo</p>
+              <p class="font-heading text-sm font-extrabold tracking-tight uppercase">Logo</p>
               <label
                 for="purchase-logo-size"
                 class="mt-2 block text-[10px] font-bold tracking-widest text-slate-400 uppercase"
@@ -60,7 +60,7 @@
             </div>
 
             <div>
-              <p class="font-heading text-sm font-black tracking-tight uppercase">Colores</p>
+              <p class="font-heading text-sm font-extrabold tracking-tight uppercase">Colores</p>
               <label
                 for="purchase-header-color-text"
                 class="mt-2 block text-[10px] font-bold tracking-widest text-slate-400 uppercase"
@@ -100,7 +100,7 @@
             </label>
 
             <div>
-              <p class="font-heading text-sm font-black tracking-tight uppercase">
+              <p class="font-heading text-sm font-extrabold tracking-tight uppercase">
                 Mensaje y datos a mostrar
               </p>
               <label
@@ -165,7 +165,9 @@
                     <i class="fa-solid fa-cube text-lg" aria-hidden="true"></i>
                   </div>
                   <div class="min-w-0">
-                    <p class="truncate font-heading text-base font-black">{{ companyName() }}</p>
+                    <p class="truncate font-heading text-base font-extrabold">
+                      {{ companyName() }}
+                    </p>
                     <p class="text-[10px] opacity-90">Orden de Compra</p>
                   </div>
                 </div>

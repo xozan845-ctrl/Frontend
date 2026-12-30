@@ -1,31 +1,29 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 min-h-[70vh]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 min-h-[70vh]">
   <!-- Header -->
   <div
-    class="border-b border-slate-200 dark:border-surface-700 pb-10 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6"
+    class="border-b border-slate-200 dark:border-surface-700 pb-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6"
   >
     <div>
-      <div
-        class="badge badge-danger mb-6 inline-block rounded-full px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest"
+      <span
+        class="mb-3 inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-accent-600 dark:text-accent-400"
       >
-        <i class="fa-solid fa-heart mr-1" aria-hidden="true"></i> Lista de Deseos
-      </div>
+        <i class="fa-solid fa-heart" aria-hidden="true"></i> Lista de deseos
+      </span>
       <h1
-        class="text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter uppercase font-heading leading-none"
+        class="font-heading text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none"
       >
         Mis<br />Favoritos
       </h1>
     </div>
     @if (wishlistStore.totalItems() > 0) {
       <div class="flex items-center gap-4">
-        <span
-          class="text-sm font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400"
-        >
+        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">
           {{ wishlistStore.totalItems() }}
           {{ wishlistStore.totalItems() === 1 ? 'producto' : 'productos' }}
         </span>
         <button
           (click)="clearAll()"
-          class="text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-600 transition-colors border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20 px-4 py-2 rounded-lg"
+          class="glass-subtle inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-red-600 transition-colors hover:text-red-700 dark:text-red-400"
           data-testid="wishlist-clear-all"
         >
           Limpiar Todo
@@ -46,73 +44,76 @@
     />
   } @else {
     <!-- Product Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10">
       @for (item of wishlistVms(); track item.product.id) {
-        <div class="flex flex-col group">
+        <div class="group flex h-full flex-col">
           <!-- Image -->
           <div
-            class="card relative mb-6 block aspect-square overflow-hidden rounded-2xl transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-xl"
+            class="glass-subtle relative mb-4 aspect-square overflow-hidden rounded-lg transition-shadow duration-300 group-hover:shadow-md"
           >
-            <img
-              [ngSrc]="item.product.imageUrl"
-              fill
-              [alt]="item.product.name"
-              class="object-cover mix-blend-multiply dark:mix-blend-normal p-4 group-hover:scale-105 transition-transform duration-700"
-              (error)="$any($event.target).classList.add('img-error')"
-            />
+            <a
+              [routerLink]="['/tienda', storeId(), 'producto', item.product.id]"
+              class="absolute inset-0 block h-full w-full"
+            >
+              <img
+                [ngSrc]="item.product.imageUrl"
+                fill
+                [alt]="item.product.name"
+                class="object-cover p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.055] dark:mix-blend-normal"
+                (error)="$any($event.target).classList.add('img-error')"
+              />
+            </a>
             <div
-              class="img-fallback glass-subtle absolute inset-0 flex items-center justify-center rounded-xl"
+              class="glass-subtle img-fallback absolute inset-0 flex items-center justify-center rounded-xl"
               style="display: none"
             >
-              <i class="fa-solid fa-image text-slate-400 dark:text-surface-600 text-2xl"></i>
+              <i class="fa-solid fa-image text-2xl text-slate-400 dark:text-surface-500"></i>
             </div>
 
-            <!-- Remove from wishlist -->
-            <button
-              (click)="removeFromWishlist(item.product.id)"
-              class="glass-subtle absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full text-red-500 shadow-md transition-all hover:scale-110"
-              aria-label="Quitar de favoritos"
-              data-testid="wishlist-remove-heart"
-            >
-              <i class="fa-solid fa-heart text-sm"></i>
-            </button>
+            <!-- Actions -->
+            <div class="absolute top-3 right-3 z-10 flex gap-2">
+              <!-- Quick View -->
+              <button
+                type="button"
+                (click)="openQuickView(item.product)"
+                class="icon-btn h-10 w-10 shadow-sm transition-all hover:scale-105 hover:text-accent-600 focus-visible:scale-105 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 dark:hover:text-accent-400"
+                aria-label="Vista rápida"
+                data-testid="wishlist-quick-view"
+              >
+                <i class="fa-regular fa-eye text-sm"></i>
+              </button>
 
-            <!-- Quick View -->
-            <button
-              (click)="openQuickView(item.product)"
-              class="glass-subtle absolute top-3 right-14 flex h-9 w-9 items-center justify-center rounded-full text-slate-500 shadow-md transition-all hover:scale-110 hover:text-accent-600 dark:hover:text-accent-400"
-              aria-label="Vista rápida"
-              data-testid="wishlist-quick-view"
-            >
-              <i class="fa-regular fa-eye text-sm"></i>
-            </button>
-
-            <!-- Category badge -->
-            <span class="badge absolute top-3 left-3">
-              {{ item.product.category }}
-            </span>
+              <!-- Remove from wishlist -->
+              <button
+                type="button"
+                (click)="removeFromWishlist(item.product.id)"
+                class="icon-btn is-active h-10 w-10 shadow-sm transition-transform hover:scale-105"
+                aria-label="Quitar de favoritos"
+                data-testid="wishlist-remove-heart"
+              >
+                <i class="fa-solid fa-heart text-sm"></i>
+              </button>
+            </div>
           </div>
 
           <!-- Info -->
-          <div class="flex flex-col grow px-2">
-            <div class="flex justify-between items-start gap-4 mb-2">
-              <a
-                [routerLink]="['/tienda', storeId(), 'producto', item.product.id]"
-                class="block min-w-0"
+          <div class="flex grow flex-col px-0.5">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              {{ item.product.category }}
+            </span>
+            <a
+              [routerLink]="['/tienda', storeId(), 'producto', item.product.id]"
+              class="mt-1 block"
+            >
+              <h3
+                class="line-clamp-2 font-heading text-base font-semibold leading-snug text-slate-900 transition-colors group-hover:text-accent-600 md:text-[19px] dark:text-white dark:group-hover:text-accent-400"
               >
-                <h3
-                  class="text-base font-bold text-slate-800 dark:text-white leading-tight group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors line-clamp-2"
-                >
-                  {{ item.product.name }}
-                </h3>
-              </a>
-              <span class="text-lg font-black text-slate-900 dark:text-white shrink-0">
-                {{ item.product.price | appCurrency }}
-              </span>
-            </div>
+                {{ item.product.name }}
+              </h3>
+            </a>
 
             <!-- Rating mini -->
-            <div class="mb-4">
+            <div class="mt-1.5">
               <app-star-rating
                 [value]="item.avgRating"
                 size="sm"
@@ -121,30 +122,34 @@
               />
             </div>
 
-            <!-- CTA -->
-            <div class="mt-auto flex gap-2">
-              @if (item.product.stock > 0) {
-                <button
-                  (click)="addToCart(item.product)"
-                  class="btn btn-primary flex-1 py-3"
-                  data-testid="wishlist-add-cart"
+            <!-- Price + CTA -->
+            <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+              <span class="font-heading text-lg font-semibold text-slate-900 dark:text-white">
+                {{ item.product.price | appCurrency }}
+              </span>
+              <div class="flex items-center gap-2">
+                <a
+                  [routerLink]="['/tienda', storeId(), 'producto', item.product.id]"
+                  class="icon-btn h-10 w-10 shadow-sm transition-colors hover:text-accent-600 dark:hover:text-accent-400"
+                  aria-label="Ver detalle"
                 >
-                  Añadir al Carrito
-                </button>
-              } @else {
-                <div
-                  class="glass-subtle flex-1 cursor-not-allowed rounded-xl py-3 text-center text-xs font-bold uppercase tracking-widest text-slate-400"
-                >
-                  Agotado
-                </div>
-              }
-              <a
-                [routerLink]="['/tienda', storeId(), 'producto', item.product.id]"
-                class="glass-subtle flex h-12 w-12 items-center justify-center rounded-xl text-slate-500 shadow-sm transition-all hover:border-accent-600 hover:text-accent-600 dark:hover:text-accent-400"
-                aria-label="Ver detalle"
-              >
-                <i class="fa-solid fa-eye text-sm"></i>
-              </a>
+                  <i class="fa-solid fa-eye text-sm"></i>
+                </a>
+                @if (item.product.stock > 0) {
+                  <button
+                    type="button"
+                    (click)="addToCart(item.product)"
+                    class="btn btn-dark h-10 w-10 shrink-0 p-0"
+                    data-testid="wishlist-add-cart"
+                    aria-label="Añadir al Carrito"
+                  >
+                    <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
+                    <span class="sr-only">Añadir al Carrito</span>
+                  </button>
+                } @else {
+                  <span class="badge badge-neutral">Agotado</span>
+                }
+              </div>
             </div>
           </div>
         </div>

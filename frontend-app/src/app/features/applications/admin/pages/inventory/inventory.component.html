@@ -14,7 +14,7 @@
         </a>
       </nav>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Inventario
       </h1>
@@ -58,25 +58,34 @@
   <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de inventario">
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Productos</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="inventory-skus">
+      <p class="mt-1 font-heading text-xl font-extrabold tabular-nums" data-testid="inventory-skus">
         {{ inventory.totalSkus() }}
       </p>
     </div>
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Stock físico</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="inventory-stock">
+      <p
+        class="mt-1 font-heading text-xl font-extrabold tabular-nums"
+        data-testid="inventory-stock"
+      >
         {{ inventory.totalStock() }}
       </p>
     </div>
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Reservado</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="inventory-reserved">
+      <p
+        class="mt-1 font-heading text-xl font-extrabold tabular-nums"
+        data-testid="inventory-reserved"
+      >
         {{ inventory.totalReserved() }}
       </p>
     </div>
     <div class="card p-5">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Valor total</p>
-      <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="inventory-value">
+      <p
+        class="mt-1 font-heading text-xl font-extrabold tabular-nums"
+        data-testid="inventory-value"
+      >
         {{ inventory.totalValueCents() / 100 | appCurrency }}
       </p>
     </div>
@@ -84,10 +93,7 @@
 
   <section class="card flex flex-col gap-4 p-5" aria-labelledby="inventory-list-title">
     <header class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-      <h2
-        id="inventory-list-title"
-        class="font-heading text-lg font-black tracking-tight uppercase"
-      >
+      <h2 id="inventory-list-title" class="font-heading text-lg font-extrabold tracking-tight">
         Líneas de inventario
       </h2>
       <span
@@ -173,7 +179,7 @@
                 <td class="py-3 pr-3 text-right tabular-nums">{{ line.reserved }}</td>
                 <td class="py-3 pr-3">
                   <span
-                    class="badge rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase"
+                    class="badge rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase"
                     [class]="line.status === 'disponible' ? 'badge-success' : 'badge-neutral'"
                   >
                     {{ line.status }}

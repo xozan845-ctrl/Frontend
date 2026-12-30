@@ -9,6 +9,8 @@ import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.com
 import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.component';
 import { ScrollRevealDirective } from '@shared/directives/scroll-reveal.directive';
 import { injectSeoCleanup } from '@core/services/seo/seo.service';
+import { hasVisibleMediaBackground } from '@core/models/media-background.model';
+import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
 
 @Component({
   selector: 'app-home',
@@ -19,6 +21,7 @@ import { injectSeoCleanup } from '@core/services/seo/seo.service';
     SkeletonLoaderComponent,
     ScrollRevealDirective,
     EmptyStateComponent,
+    AppCurrencyPipe,
   ],
   templateUrl: './home.component.html',
 })
@@ -34,11 +37,16 @@ export class HomeComponent {
   readonly about = this.productStore.about;
   readonly logoUrl = this.productStore.logoUrl;
   readonly heroView = this.productStore.heroView;
+  readonly heroHasMedia = computed(
+    () =>
+      hasVisibleMediaBackground(this.productStore.background()) ||
+      hasVisibleMediaBackground(this.productStore.backgroundMobile()),
+  );
+  private readonly featuredProducts = this.productStore.featuredProducts;
+  private readonly allProducts = this.productStore.products;
   readonly visibleCategories = this.productStore.visibleCategories;
   readonly policyBlocks = this.productStore.policyBlocks;
   readonly socialLinks = this.productStore.socialLinks;
-  private readonly featuredProducts = this.productStore.featuredProducts;
-  private readonly allProducts = this.productStore.products;
   readonly contactDescription = computed(() => this.store()?.description?.trim() ?? '');
   readonly contactEmail = computed(() => this.store()?.contactEmail?.trim() ?? '');
   readonly contactPhone = computed(() => this.store()?.contactPhone?.trim() ?? '');
@@ -69,6 +77,8 @@ export class HomeComponent {
   readonly featuredCards = computed(() =>
     this.featuredProducts().map((product) => this.toCard(product)),
   );
+
+  readonly heroFeatured = computed(() => this.featuredCards()[0] ?? null);
 
   readonly offerCards = computed(() =>
     this.allProducts()

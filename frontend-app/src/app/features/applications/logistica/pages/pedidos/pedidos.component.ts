@@ -74,7 +74,7 @@ export default class PedidosComponent {
   }
 
   statusBadgeClass(status: string): string {
-    const base = 'rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase ';
+    const base = 'rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase ';
     if (status === 'entregado') {
       return `${base}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300`;
     }

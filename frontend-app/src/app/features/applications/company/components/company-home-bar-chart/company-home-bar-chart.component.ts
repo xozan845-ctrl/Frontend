@@ -10,7 +10,7 @@ import type { HomeChartPoint } from '../../models/company-home.model';
   templateUrl: './company-home-bar-chart.component.html',
   styles: `
     .bar-fill {
-      background-color: var(--tienda-color-acento, #3b82f6);
+      background-color: var(--tienda-color-acento, #0055ff);
     }
     :host-context(.dark) .bar-fill {
       background-color: var(--tienda-color-acento, #60a5fa);

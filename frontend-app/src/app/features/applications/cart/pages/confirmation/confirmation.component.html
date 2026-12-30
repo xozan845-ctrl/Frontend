@@ -1,43 +1,37 @@
 <div
-  class="min-h-screen app-page-bg py-24 px-4 transition-colors duration-300 flex items-center justify-center"
+  class="min-h-screen app-page-bg px-4 py-16 transition-colors duration-300 flex items-center justify-center md:py-20"
   data-testid="order-confirmation"
 >
-  <div class="card w-full max-w-2xl rounded-[2rem] p-8 shadow-xl md:p-16">
+  <div class="card w-full max-w-2xl p-7 md:p-12">
     @if (order(); as ord) {
-      <div class="mb-12 border-b border-slate-200 dark:border-surface-700 pb-10">
+      <div class="mb-8 border-b border-slate-200 dark:border-surface-700 pb-8">
         @switch (confirmationState()) {
           @case ('pending') {
-            <div
-              class="inline-block bg-accent-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
-            >
-              <i class="fa-solid fa-clock mr-2" aria-hidden="true"></i> En Proceso
+            <div class="badge badge-primary mb-6">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i> En Proceso
             </div>
             <h1
-              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+              class="font-heading text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none"
             >
               Pedido<br />Recibido
             </h1>
           }
           @case ('cancelled') {
-            <div
-              class="inline-block bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
-            >
-              <i class="fa-solid fa-xmark mr-2" aria-hidden="true"></i> Sin Confirmar
+            <div class="badge badge-danger mb-6">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i> Sin Confirmar
             </div>
             <h1
-              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+              class="font-heading text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none"
             >
               Pedido<br />Cancelado
             </h1>
           }
           @default {
-            <div
-              class="inline-block bg-accent-600 text-white font-bold uppercase tracking-widest text-[10px] px-4 py-2 rounded-full mb-8 shadow-md"
-            >
-              <i class="fa-solid fa-check mr-2" aria-hidden="true"></i> Transacción Completada
+            <div class="badge badge-accent mb-6">
+              <i class="fa-solid fa-check" aria-hidden="true"></i> Transacción Completada
             </div>
             <h1
-              class="text-5xl md:text-7xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+              class="font-heading text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none"
             >
               Orden<br />Confirmada
             </h1>
@@ -47,41 +41,40 @@
 
       @switch (confirmationState()) {
         @case ('pending') {
-          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+          <p class="mb-10 text-base font-medium leading-relaxed text-slate-500 dark:text-slate-400">
             Tu pedido fue recibido y está pendiente de confirmación de stock y pago. Esta pantalla
             se actualizará automáticamente cuando se confirme.
           </p>
         }
         @case ('cancelled') {
-          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+          <p class="mb-10 text-base font-medium leading-relaxed text-slate-500 dark:text-slate-400">
             No se pudo confirmar el pedido (por ejemplo, por falta de stock). No se realizó ningún
             cargo.
           </p>
         }
         @default {
-          <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+          <p class="mb-10 text-base font-medium leading-relaxed text-slate-500 dark:text-slate-400">
             Su solicitud ha sido ingresada al sistema. En breve recibirá un manifiesto detallado en
             su correo electrónico con la información de rastreo.
           </p>
         }
       }
 
-      <div class="grid grid-cols-2 gap-6 mb-16">
-        <div class="glass-subtle rounded-2xl p-6 shadow-sm">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block"
+      <div class="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="glass-subtle rounded-xl p-5">
+          <span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400"
             >ID de Referencia</span
           >
-          <span
-            class="glass-subtle text-xl font-black text-accent-600 dark:text-accent-400 font-mono px-3 py-1 rounded inline-block min-w-[140px] text-center"
-            >{{ ord.orderNumber }}</span
-          >
+          <span class="font-heading text-lg font-semibold text-accent-600 dark:text-accent-400">{{
+            ord.orderNumber
+          }}</span>
         </div>
-        <div class="glass-subtle rounded-2xl p-6 shadow-sm">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block"
+        <div class="glass-subtle rounded-xl p-5">
+          <span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400"
             >Estado</span
           >
           <span
-            class="text-xl font-black uppercase tracking-tighter"
+            class="font-heading text-lg font-semibold"
             [class]="
               confirmationState() === 'confirmed'
                 ? 'text-emerald-600 dark:text-emerald-400'
@@ -92,34 +85,32 @@
             >{{ statusLabel(ord.status) }}</span
           >
         </div>
-        <div class="glass-subtle rounded-2xl p-6 shadow-sm">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block"
+        <div class="glass-subtle rounded-xl p-5">
+          <span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400"
             >Total</span
           >
-          <span
-            class="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter"
-            >{{ ord.total | appCurrency }}</span
-          >
+          <span class="font-heading text-lg font-semibold text-slate-900 dark:text-white">{{
+            ord.total | appCurrency
+          }}</span>
         </div>
-        <div class="glass-subtle rounded-2xl p-6 shadow-sm">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 block"
+        <div class="glass-subtle rounded-xl p-5">
+          <span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400"
             >Fecha</span
           >
-          <span
-            class="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tighter"
-            >{{ createdAtLabel() }}</span
-          >
+          <span class="font-heading text-lg font-semibold text-slate-900 dark:text-white">{{
+            createdAtLabel()
+          }}</span>
         </div>
       </div>
     } @else {
-      <div class="mb-12 border-b border-slate-200 dark:border-surface-700 pb-10">
+      <div class="mb-8 border-b border-slate-200 dark:border-surface-700 pb-8">
         <h1
-          class="text-4xl md:text-6xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-heading leading-none"
+          class="font-heading text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none"
         >
           Sin orden<br />reciente
         </h1>
       </div>
-      <p class="text-base text-slate-500 dark:text-slate-400 font-medium mb-12 leading-relaxed">
+      <p class="mb-10 text-base font-medium leading-relaxed text-slate-500 dark:text-slate-400">
         No encontramos una orden reciente para mostrar. Si acabas de comprar, revisa tu historial de
         pedidos; si no, explora la tienda.
       </p>
@@ -131,7 +122,7 @@
       </a>
       <a
         [routerLink]="['/tienda', storeId(), 'shop']"
-        class="glass-subtle flex-1 rounded-xl py-5 text-center text-slate-700 dark:text-slate-300 font-bold uppercase tracking-widest text-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all"
+        class="btn btn-secondary btn-lg flex-1 text-center"
       >
         Explorar Tienda
       </a>

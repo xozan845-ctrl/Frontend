@@ -29,7 +29,7 @@ export class PurchaseKpiGridComponent {
         value: formatCurrency(kpis.monthTotal),
         hint: `${kpis.monthCount} compras`,
         icon: 'fa-regular fa-calendar',
-        iconClass: 'glass-subtle text-violet-600 dark:text-violet-400',
+        iconClass: 'glass-subtle text-accent-600 dark:text-accent-400',
       },
       {
         label: 'Cantidad compras',

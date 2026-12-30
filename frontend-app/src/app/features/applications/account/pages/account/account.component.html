@@ -2,18 +2,20 @@
   <div class="max-w-2xl mx-auto flex flex-col gap-8">
     <!-- Perfil -->
     <section class="card p-8">
-      <h1 class="text-3xl font-black uppercase tracking-tighter font-heading mb-6">Mi Cuenta</h1>
+      <h1 class="text-3xl font-extrabold tracking-tight font-heading mb-6">Mi Cuenta</h1>
 
       <div class="flex items-center gap-4">
         <div
-          class="w-12 h-12 bg-accent-600 text-white flex items-center justify-center font-black text-lg rounded-full"
+          class="w-12 h-12 bg-accent-600 text-white flex items-center justify-center font-extrabold text-lg rounded-full"
         >
           {{ authStore.user()?.name?.charAt(0) | uppercase }}
         </div>
         <div class="flex flex-col">
-          <span class="font-black text-lg uppercase tracking-tight" data-testid="account-name">{{
-            authStore.user()?.name
-          }}</span>
+          <span
+            class="font-extrabold text-lg uppercase tracking-tight"
+            data-testid="account-name"
+            >{{ authStore.user()?.name }}</span
+          >
           <span class="text-sm text-slate-500 dark:text-slate-400" data-testid="account-email">{{
             profile()?.email ?? authStore.user()?.email
           }}</span>

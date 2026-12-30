@@ -29,7 +29,7 @@
             <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block"
               >Pedido</span
             >
-            <span class="text-2xl font-black font-mono" data-testid="order-number">{{
+            <span class="text-2xl font-extrabold font-mono" data-testid="order-number">{{
               ord.orderNumber
             }}</span>
           </div>
@@ -41,20 +41,20 @@
             <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block"
               >Total</span
             >
-            <span class="text-xl font-black">{{ ord.total | appCurrency }}</span>
+            <span class="text-xl font-extrabold">{{ ord.total | appCurrency }}</span>
           </div>
           <div>
             <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 block"
               >Fecha</span
             >
-            <span class="text-xl font-black">{{ ord.createdAt | date: 'short' }}</span>
+            <span class="text-xl font-extrabold">{{ ord.createdAt | date: 'short' }}</span>
           </div>
         </div>
       </section>
 
       @if (ord.items && ord.items.length > 0) {
         <section class="card p-8">
-          <h2 class="text-xl font-black uppercase tracking-tighter font-heading mb-6">Artículos</h2>
+          <h2 class="text-xl font-extrabold tracking-tight font-heading mb-6">Artículos</h2>
           <div class="flex flex-col divide-y divide-slate-100 dark:divide-surface-700">
             @for (item of ord.items; track item.ofertaId) {
               <div class="flex items-center justify-between gap-4 py-4">
@@ -64,7 +64,7 @@
                     {{ item.sku }} · {{ item.quantity }} × {{ item.unitPrice | appCurrency }}
                   </span>
                 </div>
-                <span class="font-black shrink-0">{{
+                <span class="font-extrabold shrink-0">{{
                   item.quantity * item.unitPrice | appCurrency
                 }}</span>
               </div>
@@ -75,9 +75,7 @@
 
       @if (timeline().length > 0) {
         <section class="card p-8">
-          <h2 class="text-xl font-black uppercase tracking-tighter font-heading mb-6">
-            Seguimiento
-          </h2>
+          <h2 class="text-xl font-extrabold tracking-tight font-heading mb-6">Seguimiento</h2>
           <ol class="flex flex-col gap-4">
             @for (event of timeline(); track event.id) {
               <li class="flex items-start gap-4">
