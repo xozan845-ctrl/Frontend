@@ -528,6 +528,22 @@ describe('CompanyPersonalStore', () => {
     expect(store.saveError()).toBe('no revocó');
   });
 
+  it('debe cubrir revocación sin enlace y mensajes por defecto del enlace de tienda', async () => {
+    const store = setup();
+
+    expect(await firstValueFrom(store.revokeStoreInvitation('e-1'))).toBe(false);
+
+    service.createStoreInvitation.mockReturnValueOnce(throwError(() => new Error('')));
+    expect(await firstValueFrom(store.createStoreInvitation('e-1'))).toBeNull();
+    expect(store.saveError()).toBe('No se pudo generar el enlace para crear tienda.');
+
+    service.createStoreInvitation.mockReturnValueOnce(of(storeInvitation));
+    await firstValueFrom(store.createStoreInvitation('e-1'));
+    service.revokeStoreInvitation.mockReturnValueOnce(throwError(() => new Error('')));
+    expect(await firstValueFrom(store.revokeStoreInvitation('e-1'))).toBe(false);
+    expect(store.saveError()).toBe('No se pudo revocar el enlace para crear tienda.');
+  });
+
   it('debe limpiar el estado', () => {
     const store = setup();
     store.reset();

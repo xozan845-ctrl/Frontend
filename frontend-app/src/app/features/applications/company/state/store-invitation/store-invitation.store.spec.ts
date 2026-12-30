@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { StoreInvitationStore } from './store-invitation.store';
 import { CompanyPersonalService } from '../../services/company-personal/company-personal.service';
 import { AuthStore } from '../../../auth/public-api';
@@ -185,5 +185,83 @@ describe('StoreInvitationStore', () => {
     expect(created).toBeNull();
     expect(store.storeError()).toBe('sin cupo');
     expect(store.createdStore()).toBeNull();
+  });
+
+  it('debe usar mensajes por defecto y limpiar errores', async () => {
+    const store = setup();
+
+    service.getPublicStoreInvitation.mockReturnValueOnce(throwError(() => new Error('')));
+    await firstValueFrom(store.load('token-1'));
+    expect(store.error()).toBe('El enlace no es válido o expiró.');
+
+    service.acceptStoreInvitation.mockReturnValueOnce(throwError(() => new Error('')));
+    expect(
+      await firstValueFrom(
+        store.accept('token-1', {
+          email: 'vendedor@empresa.test',
+          name: 'Vendedor',
+          password: 'ClaveSegura2026!',
+        }),
+      ),
+    ).toBe(false);
+    expect(store.error()).toBe('No se pudo crear tu cuenta con este enlace.');
+
+    service.acceptExistingStoreInvitation.mockReturnValueOnce(throwError(() => new Error('')));
+    expect(await firstValueFrom(store.acceptExisting('token-1'))).toBe(false);
+    expect(store.error()).toBe('No se pudo aceptar el enlace con tu cuenta.');
+
+    vi.mocked(portal.createStore!).mockReturnValueOnce(throwError(() => new Error('')));
+    expect(await firstValueFrom(store.createStore({ name: 'Mi Tienda' }))).toBeNull();
+    expect(store.storeError()).toBe('No se pudo crear la tienda.');
+
+    store.clearError();
+    expect(store.error()).toBeNull();
+    expect(store.storeError()).toBeNull();
+  });
+
+  it('debe ignorar acciones concurrentes o sin token', async () => {
+    const store = setup();
+    const pendingAccept = new Subject<typeof session>();
+    service.acceptStoreInvitation.mockReturnValueOnce(pendingAccept.asObservable());
+
+    expect(
+      await firstValueFrom(
+        store.accept('', {
+          email: 'vendedor@empresa.test',
+          name: 'Vendedor',
+          password: 'ClaveSegura2026!',
+        }),
+      ),
+    ).toBe(false);
+    store
+      .accept('token-1', {
+        email: 'vendedor@empresa.test',
+        name: 'Vendedor',
+        password: 'ClaveSegura2026!',
+      })
+      .subscribe();
+    expect(store.accepting()).toBe(true);
+    expect(
+      await firstValueFrom(
+        store.accept('token-1', {
+          email: 'vendedor@empresa.test',
+          name: 'Vendedor',
+          password: 'ClaveSegura2026!',
+        }),
+      ),
+    ).toBe(false);
+    pendingAccept.next(session);
+    pendingAccept.complete();
+    expect(store.accepting()).toBe(false);
+
+    const pendingStore = new Subject<typeof createdStore>();
+    vi.mocked(portal.createStore!).mockReturnValueOnce(pendingStore.asObservable());
+    const firstStore = firstValueFrom(store.createStore({ name: 'Primera' }));
+    expect(store.savingStore()).toBe(true);
+    expect(await firstValueFrom(store.createStore({ name: 'Segunda' }))).toBeNull();
+    pendingStore.next(createdStore);
+    pendingStore.complete();
+    await expect(firstStore).resolves.toEqual(createdStore);
+    expect(store.savingStore()).toBe(false);
   });
 });

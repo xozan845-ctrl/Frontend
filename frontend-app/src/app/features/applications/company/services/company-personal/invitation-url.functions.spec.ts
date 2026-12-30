@@ -40,5 +40,6 @@ describe('normalizeInvitationUrl', () => {
     ).toBe('https://app.test/crear-tienda/token-1');
     expect(normalizeInvitationUrl('not-a-url', 'https://app.test')).toBe('not-a-url');
     expect(normalizeInvitationUrl('', 'https://app.test')).toBe('');
+    expect(normalizeInvitationUrl('http://[invalida', 'https://app.test')).toBe('http://[invalida');
   });
 });
