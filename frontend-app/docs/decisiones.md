@@ -2738,3 +2738,46 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
 - **Consecuencias**: los listados grandes dejan de traer todo en memoria y
   respetan el contrato del backend. Pruebas de servicio/store/componente y E2E
   (`R-E-50`) cubren query params, filtro y carga incremental.
+
+## ADR-110: Refresco visual editorial desde la guía de colecciones
+
+- **Fecha**: 2026-12-30
+- **Estado**: Aceptado.
+- **Contexto**: la interfaz usaba gradientes violeta/azul, cristal muy redondeado y
+  sombras amplias que se alejaban del lenguaje editorial de la tienda. La guía
+  visual `Colecciones.html` (propuesta 03) define una paleta más contenida:
+  tinta `#101114`, papel `#ffffff`, niebla `#f3f5f7`, línea `#dfe3e8`, texto
+  secundario `#56606f`, acento azul eléctrico `#0055ff` y modo oscuro
+  `#0a0a0a`/`#222222`/`#353535`; tipografías Outfit (títulos), Plus Jakarta Sans
+  (texto), Anton (display de campaña) y Playfair Display (editorial), con botones
+  tipo píldora, tarjetas de radio contenido y foco azul.
+- **Decisión**:
+  - Centralizar la paleta en `tailwind.config.js` (`ink`, `paper`, `canvas`,
+    `line`, `muted`, `soft`, escala `slate`, `surface`, `accent`) y las familias
+    tipográficas `display`/`editorial`, manteniendo los tokens Glass como única
+    fuente de superficies, primitivos y fallback (`R-UX-5`, `R-UX-7`, `R-UX-8`).
+  - Reestilizar los tokens `--glass-*` y primitivos globales en `src/styles.css`
+    con superficies claras, bordes finos, radios 10/16 px, sombras contenidas,
+    botones píldora y acentos azul eléctrico; se añade `.btn-dark` y
+    `.badge-accent` para las acciones/etiquetas de alto contraste de la guía.
+  - Renovar storefront, tarjetas de producto, cabecera, pie y pantallas de
+    acceso con el lenguaje editorial (hero tinta con titular display, pestañas
+    de categoría con subrayado, filtros píldora, tarjetas de producto limpias,
+    footer minimalista) y alinear los valores por defecto de `DEFAULT_STORE_THEME`
+    a la paleta de la guía. El storefront conserva sus overrides propios
+    `--tienda-*` y el modo oscuro respeta la preferencia global (R-UX-3).
+- **Consecuencias**: la app gana consistencia visual y contraste sin introducir
+  librerías ni romper el sistema Glass; las capturas de regresión visual deben
+  actualizarse y las tiendas personalizadas conservan su tema guardado. Los
+  tokens nuevos quedan disponibles para futuras pantallas sin colores crudos.
+- **Ampliación (fase 2)**: se normalizaron radios, pesos y títulos en backoffice
+  y modales; se rediseñaron sidebar, wishlist, carrito, checkout, confirmación,
+  búsqueda y recuperación de contraseña; se retiraron los acentos violeta/verde
+  antiguos del catálogo y gráficos; y `store-settings` incorpora los preajustes
+  `Cota` y `Casa Lino` de la guía (con la plantilla `boutique` en Playfair).
+- **Ampliación (fase 3)**: el hero del storefront usa el fondo multimedia real
+  de la tienda (imagen/video del shell) con velo editorial y ficha de producto
+  destacado; se añade regresión visual de superficies principales
+  (`e2e/surfaces.visual.spec.ts`: login claro/oscuro, hero con multimedia,
+  catálogo, planes, analítica y ajustes de tienda) y se completa la limpieza de
+  toasts, bordes de acento y matices residuales del backoffice.
