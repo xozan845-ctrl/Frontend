@@ -3,7 +3,7 @@
     <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" aria-hidden="true"></div>
 
     <div
-      class="card relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl shadow-2xl motion-safe:animate-scale-in"
+      class="card relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-2xl motion-safe:animate-scale-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cash-movement-title"
@@ -17,7 +17,7 @@
       >
         <h2
           id="cash-movement-title"
-          class="font-heading text-xl font-black tracking-tight text-slate-900 dark:text-white"
+          class="font-heading text-xl font-extrabold tracking-tight text-slate-900 dark:text-white"
         >
           Registrar movimiento
         </h2>
@@ -46,7 +46,7 @@
                   class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm"
                   [ngClass]="
                     type() === 'ingreso'
-                      ? ['fa-solid', 'fa-heart', 'text-emerald-500']
+                      ? ['fa-solid', 'fa-heart', 'text-accent-500']
                       : ['fa-solid', 'fa-arrow-trend-down', 'text-red-500']
                   "
                   aria-hidden="true"

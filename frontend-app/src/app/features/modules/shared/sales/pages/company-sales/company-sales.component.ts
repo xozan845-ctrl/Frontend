@@ -153,18 +153,18 @@ export default class CompanySalesComponent {
 
   tabClass(period: CompanySalePeriod): string {
     const base =
-      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return `${base} ${this.sales.period() === period ? TAB_CLASSES.active : TAB_CLASSES.idle}`;
   }
 
   chipClass(payment: CompanySalePaymentFilter): string {
     const base =
-      'rounded-lg border px-3 py-1.5 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'rounded-lg border px-3 py-1.5 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return `${base} ${this.sales.payment() === payment ? CHIP_CLASSES.active : CHIP_CLASSES.idle}`;
   }
 
   statusBadgeClass(status: string): string {
-    const base = 'rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase ';
+    const base = 'rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase ';
     const normalized = status.toLowerCase();
     if (['pagada', 'entregada', 'enviada'].includes(normalized)) {
       return `${base}bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300`;

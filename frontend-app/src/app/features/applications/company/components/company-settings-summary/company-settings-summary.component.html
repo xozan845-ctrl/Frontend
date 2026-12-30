@@ -21,10 +21,7 @@
         </span>
       }
       <div>
-        <h2
-          id="company-summary-title"
-          class="font-heading text-lg font-black tracking-tight uppercase"
-        >
+        <h2 id="company-summary-title" class="font-heading text-lg font-extrabold tracking-tight">
           {{ company()?.commercialName || company()?.name }}
         </h2>
         @if (company()?.legalName; as legalName) {
@@ -39,7 +36,7 @@
       </div>
     </div>
     <span
-      class="badge badge-success rounded-full px-3 py-1 text-[10px] font-black tracking-widest uppercase"
+      class="badge badge-success rounded-full px-3 py-1 text-[10px] font-extrabold tracking-widest uppercase"
       data-testid="company-status"
     >
       {{ company()?.status }}

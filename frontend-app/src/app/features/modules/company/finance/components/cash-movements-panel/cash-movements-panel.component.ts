@@ -69,7 +69,7 @@ export class CashMovementsPanelComponent {
 
   periodClass(period: CashPeriod): string {
     const base =
-      'inline-flex items-center rounded-xl px-3 py-2 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'inline-flex items-center rounded-xl px-3 py-2 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return this.period() === period
       ? `${base} bg-accent-600 text-white shadow-sm`
       : `${base} text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-surface-800 dark:hover:text-white`;

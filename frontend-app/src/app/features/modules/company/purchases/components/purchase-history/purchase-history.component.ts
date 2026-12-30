@@ -52,7 +52,7 @@ export class PurchaseHistoryComponent {
 
   periodClass(period: PurchasePeriod): string {
     const base =
-      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return `${base} ${this.period() === period ? PERIOD_CLASSES.active : PERIOD_CLASSES.idle}`;
   }
 

@@ -279,6 +279,40 @@ describe('StoreSettingsComponent', () => {
     );
   });
 
+  it('debe aplicar los preajustes de tema de la guía al formulario', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+
+    (
+      host.querySelector(
+        '[data-testid="store-settings-theme-preset-casa-lino"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(component.personalizationForm.controls.theme.controls.fuente.value).toBe('playfair');
+    expect(component.personalizationForm.controls.theme.controls.colorAcento.value).toBe('#88422D');
+    expect(component.personalizationForm.controls.template.value).toBe('boutique');
+    expect(component.themeInherited()).toBe(false);
+
+    (
+      host.querySelector('[data-testid="store-settings-save-personalization"]') as HTMLButtonElement
+    ).click();
+    await fixture.whenStable();
+    expect(store.savePersonalization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template: 'boutique',
+        theme: expect.objectContaining({
+          colorAcento: '#88422D',
+          colorFondo: '#FAF8F3',
+          fuente: 'playfair',
+          radioBordes: 6,
+        }),
+      }),
+    );
+  });
+
   it('debe conservar las secciones heredadas si no se personalizan', async () => {
     profile.set({ ...PROFILE, sections: [] });
     const fixture = await setup();

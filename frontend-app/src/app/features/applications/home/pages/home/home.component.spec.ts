@@ -9,6 +9,10 @@ import { ReviewsStore, type Store, type StoreSectionType } from '@domains/storef
 import { SeoService } from '@core/services/seo/seo.service';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { CartFlyService } from '@shared/ui/cart-fly/cart-fly.service';
+import {
+  EMPTY_MEDIA_BACKGROUND,
+  type MediaBackgroundConfig,
+} from '@core/models/media-background.model';
 import { HomeComponent } from './home.component';
 
 const products: Product[] = [
@@ -103,6 +107,8 @@ describe('HomeComponent', () => {
     policyBlocks: policyBlocksSignal,
     socials: socialsSignal,
     socialLinks: socialLinksSignal,
+    background: signal<MediaBackgroundConfig | null>(null),
+    backgroundMobile: signal<MediaBackgroundConfig | null>(null),
   };
   const cartStore = { addItem: vi.fn() };
   const wishlistStore = { isInWishlist: vi.fn(() => false), toggle: vi.fn() };
@@ -160,6 +166,8 @@ describe('HomeComponent', () => {
     categoriesSignal.set(['All', 'Periféricos', 'Monitores']);
     productStore.loading.set(false);
     productStore.error.set(null);
+    productStore.background.set(null);
+    productStore.backgroundMobile.set(null);
     vi.stubGlobal('IntersectionObserver', IntersectionObserverStub);
   });
 
@@ -228,6 +236,26 @@ describe('HomeComponent', () => {
     expect(host.querySelector('[data-testid="storefront-hero-cta"]')?.textContent).toContain(
       'Ver catálogo',
     );
+  });
+
+  it('debe activar el hero multimedia y mostrar el producto destacado', async () => {
+    productStore.background.set({
+      ...EMPTY_MEDIA_BACKGROUND,
+      objectId: 'bg-1',
+      mediaType: 'imagen',
+      url: 'https://cdn.test/hero.jpg',
+      active: true,
+    });
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(
+      host
+        .querySelector('[data-testid="storefront-section-hero"]')
+        ?.classList.contains('storefront-hero--media'),
+    ).toBe(true);
+    expect(host.querySelector('[data-testid="storefront-hero-feature"]')).not.toBeNull();
+    productStore.background.set(null);
   });
 
   it('debe mostrar políticas, redes, contacto y categorías dinámicas', async () => {

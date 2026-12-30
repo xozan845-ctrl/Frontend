@@ -3,7 +3,7 @@
     <div>
       <h2
         id="images-title"
-        class="flex items-center gap-2 font-heading text-lg font-black text-slate-900 dark:text-white"
+        class="flex items-center gap-2 font-heading text-lg font-extrabold text-slate-900 dark:text-white"
       >
         <span aria-hidden="true">🖼️</span>
         Imágenes
@@ -58,7 +58,7 @@
       </div>
       <button
         type="button"
-        class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+        class="btn rounded-xl bg-accent-600 px-4 py-2 text-xs font-bold text-white hover:bg-accent-700 disabled:opacity-50"
         [disabled]="!hasSelectedFile() || uploading() || !canUpload()"
         data-testid="upload-image"
         (click)="uploadSelected()"
@@ -82,7 +82,7 @@
           />
           @if (image.isMain) {
             <span
-              class="badge badge-info absolute top-2 left-2 rounded-full px-2 py-1 text-[9px] font-black uppercase"
+              class="badge badge-info absolute top-2 left-2 rounded-full px-2 py-1 text-[9px] font-extrabold uppercase"
             >
               Principal
             </span>

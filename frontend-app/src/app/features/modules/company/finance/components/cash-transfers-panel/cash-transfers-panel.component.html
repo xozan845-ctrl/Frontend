@@ -2,21 +2,21 @@
   <div class="grid gap-3 sm:grid-cols-3">
     <article class="card p-4">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Transferido</p>
-      <p class="mt-1 font-heading text-lg font-black tabular-nums">
+      <p class="mt-1 font-heading text-lg font-extrabold tabular-nums">
         {{ summary().totalTransferred | cashMoney }}
       </p>
       <p class="text-[10px] text-slate-400">transferencias activas</p>
     </article>
     <article class="card p-4">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Transferencias</p>
-      <p class="mt-1 font-heading text-lg font-black tabular-nums">
+      <p class="mt-1 font-heading text-lg font-extrabold tabular-nums">
         {{ summary().transfersCount }}
       </p>
       <p class="text-[10px] text-slate-400">registradas</p>
     </article>
     <article class="card p-4">
       <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Anuladas</p>
-      <p class="mt-1 font-heading text-lg font-black tabular-nums">
+      <p class="mt-1 font-heading text-lg font-extrabold tabular-nums">
         {{ summary().cancelledCount }}
       </p>
       <p class="text-[10px] text-slate-400">sin efecto en saldos</p>
@@ -33,7 +33,7 @@
           <i class="fa-solid fa-right-left text-sm"></i>
         </span>
         <div>
-          <h2 class="font-heading text-lg font-black tracking-tight uppercase">Transferencias</h2>
+          <h2 class="font-heading text-lg font-extrabold tracking-tight">Transferencias</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">
             Mueve dinero entre la caja y tus cuentas sin registrarlo como ingreso o gasto.
           </p>

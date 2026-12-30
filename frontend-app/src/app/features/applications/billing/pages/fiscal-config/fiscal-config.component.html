@@ -1,7 +1,7 @@
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-6" data-testid="billing-fiscal-config-page">
   <header class="card flex flex-col gap-2 p-5">
-    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Facturación</p>
-    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Configuración fiscal</h1>
+    <p class="text-[10px] font-extrabold tracking-[0.2em] text-accent-600 uppercase">Facturación</p>
+    <h1 class="font-heading text-2xl font-extrabold tracking-tight">Configuración fiscal</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
       Activa la facturación electrónica, el PDF y el proveedor fiscal de tu empresa.
     </p>
@@ -29,13 +29,20 @@
   @if (store.config(); as config) {
     <section class="grid gap-3 sm:grid-cols-3" data-testid="fiscal-config-status">
       <article class="card p-4">
-        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Jurisdicción</p>
-        <p class="mt-1 font-heading text-lg font-black">{{ config.jurisdiction || '—' }}</p>
+        <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
+          Jurisdicción
+        </p>
+        <p class="mt-1 font-heading text-lg font-extrabold">{{ config.jurisdiction || '—' }}</p>
         <p class="text-[10px] text-slate-400">{{ config.currency }} · {{ config.locale }}</p>
       </article>
       <article class="card p-4">
-        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">Certificación</p>
-        <p class="mt-1 font-heading text-lg font-black" data-testid="fiscal-config-certification">
+        <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
+          Certificación
+        </p>
+        <p
+          class="mt-1 font-heading text-lg font-extrabold"
+          data-testid="fiscal-config-certification"
+        >
           {{ store.certification() }}
         </p>
         <p class="text-[10px] text-slate-400">
@@ -43,14 +50,14 @@
         </p>
       </article>
       <article class="card p-4">
-        <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">IVA</p>
-        <p class="mt-1 font-heading text-lg font-black">{{ config.vatRate * 100 }}%</p>
+        <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">IVA</p>
+        <p class="mt-1 font-heading text-lg font-extrabold">{{ config.vatRate * 100 }}%</p>
         <p class="text-[10px] text-slate-400">{{ config.timeZone }}</p>
       </article>
     </section>
 
     <form class="card flex flex-col gap-4 p-5" [formGroup]="form" (ngSubmit)="save()">
-      <h2 class="font-heading text-sm font-black uppercase">Facturación electrónica</h2>
+      <h2 class="font-heading text-sm font-extrabold">Facturación electrónica</h2>
 
       <label
         class="flex items-center justify-between gap-3 text-xs font-bold text-slate-600 dark:text-slate-300"

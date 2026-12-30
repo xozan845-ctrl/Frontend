@@ -193,7 +193,7 @@ export function buildCashReportHtml(report: CashReport, companyName: string): st
 <title>Reporte de caja</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #0f172a; margin: 0; padding: 24px; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #101114; margin: 0; padding: 24px; }
   header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0055ff; padding-bottom: 12px; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
   .muted { color: #64748b; font-size: 11px; }
@@ -206,7 +206,7 @@ export function buildCashReportHtml(report: CashReport, companyName: string): st
   .right { text-align: right; }
   .income { color: #047857; font-weight: 700; }
   .expense { color: #b91c1c; font-weight: 700; }
-  tfoot td { font-weight: 700; border-top: 2px solid #0f172a; border-bottom: none; }
+  tfoot td { font-weight: 700; border-top: 2px solid #101114; border-bottom: none; }
   @page { size: A4 landscape; margin: 12mm; }
   @media print { body { padding: 0; } }
 </style>

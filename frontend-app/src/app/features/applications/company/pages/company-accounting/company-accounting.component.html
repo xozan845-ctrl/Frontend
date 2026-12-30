@@ -1,7 +1,7 @@
 <div class="mx-auto flex w-full max-w-7xl flex-col gap-6" data-testid="company-accounting-page">
   <header class="card flex flex-col gap-2 p-5">
-    <p class="text-[10px] font-black tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
-    <h1 class="font-heading text-2xl font-black tracking-tight uppercase">Contabilidad</h1>
+    <p class="text-[10px] font-extrabold tracking-[0.2em] text-accent-600 uppercase">Empresa</p>
+    <h1 class="font-heading text-2xl font-extrabold tracking-tight">Contabilidad</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">
       Plan de cuentas, asientos, libro mayor y proyecciones financieras.
     </p>
@@ -28,7 +28,7 @@
     ) {
       <button
         type="button"
-        class="rounded-xl border px-4 py-2 text-xs font-bold"
+        class="btn rounded-xl border px-4 py-2 text-xs font-bold"
         [class.border-accent-600]="tab() === item.value"
         [class.bg-accent-600]="tab() === item.value"
         [class.text-white]="tab() === item.value"
@@ -73,7 +73,7 @@
           [formGroup]="accountForm"
           (ngSubmit)="createAccount()"
         >
-          <h2 class="font-heading text-sm font-black uppercase">Nueva cuenta</h2>
+          <h2 class="font-heading text-sm font-extrabold">Nueva cuenta</h2>
           <input
             class="input py-2 text-xs"
             placeholder="Código"
@@ -154,7 +154,7 @@
           [formGroup]="journalForm"
           (ngSubmit)="createJournal()"
         >
-          <h2 class="font-heading text-sm font-black uppercase">Nuevo asiento</h2>
+          <h2 class="font-heading text-sm font-extrabold">Nuevo asiento</h2>
           <input
             class="input py-2 text-xs"
             type="date"
@@ -256,8 +256,8 @@
       <section class="flex flex-col gap-4" data-testid="accounting-projections">
         <div class="grid gap-3 sm:grid-cols-4">
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">GMV</p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-gmv">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">GMV</p>
+            <p class="mt-1 font-heading text-xl font-extrabold" data-testid="accounting-kpi-gmv">
               @if (store.dashboard(); as dashboard) {
                 {{ dashboard.kpis.gmv | appCurrency }}
               } @else {
@@ -266,10 +266,13 @@
             </p>
           </article>
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               Comisiones
             </p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-commission">
+            <p
+              class="mt-1 font-heading text-xl font-extrabold"
+              data-testid="accounting-kpi-commission"
+            >
               @if (store.dashboard(); as dashboard) {
                 {{ dashboard.kpis.commissionIncome | appCurrency }}
               } @else {
@@ -278,19 +281,22 @@
             </p>
           </article>
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               Punto de equilibrio
             </p>
-            <p class="mt-1 font-heading text-xl font-black" data-testid="accounting-kpi-break-even">
+            <p
+              class="mt-1 font-heading text-xl font-extrabold"
+              data-testid="accounting-kpi-break-even"
+            >
               {{ store.breakEven().cashBreakEven | appCurrency }}
             </p>
           </article>
           <article class="card p-4">
-            <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+            <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
               Pedidos eq.
             </p>
             <p
-              class="mt-1 font-heading text-xl font-black"
+              class="mt-1 font-heading text-xl font-extrabold"
               data-testid="accounting-kpi-break-even-orders"
             >
               {{ store.breakEven().ordersBreakEven }}

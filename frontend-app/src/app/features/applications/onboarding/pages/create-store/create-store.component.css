@@ -1,10 +1,10 @@
 .app-page-bg.quantum-stage {
   min-height: 100svh;
-  background-color: #020617;
+  background-color: #0a0a0a;
   background-image:
-    radial-gradient(60rem 40rem at 8% 8%, rgb(124 58 237 / 55%), transparent 62%),
-    radial-gradient(52rem 38rem at 92% 92%, rgb(37 99 235 / 50%), transparent 62%),
-    linear-gradient(160deg, #0f172a, #020617 62%);
+    radial-gradient(60rem 40rem at 8% 8%, rgb(0 85 255 / 35%), transparent 62%),
+    radial-gradient(52rem 38rem at 92% 92%, rgb(96 165 250 / 18%), transparent 62%),
+    linear-gradient(160deg, #141416, #0a0a0a 62%);
 }
 
 .quantum-backdrop {
@@ -22,10 +22,15 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-color: rgb(2 6 23 / 22%);
+  background-color: rgb(10 10 10 / 30%);
   background-image:
-    radial-gradient(50rem 36rem at 12% 18%, rgb(124 58 237 / 28%), transparent 65%),
-    linear-gradient(180deg, rgb(2 6 23 / 68%) 0%, rgb(2 6 23 / 18%) 42%, rgb(2 6 23 / 72%) 100%);
+    radial-gradient(50rem 36rem at 12% 18%, rgb(0 85 255 / 18%), transparent 65%),
+    linear-gradient(
+      180deg,
+      rgb(10 10 10 / 70%) 0%,
+      rgb(10 10 10 / 25%) 42%,
+      rgb(10 10 10 / 80%) 100%
+    );
 }
 
 .quantum-shell {
@@ -43,9 +48,9 @@
 .quantum-rail {
   position: relative;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: 1.25rem;
   padding: 1.25rem;
-  box-shadow: 0 2rem 4rem rgb(2 6 23 / 40%);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 35%);
 }
 
 .quantum-rail::before,
@@ -54,7 +59,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, #a78bfa, #3b82f6 55%, #22d3ee);
+  background: linear-gradient(90deg, #0055ff, #60a5fa);
 }
 
 .quantum-rail-title {
@@ -99,8 +104,8 @@
   background: radial-gradient(
     closest-side,
     rgb(255 255 255 / 88%),
-    rgb(219 234 254 / 52%) 44%,
-    rgb(219 234 254 / 0%) 74%
+    rgb(147 197 253 / 30%) 44%,
+    rgb(147 197 253 / 0%) 74%
   );
   filter: blur(14px);
   transform: translate(-50%, -50%);
@@ -110,15 +115,15 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 1.25rem 2rem rgb(2 6 23 / 35%));
+  filter: drop-shadow(0 1.25rem 2rem rgb(0 0 0 / 35%));
 }
 
 .quantum-card {
   position: relative;
   overflow: hidden;
-  border-radius: 1.75rem;
+  border-radius: 1.25rem;
   padding: 1.5rem;
-  box-shadow: 0 2rem 4rem rgb(2 6 23 / 45%);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 40%);
 }
 
 .quantum-step-kicker {
@@ -128,10 +133,10 @@
   gap: 0.5rem;
   margin-bottom: 0.85rem;
   padding: 0.35rem 0.75rem;
-  border: 1px solid rgb(124 58 237 / 25%);
+  border: 1px solid rgb(0 85 255 / 28%);
   border-radius: 999px;
-  background: rgb(124 58 237 / 10%);
-  color: #6d28d9;
+  background: rgb(0 85 255 / 10%);
+  color: #0055ff;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -139,9 +144,9 @@
 }
 
 :host-context(.dark) .quantum-step-kicker {
-  border-color: rgb(167 139 250 / 35%);
-  background: rgb(167 139 250 / 12%);
-  color: #c4b5fd;
+  border-color: rgb(131 181 255 / 35%);
+  background: rgb(131 181 255 / 12%);
+  color: #83b5ff;
 }
 
 .company-password {

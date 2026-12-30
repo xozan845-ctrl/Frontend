@@ -170,7 +170,7 @@ export default class FinanceComponent {
 
   sectionClass(value: CashSection): string {
     const base =
-      'inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[10px] font-black tracking-widest uppercase transition-colors';
+      'inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-[10px] font-extrabold tracking-widest uppercase transition-colors';
     return this.section() === value
       ? `${base} bg-accent-600 text-white shadow-sm`
       : `${base} text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-surface-900 dark:hover:text-white`;

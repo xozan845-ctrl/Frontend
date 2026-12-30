@@ -7,7 +7,7 @@
   >
     <!-- Modal Panel -->
     <div
-      class="glass-card relative w-full max-w-3xl rounded-[2rem] shadow-2xl overflow-hidden"
+      class="glass-card relative w-full max-w-3xl rounded-2xl shadow-xl overflow-hidden"
       style="animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) both"
       role="dialog"
       aria-modal="true"
@@ -59,7 +59,7 @@
           </div>
 
           <h2
-            class="text-2xl font-black uppercase tracking-tighter text-slate-900 dark:text-white mb-3 leading-tight"
+            class="font-heading text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3 leading-tight"
           >
             {{ product()!.name }}
           </h2>
@@ -74,7 +74,9 @@
           <div
             class="flex items-center justify-between mb-6 pb-6 border-b border-slate-100 dark:border-surface-700"
           >
-            <span class="text-3xl font-black tracking-tighter text-slate-900 dark:text-white">
+            <span
+              class="font-heading text-3xl font-semibold tracking-tight text-slate-900 dark:text-white"
+            >
               {{ product()!.price | appCurrency }}
             </span>
             @if (product()!.stock > 0) {

@@ -6,7 +6,7 @@
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" aria-hidden="true"></div>
 
     <div
-      class="card relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl shadow-2xl motion-safe:animate-scale-in"
+      class="card relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-2xl motion-safe:animate-scale-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="company-quick-sale-title"
@@ -21,7 +21,7 @@
         <div>
           <h2
             id="company-quick-sale-title"
-            class="font-heading text-xl font-black tracking-tight text-slate-900 uppercase dark:text-white"
+            class="font-heading text-xl font-extrabold tracking-tight text-slate-900 dark:text-white"
           >
             Venta rápida
           </h2>
@@ -112,7 +112,7 @@
                   <span class="block truncate font-bold">{{ product.name }}</span>
                   <span class="block text-[10px] text-slate-400">{{ product.sku }}</span>
                 </span>
-                <span class="shrink-0 font-black tabular-nums">{{
+                <span class="shrink-0 font-extrabold tabular-nums">{{
                   product.basePrice | appCurrency
                 }}</span>
               </button>
@@ -149,7 +149,7 @@
                       >
                         <i class="fa-solid fa-minus text-[10px]" aria-hidden="true"></i>
                       </button>
-                      <span class="w-6 text-center text-xs font-black tabular-nums">{{
+                      <span class="w-6 text-center text-xs font-extrabold tabular-nums">{{
                         line.quantity
                       }}</span>
                       <button

@@ -80,6 +80,43 @@ export default class StoreSettingsComponent {
   readonly socialNetworks = STORE_SOCIAL_NETWORKS;
   readonly themeFonts = STORE_THEME_FONTS;
   readonly themeModes = STORE_THEME_MODES;
+  readonly themePresets: readonly {
+    id: string;
+    label: string;
+    template: 'clasica' | 'boutique';
+    theme: StoreTheme;
+  }[] = [
+    {
+      id: 'cota',
+      label: 'Cota',
+      template: 'clasica',
+      theme: {
+        colorPrimario: '#101114',
+        colorSecundario: '#56606F',
+        colorAcento: '#0055FF',
+        colorFondo: '#FFFFFF',
+        colorTexto: '#101114',
+        fuente: 'system',
+        radioBordes: 12,
+        modo: 'claro',
+      },
+    },
+    {
+      id: 'casa-lino',
+      label: 'Casa Lino',
+      template: 'boutique',
+      theme: {
+        colorPrimario: '#30251D',
+        colorSecundario: '#756658',
+        colorAcento: '#88422D',
+        colorFondo: '#FAF8F3',
+        colorTexto: '#30251D',
+        fuente: 'playfair',
+        radioBordes: 6,
+        modo: 'claro',
+      },
+    },
+  ];
   readonly validationError = signal<string | null>(null);
   readonly seoImageUrl = signal<string | null>(null);
   readonly themeInherited = signal(true);
@@ -460,6 +497,13 @@ export default class StoreSettingsComponent {
       const profile = this.store.profile();
       if (profile) this.patchPersonalizationForm(profile);
     }
+  }
+
+  applyThemePreset(preset: { template: 'clasica' | 'boutique'; theme: StoreTheme }): void {
+    this.personalizationForm.patchValue({
+      template: preset.template,
+      theme: { ...preset.theme },
+    });
   }
 
   async inheritTheme(): Promise<void> {

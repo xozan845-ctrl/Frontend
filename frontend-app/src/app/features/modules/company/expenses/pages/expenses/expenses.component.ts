@@ -151,7 +151,7 @@ export default class ExpensesComponent {
     doc.title = 'Reporte de gastos';
     const style = doc.createElement('style');
     style.textContent = `
-      body { font-family: Arial, sans-serif; color: #0f172a; padding: 32px; }
+      body { font-family: Arial, sans-serif; color: #101114; padding: 32px; }
       h1 { font-size: 22px; margin: 0 0 4px; }
       p { color: #475569; margin: 0 0 16px; }
       table { width: 100%; border-collapse: collapse; font-size: 11px; }

@@ -398,7 +398,7 @@ export class CompanyNewSaleModalComponent {
 
   stepClass(value: number): string {
     const base =
-      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-black tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+      'inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] font-extrabold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40';
     if (this.step() === value) return `${base} bg-accent-600 text-white shadow-sm`;
     if (value <= this.maxVisited()) {
       return `${base} text-slate-500 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-surface-800 dark:hover:text-white`;

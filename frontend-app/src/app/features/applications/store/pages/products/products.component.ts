@@ -70,10 +70,10 @@ export default class VendorProductsComponent {
   ];
 
   readonly segmentosReparto: readonly SegmentoReparto[] = [
-    { etiqueta: 'Precio base', porcentaje: 86.957, color: '#0ea5e9' },
+    { etiqueta: 'Precio base', porcentaje: 86.957, color: '#0055ff' },
     { etiqueta: 'Comisión plataforma', porcentaje: 1.565, color: '#f59e0b' },
-    { etiqueta: 'Participación empresarial', porcentaje: 0.913, color: '#8b5cf6' },
-    { etiqueta: 'Tienda / vendedor', porcentaje: 10.565, color: '#10b981' },
+    { etiqueta: 'Participación empresarial', porcentaje: 0.913, color: '#56606f' },
+    { etiqueta: 'Tienda / vendedor', porcentaje: 10.565, color: '#059669' },
   ];
 
   private readonly loadOffers = this.offers.loadPage(1);

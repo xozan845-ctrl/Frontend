@@ -19,7 +19,7 @@
   <!-- Popover Box -->
   @if (isOpen()) {
     <div
-      class="support-panel glass-drawer overflow-hidden rounded-3xl shadow-2xl"
+      class="support-panel glass-drawer overflow-hidden rounded-2xl shadow-2xl"
       id="floating-support"
       style="animation: supportPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both"
     >
@@ -31,9 +31,9 @@
               <span
                 class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"
               ></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-600"></span>
             </span>
-            <span class="text-[10px] font-black uppercase tracking-widest text-white/90"
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-white/90"
               >Soporte Quantum</span
             >
           </div>
@@ -46,7 +46,7 @@
             <i class="fa-solid fa-xmark text-sm"></i>
           </button>
         </div>
-        <h4 class="text-base font-black uppercase tracking-tight">¿En qué podemos ayudarte?</h4>
+        <h4 class="text-base font-extrabold tracking-tight">¿En qué podemos ayudarte?</h4>
         <p class="text-xs text-white/80 mt-1 font-medium">Asistencia inmediata para tus compras.</p>
       </div>
 
@@ -63,7 +63,7 @@
             <i class="fa-brands fa-whatsapp text-lg"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-black uppercase tracking-wider">Chat por WhatsApp</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider">Chat por WhatsApp</p>
             <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
               Respuesta promedio: 2 min
             </p>
@@ -82,7 +82,7 @@
             <i class="fa-solid fa-envelope text-sm"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-xs font-black uppercase tracking-wider">Correo Electrónico</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider">Correo Electrónico</p>
             <p class="text-[10px] text-slate-400 font-medium">{{ companyInfo.email }}</p>
           </div>
           <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>

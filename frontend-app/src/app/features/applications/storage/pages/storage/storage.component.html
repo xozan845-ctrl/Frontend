@@ -9,7 +9,7 @@
         <span aria-current="page" class="text-accent-600 dark:text-accent-400">Almacenamiento</span>
       </nav>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Almacenamiento
       </h1>
@@ -58,14 +58,14 @@
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen del bucket">
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Uso</p>
-        <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="storage-used">
+        <p class="mt-1 font-heading text-xl font-extrabold tabular-nums" data-testid="storage-used">
           {{ formatBytes(bucket.usedBytes) }}
         </p>
       </div>
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Disponible</p>
         <p
-          class="mt-1 font-heading text-xl font-black tabular-nums"
+          class="mt-1 font-heading text-xl font-extrabold tabular-nums"
           data-testid="storage-available"
         >
           {{ formatBytes(bucket.availableBytes) }}
@@ -73,13 +73,19 @@
       </div>
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Cuota</p>
-        <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="storage-quota">
+        <p
+          class="mt-1 font-heading text-xl font-extrabold tabular-nums"
+          data-testid="storage-quota"
+        >
           {{ formatBytes(bucket.quotaBytes) }}
         </p>
       </div>
       <div class="card p-5">
         <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Objetos</p>
-        <p class="mt-1 font-heading text-xl font-black tabular-nums" data-testid="storage-objects">
+        <p
+          class="mt-1 font-heading text-xl font-extrabold tabular-nums"
+          data-testid="storage-objects"
+        >
           {{ bucket.objects }}
         </p>
       </div>
@@ -89,7 +95,7 @@
       <div class="flex items-center justify-between gap-3">
         <h2
           id="storage-usage-title"
-          class="text-[10px] font-black tracking-widest text-slate-500 uppercase"
+          class="text-[10px] font-extrabold tracking-widest text-slate-500"
         >
           Uso del bucket
         </h2>
@@ -110,10 +116,7 @@
 
     <section class="card flex flex-col gap-4 p-5" aria-labelledby="storage-upload-title">
       <div>
-        <h2
-          id="storage-upload-title"
-          class="font-heading text-lg font-black tracking-tight uppercase"
-        >
+        <h2 id="storage-upload-title" class="font-heading text-lg font-extrabold tracking-tight">
           Subir archivo
         </h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -186,10 +189,7 @@
     <section class="card flex flex-col gap-4 p-5" aria-labelledby="storage-objects-title">
       <header class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2
-            id="storage-objects-title"
-            class="font-heading text-lg font-black tracking-tight uppercase"
-          >
+          <h2 id="storage-objects-title" class="font-heading text-lg font-extrabold tracking-tight">
             Objetos
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -267,7 +267,7 @@
                   </td>
                   <td class="py-3 pr-3">
                     <span
-                      class="badge rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase"
+                      class="badge rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase"
                       [class]="
                         object.status === 'activo'
                           ? 'badge-success'

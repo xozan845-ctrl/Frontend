@@ -7,7 +7,7 @@
     <div class="flex items-center gap-2">
       <h2
         id="billing-invoice-list-title"
-        class="font-heading text-lg font-black tracking-tight uppercase"
+        class="font-heading text-lg font-extrabold tracking-tight"
       >
         {{ title() }}
       </h2>
@@ -21,7 +21,7 @@
     @if (showViewAll()) {
       <a
         [routerLink]="invoicesRoute"
-        class="text-xs font-black tracking-widest text-accent-600 uppercase transition-colors hover:text-accent-700 dark:text-accent-400 dark:hover:text-accent-300"
+        class="text-xs font-extrabold tracking-widest text-accent-600 uppercase transition-colors hover:text-accent-700 dark:text-accent-400 dark:hover:text-accent-300"
         data-testid="billing-view-all-invoices"
       >
         Ver todas

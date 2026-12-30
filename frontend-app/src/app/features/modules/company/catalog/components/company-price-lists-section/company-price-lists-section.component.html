@@ -3,7 +3,7 @@
     <div>
       <h2
         id="price-lists-title"
-        class="flex items-center gap-2 font-heading text-lg font-black text-slate-900 dark:text-white"
+        class="flex items-center gap-2 font-heading text-lg font-extrabold text-slate-900 dark:text-white"
       >
         <span aria-hidden="true">🏷️</span>
         Listas de precio
@@ -18,7 +18,7 @@
     </div>
     <button
       type="button"
-      class="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+      class="btn rounded-xl bg-accent-600 px-4 py-2 text-xs font-bold text-white hover:bg-accent-700"
       data-testid="new-price-list"
       (click)="createList.emit()"
     >
@@ -39,7 +39,7 @@
       <table class="w-full min-w-[720px] text-left text-xs">
         <thead>
           <tr
-            class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+            class="border-b border-slate-100 text-[10px] font-extrabold tracking-widest text-slate-400 uppercase dark:border-surface-700"
           >
             <th class="py-2 pr-3 font-bold">Lista</th>
             <th class="py-2 pr-3 font-bold">Código</th>
@@ -75,7 +75,7 @@
               </td>
               <td class="py-3 pr-3">
                 <span
-                  class="badge rounded-full px-2 py-1 text-[9px] font-black uppercase"
+                  class="badge rounded-full px-2 py-1 text-[9px] font-extrabold uppercase"
                   [class]="list.active ? 'badge-success' : 'badge-neutral'"
                 >
                   {{ list.active ? 'activa' : 'inactiva' }}
@@ -84,7 +84,7 @@
               <td class="py-3 text-right">
                 <button
                   type="button"
-                  class="text-[10px] font-bold text-sky-600 hover:underline"
+                  class="text-[10px] font-bold text-accent-600 hover:underline dark:text-accent-400"
                   data-testid="select-price-list"
                   (click)="selectList.emit(list)"
                 >
@@ -115,7 +115,7 @@
     <div class="mt-5 border-t border-slate-100 pt-4 dark:border-surface-700">
       <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 class="font-heading text-sm font-black text-slate-900 dark:text-white">
+          <h3 class="font-heading text-sm font-extrabold text-slate-900 dark:text-white">
             Precios de «{{ list.name }}»
           </h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -145,7 +145,7 @@
           <table class="w-full min-w-[640px] text-left text-xs">
             <thead>
               <tr
-                class="border-b border-slate-100 text-[10px] font-black tracking-widest text-slate-400 uppercase dark:border-surface-700"
+                class="border-b border-slate-100 text-[10px] font-extrabold tracking-widest text-slate-400 uppercase dark:border-surface-700"
               >
                 <th class="py-2 pr-3 font-bold">Producto</th>
                 <th class="py-2 pr-3 font-bold">Desde</th>

@@ -12,7 +12,7 @@
         <span aria-current="page" class="text-accent-600 dark:text-accent-400">Personal</span>
       </nav>
       <h1
-        class="font-heading text-3xl font-black tracking-tighter text-slate-900 uppercase dark:text-white"
+        class="font-heading text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white"
       >
         Personal
       </h1>
@@ -62,9 +62,7 @@
         <section class="flex flex-col gap-4" aria-labelledby="personal-team-title">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="personal-team-title" class="font-heading text-lg font-black uppercase">
-                Equipo
-              </h2>
+              <h2 id="personal-team-title" class="font-heading text-lg font-extrabold">Equipo</h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Personas con una asignación activa en la empresa. Puedes actualizar su rol, puesto o
                 tienda, suspenderlas, transferirlas o retirarlas del equipo.
@@ -85,7 +83,7 @@
 
           @if (canManage() && (creatingAssignment() || editingAssignment())) {
             <section class="card p-5" data-testid="personal-assignment-form-card">
-              <h3 class="font-heading text-base font-black uppercase">
+              <h3 class="font-heading text-base font-extrabold">
                 {{ creatingAssignment() ? 'Nueva asignación' : 'Editar asignación' }}
               </h3>
               @if (editingAssignment(); as assignment) {
@@ -214,7 +212,7 @@
           @if (canManage() && transferringAssignment()) {
             @if (transferringAssignment(); as transfer) {
               <section class="card p-5" data-testid="personal-transfer-form-card">
-                <h3 class="font-heading text-base font-black uppercase">Transferir asignación</h3>
+                <h3 class="font-heading text-base font-extrabold">Transferir asignación</h3>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                   {{ transfer.userName || transfer.userEmail || transfer.userId }} ·
                   {{ transfer.roleName || transfer.roleCode || 'Sin rol' }}
@@ -488,7 +486,7 @@
           @if (showHistory() && historyAssignments().length > 0) {
             <div class="card overflow-x-auto p-2" data-testid="personal-team-history">
               <div class="px-3 py-2">
-                <h3 class="font-heading text-sm font-black uppercase">Historial de asignaciones</h3>
+                <h3 class="font-heading text-sm font-extrabold">Historial de asignaciones</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
                   Asignaciones finalizadas que se conservan para trazabilidad.
                 </p>
@@ -537,9 +535,7 @@
         <section class="flex flex-col gap-4" aria-labelledby="personal-roles-title">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="personal-roles-title" class="font-heading text-lg font-black uppercase">
-                Roles
-              </h2>
+              <h2 id="personal-roles-title" class="font-heading text-lg font-extrabold">Roles</h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Define qué acciones puede ejecutar cada rol del negocio o de toda la empresa.
               </p>
@@ -559,7 +555,7 @@
 
           @if (canManage() && creatingRole()) {
             <section class="card p-5" data-testid="personal-role-form-card">
-              <h3 class="font-heading text-base font-black uppercase">
+              <h3 class="font-heading text-base font-extrabold">
                 {{ editingRole() ? 'Editar rol' : 'Nuevo rol' }}
               </h3>
               <form
@@ -640,7 +636,9 @@
                   <legend class="text-xs font-bold">Acciones permitidas</legend>
                   @for (group of permissionModules(); track group.module) {
                     <div class="rounded-xl border border-slate-200 p-3 dark:border-surface-700">
-                      <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                      <p
+                        class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase"
+                      >
                         {{ group.module }}
                       </p>
                       <div class="mt-2 grid gap-2 sm:grid-cols-2">
@@ -707,7 +705,7 @@
                 <article class="card flex flex-col gap-3 p-4" data-testid="personal-role-row">
                   <header class="flex items-start justify-between gap-3">
                     <div>
-                      <h3 class="font-heading text-base font-black uppercase">{{ role.name }}</h3>
+                      <h3 class="font-heading text-base font-extrabold">{{ role.name }}</h3>
                       <p class="font-mono text-[11px] text-slate-400">{{ role.code }}</p>
                     </div>
                     <span
@@ -800,7 +798,7 @@
         <section class="flex flex-col gap-4" aria-labelledby="personal-positions-title">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="personal-positions-title" class="font-heading text-lg font-black uppercase">
+              <h2 id="personal-positions-title" class="font-heading text-lg font-extrabold">
                 Puestos
               </h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -822,7 +820,7 @@
 
           @if (canManage() && creatingPosition()) {
             <section class="card p-5" data-testid="personal-position-form-card">
-              <h3 class="font-heading text-base font-black uppercase">
+              <h3 class="font-heading text-base font-extrabold">
                 {{ editingPosition() ? 'Editar puesto' : 'Nuevo puesto' }}
               </h3>
               <form
@@ -952,7 +950,7 @@
                 <article class="card flex flex-col gap-2 p-4" data-testid="personal-position-row">
                   <header class="flex items-start justify-between gap-3">
                     <div>
-                      <h3 class="font-heading text-base font-black uppercase">
+                      <h3 class="font-heading text-base font-extrabold">
                         {{ position.name }}
                       </h3>
                       <p class="font-mono text-[11px] text-slate-400">{{ position.code }}</p>
@@ -1047,7 +1045,7 @@
         <section class="flex flex-col gap-4" aria-labelledby="personal-invitations-title">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="personal-invitations-title" class="font-heading text-lg font-black uppercase">
+              <h2 id="personal-invitations-title" class="font-heading text-lg font-extrabold">
                 Invitaciones
               </h2>
               <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -1069,7 +1067,7 @@
 
           @if (canManage() && creatingInvitation()) {
             <section class="card p-5" data-testid="personal-invitation-form-card">
-              <h3 class="font-heading text-base font-black uppercase">
+              <h3 class="font-heading text-base font-extrabold">
                 {{ editingInvitation() ? 'Editar invitación' : 'Nueva invitación' }}
               </h3>
               @if (activeRoles().length === 0 && !editingInvitation()) {
@@ -1292,7 +1290,7 @@
             >
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 class="font-heading text-base font-black uppercase">Invitación creada</h3>
+                  <h3 class="font-heading text-base font-extrabold">Invitación creada</h3>
                   <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     @if (lastInvitationChannel() === 'whatsapp') {
                       Enlace listo para enviar por WhatsApp
@@ -1330,18 +1328,18 @@
               }
               @if (invitation.url) {
                 <div class="glass-subtle mt-4 p-4" data-testid="personal-invitation-preview">
-                  <p class="text-[10px] font-black tracking-widest text-slate-400 uppercase">
+                  <p class="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase">
                     Así se verá el mensaje
                   </p>
                   <div class="mt-3 flex items-start gap-3">
                     <span
-                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-600 font-heading text-base font-black text-white shadow-sm"
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-600 font-heading text-base font-extrabold text-white shadow-sm"
                       data-testid="personal-invitation-company-avatar"
                     >
                       {{ sharedCompanyInitial() }}
                     </span>
                     <div class="min-w-0 flex-1">
-                      <p class="font-heading text-sm font-black uppercase">
+                      <p class="font-heading text-sm font-extrabold uppercase">
                         {{ sharedCompanyName() }}
                       </p>
                       <p class="text-xs text-slate-500 dark:text-slate-400">
@@ -1380,7 +1378,7 @@
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">
                   <a
-                    class="btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
+                    class="btn bg-accent-600 text-white shadow-sm hover:bg-accent-700"
                     [href]="whatsappShareUrl()"
                     target="_blank"
                     rel="noopener noreferrer"

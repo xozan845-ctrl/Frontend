@@ -9,7 +9,7 @@
 
 <!-- Sidebar Premium Editorial -->
 <div
-  class="glass-drawer fixed inset-y-0 right-0 z-50 w-full rounded-l-[2rem]! transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[480px] flex flex-col"
+  class="glass-drawer fixed inset-y-0 right-0 z-50 w-full rounded-l-2xl! transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:w-[480px] flex flex-col"
   [style.transform]="cartUiStore.isSidebarOpen() ? 'translateX(0)' : 'translateX(100%)'"
   role="dialog"
   aria-modal="true"
@@ -20,9 +20,11 @@
   (escape)="cartUiStore.toggleSidebar(false)"
 >
   <!-- Header -->
-  <div class="flex justify-between items-center border-b border-white/40 p-8 dark:border-white/10">
+  <div
+    class="flex justify-between items-center border-b border-slate-200 p-6 dark:border-surface-700"
+  >
     <h2
-      class="text-2xl font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-3"
+      class="font-heading text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3"
     >
       <div
         class="glass-subtle w-8 h-8 text-accent-600 dark:text-accent-400 rounded-lg flex items-center justify-center text-sm shadow-sm"
@@ -99,14 +101,13 @@
             <div class="flex flex-col justify-between grow py-1">
               <div>
                 <h3
-                  class="text-sm font-bold uppercase text-slate-900 dark:text-white leading-tight line-clamp-1 mb-1"
+                  class="text-sm font-semibold text-slate-900 dark:text-white leading-tight line-clamp-1 mb-1"
                 >
                   {{ item.product.name }}
                 </h3>
-                <span
-                  class="text-[10px] font-bold text-accent-600 dark:text-accent-400 uppercase tracking-widest"
-                  >{{ item.product.category }}</span
-                >
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{{
+                  item.product.category
+                }}</span>
               </div>
 
               <div class="flex justify-between items-end mt-2 flex-nowrap">
@@ -121,7 +122,7 @@
                     <i class="fa-solid fa-minus text-sm" aria-hidden="true"></i>
                   </button>
                   <span
-                    class="w-11 text-center text-xs font-black text-slate-900 dark:text-white"
+                    class="w-11 text-center text-xs font-extrabold text-slate-900 dark:text-white"
                     >{{ item.quantity }}</span
                   >
                   <button
@@ -136,7 +137,9 @@
                 </div>
 
                 <div class="flex items-center gap-1">
-                  <span class="text-lg font-black text-slate-900 dark:text-white tracking-tighter">
+                  <span
+                    class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight"
+                  >
                     {{ item.product.price * item.quantity | appCurrency }}
                   </span>
                   <button
@@ -180,7 +183,7 @@
           >Total a Pagar</span
         >
         <span
-          class="text-4xl font-black text-slate-900 dark:text-white tracking-tighter leading-none"
+          class="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none"
         >
           {{ cartStore.totalPrice() | appCurrency }}
         </span>

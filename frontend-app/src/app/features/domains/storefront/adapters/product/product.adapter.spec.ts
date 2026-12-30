@@ -262,11 +262,11 @@ describe('product.adapter', () => {
 
       expect(store?.template).toBe('clasica');
       expect(store?.theme).toEqual({
-        colorPrimario: '#1F2937',
-        colorSecundario: '#F59E0B',
-        colorAcento: '#10B981',
+        colorPrimario: '#101114',
+        colorSecundario: '#56606F',
+        colorAcento: '#0055FF',
         colorFondo: '#FFFFFF',
-        colorTexto: '#111827',
+        colorTexto: '#101114',
         fuente: 'system',
         radioBordes: 32,
         modo: 'claro',
@@ -390,7 +390,7 @@ describe('product.adapter', () => {
         ],
       });
 
-      expect(store?.theme?.colorPrimario).toBe('#1F2937');
+      expect(store?.theme?.colorPrimario).toBe('#101114');
       expect(store?.theme?.fuente).toBe('system');
       expect(store?.theme?.radioBordes).toBe(12);
       expect(store?.theme?.modo).toBe('claro');

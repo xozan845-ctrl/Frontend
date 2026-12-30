@@ -158,7 +158,7 @@ export default class PersonalComponent {
   }
 
   statusBadgeClass(status: string): string {
-    const base = 'rounded-full px-2.5 py-1 text-[10px] font-black tracking-widest uppercase ';
+    const base = 'rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-widest uppercase ';
     if (status === 'en_ruta') {
       return `${base}bg-accent-100 text-accent-800 dark:bg-accent-900/30 dark:text-accent-300`;
     }

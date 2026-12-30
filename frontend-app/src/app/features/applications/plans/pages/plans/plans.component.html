@@ -11,7 +11,7 @@
           Membresías
         </div>
         <h1
-          class="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-6 font-heading leading-[0.9]"
+          class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 font-heading leading-[0.9]"
         >
           Niveles<br />De Servicio
         </h1>
@@ -53,7 +53,7 @@
     </div>
 
     <!-- Desktop Comparative Table -->
-    <div class="card hidden overflow-hidden rounded-[2rem] md:block">
+    <div class="card hidden overflow-hidden rounded-2xl md:block">
       <!-- Table Header -->
       <div class="glass-subtle grid grid-cols-4 border-b border-slate-200 dark:border-surface-700">
         <div class="p-8 font-bold uppercase tracking-widest text-slate-400 flex items-center">
@@ -71,13 +71,13 @@
           >
             @if (card.plan.popular) {
               <div
-                class="absolute top-0 right-0 bg-accent-600 text-white text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-bl-lg shadow-lg shadow-accent-600/30 animate-pulse"
+                class="absolute top-0 right-0 bg-accent-600 text-white text-[9px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-bl-lg shadow-lg shadow-accent-600/30 animate-pulse"
               >
                 Popular
               </div>
             }
             <h3
-              class="text-2xl font-black uppercase mb-2"
+              class="text-2xl font-extrabold mb-2"
               [class.text-accent-700]="card.plan.popular"
               [class.dark:text-accent-400]="card.plan.popular"
               [class.text-amber-600]="card.plan.id === 'premium'"
@@ -85,7 +85,7 @@
             >
               {{ card.plan.name }}
             </h3>
-            <div class="text-5xl font-black tracking-tighter mb-2">
+            <div class="text-5xl font-extrabold tracking-tight mb-2">
               {{ card.price | appCurrency }}
               <span class="text-xs font-bold text-slate-400"
                 >/{{ card.plan.id === 'basic' ? 'MES' : card.cycle }}</span
@@ -169,7 +169,7 @@
               <span
                 class="text-xs font-bold text-accent-600 dark:text-accent-400 uppercase tracking-widest"
                 [class.text-2xl]="feat.pro === '5%'"
-                [class.font-black]="feat.pro === '5%'"
+                [class.font-extrabold]="feat.pro === '5%'"
                 >{{ feat.pro }}</span
               >
             }
@@ -192,7 +192,7 @@
               <span
                 class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest"
                 [class.text-2xl]="feat.premium === '15%'"
-                [class.font-black]="feat.premium === '15%'"
+                [class.font-extrabold]="feat.premium === '15%'"
                 >{{ feat.premium }}</span
               >
             }
