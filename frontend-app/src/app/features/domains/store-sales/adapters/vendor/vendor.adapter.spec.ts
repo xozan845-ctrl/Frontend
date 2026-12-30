@@ -149,6 +149,20 @@ describe('vendor.adapter', () => {
         adaptVendorOfferPageFromBackend({ data: { items: [{ id: 'of-2' }] } }).items,
       ).toHaveLength(1);
     });
+
+    it('debe mapear item_id del backend como producto de la oferta', () => {
+      const offer = adaptVendorOfferFromBackend({
+        id: 'of-1',
+        tienda_id: 't-1',
+        item_id: 'item-9',
+        producto_nombre: 'Café',
+        precio_base: '100.00',
+        precio_venta: '115.00',
+      });
+
+      expect(offer?.storeId).toBe('t-1');
+      expect(offer?.productId).toBe('item-9');
+    });
   });
 
   describe('listas', () => {

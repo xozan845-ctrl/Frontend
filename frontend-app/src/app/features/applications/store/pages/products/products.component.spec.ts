@@ -27,8 +27,20 @@ describe('VendorProductsComponent', () => {
   const page = signal(1);
   const pages = signal(1);
   const loading = signal(false);
+  const loadingProducts = signal(false);
+  const publishing = signal(false);
   const savingId = signal<string | null>(null);
   const error = signal<string | null>(null);
+  const productsSignal = signal([
+    {
+      id: 'p-1',
+      sku: 'SKU-001',
+      name: 'Teclado Mecánico',
+      basePrice: 1000,
+      stock: 10,
+      status: 'disponible',
+    },
+  ]);
 
   const store = {
     offers: offersSignal.asReadonly(),
@@ -38,6 +50,10 @@ describe('VendorProductsComponent', () => {
         minimumSalePrice: minimumResalePrice(item.basePrice),
       })),
     ),
+    products: productsSignal.asReadonly(),
+    publishableProducts: computed(() => productsSignal()),
+    loadingProducts: loadingProducts.asReadonly(),
+    publishing: publishing.asReadonly(),
     total: total.asReadonly(),
     page: page.asReadonly(),
     pages: pages.asReadonly(),
@@ -48,6 +64,8 @@ describe('VendorProductsComponent', () => {
     isLastPage: () => page() >= pages(),
     hasOffers: () => offersSignal().length > 0,
     loadPage: vi.fn(),
+    loadProducts: vi.fn(() => Promise.resolve()),
+    publish: vi.fn(() => Promise.resolve(true)),
     refresh: vi.fn(),
     updatePrice: vi.fn(),
     clearError: vi.fn(),
@@ -72,6 +90,16 @@ describe('VendorProductsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     offersSignal.set([]);
+    productsSignal.set([
+      {
+        id: 'p-1',
+        sku: 'SKU-001',
+        name: 'Teclado Mecánico',
+        basePrice: 1000,
+        stock: 10,
+        status: 'disponible',
+      },
+    ]);
     total.set(0);
     page.set(1);
     pages.set(1);
@@ -240,10 +268,64 @@ describe('VendorProductsComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="status"]')).not.toBeNull();
   });
 
-  it('debe mostrar el estado vacío', async () => {
+  it('debe mostrar el estado vacío con acceso a publicar oferta', async () => {
     const fixture = await setup();
 
-    expect(fixture.nativeElement.querySelector('[data-testid="offers-empty"]')).not.toBeNull();
+    const empty = fixture.nativeElement.querySelector(
+      '[data-testid="offers-empty"]',
+    ) as HTMLElement;
+    expect(empty).not.toBeNull();
+    expect(empty.textContent).toContain(
+      'Cuando el negocio registre y publique productos aparecerán aquí automáticamente',
+    );
+    const publishButton = empty.querySelector(
+      '[data-testid="offers-empty-publish"]',
+    ) as HTMLButtonElement;
+    expect(publishButton).not.toBeNull();
+    publishButton.click();
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="offer-publish-panel"]'),
+    ).not.toBeNull();
+  });
+
+  it('debe publicar una oferta desde la página de ofertas', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    (host.querySelector('[data-testid="open-publish-offer"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const productSelect = host.querySelector(
+      '[data-testid="offer-publish-product"]',
+    ) as HTMLSelectElement;
+    expect(productSelect).not.toBeNull();
+    productSelect.value = 'p-1';
+    productSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const priceInput = host.querySelector(
+      '[data-testid="offer-publish-price"]',
+    ) as HTMLInputElement;
+    expect(priceInput.value).toBe('1150');
+
+    (host.querySelector('[data-testid="offer-publish-submit"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(store.publish).toHaveBeenCalledWith('p-1', 1150);
+    expect(fixture.componentInstance.showPublishForm()).toBe(false);
+  });
+
+  it('debe indicar cuando no hay productos con stock para publicar', async () => {
+    productsSignal.set([]);
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    (host.querySelector('[data-testid="open-publish-offer"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(host.querySelector('[data-testid="offer-publish-empty-products"]')).not.toBeNull();
   });
 
   it('debe mostrar el error y reintentar', async () => {

@@ -6,6 +6,7 @@ import {
   VendorOfferRepository,
 } from '../../repositories/vendor-offer.repository';
 import { NotificationService } from '@core/services/notification/notification.service';
+import { CATALOG_PRODUCT_REPOSITORY, type CatalogProduct } from '@domains/catalog/public-api';
 import { VendorOffer } from '../../models/vendor-offer.model';
 
 const offer: VendorOffer = {
@@ -22,8 +23,44 @@ const offer: VendorOffer = {
   createdAt: '2026-10-21T00:00:00.000Z',
 };
 
+const product: CatalogProduct = {
+  id: 'p-1',
+  companyId: 'e-1',
+  sku: 'SKU-001',
+  name: 'Teclado Mecánico',
+  description: '',
+  category: 'Periféricos',
+  basePrice: 1000,
+  stock: 10,
+  status: 'disponible' as const,
+  operationalStatus: 'activo' as const,
+  cost: 500,
+  brand: '',
+  barcode: '',
+  unit: 'Unidad',
+  allowFractions: false,
+  purchaseUnit: '',
+  contentAmount: 0,
+  contentUnit: '',
+  priceType: 'fijo' as const,
+  costType: 'fijo' as const,
+  minStock: 0,
+  maxStock: null,
+  warrantyMonths: null,
+  isRawMaterial: false,
+  location: '',
+  createdAt: '2026-10-21T00:00:00.000Z',
+  updatedAt: '2026-10-21T00:00:00.000Z',
+};
+
 describe('VendorOffersStore', () => {
   let repo: VendorOfferRepository;
+  const catalogRepo = {
+    list: vi.fn(() => of({ items: [product], total: 1, page: 1, limit: 100, pages: 1 })),
+    getById: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  };
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
 
   const setup = () => {
@@ -38,6 +75,7 @@ describe('VendorOffersStore', () => {
       providers: [
         VendorOffersStore,
         { provide: VENDOR_OFFER_REPOSITORY, useValue: repo },
+        { provide: CATALOG_PRODUCT_REPOSITORY, useValue: catalogRepo },
         { provide: NotificationService, useValue: notification },
       ],
     });
@@ -116,6 +154,70 @@ describe('VendorOffersStore', () => {
       expect(store.error()).toBe('No se pudo actualizar el precio de reventa.'),
     );
     expect(store.savingId()).toBeNull();
+  });
+
+  it('debe cargar productos con stock para publicar ofertas', async () => {
+    const store = setup();
+    catalogRepo.list.mockReturnValueOnce(
+      of({
+        items: [product, { ...product, id: 'p-2', sku: 'SKU-002', stock: 0, status: 'agotado' }],
+        total: 2,
+        page: 1,
+        limit: 100,
+        pages: 1,
+      }),
+    );
+
+    await store.loadProducts();
+
+    expect(catalogRepo.list).toHaveBeenCalledWith({ limit: 100, status: 'disponible' });
+    expect(store.products()).toHaveLength(2);
+    expect(store.publishableProducts()).toEqual([product]);
+    expect(store.loadingProducts()).toBe(false);
+  });
+
+  it('debe registrar el error al cargar el catálogo para ofertas', async () => {
+    const store = setup();
+    catalogRepo.list.mockReturnValueOnce(throwError(() => new Error('catálogo caído')));
+
+    await store.loadProducts();
+
+    expect(store.error()).toBe('catálogo caído');
+    expect(store.loadingProducts()).toBe(false);
+    expect(notification.showError).toHaveBeenCalledWith('catálogo caído');
+  });
+
+  it('debe publicar una oferta y agregarla al inicio del listado', async () => {
+    const store = setup();
+    store.loadPage(1);
+    await vi.waitFor(() => expect(store.offers()).toEqual([offer]));
+    const created = { ...offer, id: 'of-2', productId: 'p-2' };
+    vi.mocked(repo.publishOffer).mockReturnValueOnce(of(created));
+
+    const ok = await store.publish('p-2', 1150, 'NIO');
+
+    expect(ok).toBe(true);
+    expect(repo.publishOffer).toHaveBeenCalledWith({
+      itemId: 'p-2',
+      salePrice: 1150,
+      currency: 'NIO',
+    });
+    expect(store.offers()[0]?.id).toBe('of-2');
+    expect(store.total()).toBe(2);
+    expect(store.publishing()).toBe(false);
+    expect(notification.showSuccess).toHaveBeenCalledWith('Oferta publicada.');
+  });
+
+  it('debe registrar el error al publicar una oferta', async () => {
+    const store = setup();
+    vi.mocked(repo.publishOffer).mockReturnValueOnce(throwError(() => new Error('sin tienda')));
+
+    const ok = await store.publish('p-1', 1150);
+
+    expect(ok).toBe(false);
+    expect(store.error()).toBe('sin tienda');
+    expect(store.publishing()).toBe(false);
+    expect(notification.showError).toHaveBeenCalledWith('sin tienda');
   });
 
   it('debe limpiar el error y reiniciar el estado', async () => {

@@ -7,6 +7,7 @@ import type {
   VendorProduct,
 } from '../models/vendor-order.model';
 import type { VendorOffer } from '../models/vendor-offer.model';
+import type { CatalogProduct } from '@domains/catalog/public-api';
 
 export interface ClientSearchState {
   query: string;
@@ -61,11 +62,15 @@ export interface VendorTodayKpis {
 
 export interface VendorOffersState {
   offers: VendorOffer[];
+  /** Catálogo disponible para publicar ofertas desde la página de Ofertas. */
+  products: CatalogProduct[];
   total: number;
   page: number;
   limit: number;
   pages: number;
   loading: boolean;
+  loadingProducts: boolean;
+  publishing: boolean;
   /** Oferta cuyo precio de reventa se está guardando; deshabilita solo su fila. */
   savingId: string | null;
   error: string | null;

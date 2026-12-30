@@ -114,8 +114,9 @@ export const STORE_ROUTES: Routes = [
       { provide: VENDOR_ORDER_REPOSITORY, useClass: VendorOrderService },
       {
         provide: VENDOR_ORDERS_SOURCE,
-        useFactory: (repository: VendorOrderRepository) => createVendorOrdersSource(repository),
-        deps: [VENDOR_ORDER_REPOSITORY],
+        useFactory: (repository: VendorOrderRepository, auth: InstanceType<typeof AuthStore>) =>
+          createVendorOrdersSource(repository, auth.user()?.storeId),
+        deps: [VENDOR_ORDER_REPOSITORY, AuthStore],
       },
       { provide: CLIENT_REPOSITORY, useClass: ClientService },
       { provide: VENDOR_PRODUCT_REPOSITORY, useClass: VendorProductService },

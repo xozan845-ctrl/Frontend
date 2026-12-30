@@ -186,8 +186,8 @@ export function adaptVendorOfferFromBackend(raw: unknown): VendorOffer | null {
     storeId: hasId(oferta.tienda_id ?? oferta.tiendaId)
       ? String(oferta.tienda_id ?? oferta.tiendaId)
       : '',
-    productId: hasId(oferta.producto_id ?? oferta.productoId)
-      ? String(oferta.producto_id ?? oferta.productoId)
+    productId: hasId(oferta.item_id ?? oferta.itemId ?? oferta.producto_id ?? oferta.productoId)
+      ? String(oferta.item_id ?? oferta.itemId ?? oferta.producto_id ?? oferta.productoId)
       : '',
     sku: toText(oferta.sku, ''),
     productName: toText(oferta.producto_nombre ?? oferta.productoNombre, 'Producto'),
