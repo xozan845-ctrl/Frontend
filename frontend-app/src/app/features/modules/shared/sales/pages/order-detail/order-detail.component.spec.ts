@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -13,6 +14,7 @@ import {
 } from '@domains/store-sales/public-api';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { SeoService } from '@core/services/seo/seo.service';
+import { AuthStore, type User } from '@domains/session/public-api';
 
 const pendingOrder: VendorOrder = {
   id: 'PED-000126',
@@ -43,6 +45,13 @@ describe('OrderDetailComponent', () => {
   let orderRepo: VendorOrderRepository;
   const notification = { showSuccess: vi.fn(), showError: vi.fn(), showInfo: vi.fn() };
   const seo = { setPage: vi.fn(), reset: vi.fn() };
+  const authUser = signal<User | null>({
+    id: 'v-1',
+    email: 'vendedor@tienda.test',
+    name: 'Vendedor',
+    role: 'vendedor',
+  });
+  const auth = { user: authUser.asReadonly() };
 
   const setup = async (options: SetupOptions = {}) => {
     const base = options.order ?? pendingOrder;
@@ -63,6 +72,7 @@ describe('OrderDetailComponent', () => {
         { provide: VENDOR_ORDERS_SOURCE, useValue: createVendorOrdersSource(orderRepo) },
         { provide: NotificationService, useValue: notification },
         { provide: SeoService, useValue: seo },
+        { provide: AuthStore, useValue: auth },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(OrderDetailComponent);
@@ -73,6 +83,12 @@ describe('OrderDetailComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    authUser.set({
+      id: 'v-1',
+      email: 'vendedor@tienda.test',
+      name: 'Vendedor',
+      role: 'vendedor',
+    });
     TestBed.resetTestingModule();
   });
 
@@ -201,5 +217,28 @@ describe('OrderDetailComponent', () => {
 
     expect(store.selectedOrder()).toBeNull();
     expect(seo.reset).toHaveBeenCalled();
+  });
+  it('debe ocultar las acciones de estado para el cajero sin permiso de actualizar', async () => {
+    authUser.set({
+      id: 'u-cajero',
+      email: 'cajero@tienda.test',
+      name: 'Cajero',
+      role: 'operativo',
+      tenantId: 'e-1',
+      negocioId: 'n-1',
+      rolEmpresaId: 'rol-cajero',
+      storeId: 't-1',
+      permissions: ['ordenes.leer', 'tiendas.ofertas.gestionar'],
+    });
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+
+    await vi.waitFor(() =>
+      expect(host.querySelectorAll('[data-testid="detail-line"]')).toHaveLength(2),
+    );
+
+    expect(host.querySelector('[data-testid="change-status-en_proceso"]')).toBeNull();
+    expect(host.querySelector('[data-testid="detail-read-only"]')).not.toBeNull();
+    expect(orderRepo.updateStatus).not.toHaveBeenCalled();
   });
 });
