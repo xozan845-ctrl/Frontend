@@ -12,13 +12,14 @@ pero no sus capas internas (`R-AR-2`).
 ## Reglas
 
 El header público conserva su material `.glass-bar` y su altura al hacer scroll.
-Solo está visible en el inicio (`scrollY <= 1`, con tolerancia al redondeo); al
-desplazarse se oculta completo y vuelve al regresar arriba, incluso tras restaurar
-la página. El estado oculto usa `visibility: hidden` e `inert`, y cierra el menú móvil
-para retirar su backdrop. Los listeners declarados en `host` se liberan con el
-ciclo de vida de Angular (`R-AR-10`, `R-AR-15`). La cabecera se desliza y desvanece
-como una sola unidad; con movimiento reducido se oculta de inmediato. El material
-Glass conserva sus tokens (`R-AC-6`, `R-UX-7`).
+Se oculta al desplazarse hacia abajo y reaparece al desplazarse hacia arriba o al
+llegar al tope (`scrollY <= 1`, con tolerancia al redondeo y a cambios menores de
+2 px para evitar parpadeos). El estado oculto usa `visibility: hidden` e `inert`,
+y cierra el menú móvil para retirar su backdrop. Los listeners declarados en
+`host` se liberan con el ciclo de vida de Angular (`R-AR-10`, `R-AR-15`). La
+cabecera se desliza y desvanece como una sola unidad con los tokens `--motion-*`;
+con movimiento reducido se oculta de inmediato. El material Glass conserva sus
+tokens (`R-AC-6`, `R-UX-7`).
 El indicador de tema lee la clase `dark` que `main.ts` aplica antes del bootstrap,
 sin volver a resolver la preferencia en el header (`R-UX-3`).
 

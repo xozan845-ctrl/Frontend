@@ -76,13 +76,29 @@ export class Header {
   isDarkMode = signal(
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
   );
-  readonly isScrolled = signal(typeof window !== 'undefined' && window.scrollY > 1);
+  private readonly scrollTopTolerance = 1;
+  private readonly scrollDelta = 2;
+  private lastScrollY = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
+  readonly isScrolled = signal(this.lastScrollY > this.scrollTopTolerance);
 
   scroll(): void {
-    // La tolerancia evita parpadeos por redondeo y rebote en el borde superior.
-    const scrolled = window.scrollY > 1;
-    this.isScrolled.set(scrolled);
-    if (scrolled) this.isMobileMenuOpen.set(false);
+    const currentY = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
+
+    if (currentY <= this.scrollTopTolerance) {
+      this.lastScrollY = currentY;
+      this.setHeaderHidden(false);
+      return;
+    }
+
+    const delta = currentY - this.lastScrollY;
+    if (Math.abs(delta) < this.scrollDelta) return;
+    this.lastScrollY = currentY;
+    this.setHeaderHidden(delta > 0);
+  }
+
+  private setHeaderHidden(hidden: boolean): void {
+    this.isScrolled.set(hidden);
+    if (hidden) this.isMobileMenuOpen.set(false);
   }
 
   toggleTheme() {

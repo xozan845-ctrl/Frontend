@@ -71,31 +71,60 @@ describe('Header', () => {
     document.documentElement.classList.remove('dark');
   });
 
-  // regression: header-scroll — la navegación solo está disponible al inicio.
-  it('oculta e inhabilita el header al salir del inicio y solo lo restaura al volver arriba', async () => {
+  // regression: header-scroll — oculta al bajar y reaparece al subir.
+  it('oculta el header al bajar y lo muestra al subir', async () => {
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.hasAttribute('inert')).toBe(false);
-
-    for (const scrollY of [320, 160, 2]) {
-      vi.spyOn(window, 'scrollY', 'get').mockReturnValue(scrollY);
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
+    const emitScroll = async (position: number) => {
+      scrollY.mockReturnValue(position);
       window.dispatchEvent(new Event('scroll'));
       await fixture.whenStable();
-      expect(host.classList.contains('header-hidden')).toBe(true);
-      expect(host.hasAttribute('inert')).toBe(true);
-    }
+    };
 
-    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
-    window.dispatchEvent(new Event('scroll'));
-    await fixture.whenStable();
+    expect(host.hasAttribute('inert')).toBe(false);
+
+    await emitScroll(320);
+    expect(host.classList.contains('header-hidden')).toBe(true);
+    expect(host.hasAttribute('inert')).toBe(true);
+
+    await emitScroll(160);
+    expect(host.classList.contains('header-hidden')).toBe(false);
+    expect(host.hasAttribute('inert')).toBe(false);
+
+    await emitScroll(300);
+    expect(host.classList.contains('header-hidden')).toBe(true);
+    expect(host.hasAttribute('inert')).toBe(true);
+
+    await emitScroll(0);
     expect(host.classList.contains('header-hidden')).toBe(false);
     expect(host.hasAttribute('inert')).toBe(false);
   });
 
+  it('ignora micro variaciones de scroll y mantiene visible el tope', async () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
+    scrollY.mockReturnValue(1);
+    window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(host.hasAttribute('inert')).toBe(false);
+
+    scrollY.mockReturnValue(2);
+    window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(host.classList.contains('header-hidden')).toBe(false);
+
+    scrollY.mockReturnValue(3);
+    window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(host.classList.contains('header-hidden')).toBe(true);
+  });
+
   it('tolera el redondeo de scroll en el límite superior', async () => {
-    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1);
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1);
     window.dispatchEvent(new Event('scroll'));
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(false);
+    scrollY.mockRestore();
   });
 
   it('cierra el menú móvil al ocultar la cabecera', async () => {
@@ -113,12 +142,12 @@ describe('Header', () => {
 
   it('respeta una posición restaurada al crearse y vuelve a mostrarse al subir', async () => {
     fixture.destroy();
-    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);
+    const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);
     fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(true);
 
-    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
+    scrollY.mockReturnValue(100);
     window.dispatchEvent(new Event('scroll'));
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(false);

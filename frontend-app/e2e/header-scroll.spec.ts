@@ -5,8 +5,8 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
-// regression: header-scroll-logo — toda la cabecera sale de forma conjunta.
-test('desliza la cabecera completa y no deja el logo visible', async ({ page }) => {
+// regression: header-scroll-logo — oculta al bajar y reaparece al subir.
+test('desliza la cabecera completa al bajar y la muestra al subir', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 760, height: 440 });
   await page.goto('/plans', { waitUntil: 'domcontentloaded' });
@@ -15,7 +15,8 @@ test('desliza la cabecera completa y no deja el logo visible', async ({ page }) 
   await expect(header).toBeVisible();
   const duration = await header.evaluate((node) => getComputedStyle(node).transitionDuration);
   expect(duration.split(',').some((value) => parseFloat(value) > 0)).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 5));
+
+  await page.evaluate(() => window.scrollTo(0, 240));
   await expect(header).toHaveAttribute('inert', '');
   await expect
     .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
@@ -23,6 +24,16 @@ test('desliza la cabecera completa y no deja el logo visible', async ({ page }) 
   const bounds = await header.evaluate((node) => node.getBoundingClientRect().bottom);
   expect(bounds).toBeLessThanOrEqual(0);
   await expect(logo).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await expect(header).not.toHaveAttribute('inert', '');
+  await expect
+    .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
+    .toBe(1);
+  await expect(logo).toBeVisible();
+
+  await page.evaluate(() => window.scrollTo(0, 220));
+  await expect(header).toHaveAttribute('inert', '');
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect
     .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
@@ -42,7 +53,7 @@ const routes = [
 for (const width of [390, 1440]) {
   for (const theme of ['light', 'dark'] as const) {
     // regression: header-scroll — rutas que incluyen la cabecera pública.
-    test(`header solo al inicio: ${width}px, ${theme}`, async ({ page }) => {
+    test(`header direccional: ${width}px, ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript((value) => localStorage.setItem('ecom_theme', value), theme);
 
@@ -65,8 +76,14 @@ for (const width of [390, 1440]) {
           () => document.documentElement.scrollHeight - window.innerHeight > 1,
         );
 
-        for (const y of canScroll ? [2, 320, 160] : []) {
-          await page.evaluate((position) => window.scrollTo(0, position), y);
+        if (canScroll) {
+          const downY = await page.evaluate(() => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const target = Math.min(320, Math.max(4, Math.floor(max / 2)));
+            window.scrollTo(0, target);
+            return window.scrollY;
+          });
+          expect(downY).toBeGreaterThan(1);
           await expect(header).toBeHidden();
           await expect(header).toHaveAttribute('inert', '');
           expect(await header.evaluate((node) => node.getBoundingClientRect().height)).toBe(height);
@@ -75,6 +92,15 @@ for (const width of [390, 1440]) {
               .locator('main')
               .evaluate((node) => node.getBoundingClientRect().top + scrollY),
           ).toBeCloseTo(mainTop, 0);
+
+          const upY = Math.max(0, downY - 3);
+          await page.evaluate((position) => window.scrollTo(0, position), upY);
+          await expect(header).toBeVisible();
+          await expect(header).not.toHaveAttribute('inert', '');
+
+          await page.evaluate((position) => window.scrollTo(0, position), downY);
+          await expect(header).toBeHidden();
+          await expect(header).toHaveAttribute('inert', '');
         }
 
         await page.evaluate(() => window.scrollTo(0, 0));
