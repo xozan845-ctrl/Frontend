@@ -2,16 +2,17 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { AuthStore, isCompanyOwnerRole } from '../../features/domains/session/public-api';
 import { CartStore, CartUiStore } from '../../features/applications/cart/public-api';
 import { ProductStore } from '../../features/applications/shop/public-api';
 import { WishlistStore } from '../../features/applications/wishlist/public-api';
 import { StoreConfigService } from '../../core/services/store-config/store-config.service';
+import { SearchAutocompleteComponent } from '../../features/applications/shop/public-ui';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterLink, RouterLinkActive, CommonModule, SearchAutocompleteComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
   host: {
@@ -29,6 +30,11 @@ export class Header {
   private readonly storeConfig = inject(StoreConfigService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly doc = inject(DOCUMENT);
+  private readonly desktopQuery = this.doc.defaultView?.matchMedia?.('(min-width: 768px)') ?? null;
+  private readonly desktopMedia = signal(this.desktopQuery?.matches ?? true);
+  private readonly watchDesktop = this.listenDesktopViewport();
+  readonly isSearchOpen = signal(false);
 
   /** Ruta actual (sin query ni hash) para distinguir storefront de plataforma. */
   private readonly currentPath = signal(this.readPath(this.router.url));
@@ -37,14 +43,23 @@ export class Header {
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       takeUntilDestroyed(this.destroyRef),
     )
-    .subscribe((event) => this.currentPath.set(this.readPath(event.urlAfterRedirects)));
+    .subscribe((event) => {
+      this.currentPath.set(this.readPath(event.urlAfterRedirects));
+      this.isSearchOpen.set(false);
+    });
 
   readonly isStorefront = computed(() => /^tienda(?:\/|$)/.test(this.currentPath()));
+  readonly isDesktopNav = this.desktopMedia.asReadonly();
   /** Tienda activa (de la URL); los enlaces del storefront la incluyen. */
   readonly storeId = computed(() =>
     this.isStorefront() ? (this.productStore.storeId() ?? '') : '',
   );
   readonly store = this.productStore.store;
+  readonly canToggleTheme = computed(() => {
+    if (!this.isStorefront()) return true;
+    const origin = this.store()?.personalizationOrigin;
+    return !origin?.tema || origin.tema === 'defecto';
+  });
   readonly brandName = computed(() =>
     this.isStorefront()
       ? this.store()?.name || this.storeConfig.companyInfo().name
@@ -98,7 +113,28 @@ export class Header {
 
   private setHeaderHidden(hidden: boolean): void {
     this.isScrolled.set(hidden);
-    if (hidden) this.isMobileMenuOpen.set(false);
+    if (hidden) {
+      this.isMobileMenuOpen.set(false);
+      this.isSearchOpen.set(false);
+    }
+  }
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen.update((open) => !open);
+    if (this.isMobileMenuOpen()) this.isSearchOpen.set(false);
+  }
+
+  toggleSearch(): void {
+    this.isSearchOpen.update((open) => !open);
+    if (this.isSearchOpen()) this.isMobileMenuOpen.set(false);
+  }
+
+  private listenDesktopViewport(): void {
+    const query = this.desktopQuery;
+    if (!query) return;
+    const onChange = (event: MediaQueryListEvent) => this.desktopMedia.set(event.matches);
+    query.addEventListener?.('change', onChange);
+    this.destroyRef.onDestroy(() => query.removeEventListener?.('change', onChange));
   }
 
   toggleTheme() {

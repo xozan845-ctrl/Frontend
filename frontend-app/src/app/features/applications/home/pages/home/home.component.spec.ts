@@ -255,6 +255,9 @@ describe('HomeComponent', () => {
         ?.classList.contains('storefront-hero--media'),
     ).toBe(true);
     expect(host.querySelector('[data-testid="storefront-hero-feature"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="storefront-hero-pin"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="storefront-hero-pin-secondary"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="storefront-hero-background-image"]')).not.toBeNull();
     productStore.background.set(null);
   });
 

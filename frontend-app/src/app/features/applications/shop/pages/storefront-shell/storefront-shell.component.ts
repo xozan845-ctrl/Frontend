@@ -10,7 +10,6 @@ import {
 } from '@domains/storefront/public-api';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { SeoService } from '@core/services/seo/seo.service';
-import { MediaBackgroundComponent } from '@shared/ui/media-background/media-background.component';
 
 /**
  * Shell del storefront público `/tienda/:storeId`: aplica la plantilla, tema,
@@ -19,7 +18,7 @@ import { MediaBackgroundComponent } from '@shared/ui/media-background/media-back
 @Component({
   selector: 'app-storefront-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, MediaBackgroundComponent],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './storefront-shell.component.html',
   styleUrl: './storefront-shell.component.css',
 })

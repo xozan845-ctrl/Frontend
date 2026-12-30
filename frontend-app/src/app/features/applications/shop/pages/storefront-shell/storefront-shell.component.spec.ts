@@ -3,10 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { BrandingService } from '@core/services/branding/branding.service';
 import { SeoService } from '@core/services/seo/seo.service';
-import {
-  EMPTY_MEDIA_BACKGROUND,
-  type MediaBackgroundConfig,
-} from '@core/models/media-background.model';
+import type { MediaBackgroundConfig } from '@core/models/media-background.model';
 import {
   DEFAULT_STORE_THEME,
   ProductStore,
@@ -15,14 +12,6 @@ import {
   type StoreTheme,
 } from '@domains/storefront/public-api';
 import StorefrontShellComponent from './storefront-shell.component';
-
-const background: MediaBackgroundConfig = {
-  ...EMPTY_MEDIA_BACKGROUND,
-  objectId: 'fondo-1',
-  mediaType: 'imagen',
-  url: 'https://cdn.test/fondo.jpg',
-  active: true,
-};
 
 const store: Store = {
   id: 'tienda-1',
@@ -140,19 +129,6 @@ describe('StorefrontShellComponent', () => {
 
     expect(container.querySelector('a')).toBeNull();
     expect(container.textContent).toContain('Promo');
-  });
-
-  it('debe renderizar los fondos de escritorio y móvil cuando existen', async () => {
-    backgroundSignal.set(background);
-    backgroundMobileSignal.set({ ...background, objectId: 'movil-1' });
-    const fixture = await setup();
-
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="storefront-background-image"]'),
-    ).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="storefront-background-mobile-image"]'),
-    ).not.toBeNull();
   });
 
   it('debe respetar la preferencia oscura del usuario cuando el tema es heredado', async () => {

@@ -28,17 +28,6 @@
     </div>
   }
 
-  <div class="storefront-background storefront-background--desktop pointer-events-none">
-    @if (productStore.background(); as background) {
-      <app-media-background [config]="background" testId="storefront-background" />
-    }
-  </div>
-  <div class="storefront-background storefront-background--mobile pointer-events-none">
-    @if (productStore.backgroundMobile(); as backgroundMobile) {
-      <app-media-background [config]="backgroundMobile" testId="storefront-background-mobile" />
-    }
-  </div>
-
   <div class="relative z-10">
     <router-outlet />
   </div>

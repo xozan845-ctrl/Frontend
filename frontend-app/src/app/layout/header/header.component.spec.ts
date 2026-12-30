@@ -234,8 +234,12 @@ describe('Header', () => {
 
     expect(host.textContent).toContain('Tienda Demo');
     expect(host.querySelector('img[alt="Logo de Tienda Demo"]')).not.toBeNull();
+    expect(host.textContent).toContain('Catálogo');
+    expect(host.textContent).toContain('Favoritos');
     expect(host.textContent).not.toContain('Planes');
-    expect(host.textContent).toContain('IA');
+    expect(host.textContent).not.toContain('IA');
+    expect(host.querySelector('input[placeholder^="Buscar productos"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Cambiar tema"]')).not.toBeNull();
   });
 
   it('muestra el acceso al panel de empresa para un empresario', () => {
