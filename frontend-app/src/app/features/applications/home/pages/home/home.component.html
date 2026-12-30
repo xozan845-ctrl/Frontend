@@ -1,4 +1,4 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+<div class="mx-auto w-full max-w-[1440px] px-4 pb-8 sm:px-6 md:pb-12 lg:px-16">
   @if (productStore.loading()) {
     <section class="flex flex-col gap-6" aria-busy="true" data-testid="storefront-home-loading">
       <app-skeleton-loader height="220px" customClass="rounded-2xl" />
@@ -26,79 +26,115 @@
       @switch (section) {
         @case ('hero') {
           <section
-            class="storefront-hero storefront-section mb-12 flex flex-col gap-6 md:mb-16"
+            class="storefront-hero storefront-section mb-12 md:mb-16"
             [class.storefront-hero--media]="heroHasMedia()"
             data-testid="storefront-section-hero"
           >
-            <div class="flex items-center gap-4">
-              @if (logoUrl(); as logo) {
-                <img
-                  [src]="logo"
-                  [alt]="'Logo de ' + (store()?.name || 'la tienda')"
-                  width="56"
-                  height="56"
-                  class="h-14 w-14 rounded-lg object-cover ring-1 ring-white/25"
+            <div class="storefront-hero__media storefront-hero__media--desktop pointer-events-none">
+              @if (productStore.background(); as background) {
+                <app-media-background [config]="background" testId="storefront-hero-background" />
+              }
+            </div>
+            <div class="storefront-hero__media storefront-hero__media--mobile pointer-events-none">
+              @if (productStore.backgroundMobile(); as backgroundMobile) {
+                <app-media-background
+                  [config]="backgroundMobile"
+                  testId="storefront-hero-background-mobile"
                 />
               }
-              <span
-                class="inline-flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.22em] text-white/85"
-              >
-                <span class="h-px w-8 bg-white/70" aria-hidden="true"></span>
-                Colección destacada
-              </span>
             </div>
-            <div class="flex flex-col gap-4">
+            <div class="relative z-10 flex max-w-2xl flex-col gap-5">
+              <span
+                class="inline-flex items-center gap-4 text-[11px] font-extrabold tracking-[0.22em] text-white/90 uppercase"
+              >
+                <span class="storefront-hero-kicker-line" aria-hidden="true"></span>
+                Nueva colección
+              </span>
               <h1
-                class="storefront-hero-title font-display text-5xl md:text-7xl font-normal tracking-tight text-white"
+                class="storefront-hero-title font-display font-normal text-white"
                 data-testid="storefront-hero-title"
               >
                 {{ heroView().title }}
               </h1>
               @if (heroView().subtitle) {
-                <p class="max-w-2xl text-base md:text-lg text-white/80">
+                <p class="max-w-xl text-base text-white/80 md:text-lg">
                   {{ heroView().subtitle }}
                 </p>
               }
+              <div class="storefront-hero__actions flex flex-wrap items-center gap-3 pt-1">
+                @if (heroView().external) {
+                  <a
+                    [href]="heroView().ctaUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary btn-lg"
+                    data-testid="storefront-hero-cta"
+                  >
+                    {{ heroView().ctaText }}
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m7 7 10 10" />
+                      <path d="M17 7v10H7" />
+                    </svg>
+                  </a>
+                } @else {
+                  <a
+                    [routerLink]="heroView().ctaUrl"
+                    class="btn btn-primary btn-lg"
+                    data-testid="storefront-hero-cta"
+                  >
+                    {{ heroView().ctaText }}
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m7 7 10 10" />
+                      <path d="M17 7v10H7" />
+                    </svg>
+                  </a>
+                }
+              </div>
             </div>
-            <div class="storefront-hero__actions flex flex-wrap items-center gap-3 pt-1">
-              @if (heroView().external) {
-                <a
-                  [href]="heroView().ctaUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary btn-lg"
-                  data-testid="storefront-hero-cta"
-                >
-                  {{ heroView().ctaText }}
-                </a>
-              } @else {
-                <a
-                  [routerLink]="heroView().ctaUrl"
-                  class="btn btn-primary btn-lg"
-                  data-testid="storefront-hero-cta"
-                >
-                  {{ heroView().ctaText }}
-                </a>
-              }
-              <a [routerLink]="['/tienda', storeId(), 'shop']" class="btn btn-secondary btn-lg">
-                Ver catálogo
-              </a>
-            </div>
+
             @if (heroFeatured(); as featured) {
               <a
                 [routerLink]="['/tienda', storeId(), 'producto', featured.product.id]"
-                class="storefront-hero-feature absolute right-8 bottom-8 hidden items-center gap-3 pr-4 md:flex"
+                class="storefront-hero-pin storefront-hero-pin--primary hidden md:inline-flex"
+                aria-label="Ver {{ featured.product.name }}"
+                data-testid="storefront-hero-pin"
+              >
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+              </a>
+              <a
+                [routerLink]="['/tienda', storeId(), 'producto', featured.product.id]"
+                class="storefront-hero-feature relative z-10 mt-1 flex w-fit items-center gap-3 pr-4 md:absolute md:right-[clamp(1.5rem,5vw,4rem)] md:bottom-8 md:mt-0"
                 data-testid="storefront-hero-feature"
               >
                 <span
-                  class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/10"
+                  class="glass-subtle flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg"
                 >
                   <img
                     [src]="featured.product.imageUrl"
                     [alt]="featured.product.name"
                     width="64"
                     height="64"
-                    class="h-full w-full object-cover p-1.5 mix-blend-multiply dark:mix-blend-normal"
+                    class="h-full w-full object-cover p-1"
                   />
                 </span>
                 <span class="flex min-w-0 flex-col text-left">
@@ -113,6 +149,16 @@
                   class="fa-solid fa-arrow-up-right-from-square ml-2 text-xs text-white/80"
                   aria-hidden="true"
                 ></i>
+              </a>
+            }
+            @if (heroSecondary(); as secondary) {
+              <a
+                [routerLink]="['/tienda', storeId(), 'producto', secondary.product.id]"
+                class="storefront-hero-pin storefront-hero-pin--secondary hidden md:inline-flex"
+                aria-label="Ver {{ secondary.product.name }}"
+                data-testid="storefront-hero-pin-secondary"
+              >
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
               </a>
             }
           </section>
@@ -147,6 +193,7 @@
                       [product]="card.product"
                       [storeId]="storeId()"
                       [priority]="i === 0"
+                      [isNew]="i === 0 || i === 3"
                       [isInWishlist]="card.isInWishlist"
                       [avgRating]="card.avgRating"
                       [reviewCount]="card.reviewCount"
@@ -217,10 +264,11 @@
               <div
                 class="storefront-product-grid grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10"
               >
-                @for (card of offerCards(); track card.product.id) {
+                @for (card of offerCards(); track card.product.id; let i = $index) {
                   <app-product-card
                     [product]="card.product"
                     [storeId]="storeId()"
+                    [isNew]="i === 0 || i === 3"
                     [isInWishlist]="card.isInWishlist"
                     [avgRating]="card.avgRating"
                     [reviewCount]="card.reviewCount"

@@ -11,6 +11,7 @@ import { ScrollRevealDirective } from '@shared/directives/scroll-reveal.directiv
 import { injectSeoCleanup } from '@core/services/seo/seo.service';
 import { hasVisibleMediaBackground } from '@core/models/media-background.model';
 import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
+import { MediaBackgroundComponent } from '@shared/ui/media-background/media-background.component';
 
 @Component({
   selector: 'app-home',
@@ -22,6 +23,7 @@ import { AppCurrencyPipe } from '@shared/pipes/app-currency.pipe';
     ScrollRevealDirective,
     EmptyStateComponent,
     AppCurrencyPipe,
+    MediaBackgroundComponent,
   ],
   templateUrl: './home.component.html',
 })
@@ -79,6 +81,7 @@ export class HomeComponent {
   );
 
   readonly heroFeatured = computed(() => this.featuredCards()[0] ?? null);
+  readonly heroSecondary = computed(() => this.featuredCards()[1] ?? null);
 
   readonly offerCards = computed(() =>
     this.allProducts()

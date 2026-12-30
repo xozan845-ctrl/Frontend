@@ -79,6 +79,15 @@ describe('ProductCardComponent', () => {
     expect(emitted).toEqual([product]);
   });
 
+  it('debe mostrar la insignia Nuevo cuando se marca sin descuento', () => {
+    fixture.componentRef.setInput('product', { ...product, originalPrice: undefined });
+    fixture.componentRef.setInput('isNew', true);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Nuevo');
+  });
+
   it('debe deshabilitar la acción cuando no hay stock', () => {
     fixture.componentRef.setInput('product', { ...product, stock: 0 });
     fixture.detectChanges();

@@ -1,11 +1,170 @@
 <header class="glass-bar w-full transition-colors duration-300">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between h-16 items-center">
-      <!-- Logo -->
-      <div class="shrink-0 flex items-center">
+  @if (isStorefront()) {
+    <!-- Storefront chrome: editorial header de tienda -->
+    <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-16">
+      <div class="hidden h-20 items-center gap-4 md:flex lg:gap-8">
+        <a [routerLink]="homeLink()" class="group flex shrink-0 items-center gap-3">
+          @if (brandLogo()) {
+            <img
+              [src]="brandLogo()"
+              [alt]="'Logo de ' + brandName()"
+              width="36"
+              height="36"
+              class="h-9 w-9 rounded-lg object-cover"
+            />
+          }
+          <span
+            class="font-heading text-lg font-extrabold tracking-[0.12em] text-slate-900 uppercase lg:text-[22px] dark:text-white"
+          >
+            {{ brandName() }}
+          </span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-5 lg:gap-8">
+          <a
+            [routerLink]="homeLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="relative group text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          >
+            Tienda
+            <span
+              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+            ></span>
+          </a>
+          <a
+            [routerLink]="shopLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative group text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          >
+            Catálogo
+            <span
+              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+            ></span>
+          </a>
+          <a
+            [routerLink]="wishlistLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative group text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          >
+            Favoritos
+            <span
+              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+            ></span>
+          </a>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-1.5 lg:gap-2">
+          <div class="mr-1 w-40 lg:w-64 xl:w-80">
+            @if (isDesktopNav()) {
+              <app-search-autocomplete />
+            }
+          </div>
+
+          @if (canToggleTheme()) {
+            <button
+              type="button"
+              (click)="toggleTheme()"
+              class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+              aria-label="Cambiar tema"
+            >
+              <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
+            </button>
+          }
+
+          <a
+            [routerLink]="wishlistLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+            aria-label="Lista de deseos"
+          >
+            <i class="fa-solid fa-heart text-lg transition-transform group-hover:scale-110"></i>
+            @if (wishlistStore.totalItems() > 0) {
+              <span
+                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+              >
+                {{ wishlistStore.totalItems() }}
+              </span>
+            }
+          </a>
+
+          <span class="mx-1 hidden h-6 w-px bg-slate-200 lg:block dark:bg-surface-600"></span>
+
+          <button
+            type="button"
+            (click)="cartUiStore.toggleSidebar()"
+            class="relative flex h-10 items-center justify-center gap-2 rounded-full px-2.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 lg:px-3 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+            aria-label="Carrito"
+          >
+            <i
+              class="fa-solid fa-bag-shopping text-lg transition-transform group-hover:scale-110"
+            ></i>
+            <span class="hidden text-sm font-semibold lg:inline">Carrito</span>
+            @if (cartStore.totalItems() > 0) {
+              <span
+                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white lg:static lg:ml-1 dark:bg-slate-100 dark:text-slate-900"
+              >
+                {{ cartStore.totalItems() }}
+              </span>
+            }
+          </button>
+
+          @if (authStore.isAuthenticated()) {
+            <a
+              routerLink="/cuenta"
+              class="flex h-10 w-10 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+              aria-label="Mi cuenta"
+            >
+              <span
+                class="glass-subtle flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold text-accent-600 dark:text-accent-400"
+              >
+                {{ authStore.user()?.name?.charAt(0) | uppercase }}
+              </span>
+            </a>
+            <button
+              type="button"
+              (click)="authStore.logout()"
+              class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+              aria-label="Salir"
+            >
+              <i class="fa-solid fa-arrow-right-from-bracket text-sm" aria-hidden="true"></i>
+            </button>
+          } @else {
+            <a
+              routerLink="/login"
+              class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+              aria-label="Ingresar"
+            >
+              <i class="fa-regular fa-user text-lg"></i>
+            </a>
+          }
+        </div>
+      </div>
+
+      <!-- Storefront móvil -->
+      <div class="relative flex h-16 items-center justify-between gap-2 md:hidden">
+        <div class="flex items-center gap-1">
+          <button
+            type="button"
+            (click)="toggleMobileMenu()"
+            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
+            aria-label="Menú"
+          >
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+          <button
+            type="button"
+            (click)="toggleSearch()"
+            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
+            aria-label="Buscar"
+          >
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </button>
+        </div>
+
         <a
           [routerLink]="homeLink()"
-          class="font-heading text-xl font-extrabold tracking-[0.06em] text-slate-900 dark:text-white uppercase flex items-center gap-3 group"
+          class="absolute top-1/2 left-1/2 flex max-w-[48%] -translate-x-1/2 -translate-y-1/2 items-center gap-2"
         >
           @if (brandLogo()) {
             <img
@@ -13,47 +172,98 @@
               [alt]="'Logo de ' + brandName()"
               width="32"
               height="32"
-              class="h-8 w-8 rounded-lg object-cover"
+              class="h-8 w-8 shrink-0 rounded-lg object-cover"
             />
-          } @else {
-            <div
-              class="w-8 h-8 rounded-md bg-slate-900 dark:bg-slate-100 flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 transition-colors duration-300"
-            >
-              <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
-            </div>
           }
-          {{ brandName() }}
+          <span
+            class="font-heading truncate text-lg font-extrabold tracking-[0.12em] text-slate-900 uppercase dark:text-white"
+          >
+            {{ brandName() }}
+          </span>
         </a>
+
+        <div class="flex items-center gap-1">
+          <a
+            [routerLink]="wishlistLink()"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
+            aria-label="Lista de deseos"
+          >
+            <i class="fa-solid fa-heart text-xl"></i>
+            @if (wishlistStore.totalItems() > 0) {
+              <span
+                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+              >
+                {{ wishlistStore.totalItems() }}
+              </span>
+            }
+          </a>
+          <button
+            type="button"
+            (click)="cartUiStore.toggleSidebar()"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
+            aria-label="Carrito"
+          >
+            <i class="fa-solid fa-bag-shopping text-xl"></i>
+            @if (cartStore.totalItems() > 0) {
+              <span
+                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+              >
+                {{ cartStore.totalItems() }}
+              </span>
+            }
+          </button>
+        </div>
       </div>
 
-      <!-- Desktop Menu -->
-      <div class="hidden md:flex items-center gap-8">
-        <nav aria-label="Navegación principal" class="contents">
-          @if (isStorefront()) {
+      @if (!isDesktopNav() && isSearchOpen()) {
+        <div class="border-t border-slate-200 px-1 py-3 md:hidden dark:border-surface-700">
+          <app-search-autocomplete />
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Plataforma / backoffice -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <!-- Logo -->
+        <div class="shrink-0 flex items-center">
+          <a
+            [routerLink]="homeLink()"
+            class="font-heading text-xl font-extrabold tracking-[0.06em] text-slate-900 dark:text-white uppercase flex items-center gap-3 group"
+          >
+            @if (brandLogo()) {
+              <img
+                [src]="brandLogo()"
+                [alt]="'Logo de ' + brandName()"
+                width="32"
+                height="32"
+                class="h-8 w-8 rounded-lg object-cover"
+              />
+            } @else {
+              <div
+                class="w-8 h-8 rounded-md bg-slate-900 dark:bg-slate-100 flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 transition-colors duration-300"
+              >
+                <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
+              </div>
+            }
+            {{ brandName() }}
+          </a>
+        </div>
+
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex items-center gap-8">
+          <nav aria-label="Navegación principal" class="contents">
             <a
-              [routerLink]="homeLink()"
+              [routerLink]="shopLink()"
               routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-              [routerLinkActiveOptions]="{ exact: true }"
               class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
-              Inicio
+              Tienda
               <span
                 class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
               ></span>
             </a>
-          }
-          <a
-            [routerLink]="shopLink()"
-            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-            class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            Tienda
-            <span
-              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
-            ></span>
-          </a>
 
-          @if (!isStorefront()) {
             <a
               routerLink="/plans"
               routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
@@ -64,22 +274,20 @@
                 class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
               ></span>
             </a>
-          }
 
-          <a
-            routerLink="/ia"
-            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-            class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            IA
-            <span
-              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
-            ></span>
-          </a>
-        </nav>
+            <a
+              routerLink="/ia"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+              class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              IA
+              <span
+                class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              ></span>
+            </a>
+          </nav>
 
-        <!-- Theme Toggle -->
-        @if (!isStorefront()) {
+          <!-- Theme Toggle -->
           <button
             (click)="toggleTheme()"
             class="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
@@ -87,93 +295,93 @@
           >
             <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
           </button>
-        }
 
-        <!-- Wishlist -->
-        <a
-          [routerLink]="wishlistLink()"
-          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-          class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Lista de deseos"
-        >
-          <i class="fa-solid fa-heart text-lg group-hover:scale-110 transition-transform"></i>
-          @if (wishlistStore.totalItems() > 0) {
-            <span
-              class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
-            >
-              {{ wishlistStore.totalItems() }}
-            </span>
-          }
-        </a>
-
-        <!-- Cart -->
-        <button
-          (click)="cartUiStore.toggleSidebar()"
-          class="relative flex h-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Carrito"
-        >
-          <i
-            class="fa-solid fa-bag-shopping text-lg group-hover:scale-110 transition-transform"
-          ></i>
-          <span class="text-sm font-semibold">Carrito</span>
-          @if (cartStore.totalItems() > 0) {
-            <span
-              class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white dark:bg-slate-100 dark:text-slate-900"
-            >
-              {{ cartStore.totalItems() }}
-            </span>
-          }
-        </button>
-
-        <!-- Auth -->
-        <div class="flex items-center pl-6 border-l border-slate-200 dark:border-surface-600 gap-4">
-          @if (authStore.isAuthenticated()) {
-            @if (isCompanyOwner()) {
-              <a
-                [routerLink]="companyWorkspaceLink"
-                routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-                class="text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
-                data-testid="header-company-link"
-              >
-                Panel empresa
-              </a>
-            }
-            <a
-              routerLink="/cuenta"
-              class="flex items-center gap-3 hover:opacity-80 transition-opacity"
-              aria-label="Mi cuenta"
-            >
-              <div
-                class="glass-subtle w-8 h-8 text-accent-600 dark:text-accent-400 flex items-center justify-center font-extrabold text-sm rounded-full"
-              >
-                {{ authStore.user()?.name?.charAt(0) | uppercase }}
-              </div>
+          <!-- Wishlist -->
+          <a
+            [routerLink]="wishlistLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Lista de deseos"
+          >
+            <i class="fa-solid fa-heart text-lg group-hover:scale-110 transition-transform"></i>
+            @if (wishlistStore.totalItems() > 0) {
               <span
-                class="text-sm font-bold text-slate-700 dark:text-slate-300 hidden lg:block uppercase tracking-widest"
-                >{{ authStore.user()?.name }}</span
+                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
               >
-            </a>
-            <button
-              (click)="authStore.logout()"
-              class="text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-600 transition-colors"
-            >
-              Salir
-            </button>
-          } @else {
-            <a
-              routerLink="/login"
-              class="text-sm font-semibold text-slate-700 transition-colors hover:text-accent-600 dark:text-slate-200 dark:hover:text-accent-400"
-            >
-              Ingresar
-            </a>
-            <a routerLink="/register" class="btn btn-dark btn-sm"> Registro </a>
-          }
-        </div>
-      </div>
+                {{ wishlistStore.totalItems() }}
+              </span>
+            }
+          </a>
 
-      <!-- Mobile menu button -->
-      <div class="flex items-center md:hidden gap-2">
-        @if (!isStorefront()) {
+          <!-- Cart -->
+          <button
+            (click)="cartUiStore.toggleSidebar()"
+            class="relative flex h-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Carrito"
+          >
+            <i
+              class="fa-solid fa-bag-shopping text-lg group-hover:scale-110 transition-transform"
+            ></i>
+            <span class="text-sm font-semibold">Carrito</span>
+            @if (cartStore.totalItems() > 0) {
+              <span
+                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white dark:bg-slate-100 dark:text-slate-900"
+              >
+                {{ cartStore.totalItems() }}
+              </span>
+            }
+          </button>
+
+          <!-- Auth -->
+          <div
+            class="flex items-center pl-6 border-l border-slate-200 dark:border-surface-600 gap-4"
+          >
+            @if (authStore.isAuthenticated()) {
+              @if (isCompanyOwner()) {
+                <a
+                  [routerLink]="companyWorkspaceLink"
+                  routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+                  class="text-xs font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+                  data-testid="header-company-link"
+                >
+                  Panel empresa
+                </a>
+              }
+              <a
+                routerLink="/cuenta"
+                class="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                aria-label="Mi cuenta"
+              >
+                <div
+                  class="glass-subtle w-8 h-8 text-accent-600 dark:text-accent-400 flex items-center justify-center font-extrabold text-sm rounded-full"
+                >
+                  {{ authStore.user()?.name?.charAt(0) | uppercase }}
+                </div>
+                <span
+                  class="text-sm font-bold text-slate-700 dark:text-slate-300 hidden lg:block uppercase tracking-widest"
+                  >{{ authStore.user()?.name }}</span
+                >
+              </a>
+              <button
+                (click)="authStore.logout()"
+                class="text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-600 transition-colors"
+              >
+                Salir
+              </button>
+            } @else {
+              <a
+                routerLink="/login"
+                class="text-sm font-semibold text-slate-700 transition-colors hover:text-accent-600 dark:text-slate-200 dark:hover:text-accent-400"
+              >
+                Ingresar
+              </a>
+              <a routerLink="/register" class="btn btn-dark btn-sm"> Registro </a>
+            }
+          </div>
+        </div>
+
+        <!-- Mobile menu button -->
+        <div class="flex items-center md:hidden gap-2">
           <button
             (click)="toggleTheme()"
             class="text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
@@ -181,50 +389,50 @@
           >
             <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
           </button>
-        }
-        <a
-          [routerLink]="wishlistLink()"
-          class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Lista de deseos"
-        >
-          <i class="fa-solid fa-heart text-xl"></i>
-          @if (wishlistStore.totalItems() > 0) {
-            <span
-              class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
-            >
-              {{ wishlistStore.totalItems() }}
-            </span>
-          }
-        </a>
-        <button
-          (click)="cartUiStore.toggleSidebar()"
-          class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Carrito"
-        >
-          <i class="fa-solid fa-bag-shopping text-xl"></i>
-          @if (cartStore.totalItems() > 0) {
-            <span
-              class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
-            >
-              {{ cartStore.totalItems() }}
-            </span>
-          }
-        </button>
-        <button
-          (click)="isMobileMenuOpen.set(!isMobileMenuOpen())"
-          class="text-slate-700 dark:text-slate-300 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 active:scale-90 transition-transform focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
-          aria-label="Menú"
-        >
-          <i
-            class="fa-solid text-2xl transition-transform"
-            [class.fa-bars]="!isMobileMenuOpen()"
-            [class.fa-xmark]="isMobileMenuOpen()"
-            [class.rotate-90]="isMobileMenuOpen()"
-          ></i>
-        </button>
+          <a
+            [routerLink]="wishlistLink()"
+            class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Lista de deseos"
+          >
+            <i class="fa-solid fa-heart text-xl"></i>
+            @if (wishlistStore.totalItems() > 0) {
+              <span
+                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+              >
+                {{ wishlistStore.totalItems() }}
+              </span>
+            }
+          </a>
+          <button
+            (click)="cartUiStore.toggleSidebar()"
+            class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Carrito"
+          >
+            <i class="fa-solid fa-bag-shopping text-xl"></i>
+            @if (cartStore.totalItems() > 0) {
+              <span
+                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+              >
+                {{ cartStore.totalItems() }}
+              </span>
+            }
+          </button>
+          <button
+            (click)="toggleMobileMenu()"
+            class="text-slate-700 dark:text-slate-300 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 active:scale-90 transition-transform focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            aria-label="Menú"
+          >
+            <i
+              class="fa-solid text-2xl transition-transform"
+              [class.fa-bars]="!isMobileMenuOpen()"
+              [class.fa-xmark]="isMobileMenuOpen()"
+              [class.rotate-90]="isMobileMenuOpen()"
+            ></i>
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <!-- Mobile Menu Backdrop -->
   @if (isMobileMenuOpen()) {
@@ -252,37 +460,52 @@
             routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
             [routerLinkActiveOptions]="{ exact: true }"
             (click)="isMobileMenuOpen.set(false)"
-            class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
           >
-            Inicio
+            Tienda
           </a>
-        }
-        <a
-          [routerLink]="shopLink()"
-          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-          (click)="isMobileMenuOpen.set(false)"
-          class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
-        >
-          Tienda
-        </a>
-        @if (!isStorefront()) {
+          <a
+            [routerLink]="shopLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+          >
+            Catálogo
+          </a>
+          <a
+            [routerLink]="wishlistLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+          >
+            Favoritos
+          </a>
+        } @else {
+          <a
+            [routerLink]="shopLink()"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+          >
+            Tienda
+          </a>
           <a
             routerLink="/plans"
             routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
             (click)="isMobileMenuOpen.set(false)"
-            class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
           >
             Planes
           </a>
+          <a
+            routerLink="/ia"
+            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+            (click)="isMobileMenuOpen.set(false)"
+            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+          >
+            IA
+          </a>
         }
-        <a
-          routerLink="/ia"
-          routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-          (click)="isMobileMenuOpen.set(false)"
-          class="text-sm font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300"
-        >
-          IA
-        </a>
       </nav>
       <div class="border-t border-slate-100 dark:border-surface-700 pt-6">
         @if (authStore.isAuthenticated()) {
