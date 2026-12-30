@@ -58,7 +58,7 @@ export default class IncorporationComponent {
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
   });
 
   private readonly load = effect(() => {

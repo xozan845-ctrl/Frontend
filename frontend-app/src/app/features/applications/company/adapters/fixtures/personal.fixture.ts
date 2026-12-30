@@ -81,3 +81,25 @@ export const INCORPORATION_FIXTURE = {
   puesto_id: null,
   expira_en: '2026-12-16T10:00:00.000Z',
 };
+
+export const STORE_INVITATION_FIXTURE = {
+  data: [
+    {
+      id: 'enlace-1',
+      empresa_id: 'e-1',
+      negocio_id: 'negocio-1',
+      estado: 'activa',
+      expira_en: '2027-01-06T10:00:00.000Z',
+      creada_en: '2026-12-30T10:00:00.000Z',
+      usos: 0,
+      url_invitacion: 'https://app.test/crear-tienda/enlace-1.firma',
+    },
+  ],
+};
+
+export const PUBLIC_STORE_INVITATION_FIXTURE = {
+  valida: true,
+  empresa_nombre: 'Empresa Demo',
+  negocio_nombre: 'Negocio Principal',
+  expira_en: '2027-01-06T10:00:00.000Z',
+};

@@ -18,6 +18,7 @@ import type {
   TransferCompanyAssignmentData,
   UpdateCompanyAssignmentData,
   UpdateCompanyInvitationData,
+  StoreInvitation,
   UpdateCompanyPositionData,
   UpdateCompanyRoleData,
 } from '../../models/personal.model';
@@ -31,6 +32,7 @@ const initialState: CompanyPersonalState = {
   assignments: [],
   invitations: [],
   lastInvitation: null,
+  storeInvitation: null,
   loading: false,
   saving: false,
   error: null,
@@ -549,6 +551,56 @@ export const CompanyPersonalStore = signalStore(
             }),
             catchError((error: Error) => {
               const message = error.message || 'No se pudo revocar la invitación.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(false);
+            }),
+          );
+        },
+
+        loadStoreInvitation(
+          companyId: string,
+          businessId?: string | null,
+        ): Observable<StoreInvitation | null> {
+          return service.getStoreInvitation(companyId, businessId).pipe(
+            tap((storeInvitation) => patchState(store, { storeInvitation })),
+            catchError(() => {
+              patchState(store, { storeInvitation: null });
+              return of(null);
+            }),
+          );
+        },
+
+        createStoreInvitation(
+          companyId: string,
+          businessId?: string | null,
+        ): Observable<StoreInvitation | null> {
+          patchState(store, { saving: true, saveError: null });
+          return service.createStoreInvitation(companyId, businessId).pipe(
+            tap((storeInvitation) => {
+              patchState(store, { saving: false, saveError: null, storeInvitation });
+              notifications.showSuccess('Enlace para crear tienda generado. Compártelo.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo generar el enlace para crear tienda.';
+              patchState(store, { saving: false, saveError: message });
+              notifications.showError(message);
+              return of(null);
+            }),
+          );
+        },
+
+        revokeStoreInvitation(companyId: string): Observable<boolean> {
+          const current = store.storeInvitation();
+          if (!current) return of(false);
+          patchState(store, { saving: true, saveError: null });
+          return service.revokeStoreInvitation(companyId, current.id).pipe(
+            tap(() => {
+              patchState(store, { saving: false, saveError: null, storeInvitation: null });
+              notifications.showSuccess('Enlace para crear tienda revocado.');
+            }),
+            catchError((error: Error) => {
+              const message = error.message || 'No se pudo revocar el enlace para crear tienda.';
               patchState(store, { saving: false, saveError: message });
               notifications.showError(message);
               return of(false);

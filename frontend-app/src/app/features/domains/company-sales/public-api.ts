@@ -24,7 +24,7 @@ export type {
   CompanySalesAccount,
   CompanySalesSummary,
 } from './models/company-sales.model';
-export type { CompanyStore } from './models/company-store.model';
+export type { CompanyStore, CreateCompanyStoreData } from './models/company-store.model';
 export type { StoreWeekDay, StoreWeekSales } from './models/company-store-week-sales.model';
 export {
   buildStoreMapLinks,

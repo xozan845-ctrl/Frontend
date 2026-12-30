@@ -129,6 +129,7 @@
                       class="input"
                       formControlName="businessId"
                       data-testid="personal-assignment-business"
+                      (change)="onAssignmentBusinessChange()"
                     >
                       <option value="">Negocio activo</option>
                       @for (business of businessOptions(); track business.id) {
@@ -141,7 +142,10 @@
                   <label for="assignment-role" class="text-xs font-bold">Rol</label>
                   <select id="assignment-role" class="input" formControlName="roleId">
                     <option value="">Selecciona un rol</option>
-                    @for (role of roles(); track role.id) {
+                    @for (
+                      role of rolesForBusiness(assignmentForm.controls.businessId.value);
+                      track role.id
+                    ) {
                       <option
                         [value]="role.id"
                         [disabled]="!role.active && role.id !== editingAssignment()?.roleId"
@@ -158,7 +162,10 @@
                   <label for="assignment-store" class="text-xs font-bold">Tienda (opcional)</label>
                   <select id="assignment-store" class="input" formControlName="storeId">
                     <option value="">Sin tienda</option>
-                    @for (store of stores(); track store.id) {
+                    @for (
+                      store of storesForBusiness(assignmentForm.controls.businessId.value);
+                      track store.id
+                    ) {
                       <option [value]="store.id">{{ store.name }}</option>
                     }
                   </select>
@@ -169,7 +176,10 @@
                   >
                   <select id="assignment-position" class="input" formControlName="positionId">
                     <option value="">Sin puesto</option>
-                    @for (position of positions(); track position.id) {
+                    @for (
+                      position of positionsForBusiness(assignmentForm.controls.businessId.value);
+                      track position.id
+                    ) {
                       <option
                         [value]="position.id"
                         [disabled]="
@@ -231,6 +241,7 @@
                       class="input"
                       formControlName="businessId"
                       data-testid="personal-transfer-business"
+                      (change)="onTransferBusinessChange()"
                     >
                       <option value="">Selecciona un negocio</option>
                       @for (business of businessOptions(); track business.id) {
@@ -247,7 +258,10 @@
                     <label for="transfer-role" class="text-xs font-bold">Rol</label>
                     <select id="transfer-role" class="input" formControlName="roleId">
                       <option value="">Selecciona un rol</option>
-                      @for (role of roles(); track role.id) {
+                      @for (
+                        role of rolesForBusiness(transferForm.controls.businessId.value);
+                        track role.id
+                      ) {
                         <option [value]="role.id" [disabled]="!role.active">
                           {{ role.name }}{{ role.active ? '' : ' (inactivo)' }}
                         </option>
@@ -261,7 +275,10 @@
                     <label for="transfer-store" class="text-xs font-bold">Tienda (opcional)</label>
                     <select id="transfer-store" class="input" formControlName="storeId">
                       <option value="">Sin tienda</option>
-                      @for (store of stores(); track store.id) {
+                      @for (
+                        store of storesForBusiness(transferForm.controls.businessId.value);
+                        track store.id
+                      ) {
                         <option [value]="store.id">{{ store.name }}</option>
                       }
                     </select>
@@ -272,7 +289,10 @@
                     >
                     <select id="transfer-position" class="input" formControlName="positionId">
                       <option value="">Sin puesto</option>
-                      @for (position of positions(); track position.id) {
+                      @for (
+                        position of positionsForBusiness(transferForm.controls.businessId.value);
+                        track position.id
+                      ) {
                         <option [value]="position.id" [disabled]="!position.active">
                           {{ position.name }}{{ position.active ? '' : ' (inactivo)' }}
                         </option>
@@ -869,7 +889,10 @@
                   <label for="position-store" class="text-xs font-bold">Tienda (opcional)</label>
                   <select id="position-store" class="input" formControlName="storeId">
                     <option value="">Sin tienda</option>
-                    @for (store of stores(); track store.id) {
+                    @for (
+                      store of storesForBusiness(positionForm.controls.businessId.value);
+                      track store.id
+                    ) {
                       <option [value]="store.id">{{ store.name }}</option>
                     }
                   </select>
@@ -881,6 +904,7 @@
                     class="input"
                     formControlName="businessId"
                     data-testid="personal-position-business"
+                    (change)="onPositionBusinessChange()"
                   >
                     <option value="">Toda la empresa</option>
                     @for (business of businessOptions(); track business.id) {
@@ -1187,9 +1211,17 @@
                   </div>
                   <div class="flex flex-col gap-1">
                     <label for="invitation-role" class="text-xs font-bold">Rol</label>
-                    <select id="invitation-role" class="input" formControlName="roleId">
+                    <select
+                      id="invitation-role"
+                      class="input"
+                      formControlName="roleId"
+                      (change)="onInvitationRoleChange()"
+                    >
                       <option value="">Selecciona un rol</option>
-                      @for (role of roles(); track role.id) {
+                      @for (
+                        role of rolesForBusiness(invitationForm.controls.businessId.value);
+                        track role.id
+                      ) {
                         <option
                           [value]="role.id"
                           [disabled]="!role.active && role.id !== editingInvitation()?.roleId"
@@ -1209,6 +1241,7 @@
                       class="input"
                       formControlName="businessId"
                       data-testid="personal-invitation-business"
+                      (change)="onInvitationBusinessChange()"
                     >
                       <option value="">Toda la empresa</option>
                       @for (business of businessOptions(); track business.id) {
@@ -1222,15 +1255,32 @@
                     }
                   </div>
                   <div class="flex flex-col gap-1">
-                    <label for="invitation-store" class="text-xs font-bold"
-                      >Tienda (opcional)</label
-                    >
+                    <label for="invitation-store" class="text-xs font-bold">
+                      Tienda
+                      @if (roleRequiresStore(invitationForm.controls.roleId.value)) {
+                        <span class="font-normal text-slate-400">(obligatoria para este rol)</span>
+                      } @else {
+                        <span class="font-normal text-slate-400">(opcional)</span>
+                      }
+                    </label>
                     <select id="invitation-store" class="input" formControlName="storeId">
                       <option value="">Sin tienda</option>
-                      @for (store of stores(); track store.id) {
+                      @for (
+                        store of storesForBusiness(invitationForm.controls.businessId.value);
+                        track store.id
+                      ) {
                         <option [value]="store.id">{{ store.name }}</option>
                       }
                     </select>
+                    @if (storeRequiredError()) {
+                      <p
+                        class="text-xs font-bold text-red-600"
+                        role="alert"
+                        data-testid="personal-invitation-store-required"
+                      >
+                        Selecciona una tienda: este rol necesita una tienda para publicar ofertas.
+                      </p>
+                    }
                   </div>
                   <div class="flex flex-col gap-1">
                     <label for="invitation-position" class="text-xs font-bold"
@@ -1238,7 +1288,10 @@
                     >
                     <select id="invitation-position" class="input" formControlName="positionId">
                       <option value="">Sin puesto</option>
-                      @for (position of positions(); track position.id) {
+                      @for (
+                        position of positionsForBusiness(invitationForm.controls.businessId.value);
+                        track position.id
+                      ) {
                         <option
                           [value]="position.id"
                           [disabled]="
@@ -1282,6 +1335,98 @@
               }
             </section>
           }
+
+          <section
+            class="card flex flex-col gap-3 p-5"
+            aria-labelledby="personal-store-invitation-title"
+            data-testid="personal-store-invitation-card"
+          >
+            <div>
+              <h3
+                id="personal-store-invitation-title"
+                class="font-heading text-base font-extrabold"
+              >
+                Enlace para crear tienda
+              </h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Comparte un enlace para que otras personas creen su cuenta y su propia tienda
+                asociada a este negocio, sin que tengas que crearla antes.
+              </p>
+            </div>
+            @if (canManage()) {
+              @if (storeInvitation(); as storeInvite) {
+                <div class="flex flex-wrap gap-2">
+                  <input
+                    class="input min-w-0 flex-1 font-mono text-xs"
+                    [value]="storeInvite.url"
+                    readonly
+                    aria-label="URL para crear tienda"
+                    data-testid="personal-store-invitation-url"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-testid="personal-store-invitation-copy"
+                    (click)="copyInvitationUrl(storeInvite.url)"
+                  >
+                    Copiar enlace
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                  Cualquier persona con este enlace puede registrarse y crear una tienda en este
+                  negocio.
+                  @if (storeInvite.expiresAt) {
+                    Vigente hasta {{ storeInvite.expiresAt | date: 'medium' }}.
+                  }
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <a
+                    class="btn bg-accent-600 text-white shadow-sm hover:bg-accent-700"
+                    [href]="storeInvitationWhatsappUrl()"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="personal-store-invitation-share-whatsapp"
+                  >
+                    <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+                    Compartir por WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="saving()"
+                    data-testid="personal-store-invitation-create"
+                    (click)="createStoreInvitation()"
+                  >
+                    Generar nuevo enlace
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost text-red-600"
+                    [disabled]="saving()"
+                    data-testid="personal-store-invitation-revoke"
+                    (click)="revokeStoreInvitation()"
+                  >
+                    Revocar
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-primary self-start"
+                  [disabled]="saving()"
+                  data-testid="personal-store-invitation-create"
+                  (click)="createStoreInvitation()"
+                >
+                  <i class="fa-solid fa-link text-xs" aria-hidden="true"></i>
+                  Generar enlace para crear tienda
+                </button>
+              }
+            } @else {
+              <p class="text-xs text-slate-400">
+                Necesitas permiso para gestionar personal y generar este enlace.
+              </p>
+            }
+          </section>
 
           @if (lastInvitation(); as invitation) {
             <section

@@ -4,7 +4,10 @@ import {
   adaptInvitationFromBackend,
   adaptPermissionListFromBackend,
   adaptPositionFromBackend,
+  adaptPublicStoreInvitationFromBackend,
   adaptRoleFromBackend,
+  adaptStoreInvitationFromBackend,
+  adaptStoreInvitationListFromBackend,
 } from './personal.adapter';
 import {
   INCORPORATION_FIXTURE,
@@ -12,6 +15,8 @@ import {
   PERSONAL_INVITATIONS_FIXTURE,
   PERSONAL_POSITIONS_FIXTURE,
   PERSONAL_ROLES_FIXTURE,
+  PUBLIC_STORE_INVITATION_FIXTURE,
+  STORE_INVITATION_FIXTURE,
 } from '../fixtures/personal.fixture';
 
 describe('personal.adapter', () => {
@@ -98,6 +103,35 @@ describe('personal.adapter', () => {
         description: 'Consultar cambios.',
       },
     ]);
+  });
+
+  it('debe normalizar el enlace para crear tienda y su consulta pública', () => {
+    expect(adaptStoreInvitationListFromBackend(STORE_INVITATION_FIXTURE)).toEqual([
+      {
+        id: 'enlace-1',
+        businessId: 'negocio-1',
+        status: 'activa',
+        expiresAt: '2027-01-06T10:00:00.000Z',
+        createdAt: '2026-12-30T10:00:00.000Z',
+        url: 'https://app.test/crear-tienda/enlace-1.firma',
+        uses: 0,
+      },
+    ]);
+    expect(
+      adaptInvitationFromBackend({
+        ...PERSONAL_INVITATIONS_FIXTURE.data[0],
+        canal: 'whatsapp',
+        whatsapp_phone: '50588881234',
+      }),
+    ).toMatchObject({ channel: 'whatsapp', whatsappPhone: '50588881234' });
+    expect(adaptStoreInvitationFromBackend({ id: 'sin-url' })).toBeNull();
+    expect(adaptPublicStoreInvitationFromBackend(PUBLIC_STORE_INVITATION_FIXTURE)).toEqual({
+      valid: true,
+      companyName: 'Empresa Demo',
+      businessName: 'Negocio Principal',
+      expiresAt: '2027-01-06T10:00:00.000Z',
+    });
+    expect(adaptPublicStoreInvitationFromBackend({ valida: false })).toBeNull();
   });
 
   it('debe devolver null sin id y tolerar respuestas vacías', () => {

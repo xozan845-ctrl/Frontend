@@ -124,6 +124,8 @@ export interface CompanyInvitation {
   positionId: string | null;
   businessId: string | null;
   channel?: InvitationChannel;
+  /** Teléfono usado al compartir por WhatsApp, si se indicó al crear. */
+  whatsappPhone?: string;
   emailDelivered?: boolean;
   status: string;
   expiresAt: string | null;
@@ -151,6 +153,7 @@ export interface CreateCompanyInvitationData {
   positionId?: string | null;
   businessId?: string | null;
   channel?: InvitationChannel;
+  whatsappPhone?: string;
 }
 
 export interface UpdateCompanyInvitationData {
@@ -175,6 +178,31 @@ export interface IncorporationInvitation {
 }
 
 export interface AcceptIncorporationData {
+  name: string;
+  password: string;
+}
+
+/** Enlace compartible para que una persona cree una tienda del negocio. */
+export interface StoreInvitation {
+  id: string;
+  businessId: string | null;
+  status: string;
+  expiresAt: string | null;
+  createdAt: string | null;
+  url: string;
+  uses?: number;
+}
+
+/** Datos públicos de un enlace para crear tienda (`GET /incorporaciones/tienda/:token`). */
+export interface PublicStoreInvitation {
+  valid: boolean;
+  companyName: string;
+  businessName: string;
+  expiresAt: string | null;
+}
+
+export interface AcceptStoreInvitationData {
+  email: string;
   name: string;
   password: string;
 }

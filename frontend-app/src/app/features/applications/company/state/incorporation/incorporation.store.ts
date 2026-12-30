@@ -32,17 +32,18 @@ export const IncorporationStore = signalStore(
       load(token: string): Observable<IncorporationInvitation | null> {
         if (!token) {
           patchState(store, {
+            invitation: null,
             loading: false,
             error: 'El enlace de incorporación no es válido.',
           });
           return of(null);
         }
-        patchState(store, { loading: true, error: null });
+        patchState(store, { invitation: null, loading: true, error: null });
         return service.getIncorporation(token).pipe(
           tap((invitation) => patchState(store, { invitation, loading: false, error: null })),
           catchError((error: Error) => {
             const message = error.message || 'La invitación no existe o ya expiró.';
-            patchState(store, { loading: false, error: message });
+            patchState(store, { invitation: null, loading: false, error: message });
             return of(null);
           }),
         );

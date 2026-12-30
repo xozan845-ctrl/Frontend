@@ -17,6 +17,21 @@ describe('company-store.adapter', () => {
     });
   });
 
+  it('debe mapear el negocio de la tienda para filtrar selectores por negocio', () => {
+    expect(
+      adaptCompanyStoreFromBackend({
+        ...COMPANY_STORES_FIXTURE[0],
+        negocio_id: 'negocio-1',
+      }),
+    ).toMatchObject({ businessId: 'negocio-1' });
+    expect(
+      adaptCompanyStoreFromBackend({
+        ...COMPANY_STORES_FIXTURE[0],
+        negocioId: 'negocio-2',
+      }),
+    ).toMatchObject({ businessId: 'negocio-2' });
+  });
+
   it('debe mapear el logo de la tienda cuando viene en snake_case o camelCase', () => {
     expect(
       adaptCompanyStoreFromBackend({
