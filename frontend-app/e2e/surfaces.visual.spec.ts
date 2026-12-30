@@ -124,6 +124,15 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+test('Superficies de la guía: creación de empresa', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/crear-empresa', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('app-create-store')).toBeVisible();
+  await stabilizePage(page);
+
+  await shot(page, page, 'surfaces-create-company.png', true);
+});
+
 test('Superficies de la guía: hero del storefront con fondo multimedia', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await withHeroMedia(page);
