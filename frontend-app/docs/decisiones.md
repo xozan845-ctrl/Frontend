@@ -2789,6 +2789,12 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   badges `Nuevo`; preajuste Casa Lino con superficies, bordes, botones y footer
   derivados del tema de la tienda. La portada ya no vierte la imagen de fondo
   sobre las secciones de contenido, evitando pérdida de contraste.
+- **Ampliación (fase 5, acceso y alta)**: las pantallas de login, registro y
+  creación de empresa adoptan el mismo lenguaje editorial: cards opacas de
+  papel con borde fino y radio 18 px (sin cristal translúcido ni glow), línea
+  superior de acento azul, títulos Outfit extrabold, inputs y botones píldora,
+  y marca TectoWave contenida sobre el escenario tinta/azul. La regresión
+  visual incluye la card de creación de empresa.
 
 ## ADR-111: Enlace compartible para crear tienda desde Personal
 

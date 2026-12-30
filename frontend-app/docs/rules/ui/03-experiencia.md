@@ -42,8 +42,9 @@ y metadatos.
   Playfair Display (editorial). Los valores se declaran en `tailwind.config.js`.
 - **Formas y primitivos**: radios 6/10/12/16/18 px y sombras contenidas; `.btn`
   es píldora y se añaden `.btn-dark` y `.badge-accent` como variantes en
-  `src/styles.css`. El fallback sin `backdrop-filter` y los `--glass-*` siguen
-  siendo la única fuente de verdad (`R-UX-7`).
+  `src/styles.css`. `.btn-primary` conserva el azul de marca en ambos temas para
+  mantener contraste AA con texto blanco. El fallback sin `backdrop-filter` y los
+  `--glass-*` siguen siendo la única fuente de verdad (`R-UX-7`).
 - **Storefront**: header editorial de tienda con
   Tienda/Catálogo/Favoritos, buscador en escritorio y búsqueda desplegable en
   móvil; hero a sangre con el fondo multimedia real de la tienda dentro del hero
