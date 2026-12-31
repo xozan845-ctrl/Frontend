@@ -53,10 +53,17 @@ y metadatos.
   (Casa Lino) aplica Playfair Display, fondo cálido y radios pequeños, y el modo
   oscuro respeta la preferencia global (`R-UX-3`). `store-settings` ofrece los
   preajustes `Cota` y `Casa Lino` de la guía.
+- **Onboarding (`/crear-empresa`)**: escenario centrado vertical y
+  horizontalmente con rail de marca (pasos + ventajas) y tarjeta de formulario
+  (`21rem + 34rem`, ampliada a `42rem` en los pasos con más campos), de modo que
+  el video de fondo enmarca el bloque sin huecos muertos. El video usa
+  `QUANTUM_ONBOARDING_BACKGROUND` (velo 10 %), sin desenfoque ni scrim plano;
+  solo una viñeta lateral/top-bottom suave, mientras las tarjetas opacas
+  (`--glass-bg-floating`) conservan el contraste AA.
 - **Regresión visual**: `e2e/surfaces.visual.spec.ts` cubre login claro/oscuro,
-  hero con multimedia, catálogo, planes, analítica de empresa y ajustes de
-  tienda; `glass.visual.spec.ts` y `glass-ai.visual.spec.ts` mantienen las
-  capturas del sistema Glass.
+  hero con multimedia, catálogo, planes, analítica de empresa, ajustes de
+  tienda y creación de empresa; `glass.visual.spec.ts` y
+  `glass-ai.visual.spec.ts` mantienen las capturas del sistema Glass.
 
 La suite `visual-guards` (`scripts/rules/ui/visual.test.mjs`) verifica:
 

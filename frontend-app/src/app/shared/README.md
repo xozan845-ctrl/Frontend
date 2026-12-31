@@ -22,6 +22,8 @@ nunca `features/`.
 
 Las pantallas de acceso y creación de empresa comparten la configuración local
 `QUANTUM_ACCESS_BACKGROUND`, que apunta a `public/videos/quantum-background.mp4`.
+El onboarding usa `QUANTUM_ONBOARDING_BACKGROUND`, la misma fuente con un velo
+más ligero (10 %) para que el video destaque tras las tarjetas opacas.
 `MediaBackgroundComponent` reproduce el vídeo silenciado y en bucle; ante un
 error de carga o la preferencia de movimiento reducido conserva su degradado de
 respaldo. Este recurso de marca no depende del fondo configurable del backend.
