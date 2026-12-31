@@ -2795,6 +2795,11 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   superior de acento azul, títulos Outfit extrabold, inputs y botones píldora,
   y marca TectoWave contenida sobre el escenario tinta/azul. La regresión
   visual incluye la card de creación de empresa.
+- **Ampliación (fase 6, onboarding)**: `/crear-empresa` centra rail y tarjeta
+  en el viewport (columnas `21rem` + `34rem`, `42rem` en pasos extensos) y
+  añade ventajas al rail para eliminar huecos muertos; el video de fondo pierde
+  desenfoque y scrim pesado mediante `QUANTUM_ONBOARDING_BACKGROUND` (velo
+  10 %), conservando el contraste AA en tarjetas opacas.
 
 ## ADR-111: Enlace compartible para crear tienda desde Personal
 
