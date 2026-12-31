@@ -1,5 +1,4 @@
 import { Component, input } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { WizardStep } from '../../models/store-wizard.model';
 
 /**
@@ -9,8 +8,8 @@ import { WizardStep } from '../../models/store-wizard.model';
 @Component({
   selector: 'app-create-store-stepper',
   standalone: true,
-  imports: [NgClass],
   templateUrl: './create-store-stepper.component.html',
+  styleUrl: './create-store-stepper.component.css',
 })
 export class CreateStoreStepperComponent {
   steps = input.required<readonly WizardStep[]>();

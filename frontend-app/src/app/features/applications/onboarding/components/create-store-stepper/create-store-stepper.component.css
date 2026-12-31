@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.quantum-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 0 0 26px;
+  border-bottom: 1px solid #92b9ed40;
+  list-style: none;
+}
+
+.quantum-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  color: #c1d3ed;
+  font-size: 0.87rem;
+  line-height: 1.36;
+  font-weight: 580;
+}
+
+.quantum-step:not(:last-child) {
+  flex: 1 0 auto;
+}
+
+.quantum-step:not(:last-child)::after {
+  content: '';
+  display: block;
+  flex: 1 1 6px;
+  min-width: 6px;
+  height: 1px;
+  margin-left: 2px;
+  background: #7399d469;
+}
+
+.quantum-step-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #779ad285;
+  border-radius: 50%;
+  background: #b3d8ff0b;
+  color: #c7defa;
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.quantum-step-num i {
+  font-size: 17px;
+}
+
+.quantum-step-label {
+  min-width: 0;
+}
+
+.quantum-step--done {
+  color: #d7ecff;
+}
+
+.quantum-step--done .quantum-step-num {
+  border-color: #55d7ff80;
+  background: #0f528078;
+  color: #77e3ff;
+}
+
+.quantum-step--done:not(:last-child)::after {
+  background: #53caffaa;
+}
+
+.quantum-step--current {
+  color: #80e5ff;
+  font-weight: 760;
+}
+
+.quantum-step--current .quantum-step-num {
+  border-color: #78e9ff;
+  background: #65deff;
+  color: #012342;
+  box-shadow:
+    0 0 0 4px #2cc6ff1c,
+    0 0 17px #00b2ff35;
+}
+
+@media (min-width: 961px) {
+  :host-context(.tw-sheet--step2) .quantum-steps {
+    margin-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+@media (min-width: 961px) and (max-height: 810px) {
+  :host-context(.tw-sheet--wide) .quantum-steps {
+    margin-top: 18px;
+    padding-bottom: 18px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1300px) {
+  .quantum-steps {
+    gap: 8px;
+  }
+
+  .quantum-step {
+    gap: 7px;
+    font-size: 0.83rem;
+  }
+
+  .quantum-step-num {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 680px) {
+  .quantum-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 0;
+    margin-top: 18px;
+    padding-bottom: 17px;
+  }
+
+  .quantum-step,
+  .quantum-step:not(:last-child) {
+    position: relative;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+    font-size: 0.79rem;
+    line-height: 1.36;
+  }
+
+  .quantum-step:not(:last-child)::after {
+    position: absolute;
+    top: 15px;
+    left: calc(50% + 18px);
+    width: calc(100% - 36px);
+    height: 1px;
+    margin: 0;
+  }
+
+  .quantum-step-num {
+    width: 28px;
+    height: 28px;
+  }
+
+  .quantum-step--done:not(:last-child)::after {
+    background: #53caffaa;
+  }
+}
+
+@media (max-width: 365px) {
+  .quantum-step {
+    font-size: 0.72rem;
+  }
+}

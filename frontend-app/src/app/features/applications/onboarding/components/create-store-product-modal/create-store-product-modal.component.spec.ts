@@ -32,6 +32,20 @@ describe('CreateStoreProductModalComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="new-product-modal"]')).toBeNull();
   });
 
+  it('debe exponer el diálogo modal accesible con título asociado', async () => {
+    const fixture = await setup();
+    const dialog = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="new-product-modal"]',
+    );
+
+    expect(dialog?.getAttribute('role')).toBe('dialog');
+    expect(dialog?.getAttribute('aria-modal')).toBe('true');
+    expect(dialog?.getAttribute('aria-labelledby')).toBe('create-store-product-title');
+    expect(dialog?.querySelector('#create-store-product-title')?.textContent).toContain(
+      'Nuevo producto',
+    );
+  });
+
   it('debe emitir el producto con los campos normalizados', async () => {
     const fixture = await setup();
     const saved = vi.fn();

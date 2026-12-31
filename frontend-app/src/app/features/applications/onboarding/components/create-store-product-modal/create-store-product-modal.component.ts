@@ -17,6 +17,7 @@ import { minimumResalePrice } from '@core/models/resale-pricing';
   standalone: true,
   imports: [ReactiveFormsModule, FocusTrapDirective],
   templateUrl: './create-store-product-modal.component.html',
+  styleUrl: './create-store-product-modal.component.css',
 })
 export class CreateStoreProductModalComponent {
   readonly open = input(false);
