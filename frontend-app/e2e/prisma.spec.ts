@@ -48,7 +48,7 @@ test('Prisma muestra solo el soporte flotante junto a los formularios en móvil'
     page.getByRole('list', { name: 'Pasos para crear tu empresa' }).getByRole('listitem'),
   ).toHaveCount(4);
   await expect(page.getByRole('heading', { name: 'Cuenta de empresario' })).toBeVisible();
-  await expect(page.getByTestId('prisma-logo')).toBeHidden();
+  await expect(page.getByTestId('prisma-logo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Crear cuenta y continuar' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

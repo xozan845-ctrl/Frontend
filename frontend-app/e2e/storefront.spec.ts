@@ -168,9 +168,7 @@ for (const viewport of [
       await expect(
         page.getByText(`Paso ${step} de 4`, { exact: true }).filter({ visible: true }),
       ).toBeInViewport();
-      await expect(page.getByTestId('prisma-logo')).toBeVisible({
-        visible: viewport.width === 1440,
-      });
+      await expect(page.getByTestId('prisma-logo')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         viewport.width,
       );
