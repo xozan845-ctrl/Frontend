@@ -10,3 +10,9 @@ export const QUANTUM_ACCESS_BACKGROUND: Readonly<MediaBackgroundConfig> = Object
   url: '/videos/quantum-background.mp4',
   active: true,
 });
+
+/** Variante del onboarding: menos velo para que el video de fondo destaque. */
+export const QUANTUM_ONBOARDING_BACKGROUND: Readonly<MediaBackgroundConfig> = Object.freeze({
+  ...QUANTUM_ACCESS_BACKGROUND,
+  overlay: 10,
+});

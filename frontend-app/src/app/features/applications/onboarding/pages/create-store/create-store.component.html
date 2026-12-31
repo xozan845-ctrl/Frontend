@@ -9,7 +9,7 @@
   />
   <div class="quantum-scrim" aria-hidden="true"></div>
 
-  <div class="quantum-shell">
+  <div class="quantum-shell" [class.quantum-shell--wide]="step() !== 1">
     <div class="company-progress glass-strong quantum-rail min-w-0">
       <div class="mb-3 flex items-baseline justify-between gap-2 md:mb-4">
         <h1 class="quantum-rail-title font-heading">Crea tu empresa</h1>
@@ -21,6 +21,16 @@
         Tu cuenta, tu empresa y tu primera tienda en cuatro pasos guiados.
       </p>
       <app-create-store-stepper [steps]="steps" [current]="step()" />
+      <ul class="quantum-perks" aria-label="Ventajas de crear tu empresa">
+        @for (perk of railPerks; track perk.text) {
+          <li class="quantum-perk">
+            <span class="quantum-perk-icon" aria-hidden="true">
+              <i class="fa-solid" [ngClass]="perk.icon"></i>
+            </span>
+            <span>{{ perk.text }}</span>
+          </li>
+        }
+      </ul>
       <div class="brand-aura quantum-rail-logo hidden md:block">
         <img
           ngSrc="/images/prisma/tectowave.webp"
@@ -33,11 +43,7 @@
         />
       </div>
     </div>
-    <div
-      class="glass-strong quantum-card mx-auto w-full min-w-0"
-      [class.max-w-lg]="step() === 1"
-      [class.max-w-xl]="step() !== 1"
-    >
+    <div class="glass-strong quantum-card w-full min-w-0">
       <p class="quantum-step-kicker">
         <i class="fa-solid fa-list-check" aria-hidden="true"></i>
         Paso {{ step() }} de {{ steps.length }}
@@ -184,7 +190,7 @@
                 </button>
               </form>
 
-              <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-300">
+              <p class="quantum-card-footer text-slate-600 dark:text-slate-300">
                 ¿Ya tienes cuenta de empresario?
                 <a
                   [routerLink]="['/login']"

@@ -16,7 +16,7 @@ import { EmptyStateComponent } from '@shared/ui/empty-state/empty-state.componen
 import { SkeletonLoaderComponent } from '@shared/ui/skeleton/skeleton-loader.component';
 import { ImageDropzoneComponent } from '@shared/ui/image-dropzone/image-dropzone.component';
 import { MediaBackgroundComponent } from '@shared/ui/media-background/media-background.component';
-import { QUANTUM_ACCESS_BACKGROUND } from '@shared/ui/media-background/quantum-access-background.config';
+import { QUANTUM_ONBOARDING_BACKGROUND } from '@shared/ui/media-background/quantum-access-background.config';
 import { injectSeoPage } from '@core/services/seo/seo.service';
 import { minimumResalePrice } from '@core/models/resale-pricing';
 import type { ProductRow } from './create-store.types';
@@ -47,7 +47,13 @@ const MIN_INITIAL_PRODUCTS = 5;
   styleUrl: './create-store.component.css',
 })
 export default class CreateStoreComponent {
-  readonly accessBackground = QUANTUM_ACCESS_BACKGROUND;
+  readonly accessBackground = QUANTUM_ONBOARDING_BACKGROUND;
+  /** Ventajas mostradas en el rail para equilibrar el bloque en escritorio. */
+  readonly railPerks = [
+    { icon: 'fa-bolt', text: 'Publica tu tienda en minutos.' },
+    { icon: 'fa-shield-halved', text: 'Cuenta gratuita para administrar tu empresa.' },
+    { icon: 'fa-boxes-stacked', text: 'Agrega productos ahora o más tarde.' },
+  ] as const;
   private readonly fb = inject(FormBuilder);
   readonly wizard = inject(StoreWizardStore);
   readonly authStore = inject(AuthStore);
