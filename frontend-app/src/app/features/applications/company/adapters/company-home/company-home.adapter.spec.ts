@@ -509,22 +509,25 @@ describe('company-home.adapter', () => {
   });
 
   it('debe cubrir todas las ramas financieras y de alertas/KPIs', () => {
-    const finance = buildHomeFinanceData({
-      movements: [movement({ status: 'anulado' })],
-      accounts: [account, { ...account, id: 'acc-2', balance: 50 }],
-      expenses: [expense({ date: '2026-11-01' }), expense({ status: 'cancelado', amount: 500 })],
-      purchases: [
-        purchase,
-        { ...purchase, id: 'pur-2', status: 'anulada', total: 999 },
-        { ...purchase, id: 'pur-3', date: '2026-11-01', total: 50 },
-      ],
-      payables: [
-        payable({ dueDate: '' }),
-        payable({ id: 'pay-3', status: 'pagada' }),
-        payable({ id: 'pay-4', dueDate: '2026-12-30' }),
-        payable({ id: 'pay-5', dueDate: '2026-12-01', amount: 25 }),
-      ],
-    });
+    const finance = buildHomeFinanceData(
+      {
+        movements: [movement({ status: 'anulado' })],
+        accounts: [account, { ...account, id: 'acc-2', balance: 50 }],
+        expenses: [expense({ date: '2026-11-01' }), expense({ status: 'cancelado', amount: 500 })],
+        purchases: [
+          purchase,
+          { ...purchase, id: 'pur-2', status: 'anulada', total: 999 },
+          { ...purchase, id: 'pur-3', date: '2026-11-01', total: 50 },
+        ],
+        payables: [
+          payable({ dueDate: '' }),
+          payable({ id: 'pay-3', status: 'pagada' }),
+          payable({ id: 'pay-4', dueDate: '2026-12-30' }),
+          payable({ id: 'pay-5', dueDate: '2026-12-01', amount: 25 }),
+        ],
+      },
+      NOW,
+    );
     expect(finance.banksCount).toBe(2);
     expect(finance.purchasesMonth).toBe(200);
     expect(finance.payablesPending).toBe(325);
