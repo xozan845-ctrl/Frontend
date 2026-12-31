@@ -178,6 +178,12 @@ for (const viewport of [
 
     const layoutMetrics = async () => {
       await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
       return page.evaluate(() => {
         const box = (testId: string) => {
           const element = document.querySelector(`[data-testid="${testId}"]`);
