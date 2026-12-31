@@ -3,6 +3,7 @@
     @if (showVideo()) {
       <video
         class="media-background__media"
+        [class.media-background__media--contain]="objectFit() === 'contain'"
         [attr.data-testid]="testId() + '-video'"
         [poster]="config()?.posterUrl ?? ''"
         [style.object-position]="objectPosition()"
@@ -22,6 +23,7 @@
     @if (showImage()) {
       <img
         class="media-background__media"
+        [class.media-background__media--contain]="objectFit() === 'contain'"
         [attr.data-testid]="testId() + '-image'"
         [src]="imageUrl() ?? ''"
         [alt]="alt()"

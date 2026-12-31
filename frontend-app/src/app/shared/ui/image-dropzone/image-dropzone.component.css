@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.dropzone--dense {
+  width: 100%;
+  height: 2.75rem;
+  border: 1px dashed #58baf1bd;
+  border-radius: 11px;
+  background: #104c853d;
+}
+
+.dropzone--dense:hover {
+  background: #145e928c;
+}
+
+.dropzone-pick--dense {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  color: #64dbff;
+  text-align: left;
+}
+
+.dropzone-pick--dense:hover {
+  background: #145e928c;
+}
+
+.dropzone-icon--dense {
+  color: #64dbff;
+  font-size: 1rem;
+}
+
+.dropzone-label {
+  min-width: 0;
+  flex: 1;
+  padding-inline: 0.5rem;
+  overflow: hidden;
+  color: #64dbff;
+  font-size: 0.875rem;
+  font-weight: 680;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropzone-size {
+  flex: none;
+  color: #b9d7f9;
+  font-size: 0.75rem;
+  font-weight: 550;
+  white-space: nowrap;
+}

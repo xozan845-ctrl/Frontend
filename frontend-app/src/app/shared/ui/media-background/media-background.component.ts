@@ -28,6 +28,8 @@ import {
 export class MediaBackgroundComponent {
   readonly config = input<MediaBackgroundConfig | null>(null);
   readonly testId = input('media-background');
+  /** Encaje del medio en el contenedor; `cover` por defecto (retrocompatible). */
+  readonly objectFit = input<'cover' | 'contain'>('cover');
 
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);

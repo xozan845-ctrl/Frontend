@@ -60,6 +60,16 @@ describe('MediaBackgroundComponent', () => {
     expect(overlay.style.backgroundColor).toBe('rgba(2, 6, 23, 0.4)');
   });
 
+  it('debe usar object-fit cover por defecto y permitir contain', () => {
+    const fixture = setup(base);
+    const image = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(image.classList.contains('media-background__media--contain')).toBe(false);
+
+    fixture.componentRef.setInput('objectFit', 'contain');
+    fixture.detectChanges();
+    expect(image.classList.contains('media-background__media--contain')).toBe(true);
+  });
+
   it('debe renderizar el video con autoplay silenciado, loop y poster', () => {
     const fixture = setup(video);
     const element = fixture.nativeElement.querySelector('video') as HTMLVideoElement;
