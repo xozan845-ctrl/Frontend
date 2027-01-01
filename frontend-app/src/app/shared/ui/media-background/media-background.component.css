@@ -20,6 +20,10 @@
   object-fit: cover;
 }
 
+.media-background__media--contain {
+  object-fit: contain;
+}
+
 .media-background__overlay {
   position: absolute;
   inset: 0;

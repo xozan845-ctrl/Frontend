@@ -53,13 +53,19 @@ y metadatos.
   (Casa Lino) aplica Playfair Display, fondo cálido y radios pequeños, y el modo
   oscuro respeta la preferencia global (`R-UX-3`). `store-settings` ofrece los
   preajustes `Cota` y `Casa Lino` de la guía.
-- **Onboarding (`/crear-empresa`)**: escenario centrado vertical y
-  horizontalmente con rail de marca (pasos + ventajas) y tarjeta de formulario
-  (`21rem + 34rem`, ampliada a `42rem` en los pasos con más campos), de modo que
-  el video de fondo enmarca el bloque sin huecos muertos. El video usa
-  `QUANTUM_ONBOARDING_BACKGROUND` (velo 10 %), sin desenfoque ni scrim plano;
-  solo una viñeta lateral/top-bottom suave, mientras las tarjetas opacas
-  (`--glass-bg-floating`) conservan el contraste AA.
+- **Onboarding (`/crear-empresa`)**: diseño TectoWave C Azul en dos columnas
+  (55 % video sticky a la izquierda y 45 % panel de formulario a la derecha) con
+  paleta azul oscuro/cian (`#06142D`, `#091E43`, `#051128`, `#155EE9`,
+  `#64DBFF`, `#F6FAFF`, `#B8CCEB`, `#E8F2FF`, `#102749`, `#425F87`) y degradado
+  de acción `#54E2FF → #519EFF`; en `<=960px` el video pasa arriba y el
+  formulario debajo. El video real se renderiza con `app-media-background`
+  (`object-fit: contain`, `QUANTUM_ONBOARDING_BACKGROUND` con velo 10 %),
+  conservando autoplay, muted, loop, `prefers-reduced-motion` y fallback; las
+  tarjetas y controles usan primitivos/Utilidades Glass encapsuladas. El
+  stepper horizontal (`app-create-store-stepper`) mantiene los inputs
+  `steps`/`current`, números, iconos, líneas y `aria-current="step"`,
+  compactándose en el paso 2; el alta de producto usa un modal accesible y la
+  carga de logo la variante compacta (`dense`) de `app-image-dropzone`.
 - **Regresión visual**: `e2e/surfaces.visual.spec.ts` cubre login claro/oscuro,
   hero con multimedia, catálogo, planes, analítica de empresa, ajustes de
   tienda y creación de empresa; `glass.visual.spec.ts` y

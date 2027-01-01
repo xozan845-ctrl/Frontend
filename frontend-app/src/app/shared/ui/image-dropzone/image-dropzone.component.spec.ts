@@ -29,6 +29,42 @@ describe('ImageDropzoneComponent', () => {
     expect(text).toContain('Solo PNG');
   });
 
+  it('debe renderizar la variante densa de una sola línea', async () => {
+    await setup();
+    fixture.componentRef.setInput('dense', true);
+    fixture.componentRef.setInput('pickLabel', 'Selecciona tu logo');
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const pick = host.querySelector('[data-testid="image-dropzone-pick"]');
+    expect(pick?.classList.contains('dropzone-pick--dense')).toBe(true);
+    expect(
+      host.querySelector('[data-testid="image-dropzone"]')?.classList.contains('dropzone--dense'),
+    ).toBe(true);
+    expect(host.textContent).toContain('Selecciona tu logo');
+    expect(host.textContent).toContain('5 MB máx.');
+  });
+
+  it('debe conservar las variantes ancha, cuadrada y avatar', async () => {
+    await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const frame = () => host.querySelector('[data-testid="image-dropzone"]')!;
+
+    expect(frame().classList.contains('aspect-video')).toBe(true);
+
+    fixture.componentRef.setInput('variant', 'square');
+    fixture.detectChanges();
+    expect(frame().classList.contains('aspect-square')).toBe(true);
+
+    fixture.componentRef.setInput('variant', 'avatar');
+    fixture.detectChanges();
+    expect(frame().classList.contains('h-24')).toBe(true);
+
+    fixture.componentRef.setInput('dense', true);
+    fixture.detectChanges();
+    expect(component.frameClass()).toBe('');
+  });
+
   it('debe emitir el archivo al seleccionarlo', async () => {
     await setup();
     const selected = vi.fn();

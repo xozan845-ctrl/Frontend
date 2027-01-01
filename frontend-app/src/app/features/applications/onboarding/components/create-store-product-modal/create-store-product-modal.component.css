@@ -1,0 +1,279 @@
+.quantum-modal-backdrop {
+  --q-rail: clamp(556px, 45.3125vw, 840px);
+  --q-ink: #f6faff;
+  --q-muted: #b8cceb;
+  --q-label: #e8f2ff;
+  --q-accent: #64dbff;
+  --q-line: #517197;
+  --q-focus: #64dfff;
+  --q-placeholder: #a4bbd9;
+  --q-danger: #ffb4a8;
+  --q-action: linear-gradient(105deg, #54e2ff 0%, #43c9ff 43%, #519eff 100%);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(1, 10, 26, 0.7);
+}
+
+.quantum-modal {
+  width: 570px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100svh - 48px);
+  margin: auto;
+  padding: 30px;
+  overflow-y: auto;
+  border: 1px solid #3b6398;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #103464, #071936 86%);
+  color: var(--q-ink);
+  box-shadow: 0 20px 96px #0004;
+}
+
+.quantum-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quantum-modal-eyebrow {
+  margin: 0;
+  color: var(--q-accent);
+  font-size: 0.78rem;
+  font-weight: 750;
+  line-height: 1.46;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+
+.quantum-modal-title {
+  margin: 6px 0 21px;
+  color: var(--q-ink);
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.033em;
+  text-wrap: balance;
+}
+
+.quantum-modal-close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-color: #91d7ff57;
+  background: #7dd7ff13;
+  color: #c3f3ff;
+}
+
+.quantum-modal-close:hover {
+  border-color: var(--q-accent);
+  background: #164e864d;
+  color: var(--q-accent);
+}
+
+.quantum-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.quantum-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 18px;
+}
+
+.quantum-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.quantum-modal-field--full {
+  grid-column: 1 / -1;
+}
+
+.quantum-modal-label {
+  color: var(--q-label);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.quantum-modal-optional {
+  color: var(--q-muted);
+  font-style: normal;
+  font-weight: 450;
+}
+
+.quantum-modal-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 13px;
+  border: 1px solid #55779f;
+  border-radius: 11px;
+  background: linear-gradient(105deg, #9fcbff0d, #70baff0a), #0a1e40cf;
+  color: var(--q-ink);
+  font: inherit;
+  font-size: 0.927rem;
+  font-weight: 450;
+  line-height: 1.4;
+  caret-color: var(--q-accent);
+  outline: 0;
+  box-shadow: inset 0 1px 1px #06142749;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s,
+    border 0.18s;
+}
+
+.quantum-modal-input::placeholder {
+  color: var(--q-placeholder);
+  opacity: 1;
+}
+
+.quantum-modal-input:hover {
+  border-color: #669ad7;
+}
+
+.quantum-modal-input:focus {
+  border-color: var(--q-focus);
+  outline: 0;
+  background: #0c264c;
+  box-shadow: 0 0 0 4px #23b9ff20;
+}
+
+.quantum-modal-input:focus-visible {
+  outline: 2px solid var(--q-focus);
+  outline-offset: 2px;
+}
+
+.quantum-modal-input--error {
+  border-color: #ff9a8a;
+}
+
+.quantum-modal-textarea {
+  min-height: 68px;
+  padding: 10px 13px;
+  line-height: 1.48;
+  resize: vertical;
+}
+
+.quantum-modal-help {
+  color: var(--q-muted);
+  font-size: 0.79rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+
+.quantum-modal-error {
+  color: var(--q-danger);
+  font-size: 0.79rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.quantum-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.quantum-modal-actions .quantum-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  text-transform: none;
+  box-shadow: none;
+  transform: none;
+  translate: none;
+  scale: none;
+}
+
+.quantum-modal-actions .quantum-btn--primary {
+  border: 1px solid transparent;
+  background: var(--q-action);
+  color: #001a3b;
+  box-shadow:
+    inset 0 1px 0 #c5faff80,
+    0 6px 24px #0072ff28;
+}
+
+.quantum-modal-actions .quantum-btn--primary:hover {
+  background: linear-gradient(105deg, #7ae9ff, #66d8ff 48%, #74b7ff);
+  box-shadow: 0 7px 25px #078aff40;
+}
+
+.quantum-modal-actions .quantum-btn--secondary {
+  border: 1px solid #587ba8;
+  background: #16345a85;
+  color: #eaf6ff;
+}
+
+.quantum-modal-actions .quantum-btn--secondary:hover {
+  border-color: #72b2e8;
+  background: #1e4474;
+}
+
+.quantum-modal-backdrop :where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--q-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 961px) {
+  .quantum-modal-backdrop {
+    justify-content: center;
+    padding: 0 0 0 calc(100vw - var(--q-rail));
+    background: linear-gradient(
+      to left,
+      rgba(1, 10, 26, 0.62) 0 var(--q-rail),
+      transparent var(--q-rail)
+    );
+  }
+
+  .quantum-modal {
+    width: 570px;
+    max-width: min(calc(var(--q-rail) - 56px), calc(100vw - 28px));
+    max-height: calc(100svh - 48px);
+  }
+}
+
+@media (max-width: 680px) {
+  .quantum-modal {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .quantum-modal-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .quantum-modal-field--full {
+    grid-column: auto;
+  }
+
+  .quantum-modal-input {
+    font-size: 1rem;
+  }
+
+  .quantum-modal-actions {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

@@ -23,6 +23,7 @@ function megabyteLabel(value: number): string {
   selector: 'app-image-dropzone',
   standalone: true,
   templateUrl: './image-dropzone.component.html',
+  styleUrl: './image-dropzone.component.css',
 })
 export class ImageDropzoneComponent {
   readonly label = input('Imagen');
@@ -40,6 +41,8 @@ export class ImageDropzoneComponent {
   readonly disabled = input(false);
   readonly removable = input(true);
   readonly variant = input<'square' | 'wide' | 'avatar'>('wide');
+  /** Variante de una sola línea para formularios compactos. */
+  readonly dense = input(false);
   readonly fileSelected = output<File>();
   readonly removed = output<void>();
 
@@ -47,8 +50,11 @@ export class ImageDropzoneComponent {
   readonly error = signal<string | null>(null);
   readonly maxSizeLabel = computed(() => formatBytes(this.maxBytes()));
   readonly frameClass = computed(() => {
-    if (this.variant() === 'avatar') return 'h-24 w-24';
-    return this.variant() === 'square' ? 'aspect-square w-full max-w-48' : 'aspect-video w-full';
+    if (this.dense()) return '';
+    if (this.variant() === 'avatar') return 'h-24 w-24 rounded-2xl';
+    return this.variant() === 'square'
+      ? 'aspect-square w-full max-w-48 rounded-2xl'
+      : 'aspect-video w-full rounded-2xl';
   });
   readonly isAvatar = computed(() => this.variant() === 'avatar');
 

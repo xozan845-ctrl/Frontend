@@ -1,31 +1,20 @@
-<ol class="flex gap-2 md:flex-col md:gap-5" aria-label="Pasos para crear tu empresa">
+<ol class="quantum-steps" aria-label="Pasos para crear tu empresa">
   @for (step of steps(); track step.id) {
     <li
-      class="flex min-w-0 flex-1 items-center gap-3"
+      class="quantum-step"
+      [class.quantum-step--done]="step.id < current()"
+      [class.quantum-step--current]="step.id === current()"
       [attr.data-testid]="'step-' + step.id"
       [attr.aria-current]="step.id === current() ? 'step' : null"
     >
-      <span
-        class="h-1.5 w-full rounded-full md:hidden"
-        [ngClass]="step.id <= current() ? 'bg-accent-600 dark:bg-accent-300' : 'glass-subtle'"
-        aria-hidden="true"
-      ></span>
-      <span
-        class="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-        [ngClass]="
-          step.id <= current()
-            ? 'bg-accent-600 text-white'
-            : 'glass-subtle border border-slate-400/50 text-slate-900 dark:text-slate-100'
-        "
-        aria-hidden="true"
-      >
+      <span class="quantum-step-num" aria-hidden="true">
         @if (step.id < current()) {
           <i class="fa-solid fa-check" aria-hidden="true"></i>
         } @else {
           {{ step.id }}
         }
       </span>
-      <span class="font-semibold max-md:sr-only">{{ step.label }}</span>
+      <span class="quantum-step-label">{{ step.label }}</span>
     </li>
   }
 </ol>

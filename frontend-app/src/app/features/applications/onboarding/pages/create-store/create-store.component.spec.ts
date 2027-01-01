@@ -200,6 +200,7 @@ describe('CreateStoreComponent', () => {
     expect(video.autoplay).toBe(true);
     expect(video.muted).toBe(true);
     expect(video.loop).toBe(true);
+    expect(video.classList.contains('media-background__media--contain')).toBe(true);
   });
 
   it('debe pedir verificar el correo cuando el registro no devuelve token', async () => {
@@ -436,6 +437,21 @@ describe('CreateStoreComponent', () => {
 
     expect(repo.createStore).toHaveBeenCalledWith({ name: 'Mi Tienda', description: 'Demo' });
     expect(catalogRepo.listCatalog).toHaveBeenCalled();
+  });
+
+  it('debe mostrar la pantalla final de tienda lista con su acción principal', async () => {
+    const fixture = await setup();
+    fixture.componentInstance.wizard.createStore({ name: 'Mi Tienda', description: '' });
+    await vi.waitFor(() => expect(fixture.componentInstance.wizard.store()).toEqual(createdStore));
+    fixture.componentInstance.wizard.goToProductsStep();
+    fixture.componentInstance.skipProducts();
+    await vi.waitFor(() => expect(fixture.componentInstance.wizard.step()).toBe(4));
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('¡Tu tienda está lista!');
+    expect(host.querySelector('.tw-ready')).not.toBeNull();
+    expect(host.querySelector('.tw-ready-action')).not.toBeNull();
   });
 
   it('debe mostrar el estado de carga del catálogo mientras se cargan los productos', async () => {

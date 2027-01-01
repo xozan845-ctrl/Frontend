@@ -6,8 +6,9 @@
   }
 
   <div
-    class="glass-dashed group relative overflow-hidden rounded-2xl transition-colors"
+    class="glass-dashed group relative overflow-hidden transition-colors"
     [class]="frameClass()"
+    [class.dropzone--dense]="dense()"
     [class.ring-4]="isDragging()"
     [class.ring-accent-500/20]="isDragging()"
     [class.opacity-70]="disabled()"
@@ -44,18 +45,25 @@
         <img
           [src]="preview"
           [alt]="alt()"
-          class="h-full w-full object-contain p-3"
+          class="h-full w-full object-contain"
+          [class.p-3]="!dense()"
+          [class.p-1.5]="dense()"
           data-testid="image-dropzone-preview"
         />
       }
 
       @if (!disabled() && !uploading()) {
         <div
-          class="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/55 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+          class="absolute inset-0 flex items-center justify-center bg-slate-950/55 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
+          [class.gap-2]="!dense()"
+          [class.gap-1]="dense()"
         >
           <button
             type="button"
-            class="btn btn-secondary btn-sm"
+            class="btn btn-secondary"
+            [class.btn-sm]="!dense()"
+            [class.px-2]="dense()"
+            [class.py-1]="dense()"
             (click)="fileInput.click()"
             data-testid="image-dropzone-change"
           >
@@ -65,7 +73,10 @@
           @if (removable()) {
             <button
               type="button"
-              class="btn btn-ghost btn-sm text-white hover:bg-white/10"
+              class="btn btn-ghost text-white hover:bg-white/10"
+              [class.btn-sm]="!dense()"
+              [class.px-2]="dense()"
+              [class.py-1]="dense()"
               (click)="remove()"
               data-testid="image-dropzone-remove"
             >
@@ -79,18 +90,30 @@
       <button
         type="button"
         class="flex h-full w-full flex-col items-center justify-center gap-2 px-4 py-6 text-center transition-colors hover:bg-slate-100 disabled:cursor-not-allowed dark:hover:bg-surface-800"
+        [class.dropzone-pick--dense]="dense()"
         [disabled]="disabled() || uploading()"
         (click)="fileInput.click()"
         data-testid="image-dropzone-pick"
       >
-        <i class="fa-solid fa-cloud-arrow-up text-2xl text-accent-500" aria-hidden="true"></i>
+        <i
+          class="fa-solid fa-cloud-arrow-up text-2xl text-accent-500"
+          [class.dropzone-icon--dense]="dense()"
+          aria-hidden="true"
+        ></i>
         @if (!isAvatar()) {
-          <span class="text-sm font-bold text-slate-700 dark:text-slate-200">
-            {{ pickLabel() || 'Arrastra una imagen o haz clic para seleccionarla' }}
-          </span>
-          <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-            {{ maxSizeLabel() }} máx.
-          </span>
+          @if (dense()) {
+            <span class="dropzone-label">
+              {{ pickLabel() || 'Arrastra una imagen o haz clic para seleccionarla' }}
+            </span>
+            <span class="dropzone-size">{{ maxSizeLabel() }} máx.</span>
+          } @else {
+            <span class="text-sm font-bold text-slate-700 dark:text-slate-200">
+              {{ pickLabel() || 'Arrastra una imagen o haz clic para seleccionarla' }}
+            </span>
+            <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+              {{ maxSizeLabel() }} máx.
+            </span>
+          }
         }
       </button>
     }

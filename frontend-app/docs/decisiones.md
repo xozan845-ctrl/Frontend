@@ -2795,11 +2795,17 @@ features` viene del backend. Añadir una vertical no crea un workspace ni
   superior de acento azul, títulos Outfit extrabold, inputs y botones píldora,
   y marca TectoWave contenida sobre el escenario tinta/azul. La regresión
   visual incluye la card de creación de empresa.
-- **Ampliación (fase 6, onboarding)**: `/crear-empresa` centra rail y tarjeta
-  en el viewport (columnas `21rem` + `34rem`, `42rem` en pasos extensos) y
-  añade ventajas al rail para eliminar huecos muertos; el video de fondo pierde
-  desenfoque y scrim pesado mediante `QUANTUM_ONBOARDING_BACKGROUND` (velo
-  10 %), conservando el contraste AA en tarjetas opacas.
+- **Ampliación (fase 6, onboarding TectoWave C Azul)**: `/crear-empresa` pasa
+  a un layout de dos columnas (55 % video sticky a la izquierda y 45 % panel de
+  formulario a la derecha; en `<=960px` video arriba y formulario debajo) con
+  la paleta azul oscuro/cian de la guía y el video real dentro de
+  `app-media-background` con `object-fit: contain` (el valor por defecto
+  `cover` se conserva para el resto de consumidores) y
+  `QUANTUM_ONBOARDING_BACKGROUND`. El stepper horizontal accesible, el modal de
+  alta de producto y la dropzone compacta (`dense`) acompañan al formulario;
+  los pasos de empresa/negocio/tienda se compactan en dos columnas en
+  escritorio sin alterar validaciones ni el flujo de `StoreWizardStore` y
+  `AuthStore`. La regresión visual de creación de empresa se actualiza.
 
 ## ADR-111: Enlace compartible para crear tienda desde Personal
 

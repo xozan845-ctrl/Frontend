@@ -48,12 +48,6 @@ const MIN_INITIAL_PRODUCTS = 5;
 })
 export default class CreateStoreComponent {
   readonly accessBackground = QUANTUM_ONBOARDING_BACKGROUND;
-  /** Ventajas mostradas en el rail para equilibrar el bloque en escritorio. */
-  readonly railPerks = [
-    { icon: 'fa-bolt', text: 'Publica tu tienda en minutos.' },
-    { icon: 'fa-shield-halved', text: 'Cuenta gratuita para administrar tu empresa.' },
-    { icon: 'fa-boxes-stacked', text: 'Agrega productos ahora o más tarde.' },
-  ] as const;
   private readonly fb = inject(FormBuilder);
   readonly wizard = inject(StoreWizardStore);
   readonly authStore = inject(AuthStore);
