@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { Header } from './header.component';
+import { HideOnScrollDirective } from '../../shared/directives/hide-on-scroll.directive';
 import { AUTH_REPOSITORY, AuthStore, type User } from '../../features/domains/session/public-api';
 import {
   PRODUCT_REPOSITORY,
@@ -23,11 +24,20 @@ const authRepoStub = {
 @Component({ standalone: true, template: '' })
 class BlankPageComponent {}
 
+@Component({
+  imports: [Header, HideOnScrollDirective],
+  template: '<app-header appHideOnScroll />',
+})
+class HeaderWithScrollComponent {}
+
 const productRepoStub = { getStorefront: () => of({ store: null, products: [] }) };
 
 describe('Header', () => {
   let component: Header;
-  let fixture: ComponentFixture<Header>;
+  let fixture: ComponentFixture<HeaderWithScrollComponent>;
+
+  const headerElement = () => fixture.debugElement.query(By.directive(Header));
+  const headerHost = (): HTMLElement => headerElement().nativeElement;
 
   // El store real expone señales (`R-ST-1`); el doble también para que el CD
   // reaccione a los cambios de rol (Angular 22 zoneless).
@@ -43,7 +53,7 @@ describe('Header', () => {
     currentUser.set(null);
     sessionStorage.clear();
     await TestBed.configureTestingModule({
-      imports: [Header],
+      imports: [HeaderWithScrollComponent],
       providers: [
         provideRouter([{ path: 'tienda/:storeId/shop', component: BlankPageComponent }]),
         { provide: AUTH_REPOSITORY, useValue: authRepoStub },
@@ -61,9 +71,9 @@ describe('Header', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Header);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(HeaderWithScrollComponent);
     await fixture.whenStable();
+    component = headerElement().componentInstance;
   });
 
   afterEach(() => {
@@ -73,7 +83,7 @@ describe('Header', () => {
 
   // regression: header-scroll — oculta al bajar y reaparece al subir.
   it('oculta el header al bajar y lo muestra al subir', async () => {
-    const host = fixture.nativeElement as HTMLElement;
+    const host = headerHost();
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
     const emitScroll = async (position: number) => {
       scrollY.mockReturnValue(position);
@@ -101,7 +111,7 @@ describe('Header', () => {
   });
 
   it('ignora micro variaciones de scroll y mantiene visible el tope', async () => {
-    const host = fixture.nativeElement as HTMLElement;
+    const host = headerHost();
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(0);
     scrollY.mockReturnValue(1);
     window.dispatchEvent(new Event('scroll'));
@@ -123,12 +133,12 @@ describe('Header', () => {
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(1);
     window.dispatchEvent(new Event('scroll'));
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(false);
+    expect(headerHost().hasAttribute('inert')).toBe(false);
     scrollY.mockRestore();
   });
 
   it('cierra el menú móvil al ocultar la cabecera', async () => {
-    const host = fixture.nativeElement as HTMLElement;
+    const host = headerHost();
     host.querySelector<HTMLButtonElement>('button[aria-label="Menú"]')!.click();
     await fixture.whenStable();
     expect(host.querySelector('[role="presentation"]')).not.toBeNull();
@@ -155,14 +165,14 @@ describe('Header', () => {
   it('respeta una posición restaurada al crearse y vuelve a mostrarse al subir', async () => {
     fixture.destroy();
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);
-    fixture = TestBed.createComponent(Header);
+    fixture = TestBed.createComponent(HeaderWithScrollComponent);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(true);
+    expect(headerHost().hasAttribute('inert')).toBe(true);
 
     scrollY.mockReturnValue(100);
     window.dispatchEvent(new Event('scroll'));
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).hasAttribute('inert')).toBe(false);
+    expect(headerHost().hasAttribute('inert')).toBe(false);
   });
 
   it('should create', () => {
@@ -172,9 +182,9 @@ describe('Header', () => {
   it.each([false, true])('conserva el tema aplicado antes del bootstrap: dark=%s', async (dark) => {
     fixture.destroy();
     document.documentElement.classList.toggle('dark', dark);
-    fixture = TestBed.createComponent(Header);
+    fixture = TestBed.createComponent(HeaderWithScrollComponent);
     await fixture.whenStable();
-    expect(fixture.componentInstance.isDarkMode()).toBe(dark);
+    expect(headerElement().componentInstance.isDarkMode()).toBe(dark);
     expect(document.documentElement.classList.contains('dark')).toBe(dark);
   });
 
@@ -189,7 +199,7 @@ describe('Header', () => {
   });
 
   it('expone un header con navegación principal semántica', () => {
-    const element = fixture.nativeElement as HTMLElement;
+    const element = headerHost();
 
     expect(element.querySelector('header')).not.toBeNull();
     expect(element.querySelectorAll('header nav[aria-label="Navegación principal"]')).toHaveLength(
@@ -242,7 +252,7 @@ describe('Header', () => {
     TestBed.inject(ProductStore).loadStore('tienda-demo');
     fixture.detectChanges();
     await fixture.whenStable();
-    const host = fixture.nativeElement as HTMLElement;
+    const host = headerHost();
 
     expect(host.textContent).toContain('Tienda Demo');
     expect(host.querySelector('img[alt="Logo de Tienda Demo"]')).not.toBeNull();

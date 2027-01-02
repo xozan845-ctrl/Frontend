@@ -29,8 +29,10 @@ sin volver a resolver la preferencia en el header (`R-UX-3`).
 En `/login`, `/register` y `/crear-empresa`, `App` omite la cabecera y el pie de
 página y mantiene el botón flotante de soporte. La condición usa la ruta exacta
 tras las redirecciones, incluidos los accesos con parámetros. En las páginas
-que la muestran, la cabecera se carga con `@defer (on immediate)` y se reserva
-su altura mientras llega el componente.
+que la muestran, `App` monta `<app-header appHideOnScroll />` dentro de
+`@defer (on immediate)` y reserva su altura mientras llega el componente.
+La directiva como atributo permite cargarla junto con la cabecera y mantiene
+el presupuesto del bundle inicial (`R-PF-1`).
 
 Las rutas que montan `app-header` (recuperación de contraseña, planes, cuenta y
 storefront) comparten el comportamiento de scroll de la directiva. Los

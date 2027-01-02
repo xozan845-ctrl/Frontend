@@ -1,7 +1,7 @@
 <div class="app-layout">
   @if (showHeaderAndFooter()) {
     @defer (on immediate) {
-      <app-header />
+      <app-header appHideOnScroll />
     } @placeholder {
       <div class="h-16" aria-hidden="true"></div>
     }

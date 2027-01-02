@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Header } from './layout/header/header.component';
+import { HideOnScrollDirective } from './shared/directives/hide-on-scroll.directive';
 import { Footer } from './layout/footer/footer.component';
 import { CartDrawerComponent } from './features/applications/cart/pages/cart-drawer/cart-drawer.component';
 import { ToastComponent } from './shared/ui/notification/toast.component';
@@ -14,6 +15,7 @@ import { FloatingSupportComponent } from './shared/ui/floating-support/floating-
   imports: [
     RouterOutlet,
     Header,
+    HideOnScrollDirective,
     Footer,
     CartDrawerComponent,
     ToastComponent,

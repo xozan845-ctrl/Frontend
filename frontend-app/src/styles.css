@@ -114,10 +114,8 @@ img.img-error + .img-fallback {
 
 /* Hide-on-scroll compartido (`HideOnScrollDirective`, R-SH-3, R-UX-7) */
 .hide-on-scroll {
-  transition:
-    transform var(--motion-duration-md) var(--motion-ease-standard),
-    opacity var(--motion-duration-md) var(--motion-ease-standard),
-    visibility var(--motion-duration-md) var(--motion-ease-standard);
+  transition: var(--motion-duration-md) var(--motion-ease-standard);
+  transition-property: transform, opacity, visibility;
 }
 
 /* La opacidad agrupa también los descendientes que definen su propia visibilidad. */

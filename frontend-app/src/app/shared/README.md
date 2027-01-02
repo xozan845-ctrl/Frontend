@@ -39,8 +39,8 @@ header, la barra móvil de `WorkspaceShellComponent` y la barra de
 ### Uso
 
 ```html
-<!-- Host de componente (el header público la aplica con hostDirectives) -->
-<app-header />
+<!-- App monta la cabecera pública y su directiva dentro de @defer -->
+<app-header appHideOnScroll />
 
 <!-- Barra móvil del workspace: se suspende mientras el drawer está abierto -->
 <div appHideOnScroll [appHideOnScrollSuspended]="open()" class="glass-bar sticky top-0">…</div>
@@ -54,7 +54,7 @@ header, la barra móvil de `WorkspaceShellComponent` y la barra de
 | `appHideOnScroll`          | `input<boolean>` = `true`  | Habilita o desactiva el ocultamiento. Al desactivar se muestra el host y se reinicia la referencia de dirección.                                                   |
 | `appHideOnScrollSuspended` | `input<boolean>` = `false` | Suspende temporalmente el ocultamiento y fuerza visible el host (p. ej. sidebar/drawer móvil abierto). Al cerrarse reinicia la referencia sin saltos.              |
 | `hiddenChange`             | `output<boolean>`          | Emite solo cuando cambia el estado efectivo de visibilidad.                                                                                                        |
-| `hidden`                   | `Signal<boolean>`          | Estado efectivo de ocultamiento, reactivo para consumidores (p. ej. `hostDirectives`).                                                                             |
+| `hidden`                   | `Signal<boolean>`          | Estado efectivo de ocultamiento, reactivo para el componente del mismo elemento.                                                                                   |
 | `reset()`                  | método                     | Muestra el host y reinicia la última posición. Se invoca automáticamente al completar una navegación (`NavigationEnd`).                                            |
 | `scroll()`                 | método                     | Evalúa la posición actual; el listener de `window` ya lo invoca. Útil para pruebas o consumidores que necesiten reevaluar tras un cambio programático de posición. |
 

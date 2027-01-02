@@ -16,7 +16,6 @@ import { HideOnScrollDirective } from '../../shared/directives/hide-on-scroll.di
   imports: [RouterLink, RouterLinkActive, CommonModule, SearchAutocompleteComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
-  hostDirectives: [HideOnScrollDirective],
 })
 export class Header {
   readonly authStore = inject(AuthStore);
