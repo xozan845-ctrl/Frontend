@@ -185,6 +185,13 @@ describe('Header', () => {
     );
   });
 
+  it('debe omitir el enlace a IA en la navegación pública de plataforma', () => {
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('nav a[href="/plans"]')).not.toBeNull();
+    expect(host.querySelector('nav a[href="/ia"]')).toBeNull();
+  });
+
   it('no debe mezclar módulos internos en el header público sin sesión', async () => {
     currentUser.set(null);
     fixture.detectChanges();
@@ -237,7 +244,7 @@ describe('Header', () => {
     expect(host.textContent).toContain('Catálogo');
     expect(host.textContent).toContain('Favoritos');
     expect(host.textContent).not.toContain('Planes');
-    expect(host.textContent).toContain('IA');
+    expect(host.querySelector('nav a[href="/ia"]')).toBeNull();
     expect(host.querySelector('input[placeholder^="Buscar productos"]')).not.toBeNull();
     expect(host.querySelector('[aria-label="Cambiar tema"]')).not.toBeNull();
   });

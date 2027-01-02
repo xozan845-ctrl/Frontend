@@ -42,5 +42,8 @@ no dependen de este componente.
   global (`defecto`) y se oculta si la tienda define un override propio. El
   soporte flotante de plataforma se omite en storefront desde `App`.
 - Sin reglas de negocio ni acceso a red.
+- El enlace a `/ia` se controla con `Header.showAiScraperLink`. Está desactivado
+  en los menús públicos de escritorio y móvil, tanto en plataforma como en
+  tienda. El acceso directo a `/ia` sigue disponible.
 - No inyectar stores de feature si la información puede llegar por inputs
   (`R-AR-2`); cuando el chrome necesita estado global, usa la API pública.

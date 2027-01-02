@@ -19,7 +19,7 @@ Las suites viven en `e2e/storefront.spec.ts` (tienda) y `e2e/vendor.spec.ts`
 | R-E-8  | **Ruta inexistente**: una URL desconocida muestra el `not-found` (404).                                                                                                    | navegación    |
 | R-E-15 | **Alta de tienda**: un vendedor crea su cuenta y recorre el asistente (cuenta → tienda → productos → listo) en `/crear-tienda`.                                            | tienda        |
 | R-E-16 | **Dashboard de IA**: el dashboard del feature IA (`/ia`) muestra el panel de conexión del backend (mockeado).                                                              | IA            |
-| R-E-17 | **Enlace de IA**: el enlace "IA" del header abre el dashboard del feature (`/ia`).                                                                                         | IA            |
+| R-E-17 | **Enlace de IA**: con el acceso público desactivado, la navegación de la tienda omite el enlace "IA". El panel sigue disponible por URL directa (`/ia`, R-E-16).           | IA            |
 | R-E-18 | **POS del vendedor**: un vendedor autenticado registra un pedido (cliente de la cartera, dos productos y stepper de cantidad) y lo ve al instante en "Pedidos recientes".  | vendedor      |
 | R-E-19 | **Pedidos del vendedor**: la lista filtra por estado con conteo y el detalle del pedido carga con sus líneas.                                                              | vendedor      |
 | R-E-20 | **Entrada multi-tienda**: la raíz (`/`) sin tienda en la URL muestra el buscador de tienda y el acceso al asistente de alta; un identificador válido resuelve el catálogo. | navegación    |
