@@ -196,10 +196,16 @@ describe('FinanceStore — caja', () => {
   };
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 0, 15, 12, 0, 0));
     vi.clearAllMocks();
     cashState = [];
     transferState = [];
     TestBed.resetTestingModule();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('debe cargar movimientos, métodos, cierres, caja chica y transferencias del API', async () => {

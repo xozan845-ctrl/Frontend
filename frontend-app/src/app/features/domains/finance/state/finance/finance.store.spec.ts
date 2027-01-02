@@ -3,13 +3,14 @@ import { of } from 'rxjs';
 import { NotificationService } from '@core/services/notification/notification.service';
 import { ContextIsolationService } from '@core/services/context-isolation/context-isolation.service';
 import { FINANCE_REPOSITORY } from '../../repositories/finance.repository';
+import { cashToday } from '../../public-api';
 import type { CashMovement } from '../../models/finance.model';
 import { FinanceStore } from './finance.store';
 
 function movement(overrides: Partial<CashMovement> = {}): CashMovement {
   return {
     id: 'cash-1',
-    date: new Date().toISOString().slice(0, 10),
+    date: cashToday(),
     createdAt: new Date().toISOString(),
     type: 'ingreso',
     concept: 'Pago',
@@ -85,7 +86,7 @@ describe('FinanceStore', () => {
   it('debe registrar movimientos y actualizar el libro', async () => {
     const store = await setup();
     const result = await store.addCashMovement({
-      date: new Date().toISOString().slice(0, 10),
+      date: cashToday(),
       type: 'ingreso',
       concept: 'Cobro',
       amount: 150,
@@ -115,7 +116,7 @@ describe('FinanceStore', () => {
   it('debe reiniciar el estado al invalidar el contexto', async () => {
     const store = await setup();
     await store.addCashMovement({
-      date: new Date().toISOString().slice(0, 10),
+      date: cashToday(),
       type: 'ingreso',
       concept: 'Cobro',
       amount: 150,
