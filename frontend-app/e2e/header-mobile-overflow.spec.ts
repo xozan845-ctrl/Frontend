@@ -255,6 +255,7 @@ test('regression: UX-01 — cabecera storefront con carrito y favoritos no desbo
   await page.locator('app-product-card h3').first().click();
   await page.waitForURL(/\/producto\//, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Añadir a favoritos', exact: true }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const wishlist = page.getByRole('link', { name: 'Lista de deseos', exact: true }).first();
   await expect(wishlist).toContainText('1');
 
