@@ -96,7 +96,7 @@
     </aside>
   </div>
 
-  <div #recentInvoicesSection id="facturas-recientes" class="scroll-mt-6">
+  <div #recentInvoicesSection id="facturas-recientes" class="scroll-mt-sticky-header">
     <app-invoice-list-table
       title="Facturas recientes"
       [invoices]="recentInvoices()"

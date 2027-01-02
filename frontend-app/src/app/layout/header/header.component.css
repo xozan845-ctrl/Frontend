@@ -3,17 +3,6 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  transition:
-    transform var(--motion-duration-md) var(--motion-ease-standard),
-    opacity var(--motion-duration-md) var(--motion-ease-standard),
-    visibility var(--motion-duration-md) var(--motion-ease-standard);
-}
-
-/* La opacidad agrupa también los descendientes que definen su propia visibilidad. */
-:host(.header-hidden) {
-  opacity: 0;
-  transform: translateY(-100%);
-  visibility: hidden;
 }
 
 a.nav-active {

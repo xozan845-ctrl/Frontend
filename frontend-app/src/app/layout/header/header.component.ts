@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
@@ -9,17 +9,14 @@ import { ProductStore } from '../../features/applications/shop/public-api';
 import { WishlistStore } from '../../features/applications/wishlist/public-api';
 import { StoreConfigService } from '../../core/services/store-config/store-config.service';
 import { SearchAutocompleteComponent } from '../../features/applications/shop/public-ui';
+import { HideOnScrollDirective } from '../../shared/directives/hide-on-scroll.directive';
 
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, CommonModule, SearchAutocompleteComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css',
-  host: {
-    '(window:scroll)': 'scroll()',
-    '[class.header-hidden]': 'isScrolled()',
-    '[attr.inert]': "isScrolled() ? '' : null",
-  },
+  hostDirectives: [HideOnScrollDirective],
 })
 export class Header {
   readonly authStore = inject(AuthStore);
@@ -31,6 +28,7 @@ export class Header {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly doc = inject(DOCUMENT);
+  private readonly hideOnScroll = inject(HideOnScrollDirective);
   private readonly desktopQuery = this.doc.defaultView?.matchMedia?.('(min-width: 768px)') ?? null;
   private readonly desktopMedia = signal(this.desktopQuery?.matches ?? true);
   private readonly watchDesktop = this.listenDesktopViewport();
@@ -91,33 +89,12 @@ export class Header {
   isDarkMode = signal(
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
   );
-  private readonly scrollTopTolerance = 1;
-  private readonly scrollDelta = 2;
-  private lastScrollY = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
-  readonly isScrolled = signal(this.lastScrollY > this.scrollTopTolerance);
-
-  scroll(): void {
-    const currentY = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
-
-    if (currentY <= this.scrollTopTolerance) {
-      this.lastScrollY = currentY;
-      this.setHeaderHidden(false);
-      return;
-    }
-
-    const delta = currentY - this.lastScrollY;
-    if (Math.abs(delta) < this.scrollDelta) return;
-    this.lastScrollY = currentY;
-    this.setHeaderHidden(delta > 0);
-  }
-
-  private setHeaderHidden(hidden: boolean): void {
-    this.isScrolled.set(hidden);
-    if (hidden) {
-      this.isMobileMenuOpen.set(false);
-      this.isSearchOpen.set(false);
-    }
-  }
+  // El header oculta overlays propios cuando la directiva compartida lo oculta.
+  private readonly closeOverlaysWhenHidden = effect(() => {
+    if (!this.hideOnScroll.hidden()) return;
+    this.isMobileMenuOpen.set(false);
+    this.isSearchOpen.set(false);
+  });
 
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);

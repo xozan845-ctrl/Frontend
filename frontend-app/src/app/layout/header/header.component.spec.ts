@@ -140,6 +140,18 @@ describe('Header', () => {
     expect(component.isMobileMenuOpen()).toBe(false);
   });
 
+  it('cierra el buscador móvil al ocultar la cabecera', async () => {
+    component.toggleSearch();
+    await fixture.whenStable();
+    expect(component.isSearchOpen()).toBe(true);
+
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(120);
+    window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+
+    expect(component.isSearchOpen()).toBe(false);
+  });
+
   it('respeta una posición restaurada al crearse y vuelve a mostrarse al subir', async () => {
     fixture.destroy();
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);

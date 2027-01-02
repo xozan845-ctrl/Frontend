@@ -1,6 +1,16 @@
-import { Component, HostListener, input, output } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import type { CapabilityModuleGroup } from '../../../core/workspace/models/capability-module.model';
+import { HideOnScrollDirective } from '../../directives/hide-on-scroll.directive';
 import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sidebar.component';
 
 /**
@@ -14,7 +24,7 @@ import { WorkspaceSidebarComponent } from '../workspace-sidebar/workspace-sideba
 @Component({
   selector: 'app-workspace-shell',
   standalone: true,
-  imports: [RouterOutlet, WorkspaceSidebarComponent],
+  imports: [RouterOutlet, WorkspaceSidebarComponent, HideOnScrollDirective],
   templateUrl: './workspace-shell.component.html',
 })
 export class WorkspaceShellComponent {
@@ -31,6 +41,28 @@ export class WorkspaceShellComponent {
 
   readonly openChange = output<boolean>();
   readonly itemSelected = output<void>();
+
+  private readonly mobileBar = viewChild<ElementRef<HTMLElement>>('mobileBar');
+  /** Altura real de la barra sticky (< lg); 0 en escritorio o si no existe. */
+  readonly stickyHeaderHeight = signal('0px');
+
+  private readonly measureMobileBar = effect((onCleanup) => {
+    const bar = this.mobileBar()?.nativeElement;
+    if (!bar || typeof window === 'undefined') return;
+    const update = (): void => {
+      const height = Math.max(0, Math.round(bar.getBoundingClientRect().height));
+      this.stickyHeaderHeight.set(`${height}px`);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => update());
+    observer?.observe(bar);
+    onCleanup(() => {
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    });
+  });
 
   @HostListener('document:keydown.escape')
   closeSidebar(): void {
