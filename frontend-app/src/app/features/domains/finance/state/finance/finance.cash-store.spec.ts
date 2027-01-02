@@ -196,10 +196,16 @@ describe('FinanceStore — caja', () => {
   };
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 0, 15, 12, 0, 0));
     vi.clearAllMocks();
     cashState = [];
     transferState = [];
     TestBed.resetTestingModule();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('debe cargar movimientos, métodos, cierres, caja chica y transferencias del API', async () => {
@@ -393,6 +399,7 @@ describe('FinanceStore — caja', () => {
     });
   });
 
+  // regression: finance-cash-local-date — el mes local no debe perder los movimientos del día 1.
   it('debe inyectar ventas externas y combinarlas con los movimientos manuales', async () => {
     repo.listPaymentMethods.mockReturnValueOnce(of([method({ id: 'efectivo', name: 'Efectivo' })]));
     const store = await setup();

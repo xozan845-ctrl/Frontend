@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { E2E_TIMEZONE } from './e2e/test-timezone';
 
 // R-E-12/13: suite hermética (mock del frontend vía configuración `e2e`),
 // headless en CI con TZ fija y timeout por paso. `E2E_PORT` permite usar otro
@@ -18,7 +19,7 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
     locale: 'es-MX',
-    timezoneId: 'America/Mexico_City',
+    timezoneId: E2E_TIMEZONE,
     // R-AC: la auditoría axe debe ser determinista (sin depender del tema del SO).
     colorScheme: 'light',
     reducedMotion: 'reduce',
