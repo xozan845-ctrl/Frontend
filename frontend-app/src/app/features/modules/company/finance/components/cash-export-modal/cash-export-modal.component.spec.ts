@@ -63,6 +63,7 @@ describe('CashExportModalComponent', () => {
     TestBed.resetTestingModule();
   });
 
+  // regression: cash-export-local-date — el fixture debe usar la misma fecha local que el filtro.
   it('debe resumir el reporte y habilitar la exportación cuando la fecha local difiere de la UTC', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2027-01-01T00:11:54Z'));

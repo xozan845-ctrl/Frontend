@@ -399,6 +399,7 @@ describe('FinanceStore — caja', () => {
     });
   });
 
+  // regression: finance-cash-local-date — el mes local no debe perder los movimientos del día 1.
   it('debe inyectar ventas externas y combinarlas con los movimientos manuales', async () => {
     repo.listPaymentMethods.mockReturnValueOnce(of([method({ id: 'efectivo', name: 'Efectivo' })]));
     const store = await setup();
