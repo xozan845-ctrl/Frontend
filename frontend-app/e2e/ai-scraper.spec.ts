@@ -45,10 +45,10 @@ test('R-E-16: el dashboard de IA muestra el panel de conexión', async ({ page }
   await expect(page.getByRole('heading', { name: 'Panel de extracción' })).toBeVisible();
 });
 
-test('R-E-17: el enlace de IA del header abre el feature', async ({ page }) => {
-  await mockAiBackend(page);
+test('R-E-17: la navegación pública de la tienda omite el enlace a IA', async ({ page }) => {
   await page.goto('/tienda/tienda-demo/shop', { waitUntil: 'domcontentloaded' });
 
-  await page.getByRole('link', { name: 'IA', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/ia$/);
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'Catálogo', exact: true })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'IA', exact: true })).toHaveCount(0);
 });

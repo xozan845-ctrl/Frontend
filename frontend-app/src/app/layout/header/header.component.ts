@@ -49,6 +49,7 @@ export class Header {
     });
 
   readonly isStorefront = computed(() => /^tienda(?:\/|$)/.test(this.currentPath()));
+  readonly showAiScraperLink = false;
   readonly isDesktopNav = this.desktopMedia.asReadonly();
   /** Tienda activa (de la URL); los enlaces del storefront la incluyen. */
   readonly storeId = computed(() =>

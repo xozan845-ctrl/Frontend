@@ -52,16 +52,18 @@
               class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
             ></span>
           </a>
-          <a
-            routerLink="/ia"
-            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-            class="relative group text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
-          >
-            IA
-            <span
-              class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
-            ></span>
-          </a>
+          @if (showAiScraperLink) {
+            <a
+              routerLink="/ia"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+              class="relative group text-[15px] font-semibold text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+            >
+              IA
+              <span
+                class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+              ></span>
+            </a>
+          }
         </nav>
 
         <div class="ml-auto flex items-center gap-1.5 lg:gap-2">
@@ -285,16 +287,18 @@
               ></span>
             </a>
 
-            <a
-              routerLink="/ia"
-              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-              class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-            >
-              IA
-              <span
-                class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
-              ></span>
-            </a>
+            @if (showAiScraperLink) {
+              <a
+                routerLink="/ia"
+                routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+                class="relative group text-[15px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+              >
+                IA
+                <span
+                  class="after:content-[''] after:absolute after:bottom-[-6px] after:left-0 after:w-0 after:h-[3px] after:bg-accent-600 after:transition-all after:duration-300 group-hover:after:w-full after:rounded-full"
+                ></span>
+              </a>
+            }
           </nav>
 
           <!-- Theme Toggle -->
@@ -490,14 +494,16 @@
           >
             Favoritos
           </a>
-          <a
-            routerLink="/ia"
-            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-            (click)="isMobileMenuOpen.set(false)"
-            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
-          >
-            IA
-          </a>
+          @if (showAiScraperLink) {
+            <a
+              routerLink="/ia"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+              (click)="isMobileMenuOpen.set(false)"
+              class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+            >
+              IA
+            </a>
+          }
         } @else {
           <a
             [routerLink]="shopLink()"
@@ -515,14 +521,16 @@
           >
             Planes
           </a>
-          <a
-            routerLink="/ia"
-            routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
-            (click)="isMobileMenuOpen.set(false)"
-            class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
-          >
-            IA
-          </a>
+          @if (showAiScraperLink) {
+            <a
+              routerLink="/ia"
+              routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
+              (click)="isMobileMenuOpen.set(false)"
+              class="text-[15px] font-semibold text-slate-600 dark:text-slate-300"
+            >
+              IA
+            </a>
+          }
         }
       </nav>
       <div class="border-t border-slate-100 dark:border-surface-700 pt-6">
