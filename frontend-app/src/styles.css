@@ -112,6 +112,39 @@ img.img-error + .img-fallback {
   transform: translateY(0);
 }
 
+/* Hide-on-scroll compartido (`HideOnScrollDirective`, R-SH-3, R-UX-7) */
+.hide-on-scroll {
+  transition: var(--motion-duration-md) var(--motion-ease-standard);
+  transition-property: transform, opacity, visibility;
+}
+
+/* La opacidad agrupa también los descendientes que definen su propia visibilidad. */
+.hide-on-scroll.header-hidden {
+  opacity: 0;
+  transform: translateY(-100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-on-scroll {
+    transition: none;
+  }
+}
+
+@media print {
+  .hide-on-scroll.header-hidden {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}
+
+/* Compensación de anclas bajo cabeceras sticky; la variable la mide el shell. */
+.scroll-mt-sticky-header {
+  scroll-margin-top: calc(var(--workspace-sticky-header-height, 0px) + 1.5rem);
+}
+
 /* Global Focus Visible Styles */
 *:focus-visible {
   outline: 2px solid #0055ff;

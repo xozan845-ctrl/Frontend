@@ -34,7 +34,7 @@ test('desliza la cabecera completa al bajar y la muestra al subir', async ({ pag
 
   await page.evaluate(() => window.scrollTo(0, 220));
   await expect(header).toHaveAttribute('inert', '');
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect
     .poll(() => header.evaluate((node) => Number(getComputedStyle(node).opacity)))
     .toBe(1);
@@ -60,7 +60,7 @@ for (const width of [390, 1440]) {
       for (const route of routes) {
         await page.goto(route);
         const header = page.locator('app-header');
-        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await expect(header).toBeVisible();
         const glass = await header.locator('header').evaluate((node) => {
           const style = getComputedStyle(node);
@@ -73,18 +73,18 @@ for (const width of [390, 1440]) {
         // Algunos formularios sin footer no generan scroll en pantallas altas;
         // el header solo debe ocultarse cuando la página realmente se desplaza.
         const canScroll = await page.evaluate(
-          () => document.documentElement.scrollHeight - window.innerHeight > 1,
+          () => document.documentElement.scrollHeight - window.innerHeight >= 4,
         );
 
         if (canScroll) {
           const downY = await page.evaluate(() => {
             const max = document.documentElement.scrollHeight - window.innerHeight;
             const target = Math.min(320, Math.max(4, Math.floor(max / 2)));
-            window.scrollTo(0, target);
+            window.scrollTo({ top: target, behavior: 'instant' });
             return window.scrollY;
           });
           expect(downY).toBeGreaterThan(1);
-          await expect(header).toBeHidden();
+          await expect(header, route).toBeHidden();
           await expect(header).toHaveAttribute('inert', '');
           expect(await header.evaluate((node) => node.getBoundingClientRect().height)).toBe(height);
           expect(
@@ -94,16 +94,22 @@ for (const width of [390, 1440]) {
           ).toBeCloseTo(mainTop, 0);
 
           const upY = Math.max(0, downY - 3);
-          await page.evaluate((position) => window.scrollTo(0, position), upY);
+          await page.evaluate(
+            (position) => window.scrollTo({ top: position, behavior: 'instant' }),
+            upY,
+          );
           await expect(header).toBeVisible();
           await expect(header).not.toHaveAttribute('inert', '');
 
-          await page.evaluate((position) => window.scrollTo(0, position), downY);
-          await expect(header).toBeHidden();
+          await page.evaluate(
+            (position) => window.scrollTo({ top: position, behavior: 'instant' }),
+            downY,
+          );
+          await expect(header, route).toBeHidden();
           await expect(header).toHaveAttribute('inert', '');
         }
 
-        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await expect(header).toBeVisible();
         await expect(header).not.toHaveAttribute('inert', '');
         expect(
@@ -123,12 +129,12 @@ test('el scroll cierra el menú móvil y sus enlaces ocultos no reciben foco', a
   const header = page.locator('app-header');
   await page.getByRole('button', { name: 'Menú', exact: true }).click();
   await expect(header.locator('[role="presentation"]')).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 320));
+  await page.evaluate(() => window.scrollTo({ top: 320, behavior: 'instant' }));
   await expect(header).toBeHidden();
   await expect(header.locator('[role="presentation"]')).toHaveCount(0);
   await page.keyboard.press('Tab');
   expect(await header.evaluate((node) => node.contains(document.activeElement))).toBe(false);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(header).toBeVisible();
   await expect(header.locator('[role="presentation"]')).toHaveCount(0);
 });

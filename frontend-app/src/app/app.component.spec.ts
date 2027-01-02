@@ -83,7 +83,7 @@ describe('App', () => {
 
     await TestBed.inject(Router).navigateByUrl('/plans');
     await fixture.whenStable();
-    expect(compiled.querySelector('app-header')).toBeTruthy();
+    expect(compiled.querySelector('app-header.hide-on-scroll')).toBeTruthy();
     expect(compiled.querySelector('app-footer')).toBeTruthy();
   });
 

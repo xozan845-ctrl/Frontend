@@ -84,7 +84,7 @@
     </aside>
   </div>
 
-  <div #recentOrdersSection id="pedidos-recientes" class="scroll-mt-6">
+  <div #recentOrdersSection id="pedidos-recientes" class="scroll-mt-sticky-header">
     <app-recent-orders-table
       [orders]="recentOrders()"
       [loading]="orders.loading()"

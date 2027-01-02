@@ -119,6 +119,20 @@ describe('NewInvoiceComponent', () => {
     expect(host.querySelector('[data-testid="billing-notice"]')?.textContent).toContain('Factura');
   });
 
+  it('debe desplazar las facturas recientes con el botón del encabezado', async () => {
+    const fixture = await setup();
+    const host = fixture.nativeElement as HTMLElement;
+    const section = host.querySelector('#facturas-recientes') as HTMLElement;
+    const scrollIntoView = vi.fn();
+    section.scrollIntoView = scrollIntoView;
+
+    (
+      host.querySelector('[data-testid="billing-goto-recent-invoices"]') as HTMLButtonElement
+    ).click();
+
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+  });
+
   it('debe filtrar clientes y productos por término', async () => {
     const fixture = await setup();
     const host = fixture.nativeElement as HTMLElement;
