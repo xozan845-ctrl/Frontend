@@ -140,6 +140,38 @@ describe('Header', () => {
     expect(component.isMobileMenuOpen()).toBe(false);
   });
 
+  it('debe mantener el menú móvil cerrado fuera del árbol interactivo cuando inicia', async () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Menú"]')!;
+    const panel = host.querySelector<HTMLElement>('#mobile-menu')!;
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe('mobile-menu');
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('debe cerrar el menú móvil y devolver el foco al botón cuando se pulsa Escape', async () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Menú"]')!;
+    const panel = host.querySelector<HTMLElement>('#mobile-menu')!;
+
+    trigger.click();
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(panel.hasAttribute('aria-hidden')).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(component.isMobileMenuOpen()).toBe(false);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-hidden')).toBe('true');
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('respeta una posición restaurada al crearse y vuelve a mostrarse al subir', async () => {
     fixture.destroy();
     const scrollY = vi.spyOn(window, 'scrollY', 'get').mockReturnValue(200);
