@@ -192,6 +192,20 @@ Reglas de convivencia:
 El catálogo completo y los ejemplos viven en
 [`src/styles/animations/README.md`](../../../src/styles/animations/README.md).
 
+### Cabeceras que responden al scroll
+
+La directiva `appHideOnScroll` aplica `.hide-on-scroll` y controla
+`.header-hidden` e `inert`. Los estilos compartidos de `src/styles.css` usan
+los tokens `--motion-duration-md` y `--motion-ease-standard` para deslizar la
+barra al bajar y mostrarla al subir. El estado oculto conserva el espacio de la
+barra en el documento y retira sus controles de la tabulación. Con movimiento
+reducido, el cambio de estado es inmediato.
+
+En los paneles, `.scroll-mt-sticky-header` suma la altura medida de la barra
+móvil al margen de los destinos de scroll. Úsala en destinos como Pedidos
+recientes y Facturas recientes para que queden visibles cuando reaparezca la
+cabecera. Las demás cabeceras Glass conservan sus estilos de superficie.
+
 ## Notas
 
 - `R-UX-1` está implementado en `products` (`skeleton-loader`, `empty-state`) y
