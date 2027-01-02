@@ -1,4 +1,5 @@
 import { type Page } from '@playwright/test';
+import { localDateKey } from './test-timezone';
 
 const PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -2260,8 +2261,8 @@ export async function mockApi(page: Page, options: { stubImages?: boolean } = {}
       }
 
       if (method === 'GET' && path === '/orders/empresa/resumen') {
-        const ahora = new Date();
-        const fechaHoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+        // regression: e2e-company-home-date-timezone — la fecha debe seguir la zona del navegador.
+        const fechaHoy = localDateKey();
         await route.fulfill({
           json: {
             data: {
