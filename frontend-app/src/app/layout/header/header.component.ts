@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
@@ -17,6 +17,7 @@ import { SearchAutocompleteComponent } from '../../features/applications/shop/pu
   styleUrl: './header.component.css',
   host: {
     '(window:scroll)': 'scroll()',
+    '(document:keydown.escape)': 'onEscape()',
     '[class.header-hidden]': 'isScrolled()',
     '[attr.inert]': "isScrolled() ? '' : null",
   },
@@ -31,6 +32,7 @@ export class Header {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly doc = inject(DOCUMENT);
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly desktopQuery = this.doc.defaultView?.matchMedia?.('(min-width: 768px)') ?? null;
   private readonly desktopMedia = signal(this.desktopQuery?.matches ?? true);
   private readonly watchDesktop = this.listenDesktopViewport();
@@ -122,6 +124,14 @@ export class Header {
   toggleMobileMenu(): void {
     this.isMobileMenuOpen.update((open) => !open);
     if (this.isMobileMenuOpen()) this.isSearchOpen.set(false);
+  }
+
+  onEscape(): void {
+    if (!this.isMobileMenuOpen()) return;
+    this.isMobileMenuOpen.set(false);
+    this.hostRef.nativeElement
+      .querySelector<HTMLButtonElement>('button[aria-controls="mobile-menu"]')
+      ?.focus();
   }
 
   toggleSearch(): void {

@@ -3,24 +3,28 @@
     <!-- Storefront chrome: editorial header de tienda -->
     <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-16">
       <div class="hidden h-20 items-center gap-4 md:flex lg:gap-8">
-        <a [routerLink]="homeLink()" class="group flex shrink-0 items-center gap-3">
+        <a
+          [routerLink]="homeLink()"
+          [title]="brandName()"
+          class="group flex h-11 min-w-0 shrink items-center gap-3"
+        >
           @if (brandLogo()) {
             <img
               [src]="brandLogo()"
               [alt]="'Logo de ' + brandName()"
               width="36"
               height="36"
-              class="h-9 w-9 rounded-lg object-cover"
+              class="h-9 w-9 shrink-0 rounded-lg object-cover"
             />
           }
           <span
-            class="font-heading text-lg font-extrabold tracking-[0.12em] text-slate-900 uppercase lg:text-[22px] dark:text-white"
+            class="min-w-0 truncate font-heading text-base font-extrabold tracking-[0.08em] text-slate-900 uppercase xl:text-[22px] xl:tracking-[0.12em] dark:text-white"
           >
             {{ brandName() }}
           </span>
         </a>
 
-        <nav aria-label="Navegación principal" class="flex items-center gap-5 lg:gap-8">
+        <nav aria-label="Navegación principal" class="flex shrink-0 items-center gap-2 xl:gap-8">
           <a
             [routerLink]="homeLink()"
             routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
@@ -64,8 +68,8 @@
           </a>
         </nav>
 
-        <div class="ml-auto flex items-center gap-1.5 lg:gap-2">
-          <div class="mr-1 w-40 lg:w-64 xl:w-80">
+        <div class="ml-auto flex shrink-0 items-center gap-1 xl:gap-2">
+          <div class="mr-1 w-24 xl:w-80">
             @if (isDesktopNav()) {
               <app-search-autocomplete />
             }
@@ -91,28 +95,28 @@
             <i class="fa-solid fa-heart text-lg transition-transform group-hover:scale-110"></i>
             @if (wishlistStore.totalItems() > 0) {
               <span
-                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ wishlistStore.totalItems() }}
               </span>
             }
           </a>
 
-          <span class="mx-1 hidden h-6 w-px bg-slate-200 lg:block dark:bg-surface-600"></span>
+          <span class="mx-1 hidden h-6 w-px bg-slate-200 xl:block dark:bg-surface-600"></span>
 
           <button
             type="button"
             (click)="cartUiStore.toggleSidebar()"
-            class="relative flex h-10 items-center justify-center gap-2 rounded-full px-2.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 lg:px-3 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
+            class="relative flex h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800 dark:hover:text-white"
             aria-label="Carrito"
           >
             <i
               class="fa-solid fa-bag-shopping text-lg transition-transform group-hover:scale-110"
             ></i>
-            <span class="hidden text-sm font-semibold lg:inline">Carrito</span>
+            <span class="hidden text-sm font-semibold xl:inline">Carrito</span>
             @if (cartStore.totalItems() > 0) {
               <span
-                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white lg:static lg:ml-1 dark:bg-slate-100 dark:text-slate-900"
+                class="absolute -top-0.5 -right-0.5 ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] leading-none font-extrabold text-white xl:static dark:bg-slate-100 dark:text-slate-900"
               >
                 {{ cartStore.totalItems() }}
               </span>
@@ -152,21 +156,25 @@
       </div>
 
       <!-- Storefront móvil -->
-      <div class="relative flex h-16 items-center justify-between gap-2 md:hidden">
-        <div class="flex items-center gap-1">
+      <div class="flex h-16 min-w-0 items-center gap-1 md:hidden">
+        <div class="flex shrink-0 items-center gap-1">
           <button
             type="button"
             (click)="toggleMobileMenu()"
-            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
+            class="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
             aria-label="Menú"
+            [attr.aria-expanded]="isMobileMenuOpen()"
+            aria-controls="mobile-menu"
           >
             <i class="fa-solid fa-bars text-xl"></i>
           </button>
           <button
             type="button"
             (click)="toggleSearch()"
-            class="flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
+            class="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-200 dark:hover:bg-surface-800"
             aria-label="Buscar"
+            [attr.aria-expanded]="isSearchOpen()"
+            [attr.aria-controls]="isSearchOpen() ? 'mobile-search' : null"
           >
             <i class="fa-solid fa-magnifying-glass text-lg"></i>
           </button>
@@ -174,7 +182,8 @@
 
         <a
           [routerLink]="homeLink()"
-          class="absolute top-1/2 left-1/2 flex max-w-[48%] -translate-x-1/2 -translate-y-1/2 items-center gap-2"
+          [title]="brandName()"
+          class="flex h-11 min-w-0 flex-1 items-center justify-center gap-2"
         >
           @if (brandLogo()) {
             <img
@@ -186,22 +195,22 @@
             />
           }
           <span
-            class="font-heading truncate text-lg font-extrabold tracking-[0.12em] text-slate-900 uppercase dark:text-white"
+            class="min-w-0 truncate font-heading text-base font-extrabold tracking-[0.08em] text-slate-900 uppercase dark:text-white"
           >
             {{ brandName() }}
           </span>
         </a>
 
-        <div class="flex items-center gap-1">
+        <div class="flex shrink-0 items-center gap-1">
           <a
             [routerLink]="wishlistLink()"
-            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
             aria-label="Lista de deseos"
           >
             <i class="fa-solid fa-heart text-xl"></i>
             @if (wishlistStore.totalItems() > 0) {
               <span
-                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ wishlistStore.totalItems() }}
               </span>
@@ -210,13 +219,13 @@
           <button
             type="button"
             (click)="cartUiStore.toggleSidebar()"
-            class="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-300 dark:hover:bg-surface-800"
             aria-label="Carrito"
           >
             <i class="fa-solid fa-bag-shopping text-xl"></i>
             @if (cartStore.totalItems() > 0) {
               <span
-                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ cartStore.totalItems() }}
               </span>
@@ -226,7 +235,10 @@
       </div>
 
       @if (!isDesktopNav() && isSearchOpen()) {
-        <div class="border-t border-slate-200 px-1 py-3 md:hidden dark:border-surface-700">
+        <div
+          id="mobile-search"
+          class="border-t border-slate-200 px-1 py-3 md:hidden dark:border-surface-700"
+        >
           <app-search-autocomplete />
         </div>
       }
@@ -234,12 +246,13 @@
   } @else {
     <!-- Plataforma / backoffice -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between h-16 items-center">
+      <div class="flex h-16 min-w-0 items-center gap-1">
         <!-- Logo -->
-        <div class="shrink-0 flex items-center">
+        <div class="flex min-w-0 flex-1 items-center">
           <a
             [routerLink]="homeLink()"
-            class="font-heading text-xl font-extrabold tracking-[0.06em] text-slate-900 dark:text-white uppercase flex items-center gap-3 group"
+            [title]="brandName()"
+            class="group flex h-11 min-w-0 items-center gap-3 font-heading text-base font-extrabold tracking-[0.06em] text-slate-900 uppercase lg:text-xl dark:text-white"
           >
             @if (brandLogo()) {
               <img
@@ -247,22 +260,25 @@
                 [alt]="'Logo de ' + brandName()"
                 width="32"
                 height="32"
-                class="h-8 w-8 rounded-lg object-cover"
+                class="h-8 w-8 shrink-0 rounded-lg object-cover"
               />
             } @else {
               <div
-                class="w-8 h-8 rounded-md bg-slate-900 dark:bg-slate-100 flex items-center justify-center group-hover:bg-accent-600 dark:group-hover:bg-accent-500 transition-colors duration-300"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-900 transition-colors duration-300 group-hover:bg-accent-600 dark:bg-slate-100 dark:group-hover:bg-accent-500"
               >
-                <i class="fa-solid fa-bolt text-white dark:text-black text-sm"></i>
+                <i
+                  class="fa-solid fa-bolt text-sm text-white dark:text-black"
+                  aria-hidden="true"
+                ></i>
               </div>
             }
-            {{ brandName() }}
+            <span class="min-w-0 truncate">{{ brandName() }}</span>
           </a>
         </div>
 
         <!-- Desktop Menu -->
-        <div class="hidden md:flex items-center gap-8">
-          <nav aria-label="Navegación principal" class="contents">
+        <div class="hidden shrink-0 items-center gap-2 md:flex lg:gap-8">
+          <nav aria-label="Navegación principal" class="flex shrink-0 items-center gap-3 lg:gap-8">
             <a
               [routerLink]="shopLink()"
               routerLinkActive="nav-active text-accent-600 dark:text-accent-400"
@@ -316,7 +332,7 @@
             <i class="fa-solid fa-heart text-lg group-hover:scale-110 transition-transform"></i>
             @if (wishlistStore.totalItems() > 0) {
               <span
-                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ wishlistStore.totalItems() }}
               </span>
@@ -326,16 +342,16 @@
           <!-- Cart -->
           <button
             (click)="cartUiStore.toggleSidebar()"
-            class="relative flex h-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="relative flex h-10 min-w-10 items-center justify-center gap-2 rounded-full px-3 text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-surface-800 dark:hover:text-white group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
             aria-label="Carrito"
           >
             <i
               class="fa-solid fa-bag-shopping text-lg group-hover:scale-110 transition-transform"
             ></i>
-            <span class="text-sm font-semibold">Carrito</span>
+            <span class="hidden text-sm font-semibold lg:inline">Carrito</span>
             @if (cartStore.totalItems() > 0) {
               <span
-                class="absolute -top-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-extrabold text-white dark:bg-slate-100 dark:text-slate-900"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-900 px-1 text-[10px] leading-none font-extrabold text-white dark:bg-slate-100 dark:text-slate-900"
               >
                 {{ cartStore.totalItems() }}
               </span>
@@ -344,7 +360,7 @@
 
           <!-- Auth -->
           <div
-            class="flex items-center pl-6 border-l border-slate-200 dark:border-surface-600 gap-4"
+            class="flex shrink-0 items-center gap-4 border-l border-slate-200 pl-1 dark:border-surface-600 lg:pl-6"
           >
             @if (authStore.isAuthenticated()) {
               @if (isCompanyOwner()) {
@@ -391,23 +407,23 @@
         </div>
 
         <!-- Mobile menu button -->
-        <div class="flex items-center md:hidden gap-2">
+        <div class="flex shrink-0 items-center gap-1 md:hidden">
           <button
             (click)="toggleTheme()"
-            class="text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-400 dark:hover:bg-surface-800"
             aria-label="Cambiar tema"
           >
             <i class="fa-solid text-lg" [ngClass]="isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
           </button>
           <a
             [routerLink]="wishlistLink()"
-            class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-400 dark:hover:bg-surface-800"
             aria-label="Lista de deseos"
           >
             <i class="fa-solid fa-heart text-xl"></i>
             @if (wishlistStore.totalItems() > 0) {
               <span
-                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ wishlistStore.totalItems() }}
               </span>
@@ -415,13 +431,13 @@
           </a>
           <button
             (click)="cartUiStore.toggleSidebar()"
-            class="relative text-slate-500 dark:text-slate-400 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 dark:text-slate-400 dark:hover:bg-surface-800"
             aria-label="Carrito"
           >
             <i class="fa-solid fa-bag-shopping text-xl"></i>
             @if (cartStore.totalItems() > 0) {
               <span
-                class="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-extrabold text-white"
+                class="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[10px] leading-none font-extrabold text-white"
               >
                 {{ cartStore.totalItems() }}
               </span>
@@ -429,8 +445,10 @@
           </button>
           <button
             (click)="toggleMobileMenu()"
-            class="text-slate-700 dark:text-slate-300 p-3 rounded-full hover:bg-slate-100 dark:hover:bg-surface-800 active:scale-90 transition-transform focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500"
+            class="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-transform hover:bg-slate-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 active:scale-90 dark:text-slate-300 dark:hover:bg-surface-800"
             aria-label="Menú"
+            [attr.aria-expanded]="isMobileMenuOpen()"
+            aria-controls="mobile-menu"
           >
             <i
               class="fa-solid text-2xl transition-transform"
@@ -455,7 +473,10 @@
 
   <!-- Mobile Menu -->
   <div
+    id="mobile-menu"
     class="glass-strong glass-floating md:hidden absolute w-full rounded-none shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] z-40"
+    [attr.inert]="isMobileMenuOpen() ? null : ''"
+    [attr.aria-hidden]="isMobileMenuOpen() ? null : 'true'"
     [class.translate-y-0]="isMobileMenuOpen()"
     [class.opacity-100]="isMobileMenuOpen()"
     [class.-translate-y-full]="!isMobileMenuOpen()"
